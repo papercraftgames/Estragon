@@ -38,7 +38,7 @@ func own(node: Node) -> void:
 	for child in node.get_children(): own(child)
 
 static func make_entry(dimension: int) -> Node:
-	var result = Entry2D.new() if dimension == 2 else Entry3D.new()
+	var result = Entry2D.new(); result.direction="row" if dimension == 2 else Entry3D.new()
 	result.name = "Entry"
 	if dimension==3: result.pixels_per_unit = 1
 	result.position = Vector2(50,100) if dimension == 2 else Vector3(-1,0,0)
@@ -72,7 +72,7 @@ static func make_entry(dimension: int) -> Node:
 	boundary.name = "Boundary"
 	boundary.position = Vector2(0,150) if dimension == 2 else Vector3(0,-2,0)
 	result.add_child(boundary)
-	var reentry = Entry2D.new() if dimension == 2 else Entry3D.new()
+	var reentry = Entry2D.new(); reentry.direction="row" if dimension == 2 else Entry3D.new()
 	reentry.name = "Reentry"
 	boundary.add_child(reentry)
 	var component = Component2D.new() if dimension == 2 else Component3D.new()

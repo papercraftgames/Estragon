@@ -1,6 +1,6 @@
 # Responsive Wrap and native Grid — L09-10
 
-> **LAYOUT-02:** [local absolute children](ABSOLUTE_POSITIONING.md) stay in the retained logical list but do not participate in flow gaps, tracks, reservations or natural contributions. Their width/height and x/y percentages use the final actual immediate parent content box after insets/gutters, without the flow dimension-budget deduction. The ordinary flow contract below remains unchanged.
+> **LAYOUT-02A #233:** [independent geometry/application space](ABSOLUTE_POSITIONING.md) replaces Bool placement and additive 2D child offsets. Auto coordinates participate independently; explicit coordinates use final parent content, while auto-axis dimensions keep the flow contract below. Box defaults to none; directional presets remain explicit.
 
 Issue [#176](https://github.com/papercraftgames/Estragon/issues/176) combines the former
 Wrap #162 and Grid #163 milestones. Both produce parent-owned border-box slots in
@@ -124,7 +124,7 @@ reserved without an item. Borrowed compatible children without metadata auto-pla
 
 Per-cell `horizontal_align` and `vertical_align` both default to `stretch` and accept
 only start/center/end/stretch. Stretch affects auto axes; explicit dimensions win.
-Outer margins consume cell space; additive x/y applies afterward once. Percentage
+Outer margins consume cell space; authored x/y independently override cell placement from parent content. Percentage
 child dimensions use the immediate Grid's total usable track budget after physical track gaps, **not the cell** ([L12](PARENT_PERCENTAGES.md));
 authored100% inside a smaller cell may therefore overflow. There is no extra
 per-child physical alignment API. Grid does not infer geometry for Sprite/plain

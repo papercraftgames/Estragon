@@ -59,6 +59,8 @@ func build_view() -> Element:
         panel.properties["min_height"] = "200px"
     return _GogoFactories_0._gogo_build_1((panel))
 
+const _GOGO_DATA_TYPES_7b24a7b6211e187c = {"constrained": TYPE_BOOL,"floor_width": TYPE_STRING,"enabled": TYPE_BOOL,}
+
 const _GOGO_RENDER_FUNCTIONS_7b24a7b6211e187c = {
 "ordinary": ["pressed", "native_pressed"],
 "reactive": ["build_view"]
@@ -103,6 +105,6 @@ class _GogoFactories_0:
 
 
     static func _gogo_build_1(_gogo_value_0: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"name": "UI", "width": "100%", "height": "100%", "padding": "12px", "background_color": "#171b24"}, {}, [_gogo_value_0], "examples/lengths/MinimumGallery.gogo:30:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"direction": "row", "name": "UI", "width": "100%", "height": "100%", "padding": "12px", "background_color": "#171b24"}, {}, [_gogo_value_0], "examples/lengths/MinimumGallery.gogo:30:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

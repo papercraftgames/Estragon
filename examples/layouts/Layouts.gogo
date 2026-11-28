@@ -45,7 +45,7 @@ func scoped_side():
     return <Side />
 
 func build_view() -> Element:
-    return <Entry2D name="UI" width="100%" height="100%">
+    return <Entry2D direction="row" name="UI" width="100%" height="100%">
         <App name="App" width="100%" height="100%" direction={self.mode}>
             <Header name="Header" />
             <Side name="Side" width="auto" direction={self.side_mode}>
@@ -65,7 +65,7 @@ func build_view() -> Element:
                         <library.lowerRight name="LowerRight" />
                     </Shared>
                 </Imported>
-                {<Box name="Extra" key="extra" width="100%" height="20px" background_color="#52677c" {...self.options} /> if self.show_extra else null}
+                {<Box direction="row" name="Extra" key="extra" width="100%" height="20px" background_color="#52677c" {...self.options} /> if self.show_extra else null}
                 {self.borrowed}
             </Body>
             <Footer name="Footer"><Text text="Reusable native definitions" /></Footer>

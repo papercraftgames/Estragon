@@ -47,7 +47,7 @@ func run() -> void:
 	host.own = "end"
 	await frames()
 	check(child.align_self=="end","dynamic self repair")
-	var box := Box.new()
+	var box := Box.new(); box.direction="row"
 	var rect := Rect.new()
 	box.vertical_align = "space-between"
 	box.horizontal_align = "stretch"

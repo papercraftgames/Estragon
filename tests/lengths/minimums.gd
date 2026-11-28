@@ -16,11 +16,11 @@ const Build = preload("res://addons/estragon/editor/build_service.gd")
 var edits: Array = []
 func edited(_previous: bool, value: bool) -> void: edits.append(value)
 func run(p) -> void:
-	var entry = Entry.new()
+	var entry = Entry.new(); entry.direction="row"
 	entry.width = 400
 	entry.height = 300
 	p.root.add_child(entry)
-	var box = Box.new()
+	var box = Box.new(); box.direction="row"
 	box.width = 80
 	box.height = 40
 	box.min_width = "120px"
@@ -112,10 +112,10 @@ func run(p) -> void:
 	await gallery(p)
 	await language(p)
 func allocations(p) -> void:
-	var entry = Entry.new()
+	var entry = Entry.new(); entry.direction="row"
 	entry.width = 100
 	entry.height = 30
-	var row = Box.new()
+	var row = Box.new(); row.direction="row"
 	row.width = "100%"
 	row.height = "100%"
 	row.gap = 5
@@ -155,8 +155,8 @@ func allocations(p) -> void:
 	p.check(control.size.x>=70 and sibling.position.x>=control.position.x+control.size.x+5,"L11 native Control intrinsic minimum and subsequent slot order remain authoritative during overflow")
 	entry.free()
 	await p.frames()
-	var auto_entry = Entry.new()
-	var auto_box = Box.new()
+	var auto_entry = Entry.new(); auto_entry.direction="row"
+	var auto_box = Box.new(); auto_box.direction="row"
 	auto_box.min_width = 100
 	var percent = Rect.new()
 	percent.min_width = "50%"

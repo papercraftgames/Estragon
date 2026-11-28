@@ -194,3 +194,15 @@ func _prune_placement(id: int, reference: WeakRef) -> void:
 func get_placement(node: Node) -> Dictionary:
 	var entry: Array = placements.get(node.get_instance_id(),[])
 	return entry[1] if not entry.is_empty() and entry[0].get_ref()==node else {}
+
+# Weak placement subscriptions in the existing coordinator/registry. No polling.
+var application_positions: Dictionary = {}
+func add_application(coordinator: RefCounted) -> void:
+	application_positions[coordinator.get_instance_id()]=weakref(coordinator)
+func remove_application(coordinator: RefCounted) -> void:
+	application_positions.erase(coordinator.get_instance_id())
+func refresh_application_positions(root: RefCounted) -> void:
+	for id in application_positions.keys():
+		var coordinator=application_positions[id].get_ref()
+		if coordinator==null or not coordinator.active: application_positions.erase(id)
+		elif coordinator.scope_root()==root: coordinator._place(coordinator.model.offset)

@@ -3,7 +3,7 @@ const Rect = preload("res://addons/estragon/runtime/node/rect.gd")
 const Entry = preload("res://addons/estragon/runtime/node/estragon_2d.gd")
 func _initialize() -> void: run.call_deferred()
 func run() -> void:
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 320
 	entry.height = 240
 	var node := Rect.new()

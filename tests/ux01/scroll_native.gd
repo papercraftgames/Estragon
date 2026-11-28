@@ -13,7 +13,7 @@ func frames():
 	for i in range(8): await process_frame
 func _initialize(): run.call_deferred()
 func run():
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 640
 	entry.height = 480
 	var scroll := Scroll.new()
@@ -21,7 +21,7 @@ func run():
 	scroll.height = 300
 	scroll.horizontal_scroll = true
 	scroll.vertical_scroll = true
-	var root_box := Box.new()
+	var root_box := Box.new(); root_box.direction="row"
 	root_box.width = 900
 	root_box.height = 900
 	var block := Rect.new()
@@ -58,7 +58,7 @@ func run():
 	check(scroll.scroll_range==Vector2.ZERO and scroll.scroll_offset==Vector2.ZERO,"content shrink clamps both axes, hides bars")
 	for axis in range(2):
 		var capped := Scroll.new()
-		var natural := Box.new()
+		var natural := Box.new(); natural.direction="row"
 		if axis==0:
 			capped.horizontal_scroll = true
 			capped.max_width = 300
@@ -109,7 +109,7 @@ func run():
 	standalone.width = 300
 	standalone.height = 300
 	standalone.vertical_scroll = true
-	var content := Box.new()
+	var content := Box.new(); content.direction="row"
 	content.name = "PersistentContent"
 	content.height = 900
 	standalone.add_child(content)

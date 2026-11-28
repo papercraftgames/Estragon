@@ -46,7 +46,7 @@ func build_view() -> Element:
     return _GogoFactories_0._gogo_build_0(
         (Vector2(24,24)),
         (12.0),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/composition/Counter.gogo:920", heading, [model.title], func(): heading(model.title)) as String)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/composition/Counter.gogo:936", heading, [model.title], func(): heading(model.title)) as String)),
         (Color(0.74,0.64,0.94)),
         (caption),
         (model.width + count * 10.0),
@@ -66,6 +66,8 @@ func write_proof() -> void:
     for index in range(5): await get_tree().process_frame
     var file := FileAccess.open("res://.godot/composition-play.json",FileAccess.WRITE)
     file.store_string(JSON.stringify({"count":count,"text":get_node("UI/Panel/Count").text}))
+
+const _GOGO_DATA_TYPES_70451cf5811f7ff4 = {"count": TYPE_INT,"unused": TYPE_INT,}
 
 const _GOGO_RENDER_FUNCTIONS_70451cf5811f7ff4 = {
 "ordinary": ["heading", "increment", "reset_count", "_ready", "write_proof"],
@@ -110,6 +112,6 @@ class _GogoFactories_0:
         _gogo_element_6.resolve_bindings()
         var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Panel", "width": "100%", "gap": _gogo_value_1}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_element_5, _gogo_element_6], "examples/composition/Counter.gogo:17:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/composition/Counter.gogo:16:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/composition/Counter.gogo:16:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

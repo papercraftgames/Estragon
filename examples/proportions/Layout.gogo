@@ -20,9 +20,9 @@ func build_view() -> Element:
             <Side name="Side" width="25%" background_color="#453747"><Text text="25%" /></Side>
             <Panel area="Body" name="Panel" width_target={self.target} revision={self.revision} />
         </ProportionLayout>
-        <Box name="PlainRow" width="300px" column_gap="20px">
-            <Box width="25%" height="40px" background_color="#5995b5" />
-            <Box width="75%" height="40px" background_color="#70ab82" />
+        <Box direction="row" name="PlainRow" width="300px" column_gap="20px">
+            <Box direction="row" width="25%" height="40px" background_color="#5995b5" />
+            <Box direction="row" width="75%" height="40px" background_color="#70ab82" />
         </Box>
         {self.borrowed}
         <Text text="Row: 70 + gap20 + 210 = 300 / Wrap keeps 25% + 75% of full content" />

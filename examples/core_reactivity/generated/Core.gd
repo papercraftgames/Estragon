@@ -152,7 +152,7 @@ func badge() -> Element:
     return _GogoFactories_0._gogo_build_0((_GogoFactories_0._gogo_build_1((self.pressed)) if current=="other" else _GogoFactories_0._gogo_build_2(((preload("../../../addons/estragon/runtime/composition/state.tres").method_at("examples/core_reactivity/Core.gogo:2368", ordinary, "label", [current], func(_gogo_receiver, _gogo_arguments): return _gogo_receiver.label(_gogo_arguments[0]), func(): ordinary.label(current)) as String)))))
 func nested() -> Element:
     counts.nested += 1
-    return _GogoFactories_0._gogo_build_3(((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:2474", badge, [], func(): badge()) as Element)))
+    return _GogoFactories_0._gogo_build_3(((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:2490", badge, [], func(): badge()) as Element)))
 func branch() -> Element:
     counts.branch += 1
     var current: Model = self.replacement if self.choose else self.model
@@ -163,7 +163,7 @@ func row(item: Model) -> Element:
     if item.id not in row_counts: row_counts[item.id] = 0
     row_counts[item.id] += 1
     var label: String = item.label+":"+str(item.value)
-    return preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/core_reactivity/Core.gogo:3009", item.id, func(_gogo_mount_key): return _GogoFactories_0._gogo_build_5((_gogo_mount_key), ("Row"+str(item.id)), (label)))
+    return preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/core_reactivity/Core.gogo:3025", item.id, func(_gogo_mount_key): return _GogoFactories_0._gogo_build_5((_gogo_mount_key), ("Row"+str(item.id)), (label)))
 func mutating() -> Element:
     counts.mutate += 1
     var current: int = self.model.value if self.model!=null else -1
@@ -180,41 +180,43 @@ func lambda_container() -> Element:
         counts.lambda_body += 1
         var label: String = "null" if self.model==null else self.model.label
         return _GogoFactories_0._gogo_build_8((label))
-    return _GogoFactories_0._gogo_build_9((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:3823", part, [], func(): part.call(), true)), (preload("../../../addons/estragon/runtime/composition/state.tres").method_at("examples/core_reactivity/Core.gogo:3831", part, "call", [], func(_gogo_receiver, _gogo_arguments): return _gogo_receiver.call(), func(): part.call(), true)))
+    return _GogoFactories_0._gogo_build_9((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:3871", part, [], func(): part.call(), true)), (preload("../../../addons/estragon/runtime/composition/state.tres").method_at("examples/core_reactivity/Core.gogo:3879", part, "call", [], func(_gogo_receiver, _gogo_arguments): return _gogo_receiver.call(), func(): part.call(), true)))
 func keyed_group() -> Element:
     counts.group += 1
-    return _GogoFactories_0._gogo_build_10((self.items.map(func(item): return preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/core_reactivity/Core.gogo:3990", item.id, func(_gogo_mount_key): return _GogoFactories_0._gogo_build_11((_gogo_mount_key), ("Key"+str(item.id)), ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4036", badge, [], func(): badge()) as Element)))))))
+    return _GogoFactories_0._gogo_build_10((self.items.map(func(item): return preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/core_reactivity/Core.gogo:4038", item.id, func(_gogo_mount_key): return _GogoFactories_0._gogo_build_11((_gogo_mount_key), ("Key"+str(item.id)), ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4100", badge, [], func(): badge()) as Element)))))))
 func controlled() -> Element:
     return _GogoFactories_0._gogo_build_12((preload("../../../addons/estragon/runtime/composition/binding.gd").new(self, func(_gogo_root): return _gogo_root.model if _gogo_root != null and _gogo_root.model != null else null, "alternate", func(_gogo_source, _gogo_edit: bool): _gogo_source.alternate = _gogo_edit, "self.model.alternate", (self.model.alternate) if self != null and self.model != null else null))) if self.model!=null else _GogoFactories_0._gogo_build_13()
 func build_view() -> Element:
     counts.root += 1
-    var shared_control: Element = (preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4300", controlled, [], func(): controlled()) as Element)
-    var shared: Element = (preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4339", manual, [], func(): manual()) as Element)
+    var shared_control: Element = (preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4364", controlled, [], func(): controlled()) as Element)
+    var shared: Element = (preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4403", manual, [], func(): manual()) as Element)
     return _GogoFactories_0._gogo_build_14(
         ("Core reactive calls "+str(self.tick)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4612", badge, [], func(): badge()) as Element)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4621", badge, [], func(): badge()) as Element)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4630", nested, [], func(): nested()) as Element)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4715", zero, [], func(): zero()) as String)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4726", wrapper, [], func(): wrapper()) as Element)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4708", badge, [], func(): badge()) as Element)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4717", badge, [], func(): badge()) as Element)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4726", nested, [], func(): nested()) as Element)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4827", zero, [], func(): zero()) as String)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4838", wrapper, [], func(): wrapper()) as Element)),
         (shared),
         (shared),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4782", observed_argument, [collection], func(): observed_argument(collection)) as String)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4835", branch, [], func(): branch()) as Element)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4858", mutating, [], func(): mutating()) as Element)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4883", disposable_view, [self.disposable], func(): disposable_view(self.disposable)) as Element)),
-        (preload("../../../addons/estragon/runtime/composition/state.tres").method_at("examples/core_reactivity/Core.gogo:4957", callable_label, "call", ["fixed"], func(_gogo_receiver, _gogo_arguments): return _gogo_receiver.call(_gogo_arguments[0]), func(): callable_label.call("fixed"))),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").method_at("examples/core_reactivity/Core.gogo:5034", Ordinary, "static_label", ["static import"], func(_gogo_receiver, _gogo_arguments): return _gogo_receiver.static_label(_gogo_arguments[0]), func(): Ordinary.static_label("static import")) as String)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:5114", array_label, [self.plain_values], func(): array_label(self.plain_values)) as String)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4894", observed_argument, [collection], func(): observed_argument(collection)) as String)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4947", branch, [], func(): branch()) as Element)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4970", mutating, [], func(): mutating()) as Element)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:4995", disposable_view, [self.disposable], func(): disposable_view(self.disposable)) as Element)),
+        (preload("../../../addons/estragon/runtime/composition/state.tres").method_at("examples/core_reactivity/Core.gogo:5069", callable_label, "call", ["fixed"], func(_gogo_receiver, _gogo_arguments): return _gogo_receiver.call(_gogo_arguments[0]), func(): callable_label.call("fixed"))),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").method_at("examples/core_reactivity/Core.gogo:5146", Ordinary, "static_label", ["static import"], func(_gogo_receiver, _gogo_arguments): return _gogo_receiver.static_label(_gogo_arguments[0]), func(): Ordinary.static_label("static import")) as String)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:5226", array_label, [self.plain_values], func(): array_label(self.plain_values)) as String)),
         (self.pressed),
         (shared_control),
         (shared_control if self.show_pair else null),
         (self.model),
         (_GogoFactories_0._gogo_build_15((self.model)) if self.show else null),
-        (self.items.map(func(item): return (preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:5564", row, [item], func(): row(item)) as Element))),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:5595", keyed_group, [], func(): keyed_group()) as Element)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:5623", lambda_container, [], func(): lambda_container()) as Element))
+        (self.items.map(func(item): return (preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:5692", row, [item], func(): row(item)) as Element))),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:5723", keyed_group, [], func(): keyed_group()) as Element)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Core.gogo:5751", lambda_container, [], func(): lambda_container()) as Element))
     )
+
+const _GOGO_DATA_TYPES_b94a7b53a36fbd28 = {"items": TYPE_ARRAY,"plain_values": TYPE_ARRAY,"tick": TYPE_INT,"show": TYPE_BOOL,"show_pair": TYPE_BOOL,"invalid": TYPE_BOOL,"choose": TYPE_BOOL,}
 
 const _GOGO_RENDER_FUNCTIONS_b94a7b53a36fbd28 = {
 "ordinary": ["pressed", "zero", "manual", "wrapper", "observed_argument", "array_label"],
@@ -262,7 +264,7 @@ class _GogoFactories_0:
 
 
     static func _gogo_build_3(_gogo_value_0: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Box, {}, {}, [_gogo_value_0], "examples/core_reactivity/Core.gogo:57:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Box, {"direction": "row"}, {}, [_gogo_value_0], "examples/core_reactivity/Core.gogo:57:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
@@ -274,9 +276,9 @@ class _GogoFactories_0:
 
 
     static func _gogo_build_5(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: String) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(Text, {"text": _gogo_value_2}, {}, [], "examples/core_reactivity/Core.gogo:68:85", null, false)
+        var _gogo_element_1 := _GogoElement_0.new(Text, {"text": _gogo_value_2}, {}, [], "examples/core_reactivity/Core.gogo:68:101", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"name": _gogo_value_1, "width": "180px", "height": "20px"}, {}, [_gogo_element_1], "examples/core_reactivity/Core.gogo:68:12", _gogo_value_0, true)
+        var _gogo_element_0 := _GogoElement_0.new(Box, {"direction": "row", "name": _gogo_value_1, "width": "180px", "height": "20px"}, {}, [_gogo_element_1], "examples/core_reactivity/Core.gogo:68:12", _gogo_value_0, true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
@@ -300,7 +302,7 @@ class _GogoFactories_0:
 
 
     static func _gogo_build_9(_gogo_value_0: Variant, _gogo_value_1: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"name": "Lambda"}, {}, [_gogo_value_0, _gogo_value_1], "examples/core_reactivity/Core.gogo:85:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Box, {"direction": "row", "name": "Lambda"}, {}, [_gogo_value_0, _gogo_value_1], "examples/core_reactivity/Core.gogo:85:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
@@ -312,7 +314,7 @@ class _GogoFactories_0:
 
 
     static func _gogo_build_11(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"name": _gogo_value_1}, {}, [_gogo_value_2], "examples/core_reactivity/Core.gogo:88:88", _gogo_value_0, true)
+        var _gogo_element_0 := _GogoElement_0.new(Box, {"direction": "row", "name": _gogo_value_1}, {}, [_gogo_value_2], "examples/core_reactivity/Core.gogo:88:88", _gogo_value_0, true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
@@ -357,13 +359,13 @@ class _GogoFactories_0:
     ) -> _GogoElement_0:
         var _gogo_element_2 := _GogoElement_0.new(Text, {"text": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:97:13", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(Box, {"name": "Badges", "gap": "4px"}, {}, [_gogo_value_1, _gogo_value_2, _gogo_value_3], "examples/core_reactivity/Core.gogo:98:13", null, false)
+        var _gogo_element_3 := _GogoElement_0.new(Box, {"direction": "row", "name": "Badges", "gap": "4px"}, {}, [_gogo_value_1, _gogo_value_2, _gogo_value_3], "examples/core_reactivity/Core.gogo:98:13", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_5 := _GogoElement_0.new(Text, {"name": "Static", "text": _gogo_value_4}, {}, [], "examples/core_reactivity/Core.gogo:99:44", null, false)
+        var _gogo_element_5 := _GogoElement_0.new(Text, {"name": "Static", "text": _gogo_value_4}, {}, [], "examples/core_reactivity/Core.gogo:99:60", null, false)
         _gogo_element_5.resolve_bindings()
-        var _gogo_element_6 := _GogoElement_0.new(Text, {"name": "Collection", "text": _gogo_value_8}, {}, [], "examples/core_reactivity/Core.gogo:99:107", null, false)
+        var _gogo_element_6 := _GogoElement_0.new(Text, {"name": "Collection", "text": _gogo_value_8}, {}, [], "examples/core_reactivity/Core.gogo:99:123", null, false)
         _gogo_element_6.resolve_bindings()
-        var _gogo_element_4 := _GogoElement_0.new(Box, {"name": "Ordinary", "gap": "4px"}, {}, [_gogo_element_5, _gogo_value_5, _gogo_value_6, _gogo_value_7, _gogo_element_6], "examples/core_reactivity/Core.gogo:99:13", null, false)
+        var _gogo_element_4 := _GogoElement_0.new(Box, {"direction": "row", "name": "Ordinary", "gap": "4px"}, {}, [_gogo_element_5, _gogo_value_5, _gogo_value_6, _gogo_value_7, _gogo_element_6], "examples/core_reactivity/Core.gogo:99:13", null, false)
         _gogo_element_4.resolve_bindings()
         var _gogo_element_7 := _GogoElement_0.new(Text, {"name": "Callable", "text": _gogo_value_12}, {}, [], "examples/core_reactivity/Core.gogo:103:13", null, false)
         _gogo_element_7.resolve_bindings()
@@ -373,7 +375,7 @@ class _GogoFactories_0:
         _gogo_element_9.resolve_bindings()
         var _gogo_element_10 := _GogoElement_0.new(_GogoImport_0, {"name": "Action", "text": "Native event", "width": "180px"}, {"pressed": _gogo_value_15}, [], "examples/core_reactivity/Core.gogo:106:13", null, false)
         _gogo_element_10.resolve_bindings()
-        var _gogo_element_11 := _GogoElement_0.new(Box, {"name": "SharedControls"}, {}, [_gogo_value_16, _gogo_value_17], "examples/core_reactivity/Core.gogo:107:13", null, false)
+        var _gogo_element_11 := _GogoElement_0.new(Box, {"direction": "row", "name": "SharedControls"}, {}, [_gogo_value_16, _gogo_value_17], "examples/core_reactivity/Core.gogo:107:13", null, false)
         _gogo_element_11.resolve_bindings()
         var _gogo_element_12 := _GogoElement_0.new(_GogoProject_0, {"name": "First", "model": _gogo_value_18}, {}, [], "examples/core_reactivity/Core.gogo:108:13", null, false)
         _gogo_element_12.resolve_bindings()
@@ -381,7 +383,7 @@ class _GogoFactories_0:
         _gogo_element_13.resolve_bindings()
         var _gogo_element_1 := _GogoElement_0.new(Box, {"name": "Column", "direction": "column", "gap": "2px"}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_value_9, _gogo_value_10, _gogo_value_11, _gogo_element_7, _gogo_element_8, _gogo_element_9, _gogo_element_10, _gogo_element_11, _gogo_element_12, _gogo_value_19, _gogo_element_13, _gogo_value_21, _gogo_value_22], "examples/core_reactivity/Core.gogo:96:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "width": "640px", "height": "480px", "padding": "8px", "background_color": "#172332"}, {}, [_gogo_element_1], "examples/core_reactivity/Core.gogo:95:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "UI", "width": "640px", "height": "480px", "padding": "8px", "background_color": "#172332"}, {}, [_gogo_element_1], "examples/core_reactivity/Core.gogo:95:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 

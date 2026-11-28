@@ -10,7 +10,7 @@ const Button = preload("../../../addons/estragon/runtime/node/button.gd")
 func change_padding() -> void:
     inset = 24.0 if inset == 12.0 else 12.0
 func build_view() -> Element:
-    return <Entry name="UI" position={Vector2(24,24)} width={440} padding={8}>
+    return <Entry direction="row" name="UI" position={Vector2(24,24)} width={440} padding={8}>
         <VBox name="Panel" padding={self.inset} padding_left={24} gap={12} width="100%">
             <Text text="Pixel padding and margins" font_size={24} />
             <HBox padding={8} gap={10} margin_left={12}>

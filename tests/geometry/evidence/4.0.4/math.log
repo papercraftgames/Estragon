@@ -1,0 +1,75 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+LAYOUT02A_MATH sole grammar @20px: true
+LAYOUT02A_MATH sole grammar @20: true
+LAYOUT02A_MATH sole grammar @50%: true
+LAYOUT02A_MATH sole grammar @-3.5cm: true
+LAYOUT02A_MATH sole grammar @2in: true
+LAYOUT02A_MATH sole grammar @12pt: true
+LAYOUT02A_MATH sole grammar @1e2px: true
+LAYOUT02A_MATH sole grammar @10vw: true
+LAYOUT02A_MATH invalid @auto: true
+LAYOUT02A_MATH invalid @@10px: true
+LAYOUT02A_MATH invalid 10@px: true
+LAYOUT02A_MATH invalid @ 10px: true
+LAYOUT02A_MATH invalid @1fr: true
+LAYOUT02A_MATH auto differs from zero: true
+LAYOUT02A_MATH app reference overrides local budget: true
+LAYOUT02A_MATH cross independent stack0: true
+LAYOUT02A_MATH main still flows stack0: true
+LAYOUT02A_MATH explicit zero stack0: true
+LAYOUT02A_MATH slot mapping stack0: true
+LAYOUT02A_MATH auto restores stack0: true
+LAYOUT02A_MATH cross independent wrap0: true
+LAYOUT02A_MATH main still flows wrap0: true
+LAYOUT02A_MATH explicit zero wrap0: true
+LAYOUT02A_MATH slot mapping wrap0: true
+LAYOUT02A_MATH auto restores wrap0: true
+LAYOUT02A_MATH cross independent grid0: true
+LAYOUT02A_MATH explicit zero grid0: true
+LAYOUT02A_MATH slot mapping grid0: true
+LAYOUT02A_MATH auto restores grid0: true
+LAYOUT02A_MATH cross independent none0: true
+LAYOUT02A_MATH explicit zero none0: true
+LAYOUT02A_MATH slot mapping none0: true
+LAYOUT02A_MATH auto restores none0: true
+LAYOUT02A_MATH cross independent stack1: true
+LAYOUT02A_MATH main still flows stack1: true
+LAYOUT02A_MATH explicit zero stack1: true
+LAYOUT02A_MATH slot mapping stack1: true
+LAYOUT02A_MATH auto restores stack1: true
+LAYOUT02A_MATH cross independent wrap1: true
+LAYOUT02A_MATH main still flows wrap1: true
+LAYOUT02A_MATH explicit zero wrap1: true
+LAYOUT02A_MATH slot mapping wrap1: true
+LAYOUT02A_MATH auto restores wrap1: true
+LAYOUT02A_MATH cross independent grid1: true
+LAYOUT02A_MATH explicit zero grid1: true
+LAYOUT02A_MATH slot mapping grid1: true
+LAYOUT02A_MATH auto restores grid1: true
+LAYOUT02A_MATH cross independent none1: true
+LAYOUT02A_MATH explicit zero none1: true
+LAYOUT02A_MATH slot mapping none1: true
+LAYOUT02A_MATH auto restores none1: true
+LAYOUT02A_MATH neutral independent natural maxima: true
+LAYOUT02A_MATH positioned axes excluded natural size: true
+LAYOUT02A_MATH all positioned auto zero: true
+LAYOUT02A_MATH app distance conversion px: true
+LAYOUT02A_MATH app distance conversion in: true
+LAYOUT02A_MATH app distance conversion cm: true
+LAYOUT02A_MATH app distance conversion mm: true
+LAYOUT02A_MATH app distance conversion q: true
+LAYOUT02A_MATH app distance conversion pt: true
+LAYOUT02A_MATH app distance conversion pc: true
+LAYOUT02A_MATH app distance conversion vw: true
+LAYOUT02A_MATH app distance conversion vh: true
+LAYOUT02A_MATH app distance conversion vmin: true
+LAYOUT02A_MATH app distance conversion vmax: true
+LAYOUT02A_MATH local percent positioned axis uses final auto parent without feedback: true
+LAYOUT02A_MATH noncontributing app percentage uses final auto Entry extent: true
+LAYOUT02A_MATH partial Grid actual cell allocates auto sizes independently: true
+WARNING: Estragon application percentage has no authoritative Entry axis and resolves to zero
+     at: push_warning (core/variant/variant_utility.cpp:923)
+LAYOUT02A_MATH contributing app percentage on auto Entry is unavailable zero without feedback: true
+LAYOUT02A_MATH_ASSERTIONS 69 failed=false
+LAYOUT02A_MATH_OK

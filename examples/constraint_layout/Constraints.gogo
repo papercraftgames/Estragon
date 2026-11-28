@@ -17,7 +17,7 @@ func row(value: Item) -> Element:
     return <Row key={value.id} name={"Row"+str(value.id)} item={value} />
 func build_view() -> Element:
     calls += 1
-    return <Entry name="UI" width="100%" height="100%">
+    return <Entry direction="row" name="UI" width="100%" height="100%">
         <Grid name="Grid" width="100%" height="100%" columns={2} rows={["auto","1fr"]} column_gap="20px" row_gap="12px">
             {<Header name="Title" row={0} column={0} /> if self.show_header else null}
             <Rect name="Fixed" row={0} column={1} width="10px" height="10px" background_color="#dd9966" />

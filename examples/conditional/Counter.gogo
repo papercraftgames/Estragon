@@ -13,7 +13,7 @@ var show_bonus: bool = false
 var show_child: bool = true
 var model: Model = Model.new()
 func build_view() -> Element:
-    return <Entry name="UI" position={Vector2(24,24)} width="90vw">
+    return <Entry direction="row" name="UI" position={Vector2(24,24)} width="90vw">
         <VBox name="Panel" width="100%" gap={12.0}>
             <Text name="Always" text={"Count: %d" % count} />
             {<Button name="Action" text="Ready" pressed={increment} /> if count > 2 else <Text name="Prompt" text={model.title} />}

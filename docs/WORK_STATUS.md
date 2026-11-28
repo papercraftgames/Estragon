@@ -1,6 +1,8 @@
 # Estragon work status and session handoff
 
-> **LAYOUT-02 #204 — review-ready, owner merge pending:** local Component2D absolute placement through the existing core, retained flow-slot mapping and transparent bridge. Base merged main `2e55ade` includes UI-05 PR #229 and publish-only PR #231. [Contract/gallery](ABSOLUTE_POSITIONING.md), [verification record](evidence/LAYOUT02_ABSOLUTE.md); clean `c088cb7` passed full paired Linux4.0.4/4.7 acceptance: pure54/frontend14/native25/rejection6/Gogo35/transactions41/editor20/restart5, scoped regressions and immutable direct-Yarn/103 UIDs. Live issue/sole PR owns final head and CI; owner merge only.
+> **LAYOUT-02A #233 — review-ready, owner merge pending; before TEXT-01 #205:** independent auto/authored 2D coordinates, neutral Box and sole Length application-space modifier through the retained core. [Current contract/gallery](ABSOLUTE_POSITIONING.md). Frozen clean `d158268` passed complete paired official Linux4.0.4/pinned4.7 acceptance, immutable direct-Yarn/103 addon UIDs, native graphics/input and editor current/main/restart. [Exact evidence](evidence/LAYOUT02A_GEOMETRY.md). Live issue/sole PR owns review head and CI; owner merge only. No publication work.
+
+> **LAYOUT-02 #204 — Done (owner-merged PR #232, `1fa4368`):** [historical paired evidence](evidence/LAYOUT02_ABSOLUTE.md) remains truthful. Its Bool/additive public API is superseded by #233.
 
 > **UI-05 #203 — Done (owner-merged PR #229, `3741bf6`):** native Select/Option, both-axis float Slider, float NumberInput and true int IntegerInput through the existing typed binding manager. Base is owner-merged UI-04 PR #228 (`402e54e`). [Selection](SELECT.md), [numeric controls](NUMERIC_INPUT.md), [paired evidence](evidence/UI05_VALUES.md); live issue/sole PR owns exact evidence/state. No merge/publication authorization.
 

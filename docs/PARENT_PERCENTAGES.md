@@ -1,6 +1,6 @@
 # L12 — parent-owned dimension percentages
 
-> **LAYOUT-02:** [local absolute children](ABSOLUTE_POSITIONING.md) stay in the retained logical list but do not participate in flow gaps, tracks, reservations or natural contributions. Their width/height and x/y percentages use the final actual immediate parent content box after insets/gutters, without the flow dimension-budget deduction. The ordinary flow contract below remains unchanged.
+> **LAYOUT-02A #233:** [independent geometry/application space](ABSOLUTE_POSITIONING.md) replaces Bool placement and additive 2D child offsets. Auto coordinates participate independently; explicit coordinates use final parent content, while auto-axis dimensions keep the flow contract below. Box defaults to none; directional presets remain explicit.
 
 [Issue #219](https://github.com/papercraftgames/Estragon/issues/219) refines the existing native2D core. `width` and `height` remain the only authored/runtime-writable dimension targets. Getters retain the assigned numeric/String value; `layout_size` is the computed actual border-box. Layout never writes actual geometry into those setters. Changed GGX desired props apply normally; an unchanged desired prop preserves an intervening imperative assignment.
 

@@ -151,7 +151,7 @@ func run() -> void:
 	check(home.get_node("UI/Column/Settings/Row").position==Vector2.ZERO,"native detach/reentry keeps nested margin ownership")
 	home.free()
 	await frames()
-	var natural := Entry.new()
+	var natural := Entry.new(); natural.direction="row"
 	var horizontal := HBox.new()
 	var vertical := VBox.new()
 	for box in [horizontal,vertical]:
@@ -165,7 +165,7 @@ func run() -> void:
 	await frames()
 	check(horizontal.layout_size==Vector2(75,20) and vertical.layout_size==Vector2(40,35),"zero-inset HBox/VBox dimensions retain pre-refactor geometry")
 	check(horizontal.get_child(1).position==Vector2(35,0) and vertical.get_child(1).position==Vector2(0,25),"zero-inset native sibling placement remains equivalent")
-	var padded := Box.new()
+	var padded := Box.new(); padded.direction="row"
 	padded.width = 200
 	padded.height = 80
 	padded.padding = 10

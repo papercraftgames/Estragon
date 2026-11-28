@@ -24,7 +24,7 @@ func mouse(point: Vector2, button: int = MOUSE_BUTTON_LEFT):
 func _initialize(): run.call_deferred()
 func run():
 	root.size = Vector2i(640,480)
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 640
 	entry.height = 480
 	var normal := VBox.new()
@@ -172,7 +172,7 @@ func press(point: Vector2, down: bool):
 	event.pressed = down
 	Input.parse_input_event(event)
 func transformed_input():
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 300
 	entry.height = 180
 	entry.padding = 10

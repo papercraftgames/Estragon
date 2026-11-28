@@ -1,7 +1,7 @@
 @tool
 class_name EstragonBox
 extends "component_2d.gd"
-## Constructible horizontal Box. VBox selects the vertical axis.
+## Neutral overlay box; directional presets opt into row/column/Grid.
 const ESTRAGON_STACK_POLICY := true
 @export var wrap: bool = false:
 	set(value):
@@ -19,7 +19,7 @@ const ESTRAGON_STACK_POLICY := true
 		_changed()
 var _policy_commit := false
 const StackContract = preload("internal/stack_contract.gd")
-@export_enum("row", "column", "grid") var direction: String = "row":
+@export_enum("none", "row", "column", "grid") var direction: String = "none":
 	set(value):
 		if value==direction: return
 		if _policy_commit:
@@ -27,7 +27,7 @@ const StackContract = preload("internal/stack_contract.gd")
 			return
 		# Grid's default stretch becomes a legal main-axis start on mode change.
 		# Track/area/template values remain untouched and can be restored.
-		if direction=="grid" and value in ["row","column"] and StackContract.grid_capable(get_script()):
+		if direction=="grid" and value in ["none","row","column"] and StackContract.grid_capable(get_script()):
 			_policy_commit = true
 			if value=="row" and horizontal_align=="stretch": horizontal_align = "start"
 			if value=="column" and vertical_align=="stretch": vertical_align = "start"
@@ -75,6 +75,6 @@ func _layout_axis() -> int:
 func _layout_options() -> Dictionary:
 	var result := super._layout_options()
 	result["alignment"] = [horizontal_align,vertical_align,"start"]
-	result["strategy"] = "wrap" if wrap else "stack"
+	result["strategy"] = "none" if direction=="none" else ("wrap" if wrap else "stack")
 	result["align_content"] = align_content
 	return result

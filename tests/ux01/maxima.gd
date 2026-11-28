@@ -46,10 +46,10 @@ func run():
 	var native_floor = model(500,0,50)
 	native_floor.allocation_minimum = Vector3(80,0,0)
 	check(native_floor.measure().x==80,"native allocation floor wins maximum")
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 640
 	entry.height = 240
-	var box := Box.new()
+	var box := Box.new(); box.direction="row"
 	box.direction = "column"
 	box.width = 500
 	box.max_width = 300

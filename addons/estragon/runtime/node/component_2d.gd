@@ -7,27 +7,35 @@ signal layout_applied(size: Vector2)
 signal _layout_children_changed
 const Coordinator = preload("internal/coordinator.gd")
 const ESTRAGON_LENGTHS := true
-const ESTRAGON_ABSOLUTE_2D := true
-const AbsoluteContract = preload("internal/absolute_contract.gd")
-@export var absolute: bool = false:
-	set(value):
-		if value==absolute: return
-		if value:
-			var problem := AbsoluteContract.error({"absolute":true,"grow":grow,"stretch":stretch,"align_self":align_self})
-			var context := AbsoluteContract.context(self)
-			if not problem.is_empty() or not context.is_empty():
-				push_error("Estragon absolute: "+problem.get("error",context))
-				return
-		absolute = value
-		_changed()
-
-# Preflight has already validated the complete desired mode and flow policy.
-func _apply_absolute_policy(values: Dictionary) -> void:
-	if absolute: absolute = false
-	for key in AbsoluteContract.FIELDS.slice(1):
+const ESTRAGON_GEOMETRY_2D := true
+const GeometryContract=preload("internal/geometry_contract.gd")
+var _geometry_commit := false
+func _apply_geometry(values: Dictionary) -> void:
+	_geometry_commit=true
+	for key in GeometryContract.FIELDS:
 		if values.has(key): set(key,values[key])
-	absolute = values.get("absolute",false)
-
+	_geometry_commit=false
+	_changed()
+func _allocation_allowed(key: String, value) -> bool:
+	if _geometry_commit or not is_inside_tree() or _is_layout_entry(): return true
+	var parent=layout.parent_coordinator()
+	while parent!=null and parent._mode==Coordinator.Mode.COMPOSITION: parent=parent.parent_coordinator()
+	if parent==null: return true
+	var values={"x":x,"y":y,"grow":grow,"stretch":stretch,"align_self":align_self}
+	values[key]=value
+	var direction: String="grid" if parent.model.strategy=="grid" else ("none" if parent.model.strategy=="none" else ("row" if parent.model.axis==0 else "column"))
+	var problem:=GeometryContract.allocation(values,direction)
+	if problem.is_empty(): return true
+	push_error("Estragon geometry: "+problem.error)
+	return false
+func _assign_length(name: String, value, kind: String = "") -> bool:
+	if name in ["x","y"] and not _allocation_allowed(name,value): return false
+	if is_inside_tree() and not Engine.is_editor_hint() and not _is_layout_entry():
+		if (name in ["x","y"] and not is_same(value,"auto")) or value is String and value.strip_edges().begins_with("@"):
+			if layout.scope_root()==null or is_set_as_top_level():
+				push_error("Estragon geometry: property "+name+" requires a compatible containing Entry/transform")
+				return false
+	return lengths.assign(name,value,kind)
 const ESTRAGON_MINIMUMS_2D := true
 const ESTRAGON_GAPS_2D := true
 const ESTRAGON_SCROLL_2D := true
@@ -35,17 +43,17 @@ const Scroll = preload("internal/scroll_2d.gd")
 const ScrollbarStyle = preload("internal/scrollbar_style.gd")
 var scrollbar_size = 12:
 	set(value):
-		if is_same(scrollbar_size,value) or not lengths.assign("scrollbar_size",value): return
+		if is_same(scrollbar_size,value) or not _assign_length("scrollbar_size",value): return
 		scrollbar_size = value
 		_changed()
 var vertical_scrollbar_width = "auto":
 	set(value):
-		if is_same(vertical_scrollbar_width,value) or not lengths.assign("vertical_scrollbar_width",value): return
+		if is_same(vertical_scrollbar_width,value) or not _assign_length("vertical_scrollbar_width",value): return
 		vertical_scrollbar_width = value
 		_changed()
 var horizontal_scrollbar_height = "auto":
 	set(value):
-		if is_same(horizontal_scrollbar_height,value) or not lengths.assign("horizontal_scrollbar_height",value): return
+		if is_same(horizontal_scrollbar_height,value) or not _assign_length("horizontal_scrollbar_height",value): return
 		horizontal_scrollbar_height = value
 		_changed()
 @export var scrollbar_style: Dictionary = {}:
@@ -92,12 +100,12 @@ var _content_extent := Vector2.ZERO
 
 var row_gap: Variant = "auto":
 	set(value):
-		if is_same(row_gap,value) or not lengths.assign("row_gap",value): return
+		if is_same(row_gap,value) or not _assign_length("row_gap",value): return
 		row_gap = value
 		_changed()
 var column_gap: Variant = "auto":
 	set(value):
-		if is_same(column_gap,value) or not lengths.assign("column_gap",value): return
+		if is_same(column_gap,value) or not _assign_length("column_gap",value): return
 		column_gap = value
 		_changed()
 const ESTRAGON_ALIGN_SELF_2D := true
@@ -149,12 +157,16 @@ var corner_radius_bottom_left: Variant = "auto":
 		corner_radius_bottom_left = value
 		_queue_style_redraw()
 func _assign_radius(name: String, value) -> bool:
+	if value is String and value.strip_edges().begins_with("@") and is_inside_tree() and not Engine.is_editor_hint() and not _is_layout_entry() and layout.scope_root()==null:
+		push_error("Estragon geometry: property "+name+" requires a containing Entry")
+		return false
 	var parsed := Length.parse(value,Length.domain(name))
 	_visual_style.parse_count += 1
 	if parsed.has("error"):
 		push_error("Estragon surface '"+name+"': "+parsed.error)
 		return false
 	_visual_style.radii[name] = parsed
+	_changed()
 	_visual_style.sync_viewport()
 	return true
 var background_color: Variant = "transparent":
@@ -169,151 +181,142 @@ var border_color: Variant = "transparent":
 		_queue_style_redraw()
 var border_width: Variant = 0.0:
 	set(value):
-		if is_same(border_width,value) or not _style_supported() or not lengths.assign("border_width",value): return
+		if is_same(border_width,value) or not _style_supported() or not _assign_length("border_width",value): return
 		border_width = value
 		_changed()
 		_queue_style_redraw()
 var border_top_width: Variant = "auto":
 	set(value):
-		if is_same(border_top_width,value) or not _style_supported() or not lengths.assign("border_top_width",value): return
+		if is_same(border_top_width,value) or not _style_supported() or not _assign_length("border_top_width",value): return
 		border_top_width = value
 		_changed()
 		_queue_style_redraw()
 var border_right_width: Variant = "auto":
 	set(value):
-		if is_same(border_right_width,value) or not _style_supported() or not lengths.assign("border_right_width",value): return
+		if is_same(border_right_width,value) or not _style_supported() or not _assign_length("border_right_width",value): return
 		border_right_width = value
 		_changed()
 		_queue_style_redraw()
 var border_bottom_width: Variant = "auto":
 	set(value):
-		if is_same(border_bottom_width,value) or not _style_supported() or not lengths.assign("border_bottom_width",value): return
+		if is_same(border_bottom_width,value) or not _style_supported() or not _assign_length("border_bottom_width",value): return
 		border_bottom_width = value
 		_changed()
 		_queue_style_redraw()
 var border_left_width: Variant = "auto":
 	set(value):
-		if is_same(border_left_width,value) or not _style_supported() or not lengths.assign("border_left_width",value): return
+		if is_same(border_left_width,value) or not _style_supported() or not _assign_length("border_left_width",value): return
 		border_left_width = value
 		_changed()
 		_queue_style_redraw()
 var padding: Variant = 0.0:
 	set(value):
-		if is_same(padding,value) or not lengths.assign("padding",value,Length.domain("padding",get_script())): return
+		if is_same(padding,value) or not _assign_length("padding",value,Length.domain("padding",get_script())): return
 		padding = value
 		_changed()
 var padding_top: Variant = "auto":
 	set(value):
-		if is_same(padding_top,value) or not lengths.assign("padding_top",value): return
+		if is_same(padding_top,value) or not _assign_length("padding_top",value): return
 		padding_top = value
 		_changed()
 var padding_right: Variant = "auto":
 	set(value):
-		if is_same(padding_right,value) or not lengths.assign("padding_right",value): return
+		if is_same(padding_right,value) or not _assign_length("padding_right",value): return
 		padding_right = value
 		_changed()
 var padding_bottom: Variant = "auto":
 	set(value):
-		if is_same(padding_bottom,value) or not lengths.assign("padding_bottom",value): return
+		if is_same(padding_bottom,value) or not _assign_length("padding_bottom",value): return
 		padding_bottom = value
 		_changed()
 var padding_left: Variant = "auto":
 	set(value):
-		if is_same(padding_left,value) or not lengths.assign("padding_left",value): return
+		if is_same(padding_left,value) or not _assign_length("padding_left",value): return
 		padding_left = value
 		_changed()
 var max_width: Variant = "auto":
 	set(value):
-		if is_same(max_width,value) or not lengths.assign("max_width",value): return
+		if is_same(max_width,value) or not _assign_length("max_width",value): return
 		max_width = value
 		_changed()
 var max_height: Variant = "auto":
 	set(value):
-		if is_same(max_height,value) or not lengths.assign("max_height",value): return
+		if is_same(max_height,value) or not _assign_length("max_height",value): return
 		max_height = value
 		_changed()
 var min_width: Variant = 0.0:
 	set(value):
-		if is_same(min_width,value) or not lengths.assign("min_width",value): return
+		if is_same(min_width,value) or not _assign_length("min_width",value): return
 		min_width = value
 		_changed()
 var min_height: Variant = 0.0:
 	set(value):
-		if is_same(min_height,value) or not lengths.assign("min_height",value): return
+		if is_same(min_height,value) or not _assign_length("min_height",value): return
 		min_height = value
 		_changed()
 var width: Variant = "auto":
 	set(value):
-		if is_same(width,value) or not lengths.assign("width",value): return
+		if is_same(width,value) or not _assign_length("width",value): return
 		width = value
 		_changed()
 var height: Variant = "auto":
 	set(value):
-		if is_same(height,value) or not lengths.assign("height",value): return
+		if is_same(height,value) or not _assign_length("height",value): return
 		height = value
 		_changed()
-var x: Variant = 0.0:
+var x: Variant = "auto":
 	set(value):
-		if is_same(x,value) or not lengths.assign("x",value): return
+		if is_same(x,value) or not _assign_length("x",value): return
 		x = value
 		_changed()
-var y: Variant = 0.0:
+var y: Variant = "auto":
 	set(value):
-		if is_same(y,value) or not lengths.assign("y",value): return
+		if is_same(y,value) or not _assign_length("y",value): return
 		y = value
 		_changed()
 var gap: Variant = 0.0:
 	set(value):
-		if is_same(gap,value) or not lengths.assign("gap",value): return
+		if is_same(gap,value) or not _assign_length("gap",value): return
 		gap = value
 		_changed()
 var margin: Variant = 0.0:
 	set(value):
-		if is_same(margin,value) or not lengths.assign("margin",value): return
+		if is_same(margin,value) or not _assign_length("margin",value): return
 		margin = value
 		_changed()
 var margin_top: Variant = "auto":
 	set(value):
-		if is_same(margin_top,value) or not lengths.assign("margin_top",value): return
+		if is_same(margin_top,value) or not _assign_length("margin_top",value): return
 		margin_top = value
 		_changed()
 var margin_right: Variant = "auto":
 	set(value):
-		if is_same(margin_right,value) or not lengths.assign("margin_right",value): return
+		if is_same(margin_right,value) or not _assign_length("margin_right",value): return
 		margin_right = value
 		_changed()
 var margin_bottom: Variant = "auto":
 	set(value):
-		if is_same(margin_bottom,value) or not lengths.assign("margin_bottom",value): return
+		if is_same(margin_bottom,value) or not _assign_length("margin_bottom",value): return
 		margin_bottom = value
 		_changed()
 var margin_left: Variant = "auto":
 	set(value):
-		if is_same(margin_left,value) or not lengths.assign("margin_left",value): return
+		if is_same(margin_left,value) or not _assign_length("margin_left",value): return
 		margin_left = value
 		_changed()
 @export var grow: float = 0.0:
 	set(value):
-		if not is_finite(value) or value<0 or value==grow: return
-		if absolute and value!=0:
-			push_error("Estragon absolute conflicts with grow")
-			return
+		if not is_finite(value) or value<0 or value==grow or not _allocation_allowed("grow",value): return
 		grow = value
 		_changed()
 @export_enum("Natural", "Stretch") var stretch: int = 0:
 	set(value):
-		if value not in [0,1] or value==stretch: return
-		if absolute and value!=0:
-			push_error("Estragon absolute conflicts with stretch")
-			return
+		if value not in [0,1] or value==stretch or not _allocation_allowed("stretch",value): return
 		stretch = value
 		_changed()
 @export_enum("auto", "start", "center", "end", "stretch") var align_self: String = "auto":
 	set(value):
-		if value==align_self: return
-		if absolute and value!="auto":
-			push_error("Estragon absolute conflicts with align_self")
-			return
+		if value==align_self or not _allocation_allowed("align_self",value): return
 		var message := AlignmentContract.error("align_self",value,"")
 		if not message.is_empty():
 			push_error("Estragon alignment: "+message)
@@ -406,11 +409,12 @@ func _input(event: InputEvent) -> void:
 	if _scroll!=null: _scroll.input(event)
 
 func _changed() -> void:
-	if layout != null: layout.changed()
+	if layout != null and not _geometry_commit: layout.changed()
 
 func _notification(what: int) -> void:
 	# 4.0 MOVED_IN_PARENT; newer engines use child_order_changed.
 	if what == 12 and layout != null: layout.order_moved()
+	if what == 2000 and layout!=null: layout.transform_changed()
 
 func _enter_tree() -> void:
 	# Native draw signal precedes script _draw, so derived Box foreground hooks
@@ -423,14 +427,16 @@ func _enter_tree() -> void:
 	if _scroll!=null: _scroll.start()
 	layout.changed()
 	layout.start()
-	if absolute: _validate_absolute_context.call_deferred()
+	_validate_geometry_context.call_deferred()
 
-func _validate_absolute_context() -> void:
-	if not absolute or not is_inside_tree(): return
-	var problem := AbsoluteContract.context(self)
-	if not problem.is_empty():
-		push_error("Estragon absolute: "+problem)
-		absolute = false
+func _validate_geometry_context() -> void:
+	if not is_inside_tree(): return
+	var application: bool=false
+	for spec in lengths.specs.values()+_visual_style.radii.values(): application=application or spec.get("application",false)
+	application=application or layout.model.application_tracks
+	if GeometryContract.owned({"x":x,"y":y})==Vector3.ZERO and not application: return
+	var problem:=GeometryContract.context(self)
+	if not problem.is_empty(): push_error("Estragon geometry: "+problem)
 
 func _exit_tree() -> void:
 	_visual_style.stop()
@@ -480,7 +486,7 @@ func _prepare_surface() -> bool:
 	for index in range(4):
 		var spec: Dictionary = _visual_style.radii.get(VisualStyle.RADII[index+1],{"unit":"auto","value":0.0})
 		if spec.unit=="auto": spec = _visual_style.radii.get("corner_radius",{"unit":"native","value":0.0})
-		resolved[index] = Length.resolve(spec,minf(layout_size.x,layout_size.y),viewport)
+		resolved[index] = Length.resolve(spec,minf(layout_size.x,layout_size.y),viewport,1.0,minf(layout.model.application_reference.x,layout.model.application_reference.y))
 	return _visual_style.prepare(layout_size,layout.model.border,resolved)
 func _paint_visual_style() -> void:
 	_visual_style.paint(self,layout_size,layout.model.border,get_background_color())

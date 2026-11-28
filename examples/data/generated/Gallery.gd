@@ -81,7 +81,7 @@ func use_item(item: Item) -> void:
     preload("../../../addons/estragon/runtime/data/state.tres").assign(item, "quantity", item.quantity+1, "examples/data/Gallery.gogo:26:5", func(): item.quantity = item.quantity)
 func build_view() -> Element:
     root_calls += 1
-    return _GogoFactories_0._gogo_build_1((preload("../../../addons/estragon/runtime/composition/state.tres").method_at("examples/data/Gallery.gogo:1751", summarize, "call", [inventory], func(_gogo_receiver, _gogo_arguments): return _gogo_receiver.call(_gogo_arguments[0]), func(): summarize.call(inventory))), (inventory.items.map(row) if self.show_rows else []), (str(self.pulse)+" / raw "+str(preload("../../../addons/estragon/runtime/composition/state.tres").method_at("examples/data/Gallery.gogo:1887", self.raw, "size", [], func(_gogo_receiver, _gogo_arguments): return _gogo_receiver.size(), func(): self.raw.size()))+":"+str(self.raw_data.value)))
+    return _GogoFactories_0._gogo_build_1((preload("../../../addons/estragon/runtime/composition/state.tres").method_at("examples/data/Gallery.gogo:1767", summarize, "call", [inventory], func(_gogo_receiver, _gogo_arguments): return _gogo_receiver.call(_gogo_arguments[0]), func(): summarize.call(inventory))), (inventory.items.map(row) if self.show_rows else []), (str(self.pulse)+" / raw "+str(preload("../../../addons/estragon/runtime/composition/state.tres").method_at("examples/data/Gallery.gogo:1903", self.raw, "size", [], func(_gogo_receiver, _gogo_arguments): return _gogo_receiver.size(), func(): self.raw.size()))+":"+str(self.raw_data.value)))
 func replace_inventory() -> void:
     inventory = preload("../../../addons/estragon/runtime/data/state.tres").value({"title":"Refilled","items":[{"id":2,"name":"Lantern","quantity":3},{"id":1,"name":"Rope"}]}, Inventory, inventory, "examples/data/Gallery.gogo:31:5")
 func replace_items() -> void:
@@ -125,12 +125,12 @@ class _GogoFactories_0:
 
 
     static func _gogo_build_1(_gogo_value_0: String, _gogo_value_1: Variant, _gogo_value_2: String) -> _GogoElement_0:
-        var _gogo_element_2 := _GogoElement_0.new(Text, {"name": "Title", "text": _gogo_value_0}, {}, [], "examples/data/Gallery.gogo:29:132", null, false)
+        var _gogo_element_2 := _GogoElement_0.new(Text, {"name": "Title", "text": _gogo_value_0}, {}, [], "examples/data/Gallery.gogo:29:148", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(Text, {"name": "Pulse", "text": _gogo_value_2}, {}, [], "examples/data/Gallery.gogo:29:238", null, false)
+        var _gogo_element_3 := _GogoElement_0.new(Text, {"name": "Pulse", "text": _gogo_value_2}, {}, [], "examples/data/Gallery.gogo:29:254", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "List", "width": "100%", "height": "100%", "gap": "8px", "padding": "16px"}, {}, [_gogo_element_2, _gogo_value_1, _gogo_element_3], "examples/data/Gallery.gogo:29:62", null, false)
+        var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "List", "width": "100%", "height": "100%", "gap": "8px", "padding": "16px"}, {}, [_gogo_element_2, _gogo_value_1, _gogo_element_3], "examples/data/Gallery.gogo:29:78", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "DataUI", "width": "640px", "height": "360px"}, {}, [_gogo_element_1], "examples/data/Gallery.gogo:29:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "DataUI", "width": "640px", "height": "360px"}, {}, [_gogo_element_1], "examples/data/Gallery.gogo:29:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

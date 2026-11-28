@@ -27,6 +27,6 @@
     "examples/constraint_layout",
     "examples/radio",
     "examples/values",
-    "examples/absolute"
+    "examples/geometry"
   ]
 }

@@ -8,7 +8,7 @@ const Text = preload("../../../addons/estragon/runtime/node/text.gd")
 const Settings = preload("StyledSettings.gd")
 const Rose = preload("StyledRose.gd")
 func build_view() -> Element:
-	return <Entry2D name="UI" width="100%" height="100%" padding="8px" background_color="#171b24">
+	return <Entry2D direction="row" name="UI" width="100%" height="100%" padding="8px" background_color="#171b24">
 		<VBox name="Panel" grow={1} stretch={1} margin="8px"
 		      padding="16px" padding_top="24px" padding_right="20px" padding_bottom="12px"
 		      gap="12px" background_color="#252b38" border_color="#8295bc"

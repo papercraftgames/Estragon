@@ -3,7 +3,7 @@ extends EditorProperty
 const Length = preload("../runtime/node/internal/length.gd")
 var input := LineEdit.new()
 func _init() -> void:
-	input.placeholder_text = "200, 50%, 2.5in, auto"
+	input.placeholder_text = "200, 50%, @50%, 2.5in, auto"
 	add_child(input)
 	add_focusable(input)
 	input.text_submitted.connect(_submit)

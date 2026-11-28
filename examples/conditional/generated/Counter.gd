@@ -12,9 +12,13 @@ signal count_changed(previous: int, value: int)
 var count: int = 0:
     set(_gogo_incoming_count):
         if is_same(count, _gogo_incoming_count): return
+        if not preload("../../../addons/estragon/runtime/data/state.tres").can_attach(self, _gogo_incoming_count): push_error("Cyclic Gogo data assignment"); return
         var _gogo_previous_count: int = count
         count = _gogo_incoming_count
-        count_changed.emit(_gogo_previous_count, _gogo_incoming_count)
+        if not preload("../../../addons/estragon/runtime/data/state.tres").initializing(self):
+            preload("../../../addons/estragon/runtime/data/state.tres").refresh(self)
+            count_changed.emit(_gogo_previous_count, _gogo_incoming_count)
+            preload("../../../addons/estragon/runtime/data/state.tres").notify(self)
     get:
         preload("../../../addons/estragon/runtime/composition/state.tres").observe(self, &"count_changed")
         return count
@@ -23,9 +27,13 @@ signal show_bonus_changed(previous: bool, value: bool)
 var show_bonus: bool = false:
     set(_gogo_incoming_show_bonus):
         if is_same(show_bonus, _gogo_incoming_show_bonus): return
+        if not preload("../../../addons/estragon/runtime/data/state.tres").can_attach(self, _gogo_incoming_show_bonus): push_error("Cyclic Gogo data assignment"); return
         var _gogo_previous_show_bonus: bool = show_bonus
         show_bonus = _gogo_incoming_show_bonus
-        show_bonus_changed.emit(_gogo_previous_show_bonus, _gogo_incoming_show_bonus)
+        if not preload("../../../addons/estragon/runtime/data/state.tres").initializing(self):
+            preload("../../../addons/estragon/runtime/data/state.tres").refresh(self)
+            show_bonus_changed.emit(_gogo_previous_show_bonus, _gogo_incoming_show_bonus)
+            preload("../../../addons/estragon/runtime/data/state.tres").notify(self)
     get:
         preload("../../../addons/estragon/runtime/composition/state.tres").observe(self, &"show_bonus_changed")
         return show_bonus
@@ -34,9 +42,13 @@ signal show_child_changed(previous: bool, value: bool)
 var show_child: bool = true:
     set(_gogo_incoming_show_child):
         if is_same(show_child, _gogo_incoming_show_child): return
+        if not preload("../../../addons/estragon/runtime/data/state.tres").can_attach(self, _gogo_incoming_show_child): push_error("Cyclic Gogo data assignment"); return
         var _gogo_previous_show_child: bool = show_child
         show_child = _gogo_incoming_show_child
-        show_child_changed.emit(_gogo_previous_show_child, _gogo_incoming_show_child)
+        if not preload("../../../addons/estragon/runtime/data/state.tres").initializing(self):
+            preload("../../../addons/estragon/runtime/data/state.tres").refresh(self)
+            show_child_changed.emit(_gogo_previous_show_child, _gogo_incoming_show_child)
+            preload("../../../addons/estragon/runtime/data/state.tres").notify(self)
     get:
         preload("../../../addons/estragon/runtime/composition/state.tres").observe(self, &"show_child_changed")
         return show_child
@@ -45,9 +57,13 @@ signal model_changed(previous: Model, value: Model)
 var model: Model = Model.new():
     set(_gogo_incoming_model):
         if is_same(model, _gogo_incoming_model): return
+        if not preload("../../../addons/estragon/runtime/data/state.tres").can_attach(self, _gogo_incoming_model): push_error("Cyclic Gogo data assignment"); return
         var _gogo_previous_model: Model = model
         model = _gogo_incoming_model
-        model_changed.emit(_gogo_previous_model, _gogo_incoming_model)
+        if not preload("../../../addons/estragon/runtime/data/state.tres").initializing(self):
+            preload("../../../addons/estragon/runtime/data/state.tres").refresh(self)
+            model_changed.emit(_gogo_previous_model, _gogo_incoming_model)
+            preload("../../../addons/estragon/runtime/data/state.tres").notify(self)
     get:
         preload("../../../addons/estragon/runtime/composition/state.tres").observe(self, &"model_changed")
         return model
@@ -81,13 +97,25 @@ signal unobserved_changed(previous: int, value: int)
 var unobserved: int = 0:
     set(_gogo_incoming_unobserved):
         if is_same(unobserved, _gogo_incoming_unobserved): return
+        if not preload("../../../addons/estragon/runtime/data/state.tres").can_attach(self, _gogo_incoming_unobserved): push_error("Cyclic Gogo data assignment"); return
         var _gogo_previous_unobserved: int = unobserved
         unobserved = _gogo_incoming_unobserved
-        unobserved_changed.emit(_gogo_previous_unobserved, _gogo_incoming_unobserved)
+        if not preload("../../../addons/estragon/runtime/data/state.tres").initializing(self):
+            preload("../../../addons/estragon/runtime/data/state.tres").refresh(self)
+            unobserved_changed.emit(_gogo_previous_unobserved, _gogo_incoming_unobserved)
+            preload("../../../addons/estragon/runtime/data/state.tres").notify(self)
     get:
         preload("../../../addons/estragon/runtime/composition/state.tres").observe(self, &"unobserved_changed")
         return unobserved
 
+signal _gogo_data_changed
+
+const _GOGO_DATA_SHAPE_931a37ec9eea88a3 = true
+
+func to_data():
+    return preload("../../../addons/estragon/runtime/data/state.tres").to_data(self)
+
+const _GOGO_DATA_TYPES_931a37ec9eea88a3 = {"count": TYPE_INT,"show_bonus": TYPE_BOOL,"show_child": TYPE_BOOL,"unobserved": TYPE_INT,}
 
 const _GOGO_RENDER_FUNCTIONS_931a37ec9eea88a3 = {
 "ordinary": ["increment", "toggle_bonus", "toggle_child", "_ready", "write_proof"],
@@ -105,6 +133,7 @@ const _GogoProject_0 = preload("Child.gd")
 
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
+    if _gogo_what==NOTIFICATION_PREDELETE: preload("../../../addons/estragon/runtime/data/state.tres").prune()
 
 
 class _GogoFactories_0:
@@ -134,7 +163,7 @@ class _GogoFactories_0:
         _gogo_element_6.resolve_bindings()
         var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Panel", "width": "100%", "gap": _gogo_value_1}, {}, [_gogo_element_2, _gogo_value_3, _gogo_value_4, _gogo_element_3, _gogo_value_5, _gogo_element_4, _gogo_element_5, _gogo_element_6], "examples/conditional/Counter.gogo:17:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/conditional/Counter.gogo:16:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/conditional/Counter.gogo:16:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 

@@ -13,7 +13,7 @@ func heading(title: String) -> String:
     return title
 func build_view() -> Element:
     var caption: String = "Count: %d" % count
-    return <Entry name="UI" position={Vector2(24,24)} width="90vw">
+    return <Entry direction="row" name="UI" position={Vector2(24,24)} width="90vw">
         <VBox name="Panel" width="100%" gap={12.0}>
             <Text name="Title" text={heading(model.title)} color={Color(0.74,0.64,0.94)} />
             <Text name="Count" text={caption} />

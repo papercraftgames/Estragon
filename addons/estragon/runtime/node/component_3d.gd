@@ -6,7 +6,7 @@ signal layout_applied(size: Vector3)
 const Coordinator = preload("internal/coordinator.gd")
 const ESTRAGON_LENGTHS := true
 const Length = preload("internal/length.gd")
-var lengths = Length.new()
+var lengths = Length.new(false)
 var width: Variant = "auto":
 	set(value):
 		if is_same(width,value) or not lengths.assign("width",value): return

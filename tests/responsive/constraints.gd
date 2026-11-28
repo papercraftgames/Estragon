@@ -23,7 +23,7 @@ func make_rect(width: Variant,height: Variant):
     node.height=height
     return node
 func make_wrap(axis: int):
-    var node=Box.new()
+    var node=Box.new(); node.direction="row"
     node.direction="row" if axis==0 else "column"
     node.wrap=true
     node.column_gap=10 if axis==0 else 8
@@ -38,7 +38,7 @@ func release(node):
     await frames()
 func _initialize(): run.call_deferred()
 func run():
-    entry=Entry.new()
+    entry=Entry.new(); entry.direction="row"
     entry.width=800
     entry.height=800
     root.add_child(entry)
@@ -121,7 +121,7 @@ func run():
     check(near(node.layout_size.y,45),"authored minimum wins conflicting maximum")
     await release(grid)
     grid=Grid.new()
-    var nested=Box.new()
+    var nested=Box.new(); nested.direction="row"
     nested.direction="column"
     nested.horizontal_align="stretch"
     node=make_wrap(0)
@@ -131,7 +131,7 @@ func run():
     check(near(grid.layout_size.x,90) and near(node.layout_size.x,90) and near(node.layout_size.y,76),"unbounded fr floor supplies capacity through nested VBox without percentage authority")
     check(not core(node).independent_axis(0),"intrinsic fr floor capacity remains separate from percentage authority")
     await release(grid)
-    var scroller=Box.new()
+    var scroller=Box.new(); scroller.direction="row"
     scroller.direction="column"
     scroller.width=100
     scroller.height=160
@@ -151,7 +151,7 @@ func run():
     await mount(grid)
     check(near(node.layout_size.y,48),"fractional free space cannot shrink dependent wrapped cross floor48 into30")
     await release(grid)
-    var body=Box.new()
+    var body=Box.new(); body.direction="row"
     body.direction="column"
     body.width=210
     body.height=160
@@ -174,7 +174,7 @@ func run():
         grid.height=200
         grid.rows=rows
         grid.add_child(make_rect(20,30))
-        body=Box.new()
+        body=Box.new(); body.direction="row"
         body.direction="column"
         body.vertical_scroll=true
         body.add_child(make_rect(20,300))
@@ -184,7 +184,7 @@ func run():
         check(near(body.layout_size.y,170 if definite else 300),"auto vs definite fr scroll viewport "+str(definite))
         check(near(body.scroll_range.y,130 if definite else 0),"scroll range uses actual viewport "+str(definite))
         await release(grid)
-    body=Box.new()
+    body=Box.new(); body.direction="row"
     body.direction="column"
     var text=Text.new()
     text.text="One\nTwo"
@@ -221,7 +221,7 @@ func run():
     node.add_child(retained)
     await frames()
     check(near(node.layout_size.x,220) and near(retained.layout_size.x,280) and near(node.content_extent.x,280),"unbreakable fixed item overflows forward without shrink")
-    var other=Box.new()
+    var other=Box.new(); other.direction="row"
     other.direction="column"
     await mount(other)
     node.remove_child(retained)

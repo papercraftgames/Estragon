@@ -1,0 +1,55 @@
+extends Node2D
+const Element=preload("../../../addons/estragon/runtime/composition/element.gd")
+const Entry=preload("../../../addons/estragon/runtime/node/estragon_2d.gd")
+const Box=preload("../../../addons/estragon/runtime/node/box.gd")
+const HBox=preload("../../../addons/estragon/runtime/node/hbox.gd")
+const VBox=preload("../../../addons/estragon/runtime/node/vbox.gd")
+const Grid=preload("../../../addons/estragon/runtime/node/grid.gd")
+const Text=preload("../../../addons/estragon/runtime/node/text.gd")
+const Rect=preload("../../../addons/estragon/runtime/node/rect.gd")
+const Button=preload("../../../addons/estragon/runtime/node/button.gd")
+const Input=preload("../../../addons/estragon/runtime/node/input.gd")
+const Badge=preload("Badge.gd")
+@bindable var floating: bool=true
+@bindable var wide: bool=false
+@bindable var offset: float=150.0
+@bindable var caption: String="Retained input"
+@bindable var overrides: Dictionary={}
+func toggle_mode() -> void: floating=not floating
+func move_badge() -> void: offset=210.0 if offset==150.0 else 150.0
+func resize_panel() -> void: wide=not wide
+func build_view() -> Element:
+    return <Entry name="UI" direction="column" width="100%" height="100%" padding="16px" gap="10px" background_color="#f2f3f4">
+        <Text text="Independent geometry and application space" color={Color.BLACK}/>
+        <HBox gap="8px">
+            <Button name="Toggle" text="Auto / explicit" pressed={toggle_mode}/>
+            <Button name="Move" text="Move" pressed={move_badge}/>
+            <Button name="Resize" text="Resize" pressed={resize_panel}/>
+        </HBox>
+        <Box name="Neutral" width={440 if self.wide else 360} height={130 if self.wide else 100} padding="10px" border_width="2px" border_color="#808890">
+            <Rect x="20px" y="10px" width="120px" height="55px" background_color="#bcc4cc"/>
+            <Button name="Overlap" x="80px" y="30px" width="120px" height="40px" text="Overlap"/>
+        </Box>
+        <HBox name="Row" width="440px" height="70px" padding="10px" gap="10px">
+            <Button name="A" width="80px" text="A"/>
+            <Badge name="Badge" floating={self.floating} offset={self.offset}/>
+            <Input name="Editor" width="180px" value={self.caption}/>
+        </HBox>
+        <VBox name="Column" width="440px" height="100px" gap="8px">
+            <Button name="Cross" x="100px" width="130px" height="40px" text="Local X" {...self.overrides}/>
+            <Button name="Next" width="130px" height="40px" text="Next row"/>
+        </VBox>
+        <Box name="Wrap" direction="row" wrap width="280px" column_gap="8px" row_gap="8px">
+            <Button width="120px" text="Line A"/><Button y="12px" width="120px" text="Own Y"/><Button width="120px" text="Line B"/>
+        </Box>
+        <Grid name="Grid" width="360px" height="80px" columns={2} rows={["1fr"]} padding="10px" column_gap="8px">
+            <Button name="Partial" x="20px" height="40px" text="Cell Y"/>
+            <Button name="Cell" height="40px" text="Cell"/>
+            <Button name="Overlay" x="50%" y="40px" width="120px" height="40px" text="No cell"/>
+        </Grid>
+        <Box name="Scroll" width="280px" height="120px" horizontal_scroll vertical_scroll clip_content padding="10px" border_width="2px" border_color="#808890">
+            <Button name="Local" x="320px" y="200px" width="110px" height="40px" text="Local"/>
+            <Button name="Pinned" x="@80px" y="200px" width="110px" height="40px" text="App X"/>
+        </Box>
+        <Button name="HUD" x="@75%" y="@12px" width="@20%" text="App HUD"/>
+    </Entry>

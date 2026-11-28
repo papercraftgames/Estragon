@@ -1,6 +1,6 @@
 # Unit lengths — L06
 
-> **LAYOUT-02:** [local absolute children](ABSOLUTE_POSITIONING.md) stay in the retained logical list but do not participate in flow gaps, tracks, reservations or natural contributions. Their width/height and x/y percentages use the final actual immediate parent content box after insets/gutters, without the flow dimension-budget deduction. The ordinary flow contract below remains unchanged.
+> **LAYOUT-02A #233:** [independent geometry/application space](ABSOLUTE_POSITIONING.md) replaces Bool placement and additive 2D child offsets. Auto coordinates participate independently; explicit coordinates use final parent content, while auto-axis dimensions keep the flow contract below. Box defaults to none; directional presets remain explicit.
 
 L06 #156 intentionally replaces the experimental numeric-only/helper APIs. All
 Estragon dimensions, declarative offsets, gaps and shared 2D participant padding and
@@ -38,7 +38,8 @@ value/type; `layout_size` and `requested_extent()` are derived layout outputs.
 | `vmin`, `vmax` | one hundredth of the smaller/larger visible Viewport axis |
 | `in`, `cm`, `mm`, `q` | 96px, 96/2.54px, 96/25.4px, 96/101.6px respectively |
 | `pt`, `pc` | 96/72px, 16px respectively |
-| `auto` | intrinsic dimension; on individual inset edges, inherit shorthand |
+| `auto` | intrinsic dimension or layout-owned 2D coordinate; on individual inset edges, inherit shorthand |
+| `@50%`, `@20px`, `@2in`, `@10vw` | eligible 2D application reference, with existing unit conversion |
 
 `2.5in = 240px`, `12pt = 1pc = 16px`. Inches denote the CSS reference scale,
 not measured physical monitor inches. Font metrics (`em/rem/ex/ch`), `calc`,
@@ -82,7 +83,7 @@ that deterministic zero rule. A native Control's contents remain Godot-owned.
 current native visible Viewport as an implicit containing rectangle. Root100%
 and100vw/100vh give identical geometry;50% uses half an axis and150% deliberately
 overflows. The same context applies to all eligible root percentages: dimensions,
-padding/margin edges, direction-aware gap and additive x/y. Root padding resolves
+padding/margin edges, direction-aware gap and root x/y. Root padding resolves
 against the viewport even if root dimensions are fractional. Root margin remains
 an outer request with no layout parent to consume it; it does not move or shrink
 the independent root. Child percentages still use their actual immediate parent
@@ -96,15 +97,9 @@ ordinary content, pure proof roots and3D Entries retain their prior unavailable
 reference semantics; no viewport plane or Z extent is inferred for3D. Explicit
 3D viewport units/pixels_per_unit remain supported.
 
-`x/y/z` are additive offsets from the flow slot. They do not consume extra flow
-space or move siblings. Negative offsets and offsets beyond the parent are valid.
-The parent content origin already includes its padding; offsets are applied once
-through native transforms, including nested/projection translation. Declarative
-axes are separate from native Vector2/Vector3 `position`. At Entry roots they add
-to native position; changing the offset applies its delta, avoiding accumulation.
-Outside an explicit Entry scope, participants retain the existing inactive-layout
-boundary; use an Entry to arrange a free scene root. No absolute/out-of-flow mode
-is introduced; #88 retains broader transform/position work.
+2D child x/y default to auto and independently select layout or authored local/application coordinates. Explicit local coordinates replace the slot coordinate from final parent content plus leading margin. Width/height remain independent; no Bool mode or offset alias remains. See [independent geometry](ABSOLUTE_POSITIONING.md). Independent Entry root x/y retain native-position delta authority; 3D x/y/z keep the existing additive spatial offsets.
+
+A single optional leading `@` is stored as a separate parsed reference bit for eligible 2D scalar Lengths and Grid tracks. App percentages use the nearest Entry border-box; fixed/reference/viewport conversions stay the same. No @auto, @@, internal spaces, @fr, arbitrary native-property or 3D support. Contributing percentages on an auto app axis resolve to unavailable-reference zero with a diagnostic; positioned noncontributing axes can use final measured app extent.
 
 ## Remaining space
 

@@ -3,17 +3,18 @@ extends RefCounted
 ## Pure track floors, fractional allocation and native border-box slots.
 const Length = preload("length.gd")
 const Stack = preload("stack_policy.gd")
-static func tracks(specs: Array, items: Array, placements: Array, axis: int, reference: float, viewport: Vector2, gap: float) -> Array:
+static func tracks(specs: Array, items: Array, placements: Array, axis: int, reference: float, viewport: Vector2, gap: float, application: Vector2 = Vector2(-1,-1)) -> Array:
 	var sizes: Array = []
 	var flexible: Array = []
 	var weight := 0.0
 	for index in range(specs.size()):
 		var spec: Dictionary = specs[index]
-		sizes.append(0.0 if spec.unit in ["auto","fr"] else maxf(0,Length.resolve(spec,reference,viewport)))
+		sizes.append(0.0 if spec.unit in ["auto","fr"] else maxf(0,Length.resolve(spec,reference,viewport,1.0,application[axis])))
 		if spec.unit=="fr":
 			flexible.append(index)
 			weight += spec.value
 	for i in range(items.size()):
+		if items[i].get("positioned",Vector3.ZERO)[axis]>0: continue
 		var rect: Dictionary = placements[i]
 		var start: int = rect.column if axis==0 else rect.row
 		var span: int = rect.column_span if axis==0 else rect.row_span
@@ -53,9 +54,9 @@ static func tracks(specs: Array, items: Array, placements: Array, axis: int, ref
 				for index in flexible: sizes[index] = maxf(0,budget)*specs[index].value/weight
 				break
 	return sizes
-static func layout(items: Array, definition: Dictionary, content: Vector3, gaps: Vector2, alignment: Array, viewport: Vector2) -> Dictionary:
-	var columns := tracks(definition.columns,items,definition.placements,0,content.x,viewport,gaps.x)
-	var rows := tracks(definition.rows,items,definition.placements,1,content.y,viewport,gaps.y)
+static func layout(items: Array, definition: Dictionary, content: Vector3, gaps: Vector2, alignment: Array, viewport: Vector2, application: Vector2 = Vector2(-1,-1)) -> Dictionary:
+	var columns := tracks(definition.columns,items,definition.placements,0,content.x,viewport,gaps.x,application)
+	var rows := tracks(definition.rows,items,definition.placements,1,content.y,viewport,gaps.y,application)
 	var natural := Vector3(gaps.x*maxi(0,columns.size()-1),gaps.y*maxi(0,rows.size()-1),0)
 	for value in columns: natural.x += value
 	for value in rows: natural.y += value

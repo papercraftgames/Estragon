@@ -20,16 +20,18 @@ func click(button: Node) -> void:
 	event.position = button.get_global_transform_with_canvas()*(extent*Vector2(0.99,0.5))
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = true
-	root.push_input(event,true)
+	Input.parse_input_event(event)
+	await frames()
 	event = event.duplicate()
 	event.pressed = false
-	root.push_input(event,true)
+	Input.parse_input_event(event)
+	await frames()
 func _initialize() -> void: run.call_deferred()
 func run() -> void:
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 400
 	entry.height = 200
-	var box := Box.new()
+	var box := Box.new(); box.direction="row"
 	box.width = 340
 	box.height = 120
 	box.padding = 10
@@ -44,8 +46,6 @@ func run() -> void:
 	a.margin_right = 7
 	a.margin_top = 2
 	a.margin_bottom = 4
-	a.x = 5
-	a.y = 7
 	var b := Rect.new()
 	b.width = 60
 	b.height = 40
@@ -54,23 +54,23 @@ func run() -> void:
 	entry.add_child(box)
 	root.add_child(entry)
 	await frames()
-	check(box.get_content_rect()==Rect2(20,20,300,80) and a.position==Vector2(28,51) and b.position==Vector2(260,40),"border/padding/margins/uneven extents/gap and additive x/y once after slots")
+	check(box.get_content_rect()==Rect2(20,20,300,80) and a.position==Vector2(23,44) and b.position==Vector2(260,40),"border/padding/margins/uneven extents/gap with auto coordinates")
 	box.center = true
 	await frames()
-	check(a.position.x==118 and b.position.x==170,"legacy center=true overrides main space-between without changing cross alignment")
+	check(a.position.x==113 and b.position.x==170,"legacy center=true overrides main space-between without changing cross alignment")
 	box.center = false
 	a.width = "50%"
 	a.align_self = "stretch"
 	a.height = "auto"
 	await frames()
-	check(a.layout_size==Vector2(150,74),"auto cross stretch includes margins and preserves explicit percentage main width")
+	check(a.layout_size==Vector2(145,74),"auto cross stretch includes margins and preserves explicit percentage main width")
 	a.height = "50%"
 	await frames()
-	check(a.layout_size==Vector2(150,40),"explicit percentage cross axis is never stretched")
+	check(a.layout_size==Vector2(145,40),"explicit percentage cross axis is never stretched")
 	a.height = "auto"
 	a.min_height = 100
 	await frames()
-	check(a.layout_size.y==100 and a.position.y==29,"cross floor overflows deterministically with leading margin/additive offset")
+	check(a.layout_size.y==100 and a.position.y==22,"cross floor overflows deterministically with leading margin")
 	a.min_height = 0
 	a.stretch = 1
 	for own in ["start","center","end","auto"]:
@@ -89,7 +89,7 @@ func run() -> void:
 	check(a.layout_size.y==0 and descendant.layout_size.y==0,"explicit self start removes old stretch percentage authority without churn")
 	entry.free()
 	await frames()
-	var minimum_entry := Entry.new()
+	var minimum_entry := Entry.new(); minimum_entry.direction="row"
 	minimum_entry.width = 100
 	minimum_entry.height = 50
 	minimum_entry.gap = 10
@@ -145,7 +145,7 @@ func run() -> void:
 		check(ui.layout_size==Vector2(extent) and width==extent.x-24 and even.get_node("a").position.x==(width-120)/4 and even.get_node("b").position.x==(width-120)/2+40 and even.get_node("c").position.x==3*(width-120)/4+80,"real HBox evenly positions at "+str(extent))
 		check(even.get_node("a").position.y==33 and even.get_node("b").position.y==66,"align_self=end overrides parent center on cross axis only")
 		check(body.global_position.x==content.global_position.x+(content.layout_size.x-body.layout_size.x) and body.layout_size.x==content.layout_size.x/2,"nested Gogo root forwards explicit self/end and percentage width through transparent host")
-		for target in [header.get_node("Close"),button,toggle,native]: click(target)
+		for target in [header.get_node("Close"),button,toggle,native]: await click(target)
 		await frames()
 		await RenderingServer.frame_post_draw
 		var image := root.get_texture().get_image()

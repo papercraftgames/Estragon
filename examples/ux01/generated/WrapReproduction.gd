@@ -67,6 +67,6 @@ class _GogoFactories_0:
 		_gogo_element_14.resolve_bindings()
 		var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Column", "width": "100%", "height": "100%", "padding": "20px", "gap": "20px", "horizontal_align": "end"}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_element_5, _gogo_element_6, _gogo_element_13, _gogo_element_14], "examples/ux01/WrapReproduction.gogo:12:3", null, false)
 		_gogo_element_1.resolve_bindings()
-		var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"name": "UI", "width": "100%", "height": "100%"}, {}, [_gogo_element_1], "examples/ux01/WrapReproduction.gogo:11:9", null, false)
+		var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"direction": "row", "name": "UI", "width": "100%", "height": "100%"}, {}, [_gogo_element_1], "examples/ux01/WrapReproduction.gogo:11:9", null, false)
 		_gogo_element_0.resolve_bindings()
 		return _gogo_element_0

@@ -52,6 +52,6 @@ class _GogoFactories_0:
 		_gogo_element_7.resolve_bindings()
 		var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Panel", "grow": _gogo_value_0, "stretch": _gogo_value_1, "margin": "8px", "padding": "16px", "padding_top": "24px", "padding_right": "20px", "padding_bottom": "12px", "gap": "12px", "background_color": "#252b38", "border_color": "#8295bc", "border_width": "2px", "border_left_width": "3px", "border_right_width": "4px", "border_bottom_width": "5px"}, {}, [_gogo_element_2, _gogo_element_4, _gogo_element_5, _gogo_element_6, _gogo_element_7], "examples/styling/StyleGallery.gogo:12:3", null, false)
 		_gogo_element_1.resolve_bindings()
-		var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"name": "UI", "width": "100%", "height": "100%", "padding": "8px", "background_color": "#171b24"}, {}, [_gogo_element_1], "examples/styling/StyleGallery.gogo:11:9", null, false)
+		var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"direction": "row", "name": "UI", "width": "100%", "height": "100%", "padding": "8px", "background_color": "#171b24"}, {}, [_gogo_element_1], "examples/styling/StyleGallery.gogo:11:9", null, false)
 		_gogo_element_0.resolve_bindings()
 		return _gogo_element_0

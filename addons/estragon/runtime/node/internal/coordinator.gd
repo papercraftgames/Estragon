@@ -17,12 +17,19 @@ var _dimension: int
 var _queued: bool = false
 var _viewport: Viewport
 var _root_offset := Vector3.ZERO
+var _placing := false
+var context_owner: WeakRef
+var geometry_source := ""
+var _last_context: Array = []
+var _last_geometry: Array = []
+var _placement_error := ""
 
 func _init(host: Node, dimension: int, mode: int = Mode.PROOF) -> void:
 	_mode = mode
 	_host = weakref(host)
 	_dimension = dimension
 	model.dimension_budget_enabled = dimension==2
+	model.application_root = dimension==2 and mode==Mode.ENTRY
 	if _mode == Mode.PROOF: host.set_meta(META, weakref(self))
 	model.invalidated.connect(_invalidated)
 	model.placed.connect(_place)
@@ -66,6 +73,8 @@ func root_host() -> Node:
 
 func start() -> void:
 	active = true
+	_last_context=[]
+	_last_geometry=[]
 	var host: Node = _host.get_ref()
 	if _mode == Mode.CONTROL:
 		control_adapter = preload("control_participant.gd").new(host,self)
@@ -74,6 +83,7 @@ func start() -> void:
 	# PackedScene restores metadata after construction. Refresh the proof-only
 	# weak registry at entry; C1 resolves the live script field instead.
 	if _mode == Mode.PROOF: host.set_meta(META, weakref(self))
+	if _dimension==2 and host is Node2D: host.set_notify_transform(true)
 	if _dimension==2 and host is CanvasItem: host.visibility_changed.connect(_visibility_changed)
 	host.child_entered_tree.connect(_child_entered)
 	host.child_exiting_tree.connect(_child_exiting)
@@ -84,10 +94,12 @@ func start() -> void:
 	_sync()
 	var parent = parent_coordinator()
 	if parent != null: parent._sync()
-	_invalidated()
+	if _dimension==2 and _mode!=Mode.ENTRY and model.application_position!=Vector3.ZERO: CompositionHosts.add_application(self)
+	model.invalidate()
 
 func stop() -> void:
 	active = false
+	CompositionHosts.remove_application(self)
 	var host: Node = _host.get_ref()
 	if _mode == Mode.CONTROL:
 		if control_adapter != null: control_adapter.stop()
@@ -165,8 +177,12 @@ func changed() -> void:
 		model.set_scroll_axes(options.get("scroll_axes",Vector2.ZERO) if _dimension==2 else Vector2.ZERO)
 		model.set_strategy(options.get("strategy","stack") if _dimension==2 else "stack",options.get("align_content","start"),options.get("grid",{}))
 		model.set_policy(options.get("alignment",["start","start","start"]))
-		model.set_absolute(host.absolute if _dimension==2 and "absolute" in host else false)
 		model.set_align_self(host.align_self if _dimension==2 and "align_self" in host else "auto")
+		if "_visual_style" in host:
+			var style_axes:=Vector3.ZERO
+			for spec in host._visual_style.radii.values():
+				if spec.get("application",false) and spec.unit=="%": style_axes=Vector3(1,1,0)
+			model.set_application_styles(style_axes)
 		if "lengths" in host:
 			for property in host._get_property_list():
 				if not property.name in Core.Length.VisualStyle.RADII and not Core.Length.domain(property.name).is_empty() and not host.lengths.specs.has(property.name): host.lengths.assign(property.name,host.get(property.name),Core.Length.domain(property.name,host.get_script()))
@@ -191,6 +207,10 @@ func _flush() -> void:
 	if not active or parent_coordinator() != null or _mode in [Mode.PARTICIPANT,Mode.COMPOSITION,Mode.CONTROL]: return
 	var host = _host.get_ref()
 	if host == null or host.is_queued_for_deletion(): return
+	if not model.is_layout_dirty():
+		CompositionHosts.refresh_positions(self)
+		CompositionHosts.refresh_application_positions(self)
+		return
 	flush_count += 1
 	if Profile.is_enabled(): Profile.add("layout_flushes")
 	var visible := _viewport.get_visible_rect().size if _viewport!=null else Vector2.ZERO
@@ -199,6 +219,7 @@ func _flush() -> void:
 	# root percentage, including insets/gap/offsets; child preparation remains
 	# exclusively the core's immediate-content responsibility. No 3D Z inference.
 	var reference := Vector3(visible.x,visible.y,-1) if _mode==Mode.ENTRY and _dimension==2 else Vector3(-1,-1,-1)
+	if model.application_root: model.set_application(reference,Vector3(-1,-1,-1))
 	model.prepare(reference,visible)
 	var available: Vector3 = model.measure()
 	model.arrange(available)
@@ -207,24 +228,96 @@ func _flush() -> void:
 	elif host is Node3D: host.position += model.length_offset-_root_offset
 	_root_offset = model.length_offset
 	CompositionHosts.refresh_positions(self)
+	CompositionHosts.refresh_application_positions(self)
+
+func _frame() -> CanvasItem:
+	var node: Node = _host.get_ref()
+	var projected: Node = CompositionHosts.projected_parent(node)
+	return projected if projected is CanvasItem else (node.get_parent() if node.get_parent() is CanvasItem else null)
+
+func _context() -> Array:
+	var frame = _frame()
+	var root = root_host()
+	var node = _host.get_ref()
+	return [frame.get_global_transform_with_canvas() if frame!=null else Transform2D.IDENTITY,root.get_global_transform_with_canvas() if root is CanvasItem else Transform2D.IDENTITY,node.get_parent().get_global_transform_with_canvas() if node.get_parent() is CanvasItem else Transform2D.IDENTITY,node.is_set_as_top_level() if node is Node2D else false]
+
+func transform_changed() -> void:
+	if not active or _dimension!=2: return
+	var node = _host.get_ref()
+	# Consume the native dirty transform even for our own placement. Otherwise
+	# Godot coalesces later ancestor changes behind that unread notification.
+	if node is CanvasItem: node.get_global_transform()
+	if _placing: return
+	if model.application_position==Vector3.ZERO and CompositionHosts.projected_parent(node)==null and context_owner==null: return
+	if _last_context==_context(): return
+	if context_owner!=null and context_owner.get_ref()!=null:
+		_last_context=_context()
+		context_owner.get_ref().schedule()
+	var root = scope_root()
+	if root!=null: root._invalidated()
 
 func _place(offset: Vector3) -> void:
-	if _mode == Mode.CONTROL:
+	if _mode==Mode.CONTROL:
 		control_adapter.place(offset)
 		return
 	var host = _host.get_ref()
-	if host == null: return
-	if host.has_method("apply_layout_position"): host.apply_layout_position(offset)
-	elif _dimension == 2: host.position = Vector2(offset.x, offset.y)
-	else: host.position = offset
+	if host==null: return
+	var point := Vector2(offset.x,offset.y)
+	var parent = parent_coordinator()
+	var forwarded: bool = parent!=null and parent._mode==Mode.COMPOSITION
+	_last_context = _context() if _dimension==2 and host.is_inside_tree() else []
+	if _dimension==2 and model.position_owned!=Vector3.ZERO and _mode!=Mode.ENTRY and host.is_set_as_top_level():
+		if _placement_error!="top_level": push_error("Estragon geometry: authored x/y conflict with top_level; previous native placement retained")
+		_placement_error="top_level"
+		return
+	if _dimension==2 and model.application_position!=Vector3.ZERO and not forwarded:
+		var root = root_host()
+		var frame = _frame()
+		var problem := ""
+		var solved := {}
+		if not root is Node2D or frame==null or root.get_viewport()!=host.get_viewport(): problem = "application coordinates require one containing 2D Entry/Viewport"
+		elif absf(root.get_global_transform_with_canvas().x.cross(root.get_global_transform_with_canvas().y))<0.000001: problem = "singular application transform"
+		else:
+			var affine: Transform2D = root.get_global_transform_with_canvas().affine_inverse()*frame.get_global_transform_with_canvas()
+			solved = solve_application(affine,point,Vector2(model.application_position.x,model.application_position.y))
+			problem = solved.get("error","")
+		if not problem.is_empty():
+			if _placement_error!=problem: push_error((geometry_source+": " if not geometry_source.is_empty() else "Estragon geometry: ")+problem+"; previous native placement retained")
+			_placement_error=problem
+			return
+		_placement_error=""
+		point=solved.point
+	_placement_error=""
+	_placing=true
+	if host.has_method("apply_layout_position"): host.apply_layout_position(Vector3(point.x,point.y,offset.z))
+	elif _dimension==2: host.position=point
+	else: host.position=offset
 	var projected = CompositionHosts.projected_parent(host)
-	if projected != null:
-		# Apply the participant/adapter's own origin policy first, then convert
-		# its logical position using Godot transforms (including top_level).
-		if host is Node2D and projected is Node2D: host.global_position = projected.to_global(host.position)
-		elif host is Node3D and projected is Node3D: host.global_position = projected.to_global(host.position)
+	if projected!=null:
+		if host is Node2D and projected is Node2D: host.global_position=projected.to_global(host.position)
+		elif host is Node3D and projected is Node3D: host.global_position=projected.to_global(host.position)
+	_placing=false
+
+static func solve_application(affine: Transform2D, target: Vector2, axes: Vector2) -> Dictionary:
+	var point := target
+	if absf(affine.x.cross(affine.y))<0.000001: return {"error":"singular containing transform"}
+	if axes==Vector2.ONE: point=affine.affine_inverse()*target
+	elif axes.x>0:
+		if absf(affine.x.x)<0.000001: return {"error":"mixed application X/local Y has no unique affine solution"}
+		point.x=(target.x-affine.origin.x-affine.y.x*target.y)/affine.x.x
+	elif axes.y>0:
+		if absf(affine.y.y)<0.000001: return {"error":"mixed local X/application Y has no unique affine solution"}
+		point.y=(target.y-affine.origin.y-affine.x.y*target.x)/affine.y.y
+	return {"point":point}
 
 func _arranged(size: Vector3) -> void:
+	if _dimension==2 and _mode!=Mode.ENTRY:
+		var parent=parent_coordinator()
+		if model.application_position!=Vector3.ZERO and parent!=null and parent._mode!=Mode.COMPOSITION: CompositionHosts.add_application(self)
+		else: CompositionHosts.remove_application(self)
+		var geometry := [model.position_owned,model.application_position]
+		if geometry!=_last_geometry: _place(model.offset)
+		_last_geometry=geometry
 	if _mode == Mode.CONTROL:
 		control_adapter.arrange(size)
 		return

@@ -14,10 +14,10 @@ func frames() -> void:
 	for index in range(8): await process_frame
 func _initialize() -> void: run.call_deferred()
 func run() -> void:
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 700
 	entry.height = 500
-	var wrap := Box.new()
+	var wrap := Box.new(); wrap.direction="row"
 	wrap.wrap = true
 	wrap.width = 160
 	wrap.gap = 10

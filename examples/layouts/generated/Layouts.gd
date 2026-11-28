@@ -186,10 +186,12 @@ func build_view() -> Element:
         (library.upper),
         (library.lowerLeft),
         (library.lowerRight),
-        (preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/layouts/Layouts.gogo:3103", "extra", func(_gogo_mount_key): return _GogoFactories_0._gogo_build_3((preload("../../../addons/estragon/runtime/composition/element.gd").snapshot(self.options)))) if self.show_extra else null),
+        (preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/layouts/Layouts.gogo:3119", "extra", func(_gogo_mount_key): return _GogoFactories_0._gogo_build_3((preload("../../../addons/estragon/runtime/composition/element.gd").snapshot(self.options)))) if self.show_extra else null),
         (self.borrowed),
         (_GogoLayout_55)
     )
+
+const _GOGO_DATA_TYPES_f2fec2704cfba1c7 = {"caption": TYPE_STRING,"tint": TYPE_STRING,"mode": TYPE_STRING,"side_mode": TYPE_STRING,"selected": TYPE_BOOL,"options": TYPE_DICTIONARY,"show_extra": TYPE_BOOL,}
 
 const _GOGO_RENDER_FUNCTIONS_f2fec2704cfba1c7 = {
 "ordinary": ["clicked"],
@@ -334,13 +336,13 @@ class _GogoFactories_0:
         var _gogo_element_1 := _GogoElement_0.new(preload("../../../addons/estragon/runtime/composition/preset.gd").type_of(_gogo_value_0), {"name": "App", "width": "100%", "height": "100%", "direction": _gogo_value_1}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_9, _gogo_element_18], "examples/layouts/Layouts.gogo:49:9", null, false)
         _gogo_element_1.resolve_bindings()
         _gogo_element_1 = preload("../../../addons/estragon/runtime/composition/preset.gd").apply(_gogo_value_0, _gogo_element_1)
-        var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"name": "UI", "width": "100%", "height": "100%"}, {}, [_gogo_element_1], "examples/layouts/Layouts.gogo:48:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"direction": "row", "name": "UI", "width": "100%", "height": "100%"}, {}, [_gogo_element_1], "examples/layouts/Layouts.gogo:48:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
     static func _gogo_build_3(_gogo_value_0: Variant) -> _GogoElement_0:
         var _gogo_element_0 := _GogoElement_0.new(Box, {}, {}, [], "examples/layouts/Layouts.gogo:68:18", "extra", true)
-        _gogo_element_0.expand([["name", "Extra", "examples/layouts/Layouts.gogo:68:23"], ["width", "100%", "examples/layouts/Layouts.gogo:68:48"], ["height", "20px", "examples/layouts/Layouts.gogo:68:61"], ["background_color", "#52677c", "examples/layouts/Layouts.gogo:68:75"], [null, _gogo_value_0, "examples/layouts/Layouts.gogo:68:102"]])
+        _gogo_element_0.expand([["direction", "row", "examples/layouts/Layouts.gogo:68:23"], ["name", "Extra", "examples/layouts/Layouts.gogo:68:39"], ["width", "100%", "examples/layouts/Layouts.gogo:68:64"], ["height", "20px", "examples/layouts/Layouts.gogo:68:77"], ["background_color", "#52677c", "examples/layouts/Layouts.gogo:68:91"], [null, _gogo_value_0, "examples/layouts/Layouts.gogo:68:118"]])
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

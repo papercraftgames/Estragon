@@ -27,7 +27,7 @@ static func layout(items: Array, content: Vector3, axis: int, gaps: Vector2, ali
 		for index in line:
 			var item: Dictionary = items[index]
 			width += maxf(item.preferred[axis],item.minimum[axis])+item.outer[axis]
-			height = maxf(height,maxf(item.preferred[cross],item.minimum[cross])+item.outer[cross])
+			if item.get("positioned",Vector3.ZERO)[cross]==0: height = maxf(height,maxf(item.preferred[cross],item.minimum[cross])+item.outer[cross])
 		natural[axis] = maxf(natural[axis],width)
 		natural[cross] += height
 		heights.append(height)

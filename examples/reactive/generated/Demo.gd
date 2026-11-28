@@ -49,7 +49,7 @@ func build_view() -> Element:
         (Color(0.55,0.32,0.9)),
         ("Value: %d" % (self.count + self.count)),
         (advance),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/reactive/Demo.gogo:1857", independent, [], func(): independent()) as String))
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/reactive/Demo.gogo:1873", independent, [], func(): independent()) as String))
     )
 func advance() -> void:
     count += 1
@@ -61,6 +61,8 @@ func write_proof() -> void:
     await get_tree().process_frame
     var file := FileAccess.open("res://.godot/reactive-play.json",FileAccess.WRITE)
     file.store_string(JSON.stringify({"count":count,"text":ui.get_node("Panel/Count").text}))
+
+const _GOGO_DATA_TYPES_fef0071616b06981 = {"count": TYPE_INT,}
 
 const _GOGO_RENDER_FUNCTIONS_fef0071616b06981 = {
 "ordinary": ["independent", "_ready", "advance", "write_proof"],
@@ -104,7 +106,7 @@ class _GogoFactories_0:
         _gogo_element_6.resolve_bindings()
         var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Panel", "width": "100%", "gap": _gogo_value_1}, {}, [_gogo_value_2, _gogo_element_2, _gogo_element_4, _gogo_element_5, _gogo_element_6], "examples/reactive/Demo.gogo:22:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/reactive/Demo.gogo:21:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/reactive/Demo.gogo:21:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 

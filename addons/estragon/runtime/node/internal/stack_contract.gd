@@ -28,14 +28,15 @@ static func initial(script) -> String:
 	while base is Script:
 		if base.get_script_constant_map().has("ESTRAGON_STACK_INITIAL"): return base.get_script_constant_map().ESTRAGON_STACK_INITIAL
 		base = base.get_base_script()
-	return "grid" if grid_capable(script) else (preset(script) if not preset(script).is_empty() else "row")
+	return "grid" if grid_capable(script) else (preset(script) if not preset(script).is_empty() else "none")
 static func error(name: String, value, direction: String, fixed: String = "", grid: bool = false) -> String:
+	if direction=="none" and name in ["horizontal_align","vertical_align"] and value in DISTRIBUTION: return "" # Inactive without a main direction.
 	if name=="align_content":
 		if value not in ["start","center","end","stretch"]+DISTRIBUTION: return "align_content requires start/center/end/space-between/around/evenly/stretch"
 	elif name=="align_self":
 		if value not in SELF: return "align_self requires auto, start, center, end or stretch"
 	elif name=="direction":
-		if value not in (["row","column","grid"] if grid else ["row","column"]): return "direction requires row or column"+(" or grid" if grid else "")
+		if value not in (["none","row","column","grid"] if grid else ["none","row","column"]): return "direction requires none, row or column"+(" or grid" if grid else "")
 		if not fixed.is_empty() and value!=fixed: return "HBox/VBox direction is fixed; use Box to change direction"
 	elif name in ["horizontal_align","vertical_align"]:
 		if value not in ["start","center","end","stretch"]+DISTRIBUTION: return name+" requires start, center, end, main-axis space-between/around/evenly or cross-axis stretch"

@@ -13,7 +13,7 @@ func check(ok:bool,label:String):
 func frames():
 	for i in range(8): await tree.process_frame
 func box(w="auto",h="auto"):
-	var result=Box.new();result.width=w;result.height=h;return result
+	var result=Box.new(); result.direction="row";result.width=w;result.height=h;return result
 func near(a,b): return absf(a-b)<0.01
 func hit(): hits+=1
 func hover(point:Vector2):
@@ -28,7 +28,7 @@ func click(point:Vector2):
 	mouse(point,MOUSE_BUTTON_LEFT);await frames();mouse(point,MOUSE_BUTTON_LEFT,false);await frames()
 func run(context:SceneTree):
 	tree=context;root=tree.root;root.size=Vector2i(640,700)
-	var entry=Entry.new();entry.width=640;entry.height=700;entry.padding=20;entry.direction="column"
+	var entry=Entry.new(); entry.direction="row";entry.width=640;entry.height=700;entry.padding=20;entry.direction="column"
 	var body=box(400,300);body.direction="column";body.vertical_scroll=true;body.horizontal_scroll=true;body.vertical_scrollbar_width="5%";body.horizontal_scrollbar_height="10%";body.background_color="#383838"
 	var wrap=box("100%","auto");wrap.wrap=true;wrap.column_gap=8;wrap.row_gap=8
 	for i in range(3):

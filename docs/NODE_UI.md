@@ -205,6 +205,6 @@ surface props. No shadow/transition/style-resource or cascade API is introduced.
 
 `EstragonInput` is a native Node2D participant with typed observable String value, placeholder, focus/invalid and disabled/read-only states. A private native LineEdit owns editing, caret, selection and clipboard in the actual border-box and clipped scene ancestry; local surface/padding/font and the existing core own geometry/skin. No authored wrapper, additional layout adapter or second binding runtime. [Input API and native platform limits](INPUT.md), [implicit Bool/String ownership](TWO_WAY_BINDINGS.md).
 
-## LAYOUT-02 local absolute placement
+## LAYOUT-02A independent geometry
 
-Component2D supports the local Bool `absolute` through the existing shared core. See [placement, percentages, transparent roots, scroll/input and scope restrictions](ABSOLUTE_POSITIONING.md).
+Component2D x/y default to auto and independently select layout, local or application coordinates. Box defaults to none; HBox/VBox/Grid retain deliberate defaults. The old Bool mode and additive child offsets are removed. See [geometry, scalar references, transparent roots, scroll/input and scope restrictions](ABSOLUTE_POSITIONING.md).
