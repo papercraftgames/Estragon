@@ -1,5 +1,7 @@
 # Responsive Wrap and native Grid — L09-10
 
+> **LAYOUT-02:** [local absolute children](ABSOLUTE_POSITIONING.md) stay in the retained logical list but do not participate in flow gaps, tracks, reservations or natural contributions. Their width/height and x/y percentages use the final actual immediate parent content box after insets/gutters, without the flow dimension-budget deduction. The ordinary flow contract below remains unchanged.
+
 Issue [#176](https://github.com/papercraftgames/Estragon/issues/176) combines the former
 Wrap #162 and Grid #163 milestones. Both produce parent-owned border-box slots in
 `layout_core.gd`; native Node2D lifetime, drawing, transforms, input, the Control

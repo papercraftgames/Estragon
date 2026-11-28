@@ -1,6 +1,8 @@
 # Estragon execution plan — Codex-sized delivery
 
-> **UI-05 #203 — review candidate, owner merge pending:** native Select/Option, both-axis float Slider, float NumberInput and true int IntegerInput through the existing typed binding manager. Base is owner-merged UI-04 PR #228 (`402e54e`). [Selection](SELECT.md), [numeric controls](NUMERIC_INPUT.md), [paired evidence](evidence/UI05_VALUES.md); live issue/sole PR owns exact evidence/state. No merge/publication authorization.
+> **LAYOUT-02 #204 — review-ready, owner merge pending:** local Component2D absolute placement through the existing core, retained flow-slot mapping and transparent bridge. Base merged main `2e55ade` includes UI-05 PR #229 and publish-only PR #231. [Contract/gallery](ABSOLUTE_POSITIONING.md), [verification record](evidence/LAYOUT02_ABSOLUTE.md); clean `c088cb7` passed full paired Linux4.0.4/4.7 acceptance: pure54/frontend14/native25/rejection6/Gogo35/transactions41/editor20/restart5, scoped regressions and immutable direct-Yarn/103 UIDs. Live issue/sole PR owns final head and CI; owner merge only.
+
+> **UI-05 #203 — Done (owner-merged PR #229, `3741bf6`):** native Select/Option, both-axis float Slider, float NumberInput and true int IntegerInput through the existing typed binding manager. Base is owner-merged UI-04 PR #228 (`402e54e`). [Selection](SELECT.md), [numeric controls](NUMERIC_INPUT.md), [paired evidence](evidence/UI05_VALUES.md); live issue/sole PR owns exact evidence/state. No merge/publication authorization.
 
 > **UI-04 #202 — Done (owner-merged PR #228, `402e54e`):** native Box-derived RadioGroup with one observable String selection, Button-derived Radio identities, shared native focus/keyboard and atomic desired-group validation. Base is owner-merged LAYOUT-01 PR #227 (`0b581c6`). [Contract/gallery](RADIO.md), [paired native evidence](evidence/UI04_RADIO.md); live issue/sole PR owns exact source, verification and review state. Select/Slider remains #203.
 

@@ -68,6 +68,11 @@ var alignment: Array = ["start","start","start"]
 # Parent-owned border-box placements; no Node references or additive offsets.
 var slots: Array = []
 var children: Array = []
+# Policies receive flow items; retained indices remain authoritative externally.
+var absolute := false
+var flow_indices: Array = []
+var flow_slots: Dictionary = {}
+
 var natural_extent := Vector3.ZERO
 var measured := Vector3.ZERO
 # -1 is an unavailable/cyclic reference axis, distinct from an arranged zero.
@@ -83,6 +88,22 @@ var _parent: WeakRef
 var _parent_index := -1
 
 var default_padding := Vector4.ZERO
+
+func set_absolute(value: bool) -> void:
+	if absolute==value: return
+	absolute = value
+	var parent = _parent.get_ref() if _parent!=null else null
+	if parent!=null: parent._refresh_flow()
+	invalidate()
+
+func _refresh_flow() -> void:
+	flow_indices.clear()
+	flow_slots.clear()
+	for index in range(children.size()):
+		if children[index].absolute: continue
+		flow_slots[index] = flow_indices.size()
+		flow_indices.append(index)
+	grid_definition = {}
 
 func is_layout_dirty() -> bool:
 	return _measure_dirty or _arrange_dirty
@@ -272,7 +293,7 @@ func set_children(values: Array) -> Error:
 			child._parent = null
 			child._parent_index = -1
 	children = values.duplicate()
-	grid_definition = {}
+	_refresh_flow()
 	for index in range(children.size()):
 		children[index]._parent = weakref(self)
 		children[index]._parent_index = index
@@ -302,23 +323,28 @@ func track_contribution() -> Vector3:
 	var result := measured
 	if strategy=="wrap" and scroll_axes[axis]==0 and requested[axis]<0:
 		result[axis] = intrinsic[axis]
-		for child in children: result[axis] = maxf(result[axis],maxf(child.measured[axis],child.minimum()[axis])+child.outer_extent()[axis])
+		for child in _flow_children(): result[axis] = maxf(result[axis],maxf(child.measured[axis],child.minimum()[axis])+child.outer_extent()[axis])
 		result[axis] += leading(padding+border)[axis]+trailing(padding+border)[axis]
-	elif strategy=="stack" and not children.is_empty():
+	elif strategy=="stack" and not flow_indices.is_empty():
 		var natural := Vector3.ZERO
-		for child in children:
+		for child in _flow_children():
 			var contribution: Vector3 = child.track_contribution()+child.outer_extent()
 			for index in range(3):
 				if index==axis: natural[index] += contribution[index]
 				else: natural[index] = maxf(natural[index],contribution[index])
-		natural[axis] += _main_gap()*maxi(0,children.size()-1)
+		natural[axis] += _main_gap()*maxi(0,flow_indices.size()-1)
 		for index in range(3):
 			if requested[index]<0 and (index>1 or scroll_axes[index]==0): result[index] = maxf(intrinsic[index],natural[index])+leading(padding+border)[index]+trailing(padding+border)[index]
 	return constrain(result)
 
+func _flow_children() -> Array:
+	var result: Array = []
+	for index in flow_indices: result.append(children[index])
+	return result
+
 func _items() -> Array:
 	var items: Array = []
-	for child in children:
+	for child in _flow_children():
 		items.append({"preferred":child.measured,"contribution":child.track_contribution(),"scroll_floor":child.scroll_track_floor(),"minimum":child.minimum(),"maximum":child.maximum(),"requested":child.requested,"grow":child.grow,"stretch":child.stretch,"align_self":child.align_self,"fill":child.fill,"outer":child.outer_extent(),"leading":leading(child.margin),"placement":child.placement})
 	return items
 
@@ -332,7 +358,7 @@ func scroll_track_floor() -> Vector3:
 
 func _prepare_grid() -> void:
 	var placements: Array = []
-	for child in children: placements.append(child.placement)
+	for child in _flow_children(): placements.append(child.placement)
 	if grid_definition.get("source_placements",[])!=placements or grid_definition.is_empty():
 		grid_definition = GridDefinition.configuration(grid_config,placements)
 		grid_definition.source_placements = placements.duplicate(true)
@@ -346,7 +372,7 @@ func dimension_budget(reference: Vector3) -> Vector3:
 		_prepare_grid()
 		if grid_definition.has("error"): return reference
 		counts = Vector2i(grid_definition.columns.size(),grid_definition.rows.size())
-	elif axis<2: counts[axis] = children.size()
+	elif axis<2: counts[axis] = flow_indices.size()
 	var context := [reference,physical_gaps,counts]
 	if _budget_context==context: return _budget
 	_budget_context = context
@@ -378,7 +404,7 @@ func _grid(items: Array, content: Vector3) -> Dictionary:
 func _uses_capacity(index: int) -> bool:
 	if requested[index]>=0 or index<2 and scroll_axes[index]>0: return false
 	if strategy=="wrap" and index==axis: return true
-	for child in children:
+	for child in _flow_children():
 		if child._uses_capacity(index): return true
 	return false
 
@@ -462,6 +488,9 @@ func _clear_allocation(authority: Vector3) -> void:
 func overflow_extent() -> Vector3:
 	# Ancestors see the clipped participant's viewport, not its hidden content.
 	if clips_content or scroll_axes!=Vector2.ZERO: return size
+	# The containing parent consumes the forwarded root margin. Transparent
+	# overflow must not add the same trailing margin inside the proxy too.
+	if transparent and children.size()==1: return children[0].overflow_extent()
 	var result := size
 	for index in range(3): result[index] = maxf(result[index],natural_extent[index])
 	for child in children:
@@ -478,6 +507,7 @@ func _grid_track_definite(item_index: int, axis_index: int, basis: Vector3) -> b
 	# measure()/arrange() refresh placements once before walking child slots.
 	# Do not rescan every sibling for each child's two authority checks.
 	if grid_definition.is_empty(): _prepare_grid()
+	item_index = flow_slots.get(item_index,-1)
 	if grid_definition.has("error") or item_index<0 or item_index>=grid_definition.placements.size(): return false
 	var rect: Dictionary = grid_definition.placements[item_index]
 	var tracks: Array = grid_definition.columns if axis_index==0 else grid_definition.rows
@@ -524,7 +554,7 @@ func measure() -> Vector3:
 	if not transparent:
 		var basis := _content_basis()
 		var budget := dimension_budget(basis)
-		for child_index in range(children.size()):
+		for child_index in flow_indices:
 			var child = children[child_index]
 			child.prepare(basis,viewport_size,budget)
 			var capacity := _capacity_basis(basis)
@@ -537,16 +567,18 @@ func measure() -> Vector3:
 			var items := _items()
 			var definite := Vector3(1 if basis.x>=0 else 0,1 if basis.y>=0 else 0,1 if basis.z>=0 else 0)
 			var allocations := _slots(items,basis,definite)
-			if allocations.size()==children.size():
-				for index in range(children.size()): children[index].measure_allocated(allocations[index].extent,_authority(children[index],items[index],basis,index))
+			if allocations.size()==flow_indices.size():
+				for slot_index in range(flow_indices.size()):
+					var index: int = flow_indices[slot_index]
+					children[index].measure_allocated(allocations[slot_index].extent,_authority(children[index],items[slot_index],basis,index))
 	var natural := Vector3.ZERO
-	for child in children:
+	for child in children if transparent else _flow_children():
 		var child_size: Vector3 = child.measure()
 		if not transparent: child_size += child.outer_extent()
 		for index in range(3):
 			if index == axis: natural[index] += child_size[index]
 			else: natural[index] = maxf(natural[index],child_size[index])
-	if children.size() > 1: natural[axis] += _main_gap() * (children.size() - 1)
+	if flow_indices.size() > 1: natural[axis] += _main_gap() * (flow_indices.size() - 1)
 	if strategy=="wrap" and not transparent:
 		var basis := _wrap_basis()
 		natural = WrapPolicy.layout(_items(),basis,axis,physical_gaps,alignment,align_content,Vector2(1 if basis.x>=0 else 0,1 if basis.y>=0 else 0)).extent
@@ -568,6 +600,7 @@ func measure() -> Vector3:
 func independent_axis(index: int) -> bool:
 	if requested[index] >= 0 or _external_axes[index] > 0: return true
 	if index<2 and scroll_axes[index]>0 and maximum()[index]>=0: return true
+	if absolute: return false
 	var parent = _parent.get_ref() if _parent != null else null
 	if parent == null: return false
 	var allocated := grow>0 or fill[index]>0
@@ -625,12 +658,12 @@ func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
 	# Assigned content is authoritative, including grow allocations. Resolve the
 	# immediate children against this box before measuring their slots.
 	var budget := dimension_budget(reference)
-	for child in children:
+	for child in _flow_children():
 		child.prepare(reference,viewport_size,budget)
 		child.measure()
-	if not _reported_full_percent and children.size()>1:
+	if not _reported_full_percent and flow_indices.size()>1:
 		var main_name: String = ["width","height","depth"][axis]
-		for child in children:
+		for child in _flow_children():
 			var spec: Dictionary = child.length_specs.get(main_name,{})
 			if spec.get("unit","")=="%" and spec.get("value",0)>=100:
 				_reported_full_percent = true
@@ -651,9 +684,28 @@ func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
 		policy_result = _grid(items,reference)
 		if policy_result.has("error"): return
 		slots = policy_result.slots
+	var allocated_slots := slots
+	slots = []
 	for index in range(children.size()):
 		var child = children[index]
-		var slot: Dictionary = slots[index]
+		var slot_index: int = flow_slots.get(index,-1)
+		if child.absolute:
+			# Resolve only after flow has established the final actual content box.
+			# No flow-gap budget, alignment, track or grow authority is inherited.
+			child.prepare(content,viewport_size,content)
+			child._clear_allocation(Vector3.ZERO)
+			child.set_capacity(content-child.outer_extent())
+			child.measure()
+			var absolute_slot := {"position":leading(child.margin),"extent":child.measured,"absolute":true}
+			slots.append(absolute_slot)
+			var absolute_offset: Vector3 = origin+absolute_slot.position+child.length_offset
+			if child.offset!=absolute_offset or child.arrange_count==0:
+				child.offset = absolute_offset
+				child.placed.emit(absolute_offset)
+			child.arrange(absolute_slot.extent)
+			continue
+		var slot: Dictionary = allocated_slots[slot_index]
+		slots.append(slot)
 		var next: Vector3 = leading(padding+border)+slot.position+child.length_offset
 		if child.offset != next or child.arrange_count == 0:
 			child.offset = next
@@ -661,7 +713,7 @@ func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
 		var authority := Vector3.ZERO
 		for cross in range(3):
 			if strategy=="grid" and cross<2 and policy[cross]=="stretch" and child.requested[cross]<0 and _grid_track_definite(index,cross,reference): authority[cross] = 1
-			elif strategy!="grid" and cross!=axis and StackPolicy.cross_alignment(items[index],policy[cross],cross)=="stretch" and child.requested[cross]<0 and independent_axis(cross): authority[cross] = 1
+			elif strategy!="grid" and cross!=axis and StackPolicy.cross_alignment(items[slot_index],policy[cross],cross)=="stretch" and child.requested[cross]<0 and independent_axis(cross): authority[cross] = 1
 		for scrolling_axis in range(2):
 			if scroll_axes[scrolling_axis]>0:
 				authority[scrolling_axis] = 1 if independent_axis(scrolling_axis) and child.requested[scrolling_axis]<0 and (child.grow>0 or child.fill[scrolling_axis]>0) else 0

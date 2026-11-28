@@ -7,6 +7,27 @@ signal layout_applied(size: Vector2)
 signal _layout_children_changed
 const Coordinator = preload("internal/coordinator.gd")
 const ESTRAGON_LENGTHS := true
+const ESTRAGON_ABSOLUTE_2D := true
+const AbsoluteContract = preload("internal/absolute_contract.gd")
+@export var absolute: bool = false:
+	set(value):
+		if value==absolute: return
+		if value:
+			var problem := AbsoluteContract.error({"absolute":true,"grow":grow,"stretch":stretch,"align_self":align_self})
+			var context := AbsoluteContract.context(self)
+			if not problem.is_empty() or not context.is_empty():
+				push_error("Estragon absolute: "+problem.get("error",context))
+				return
+		absolute = value
+		_changed()
+
+# Preflight has already validated the complete desired mode and flow policy.
+func _apply_absolute_policy(values: Dictionary) -> void:
+	if absolute: absolute = false
+	for key in AbsoluteContract.FIELDS.slice(1):
+		if values.has(key): set(key,values[key])
+	absolute = values.get("absolute",false)
+
 const ESTRAGON_MINIMUMS_2D := true
 const ESTRAGON_GAPS_2D := true
 const ESTRAGON_SCROLL_2D := true
@@ -274,16 +295,25 @@ var margin_left: Variant = "auto":
 @export var grow: float = 0.0:
 	set(value):
 		if not is_finite(value) or value<0 or value==grow: return
+		if absolute and value!=0:
+			push_error("Estragon absolute conflicts with grow")
+			return
 		grow = value
 		_changed()
 @export_enum("Natural", "Stretch") var stretch: int = 0:
 	set(value):
 		if value not in [0,1] or value==stretch: return
+		if absolute and value!=0:
+			push_error("Estragon absolute conflicts with stretch")
+			return
 		stretch = value
 		_changed()
 @export_enum("auto", "start", "center", "end", "stretch") var align_self: String = "auto":
 	set(value):
 		if value==align_self: return
+		if absolute and value!="auto":
+			push_error("Estragon absolute conflicts with align_self")
+			return
 		var message := AlignmentContract.error("align_self",value,"")
 		if not message.is_empty():
 			push_error("Estragon alignment: "+message)
@@ -393,6 +423,14 @@ func _enter_tree() -> void:
 	if _scroll!=null: _scroll.start()
 	layout.changed()
 	layout.start()
+	if absolute: _validate_absolute_context.call_deferred()
+
+func _validate_absolute_context() -> void:
+	if not absolute or not is_inside_tree(): return
+	var problem := AbsoluteContract.context(self)
+	if not problem.is_empty():
+		push_error("Estragon absolute: "+problem)
+		absolute = false
 
 func _exit_tree() -> void:
 	_visual_style.stop()

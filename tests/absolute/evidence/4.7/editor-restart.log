@@ -1,0 +1,101 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02_EDITOR_CHECK editor fragment preserves absolute before containing Entry exists: true
+LAYOUT02_EDITOR_CHECK editor native fragment packs and reopens authored mode/lengths: true
+LAYOUT02_EDITOR_CHECK real native authored LAYOUT02 scene imports: true
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02_GAME transparent host forwards root offsets once: true
+LAYOUT02_GAME transparent absolute root absent from flow: true
+LAYOUT02_GAME generated Nodes have no persisted owner: true
+LAYOUT02_GAME real native unhandled pointer hits floating button: true
+LAYOUT02_GAME native Control GUI gets first refusal over absolute button: true
+LAYOUT02_GAME flow transition retains native identity and focus: true
+LAYOUT02_GAME flow root reclaims one normal slot and gap: true
+LAYOUT02_GAME reactive offset and mode share existing scheduler: true
+LAYOUT02_GAME reactive resize retains local px offset: true
+LAYOUT02_GAME native rendered capture layout02-wide: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: examples/absolute/Absolute.gogo:28:72 (spread key 'absolute'): attribute 'absolute': absolute requires Bool; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02_EXPECTED_END
+LAYOUT02_GAME atomic rejection keeps complete previous tree { "absolute": 1 }: true
+LAYOUT02_GAME invalid desired mode does not loop: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: examples/absolute/Absolute.gogo:28:72 (spread key 'grow'): attribute 'grow': absolute conflicts with nondefault grow; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02_EXPECTED_END
+LAYOUT02_GAME atomic rejection keeps complete previous tree { "grow": 1.0 }: true
+LAYOUT02_GAME invalid desired mode does not loop: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: examples/absolute/Absolute.gogo:28:72 (spread key 'stretch'): attribute 'stretch': absolute conflicts with nondefault stretch; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02_EXPECTED_END
+LAYOUT02_GAME atomic rejection keeps complete previous tree { "stretch": 1 }: true
+LAYOUT02_GAME invalid desired mode does not loop: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: examples/absolute/Absolute.gogo:28:72 (spread key 'align_self'): attribute 'align_self': absolute conflicts with nondefault align_self; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02_EXPECTED_END
+LAYOUT02_GAME atomic rejection keeps complete previous tree { "align_self": "end" }: true
+LAYOUT02_GAME invalid desired mode does not loop: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: examples/absolute/Absolute.gogo:28:72 (spread key 'position'): attribute 'position': absolute owns layout translation; authored position conflicts; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02_EXPECTED_END
+LAYOUT02_GAME atomic rejection keeps complete previous tree { "position": (0.0, 0.0) }: true
+LAYOUT02_GAME invalid desired mode does not loop: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: examples/absolute/Absolute.gogo:28:72 (spread key 'top_level'): attribute 'top_level': absolute requires the containing layout transform; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02_EXPECTED_END
+LAYOUT02_GAME atomic rejection keeps complete previous tree { "top_level": true }: true
+LAYOUT02_GAME invalid desired mode does not loop: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: examples/absolute/Absolute.gogo:28:72 (spread key 'area'): attribute 'area': unknown, read-only or reserved native property; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02_EXPECTED_END
+LAYOUT02_GAME atomic rejection keeps complete previous tree { "absolute": true, "area": "main" }: true
+LAYOUT02_GAME invalid desired mode does not loop: true
+LAYOUT02_GAME coherent absolute to grow flow transaction: true
+LAYOUT02_GAME reverse attribute order coherent: true
+LAYOUT02_GAME omitted previously authored absolute restores false: true
+LAYOUT02_GAME same numeric zero grow leaves absolute mode and layout quiet: true
+LAYOUT02_GAME absolute scrolling target can receive native focus: true
+LAYOUT02_GAME fully clipped absolute target releases focus: true
+LAYOUT02_GAME scrolled absolute remains interactive in clip: true
+LAYOUT02_GAME native rendered capture layout02-default: true
+LAYOUT02_GAME viewport Entry HUD follows final resized content: true
+LAYOUT02_GAME native rendered capture layout02-resized: true
+LAYOUT02_GAME idle native geometry remains quiet: true
+LAYOUT02_EDITOR_CHECK main actual absolute layout/input/focus game at two sizes: true
+LAYOUT02_EDITOR_CHECK native editor scene has no transient managed output persisted: true
+LAYOUT02_EDITOR_ASSERTIONS 5 failed=false
+LAYOUT02_EDITOR_OK

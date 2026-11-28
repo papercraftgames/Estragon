@@ -1,0 +1,45 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+ERROR: Estragon absolute: absolute conflicts with nondefault grow
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] @absolute_setter (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/component_2d.gd:19)
+       [1] run (res://tests/absolute/native_rejections.gd:16)
+LAYOUT02_NATIVE_REJECTION native conflicting absolute assignment rejected: true
+ERROR: Estragon absolute conflicts with grow
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] @grow_setter (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/component_2d.gd:299)
+       [1] run (res://tests/absolute/native_rejections.gd:20)
+ERROR: Estragon absolute conflicts with stretch
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] @stretch_setter (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/component_2d.gd:307)
+       [1] run (res://tests/absolute/native_rejections.gd:21)
+ERROR: Estragon absolute conflicts with align_self
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] @align_self_setter (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/component_2d.gd:315)
+       [1] run (res://tests/absolute/native_rejections.gd:22)
+LAYOUT02_NATIVE_REJECTION native Inspector flow policy conflicts reject: true
+ERROR: Estragon absolute: absolute is not valid on an independent Entry
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _validate_absolute_context (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/component_2d.gd:432)
+LAYOUT02_NATIVE_REJECTION independent Entry context rejects: true
+ERROR: Estragon absolute: absolute requires an immediate 2D layout parent connected to an Entry
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _validate_absolute_context (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/component_2d.gd:432)
+LAYOUT02_NATIVE_REJECTION plain Node boundary rejects after attachment: true
+LAYOUT02_NATIVE_REJECTION outside tree construction valid until scope known: true
+ERROR: Estragon absolute: absolute requires an immediate 2D layout parent connected to an Entry
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _validate_absolute_context (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/component_2d.gd:432)
+LAYOUT02_NATIVE_REJECTION independent native participant cannot borrow ancestor viewport: true
+LAYOUT02_NATIVE_REJECTION_ASSERTIONS 6 failed=false
+LAYOUT02_NATIVE_REJECTIONS_OK

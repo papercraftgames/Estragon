@@ -1,0 +1,18 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+LAYOUT02_FRONTEND lexical Bool <Box absolute/>: true
+LAYOUT02_FRONTEND lexical Bool <Box absolute={self.floating} x="50%" width="25%"/>: true
+LAYOUT02_FRONTEND lexical Bool <Box absolute grow={1.0} {...{"absolute":false}}/>: true
+LAYOUT02_FRONTEND mapped rejection <Box absolute="true"/>: true
+LAYOUT02_FRONTEND mapped rejection <Box absolute={2}/>: true
+LAYOUT02_FRONTEND mapped rejection <Box absolute grow={1.0}/>: true
+LAYOUT02_FRONTEND mapped rejection <Box stretch={1} absolute/>: true
+LAYOUT02_FRONTEND mapped rejection <Box absolute align_self="end"/>: true
+LAYOUT02_FRONTEND mapped rejection <Box absolute position={Vector2.ZERO}/>: true
+LAYOUT02_FRONTEND mapped rejection <Box absolute area="main"/>: true
+LAYOUT02_FRONTEND mapped rejection <Entry absolute/>: true
+LAYOUT02_FRONTEND mapped rejection <Node2D absolute/>: true
+LAYOUT02_FRONTEND mapped rejection <Node3D absolute/>: true
+LAYOUT02_FRONTEND mapped rejection <Control absolute/>: true
+LAYOUT02_FRONTEND_ASSERTIONS 14 failed=false
+LAYOUT02_FRONTEND_OK

@@ -1,0 +1,58 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+LAYOUT02_MATH final content percentage stack0: true
+LAYOUT02_MATH offset excludes gap budget stack0: true
+LAYOUT02_MATH retained mapping stack0: true
+LAYOUT02_MATH flow only budget stack0: true
+LAYOUT02_MATH return to flow stack0: true
+LAYOUT02_MATH reorder stack0: true
+LAYOUT02_MATH final content percentage wrap0: true
+LAYOUT02_MATH offset excludes gap budget wrap0: true
+LAYOUT02_MATH retained mapping wrap0: true
+LAYOUT02_MATH flow only budget wrap0: true
+LAYOUT02_MATH return to flow wrap0: true
+LAYOUT02_MATH reorder wrap0: true
+LAYOUT02_MATH final content percentage grid0: true
+LAYOUT02_MATH offset excludes gap budget grid0: true
+LAYOUT02_MATH retained mapping grid0: true
+LAYOUT02_MATH flow only budget grid0: true
+LAYOUT02_MATH no implicit Grid row: true
+LAYOUT02_MATH return to flow grid0: true
+LAYOUT02_MATH reorder grid0: true
+LAYOUT02_MATH absolute excluded natural axis0: true
+LAYOUT02_MATH positive overflow retained: true
+LAYOUT02_MATH auto parent final content references: true
+LAYOUT02_MATH all absolute auto zero: true
+LAYOUT02_MATH final content percentage stack1: true
+LAYOUT02_MATH offset excludes gap budget stack1: true
+LAYOUT02_MATH retained mapping stack1: true
+LAYOUT02_MATH flow only budget stack1: true
+LAYOUT02_MATH return to flow stack1: true
+LAYOUT02_MATH reorder stack1: true
+LAYOUT02_MATH final content percentage wrap1: true
+LAYOUT02_MATH offset excludes gap budget wrap1: true
+LAYOUT02_MATH retained mapping wrap1: true
+LAYOUT02_MATH flow only budget wrap1: true
+LAYOUT02_MATH return to flow wrap1: true
+LAYOUT02_MATH reorder wrap1: true
+LAYOUT02_MATH final content percentage grid1: true
+LAYOUT02_MATH offset excludes gap budget grid1: true
+LAYOUT02_MATH retained mapping grid1: true
+LAYOUT02_MATH flow only budget grid1: true
+LAYOUT02_MATH no implicit Grid row: true
+LAYOUT02_MATH return to flow grid1: true
+LAYOUT02_MATH reorder grid1: true
+LAYOUT02_MATH absolute excluded natural axis1: true
+LAYOUT02_MATH positive overflow retained: true
+LAYOUT02_MATH auto parent final content references: true
+LAYOUT02_MATH all absolute auto zero: true
+LAYOUT02_MATH fractional asymmetric insets/gutters and min/max: true
+LAYOUT02_MATH fractional offset and leading margins exactly once: true
+LAYOUT02_MATH nested absolute uses immediate own content: true
+LAYOUT02_MATH viewport units remain viewport based: true
+LAYOUT02_MATH named auto/fr tracks ignore absolute intrinsic size: true
+LAYOUT02_MATH named placement maps retained indices: true
+LAYOUT02_MATH transparent leading margins and offsets once: true
+LAYOUT02_MATH transparent trailing margins included in overflow once: true
+LAYOUT02_MATH_ASSERTIONS 54 failed=false
+LAYOUT02_MATH_OK

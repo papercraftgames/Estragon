@@ -1,5 +1,7 @@
 # Unit lengths — L06
 
+> **LAYOUT-02:** [local absolute children](ABSOLUTE_POSITIONING.md) stay in the retained logical list but do not participate in flow gaps, tracks, reservations or natural contributions. Their width/height and x/y percentages use the final actual immediate parent content box after insets/gutters, without the flow dimension-budget deduction. The ordinary flow contract below remains unchanged.
+
 L06 #156 intentionally replaces the experimental numeric-only/helper APIs. All
 Estragon dimensions, declarative offsets, gaps and shared 2D participant padding and
 participant margins accept `int`, `float`, or a validated `String`. Ordinary

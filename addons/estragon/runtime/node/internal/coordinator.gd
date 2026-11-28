@@ -165,6 +165,7 @@ func changed() -> void:
 		model.set_scroll_axes(options.get("scroll_axes",Vector2.ZERO) if _dimension==2 else Vector2.ZERO)
 		model.set_strategy(options.get("strategy","stack") if _dimension==2 else "stack",options.get("align_content","start"),options.get("grid",{}))
 		model.set_policy(options.get("alignment",["start","start","start"]))
+		model.set_absolute(host.absolute if _dimension==2 and "absolute" in host else false)
 		model.set_align_self(host.align_self if _dimension==2 and "align_self" in host else "auto")
 		if "lengths" in host:
 			for property in host._get_property_list():
