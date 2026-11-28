@@ -62,7 +62,7 @@ func run() -> void:
 	await until(func(): return interface.get_edited_scene_root()!=null and interface.get_edited_scene_root().scene_file_path=="res://examples/geometry/Geometry.tscn","authored scene opens")
 	await settle()
 
-	check(interface.get_edited_scene_root().get_script().resource_path=="res://examples/absolute/generated/Absolute.gd","real native authored LAYOUT02A scene imports")
+	check(interface.get_edited_scene_root().get_script().resource_path=="res://examples/geometry/generated/Geometry.gd","real native authored LAYOUT02A scene imports")
 	if not FileAccess.file_exists("res://.godot/layout02a-restart"):
 		await plugin._navigation.open("res://examples/geometry/Geometry.gogo")
 		await until(func(): return code()!=null,"exact associated source CodeEdit opens")
@@ -71,7 +71,7 @@ func run() -> void:
 		var source := buffer.text
 		await completion_proof(buffer,source)
 		check(buffer.syntax_highlighter!=null,"native Gogo highlighter attached to actual LAYOUT02A source")
-		var output := "res://examples/absolute/generated/Absolute.gd"
+		var output := "res://examples/geometry/generated/Geometry.gd"
 		for mode in ["current","main"]:
 			var bytes := FileAccess.get_file_as_bytes(output)
 			var maps := FileAccess.get_file_as_bytes(output+".map.json")
