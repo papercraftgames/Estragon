@@ -1,0 +1,27 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02A_GAME neutral overlap uses content origin once: true
+LAYOUT02A_GAME transparent root forwards independent geometry once: true
+LAYOUT02A_GAME detached main coordinate takes no gap or slot: true
+LAYOUT02A_GAME auto reset preserves native identity/caret/focus: true
+LAYOUT02A_GAME restored main auto reclaims real row slot: true
+LAYOUT02A_GAME retained explicit local update: true
+LAYOUT02A_GAME cross-authored VBox item retains Y flow: true
+LAYOUT02A_GAME partial Grid reservation and parent-relative coordinate: true
+LAYOUT02A_GAME actual native pointer hits neutral positioned button once: true
+LAYOUT02A_GAME reactive both-axis resize: true
+LAYOUT02A_GAME rendered geometry-wide: true
+LAYOUT02A_GAME app-positioned axis remains clipped by actual scroll ancestor: true
+LAYOUT02A_GAME mixed application X pinned inside native scroll content: true
+LAYOUT02A_GAME app-positioned button becomes normally interactive inside clip: true
+LAYOUT02A_GAME scroll pin does not feed back into range: true
+LAYOUT02A_GAME application point follows resized Entry border box: true
+LAYOUT02A_GAME application scalar size follows same app reference: true
+LAYOUT02A_GAME rendered geometry-resized: true
+LAYOUT02A_GAME settled tree does no layout work: true
+LAYOUT02A_GAME generated ownership remains transient: true
+LAYOUT02A_GAME_ASSERTIONS 20 failed=false
+LAYOUT02A_GAME_OK

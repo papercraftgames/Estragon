@@ -1,6 +1,6 @@
 # Estragon execution plan — Codex-sized delivery
 
-> **LAYOUT-02A #233 — Active, before TEXT-01 #205:** independent auto/authored 2D coordinates, neutral Box and sole Length application-space modifier through the retained core. [Current contract/gallery](ABSOLUTE_POSITIONING.md). Live issue233/branch codex/issue-233 own checkpoints and validation; one review-ready PR, owner merge only. No publication work.
+> **LAYOUT-02A #233 — review-ready, owner merge pending; before TEXT-01 #205:** independent auto/authored 2D coordinates, neutral Box and sole Length application-space modifier through the retained core. [Current contract/gallery](ABSOLUTE_POSITIONING.md). Frozen clean `d158268` passed complete paired official Linux4.0.4/pinned4.7 acceptance, immutable direct-Yarn/103 addon UIDs, native graphics/input and editor current/main/restart. [Exact evidence](evidence/LAYOUT02A_GEOMETRY.md). Live issue/sole PR owns review head and CI; owner merge only. No publication work.
 
 > **LAYOUT-02 #204 — Done (owner-merged PR #232, `1fa4368`):** [historical paired evidence](evidence/LAYOUT02_ABSOLUTE.md) remains truthful. Its Bool/additive public API is superseded by #233.
 

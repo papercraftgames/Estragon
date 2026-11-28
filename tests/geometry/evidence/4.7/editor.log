@@ -1,0 +1,181 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02A_EDITOR_CHECK editor fragment preserves independent geometry before Entry exists: true
+LAYOUT02A_EDITOR_CHECK editor native fragment packs and reopens authored authority/exact app lengths: true
+LAYOUT02A_EDITOR_CHECK native Inspector history records authority clear: true
+LAYOUT02A_EDITOR_CHECK native Inspector undo restores explicit numeric zero: true
+LAYOUT02A_EDITOR_CHECK native Inspector redo restores auto: true
+LAYOUT02A_EDITOR_CHECK real native authored LAYOUT02A scene imports: true
+LAYOUT02A_EDITOR_CHECK native authored buffer edit: true
+LAYOUT02A_EDITOR_CHECK native source edit undo preserves call-site source: true
+LAYOUT02A_EDITOR_CHECK native source edit redo: true
+LAYOUT02A_EDITOR_CHECK actual CodeEdit completes independent geometry and removes Bool mode: true
+LAYOUT02A_EDITOR_CHECK native Gogo highlighter attached to actual LAYOUT02A source: true
+LAYOUT02A_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/geometry/Geometry.gogo:39:12: Valueless attribute requires a writable native Bool property: absolute
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/geometry/editor.gd:88)
+         [5] geometry_completion (res://tests/geometry/editor.gd:135)
+         [6] wait (res://tests/geometry/editor.gd:14)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/geometry/editor.gd:88)
+       [1] geometry_completion (res://tests/geometry/editor.gd:135)
+       [2] wait (res://tests/geometry/editor.gd:14)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/geometry/Geometry.gogo:39:12: Valueless attribute requires a writable native Bool property: absolute
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+LAYOUT02A_EDITOR_CHECK current invalid unsaved LAYOUT02A blocks stale Play with authored diagnostic: true
+LAYOUT02A_EDITOR_CHECK current invalid LAYOUT02A retains code/map/UID/timestamp/cached Script: true
+LAYOUT02A_EXPECTED_PLAY_REJECTION_END
+LAYOUT02A_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/geometry/Geometry.gogo:54:22: Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/geometry/editor.gd:88)
+         [5] wait (res://tests/geometry/editor.gd:14)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/geometry/editor.gd:88)
+       [1] wait (res://tests/geometry/editor.gd:14)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/geometry/Geometry.gogo:54:22: Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+LAYOUT02A_EDITOR_CHECK current invalid unsaved LAYOUT02A blocks stale Play with authored diagnostic: true
+LAYOUT02A_EDITOR_CHECK current invalid LAYOUT02A retains code/map/UID/timestamp/cached Script: true
+LAYOUT02A_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02A_GAME neutral overlap uses content origin once: true
+LAYOUT02A_GAME transparent root forwards independent geometry once: true
+LAYOUT02A_GAME detached main coordinate takes no gap or slot: true
+LAYOUT02A_GAME auto reset preserves native identity/caret/focus: true
+LAYOUT02A_GAME restored main auto reclaims real row slot: true
+LAYOUT02A_GAME retained explicit local update: true
+LAYOUT02A_GAME cross-authored VBox item retains Y flow: true
+LAYOUT02A_GAME partial Grid reservation and parent-relative coordinate: true
+LAYOUT02A_GAME actual native pointer hits neutral positioned button once: true
+LAYOUT02A_GAME reactive both-axis resize: true
+LAYOUT02A_GAME rendered geometry-wide: true
+LAYOUT02A_GAME app-positioned axis remains clipped by actual scroll ancestor: true
+LAYOUT02A_GAME mixed application X pinned inside native scroll content: true
+LAYOUT02A_GAME app-positioned button becomes normally interactive inside clip: true
+LAYOUT02A_GAME scroll pin does not feed back into range: true
+LAYOUT02A_GAME application point follows resized Entry border box: true
+LAYOUT02A_GAME application scalar size follows same app reference: true
+LAYOUT02A_GAME rendered geometry-resized: true
+LAYOUT02A_GAME settled tree does no layout work: true
+LAYOUT02A_GAME generated ownership remains transient: true
+LAYOUT02A_EDITOR_CHECK current actual independent geometry/input/focus game at two sizes: true
+LAYOUT02A_EDITOR_CHECK current repair saves latest authored Gogo before actual Play: true
+LAYOUT02A_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/geometry/Geometry.gogo:39:12: Valueless attribute requires a writable native Bool property: absolute
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/geometry/editor.gd:87)
+         [5] play (res://tests/geometry/editor.gd:53)
+         [6] until (res://tests/geometry/editor.gd:18)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/geometry/editor.gd:87)
+       [1] play (res://tests/geometry/editor.gd:53)
+       [2] until (res://tests/geometry/editor.gd:18)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/geometry/Geometry.gogo:39:12: Valueless attribute requires a writable native Bool property: absolute
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+LAYOUT02A_EDITOR_CHECK main invalid unsaved LAYOUT02A blocks stale Play with authored diagnostic: true
+LAYOUT02A_EDITOR_CHECK main invalid LAYOUT02A retains code/map/UID/timestamp/cached Script: true
+LAYOUT02A_EXPECTED_PLAY_REJECTION_END
+LAYOUT02A_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/geometry/Geometry.gogo:54:22: Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/geometry/editor.gd:87)
+         [5] wait (res://tests/geometry/editor.gd:14)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/geometry/editor.gd:87)
+       [1] wait (res://tests/geometry/editor.gd:14)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/geometry/Geometry.gogo:54:22: Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+LAYOUT02A_EDITOR_CHECK main invalid unsaved LAYOUT02A blocks stale Play with authored diagnostic: true
+LAYOUT02A_EDITOR_CHECK main invalid LAYOUT02A retains code/map/UID/timestamp/cached Script: true
+LAYOUT02A_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02A_GAME neutral overlap uses content origin once: true
+LAYOUT02A_GAME transparent root forwards independent geometry once: true
+LAYOUT02A_GAME detached main coordinate takes no gap or slot: true
+LAYOUT02A_GAME auto reset preserves native identity/caret/focus: true
+LAYOUT02A_GAME restored main auto reclaims real row slot: true
+LAYOUT02A_GAME retained explicit local update: true
+LAYOUT02A_GAME cross-authored VBox item retains Y flow: true
+LAYOUT02A_GAME partial Grid reservation and parent-relative coordinate: true
+LAYOUT02A_GAME actual native pointer hits neutral positioned button once: true
+LAYOUT02A_GAME reactive both-axis resize: true
+LAYOUT02A_GAME rendered geometry-wide: true
+LAYOUT02A_GAME app-positioned axis remains clipped by actual scroll ancestor: true
+LAYOUT02A_GAME mixed application X pinned inside native scroll content: true
+LAYOUT02A_GAME app-positioned button becomes normally interactive inside clip: true
+LAYOUT02A_GAME scroll pin does not feed back into range: true
+LAYOUT02A_GAME application point follows resized Entry border box: true
+LAYOUT02A_GAME application scalar size follows same app reference: true
+LAYOUT02A_GAME rendered geometry-resized: true
+LAYOUT02A_GAME settled tree does no layout work: true
+LAYOUT02A_GAME generated ownership remains transient: true
+LAYOUT02A_EDITOR_CHECK main actual independent geometry/input/focus game at two sizes: true
+LAYOUT02A_EDITOR_CHECK main repair saves latest authored Gogo before actual Play: true
+LAYOUT02A_EDITOR_CHECK native editor scene has no transient managed output persisted: true
+LAYOUT02A_EDITOR_ASSERTIONS 24 failed=false
+LAYOUT02A_EDITOR_OK
