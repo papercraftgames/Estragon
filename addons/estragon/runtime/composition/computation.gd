@@ -628,7 +628,7 @@ func _geometry_values(desired, previous) -> Dictionary:
 		var fallback = "auto" if key in ["x","y","width","height","align_self"] else 0
 		values[key] = node.get(key) if node!=null else fallback
 		if previous!=null and previous.properties.has(key) and not desired.properties.has(key): values[key] = fallback
-		if desired.properties.has(key): values[key] = desired.properties[key]
+		if desired.properties.has(key) and (node==null or not previous.properties.has(key) or not is_same(previous.properties[key],desired.properties[key])): values[key] = desired.properties[key]
 	if values.grow is int: values.grow = float(values.grow)
 	for key in GeometryContract.TRANSLATION:
 		if desired.properties.has(key): values[key] = desired.properties[key]
