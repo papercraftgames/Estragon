@@ -95,6 +95,7 @@ func start() -> void:
 	var parent = parent_coordinator()
 	if parent != null: parent._sync()
 	if _dimension==2 and _mode!=Mode.ENTRY and model.application_position!=Vector3.ZERO: CompositionHosts.add_application(self)
+	_refresh_edge_basis()
 	model.invalidate()
 
 func stop() -> void:
@@ -189,7 +190,9 @@ func changed() -> void:
 			model.set_lengths(host.lengths.specs,host.grow,host.stretch,host.pixels_per_unit if _dimension==3 else 1.0,options.axis,host._default_padding() if host.has_method("_default_padding") else Vector4.ZERO)
 		model.configure(host.requested_extent(),model.gap,host.center,options.axis,options.fill,options.intrinsic,model.padding if "lengths" in host else options.get("padding",Vector4.ZERO),model.margin if "lengths" in host else options.get("margin",Vector4.ZERO))
 	else: model.configure(host.requested_extent(), host.gap, host.center)
-	if active: _sync()
+	if active:
+		_refresh_edge_basis()
+		_sync()
 
 func _viewport_changed() -> void:
 	var host = _host.get_ref()
@@ -235,6 +238,24 @@ func _frame() -> CanvasItem:
 	var projected: Node = CompositionHosts.projected_parent(node)
 	return projected if projected is CanvasItem else (node.get_parent() if node.get_parent() is CanvasItem else null)
 
+func _edge_transform_error(affine: Transform2D) -> String:
+	for axis in range(2):
+		if model.pair_owned[axis]>0 and model.application_position[axis]>0 and (affine[axis][axis]<=0.000001 or absf(affine[axis][1-axis])>0.000001 or absf(affine[1-axis][axis])>0.000001): return "paired application edges require a positive axis-aligned containing basis"
+	return ""
+func _refresh_edge_basis() -> void:
+	if _dimension!=2 or model.application_position==Vector3.ZERO or not active: return
+	var root=root_host()
+	var frame=_frame()
+	if not root is Node2D or frame==null: return
+	var transform: Transform2D=root.get_global_transform_with_canvas()
+	if absf(transform.x.cross(transform.y))<0.000001: return
+	var affine: Transform2D=transform.affine_inverse()*frame.get_global_transform_with_canvas()
+	if not _edge_transform_error(affine).is_empty(): return
+	var basis:=Vector2(affine.x.x,affine.y.y)
+	if model.application_basis==basis: return
+	model.application_basis=basis
+	model.invalidate()
+
 func _context() -> Array:
 	var frame = _frame()
 	var root = root_host()
@@ -250,6 +271,7 @@ func transform_changed() -> void:
 	if _placing: return
 	if model.application_position==Vector3.ZERO and CompositionHosts.projected_parent(node)==null and context_owner==null: return
 	if _last_context==_context(): return
+	_refresh_edge_basis()
 	if context_owner!=null and context_owner.get_ref()!=null:
 		_last_context=_context()
 		context_owner.get_ref().schedule()
@@ -279,8 +301,12 @@ func _place(offset: Vector3) -> void:
 		elif absf(root.get_global_transform_with_canvas().x.cross(root.get_global_transform_with_canvas().y))<0.000001: problem = "singular application transform"
 		else:
 			var affine: Transform2D = root.get_global_transform_with_canvas().affine_inverse()*frame.get_global_transform_with_canvas()
-			solved = solve_application(affine,point,Vector2(model.application_position.x,model.application_position.y))
-			problem = solved.get("error","")
+			problem=_edge_transform_error(affine)
+			if problem.is_empty():
+				for axis in range(2):
+					if model.end_owned[axis]>0 and model.pair_owned[axis]==0 and model.application_position[axis]>0: point[axis]=maxf(0,model.application_reference[axis])-model.edge_end[axis]-model.trailing(model.margin)[axis]-affine[axis][axis]*model.size[axis]
+				solved = solve_application(affine,point,Vector2(model.application_position.x,model.application_position.y))
+				problem = solved.get("error","")
 		if not problem.is_empty():
 			if _placement_error!=problem: push_error((geometry_source+": " if not geometry_source.is_empty() else "Estragon geometry: ")+problem+"; previous native placement retained")
 			_placement_error=problem
@@ -315,11 +341,17 @@ func _arranged(size: Vector3) -> void:
 		var parent=parent_coordinator()
 		if model.application_position!=Vector3.ZERO and parent!=null and parent._mode!=Mode.COMPOSITION: CompositionHosts.add_application(self)
 		else: CompositionHosts.remove_application(self)
-		var geometry := [model.position_owned,model.application_position]
+		var geometry := [model.position_owned,model.application_position,model.end_owned,model.pair_owned]
 		if geometry!=_last_geometry: _place(model.offset)
 		_last_geometry=geometry
 	if _mode == Mode.CONTROL:
 		control_adapter.arrange(size)
 		return
 	var host = _host.get_ref()
-	if host != null and _mode != Mode.COMPOSITION: host.apply_layout_size(size)
+	if host != null and _mode != Mode.COMPOSITION:
+		if model.application_position!=Vector3.ZERO:
+			var root=root_host()
+			var frame=_frame()
+			if root is Node2D and frame!=null and absf(root.get_global_transform_with_canvas().x.cross(root.get_global_transform_with_canvas().y))>0.000001:
+				if not _edge_transform_error(root.get_global_transform_with_canvas().affine_inverse()*frame.get_global_transform_with_canvas()).is_empty(): return
+		host.apply_layout_size(size)

@@ -5,6 +5,7 @@ const WrapPolicy = preload("wrap_policy.gd")
 const GridDefinition = preload("grid_definition.gd")
 const GridPolicy = preload("grid_policy.gd")
 const Length = preload("length.gd")
+const Geometry=preload("geometry_contract.gd")
 const ScrollbarGeometry = preload("scrollbar_geometry.gd")
 const Profile = preload("../../composition/profile.tres")
 ## Shared B2/C1 mathematical row layout. No Nodes, rendering or SceneTree dependencies.
@@ -69,6 +70,12 @@ var alignment: Array = ["start","start","start"]
 var slots: Array = []
 var children: Array = []
 # Policies receive flow items; retained indices remain authoritative externally.
+var end_owned:=Vector3.ZERO
+var pair_owned:=Vector3.ZERO
+var edge_start:=Vector3.ZERO
+var edge_end:=Vector3.ZERO
+var edge_extent:=Vector3(-1,-1,-1)
+var application_basis:=Vector2.ONE
 var position_owned := Vector3.ZERO
 var application_position := Vector3.ZERO
 var application_reference := Vector3(-1,-1,-1)
@@ -142,6 +149,26 @@ func _prepare_child(child, basis: Vector3, budget: Vector3, final_content: Vecto
 		if detached[index]>0 and application_final[index]>=0: app[index] = application_final[index]
 	child.set_application(app,application_final,detached)
 	child.prepare(reference,viewport_size,dimensions)
+	child.prepare_edges(reference)
+
+# Derived sizes are allocations, separate from authored targets and natural floors.
+func prepare_edges(content: Vector3) -> void:
+	if transparent and children.size()==1:
+		children[0].application_basis=application_basis
+		children[0].prepare_edges(content)
+		edge_extent=children[0].edge_extent
+		return
+	var next:=Vector3(-1,-1,-1)
+	for index in range(2):
+		if pair_owned[index]==0: continue
+		var reference: float=application_reference[index] if application_position[index]>0 else content[index]
+		var divisor: float=application_basis[index] if application_position[index]>0 else 1.0
+		if divisor<=0: continue # Native adapter retains prior usable geometry.
+		next[index]=maxf(0,(maxf(0,reference)-edge_start[index]-edge_end[index]-leading(margin)[index]-trailing(margin)[index])/divisor)
+	if next==edge_extent: return
+	edge_extent=next
+	_measure_dirty=true
+	_arrange_dirty=true
 
 func _refresh_flow() -> void:
 	flow_indices.clear()
@@ -162,10 +189,20 @@ func set_lengths(specs: Dictionary, growth: float, cross: int, scale: float, sta
 	if dimension_budget_enabled:
 		var owned := Vector3.ZERO
 		var app := Vector3.ZERO
+		end_owned=Vector3.ZERO
+		pair_owned=Vector3.ZERO
 		for index in range(2):
-			var spec: Dictionary = specs.get(["x","y"][index],{"unit":"auto"})
-			owned[index] = 1 if spec.unit!="auto" else 0
-			app[index] = 1 if spec.get("application",false) else 0
+			var start_name: String=["x","y"][index]
+			var alias: String=["left","top"][index]
+			var end_name: String=["right","bottom"][index]
+			var spec: Dictionary=specs.get(start_name,{"unit":"auto"})
+			if spec.unit=="auto": spec=specs.get(alias,{"unit":"auto"})
+			var last: Dictionary=specs.get(end_name,{"unit":"auto"})
+			var first: bool=spec.unit!="auto"
+			end_owned[index]=1 if last.unit!="auto" else 0
+			pair_owned[index]=1 if first and end_owned[index]>0 else 0
+			owned[index]=1 if first or end_owned[index]>0 else 0
+			app[index]=1 if spec.get("application",false) or last.get("application",false) else 0
 		set_geometry(owned,app)
 	grow = growth
 	stretch = cross
@@ -281,6 +318,11 @@ func prepare(reference: Vector3, viewport: Vector2, dimensions: Variant = null) 
 		for index in range(3):
 			requested[index] = _length(["width","height","depth"][index],index,requested[index])
 			length_offset[index] = _length(["x","y","z"][index],index,0)
+			if dimension_budget_enabled and index<2:
+				var direct: Dictionary=length_specs.get(["x","y"][index],{"unit":"auto"})
+				if direct.unit=="auto": length_offset[index]=_length(["left","top"][index],index,0)
+				edge_start[index]=length_offset[index]
+				edge_end[index]=_length(["right","bottom"][index],index,0)
 			if dimension_budget_enabled and index<2 and not positioned(index): length_offset[index] = 0
 		authored_minimum = Vector3(maxf(0,_length("min_width",0,0)),maxf(0,_length("min_height",1,0)),0)
 		authored_maximum = Vector3(_length("max_width",0,-1),_length("max_height",1,-1),-1)
@@ -320,7 +362,7 @@ func constrain(extent: Vector3) -> Vector3:
 func _inner_basis() -> Vector3:
 	var basis := Vector3(-1,-1,-1)
 	for index in range(3):
-		var allocated: float = constrain(requested)[index] if requested[index]>=0 else measurement_allocation[index]
+		var allocated: float = constrain(requested)[index] if requested[index]>=0 else (edge_extent[index] if edge_extent[index]>=0 else measurement_allocation[index])
 		if allocated>=0: basis[index] = maxf(0,maxf(allocated,minimum()[index])-leading(padding+border)[index]-trailing(padding+border)[index])
 	return basis
 
@@ -346,7 +388,9 @@ func configure(extent: Vector3, spacing: float, centered: bool, stack_axis: int 
 	padding = inner
 	margin = outer
 	transparent = passthrough
+	var changed_axis: bool=axis!=stack_axis
 	axis = stack_axis
+	if changed_axis: _refresh_flow()
 	fill = fills
 	intrinsic = content
 	requested = extent
@@ -637,10 +681,17 @@ func measure() -> Vector3:
 	if transparent and children.size()==1:
 		var child = children[0]
 		child.set_application(application_reference,application_final,application_detached)
+		child.application_basis=application_basis
 		child.prepare(parent_reference,viewport_size,dimension_reference)
 		child.set_capacity(available_capacity)
 		if child._measure_dirty: _measure_dirty=true
 		if child._arrange_dirty: _arrange_dirty=true
+		child.prepare_edges(parent_reference)
+		end_owned=child.end_owned
+		pair_owned=child.pair_owned
+		edge_start=child.edge_start
+		edge_end=child.edge_end
+		edge_extent=child.edge_extent
 		child.measure()
 		if child.requested!=requested or child.grow!=grow or child.stretch!=stretch or child.align_self!=align_self or child.margin!=margin or child.fill!=fill or child.length_offset!=length_offset or child.position_owned!=position_owned or child.application_position!=application_position:
 			requested = child.requested
@@ -696,6 +747,7 @@ func measure() -> Vector3:
 	natural_extent = natural
 	measured = natural
 	for axis in range(3):
+		if edge_extent[axis]>=0: measured[axis]=edge_extent[axis]
 		if requested[axis] >= 0: measured[axis] = requested[axis]
 	measured = constrain(measured)
 	_measure_dirty = false
@@ -729,7 +781,7 @@ func _natural_size() -> Vector3:
 # An auto axis cannot be a reference to its own descendants. Fill allocations
 # ignore this model's intrinsic extent and can inherit an independent basis.
 func independent_axis(index: int) -> bool:
-	if requested[index] >= 0 or _external_axes[index] > 0: return true
+	if requested[index] >= 0 or edge_extent[index]>=0 or _external_axes[index] > 0: return true
 	if index<2 and scroll_axes[index]>0 and maximum()[index]>=0: return true
 	var parent = _parent.get_ref() if _parent != null else null
 	if parent == null: return false
@@ -741,6 +793,8 @@ func independent_axis(index: int) -> bool:
 	return parent.independent_axis(index) if requested[index] < 0 and allocated else false
 
 func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
+	for index in range(2):
+		if edge_extent[index]>=0: available[index]=edge_extent[index]
 	available = constrain(available)
 	_external_axes = external_axes
 	_warn_unanchored()
@@ -835,14 +889,17 @@ func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
 				var align := StackPolicy.cross_alignment(own,policy[cross],cross)
 				if child.requested[cross]<0 and align=="stretch": slot.extent[cross] = maxf(child.minimum()[cross],content[cross]-child.outer_extent()[cross])
 				slot.position[cross] += maxf(0,content[cross]-slot.extent[cross]-child.outer_extent()[cross])*StackPolicy.factor(align)
+		for dimension in range(2):
+			if child.edge_extent[dimension]>=0: slot.extent[dimension]=child.constrain(child.edge_extent)[dimension]
 		var next: Vector3 = origin+slot.position
 		for dimension in range(3):
 			if child.positioned(dimension): next[dimension] = child.length_offset[dimension]+leading(child.margin)[dimension]+(0 if child.application_position[dimension]>0 else origin[dimension])
 			elif not dimension_budget_enabled: next[dimension] += child.length_offset[dimension]
+		for dimension in range(2):
+			if child.end_owned[dimension]>0 and child.pair_owned[dimension]==0 and child.application_position[dimension]==0: next[dimension]=origin[dimension]+content[dimension]-child.edge_end[dimension]-trailing(child.margin)[dimension]-child.constrain(slot.extent)[dimension]
 		slots.append(slot)
-		if child.offset!=next or child.arrange_count==0:
-			child.offset = next
-			child.placed.emit(next)
+		var moved: bool=child.offset!=next or child.arrange_count==0
+		child.offset=next
 		var authority := Vector3.ZERO
 		for cross in range(3):
 			if strategy=="grid" and cross<2 and policy[cross]=="stretch" and child.requested[cross]<0 and _grid_track_definite(index,cross,reference): authority[cross] = 1
@@ -851,6 +908,7 @@ func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
 			if scroll_axes[scrolling_axis]>0:
 				authority[scrolling_axis] = 1 if independent_axis(scrolling_axis) and child.requested[scrolling_axis]<0 and (child.grow>0 or child.fill[scrolling_axis]>0) else 0
 		child.arrange(slot.extent,authority)
+		if moved: child.placed.emit(next)
 	arranged.emit(size)
 
 func content_extent() -> Vector2:

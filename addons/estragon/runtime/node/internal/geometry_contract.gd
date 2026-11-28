@@ -1,7 +1,11 @@
 @tool
 extends RefCounted
 ## Per-property authoring authority; no scene/transform implementation here.
-const FIELDS := ["x","y","width","height","grow","stretch","align_self"]
+const EDGES := ["left","right","top","bottom"]
+const COORDINATES := ["x","y","left","right","top","bottom"]
+const STARTS := [["x","left"],["y","top"]]
+const ENDS := ["right","bottom"]
+const FIELDS := ["x","y","left","right","top","bottom","width","height","grow","stretch","align_self"]
 const TRANSLATION := ["position","global_position","transform","global_transform"]
 const PLACEMENT := ["area","row","column","row_span","column_span"]
 const Length=preload("length.gd")
@@ -10,17 +14,47 @@ static func marked(script, marker: String = "ESTRAGON_GEOMETRY_2D") -> bool:
 		if script.get_script_constant_map().get(marker,false): return true
 		script = script.get_base_script()
 	return false
+static func active(value) -> bool:
+	var parsed:=Length.parse(value,"position")
+	return not parsed.has("error") and parsed.unit!="auto"
+static func start(values: Dictionary, axis: int) -> String:
+	for key in STARTS[axis]:
+		if active(values.get(key,"auto")): return key
+	return STARTS[axis][0]
+static func field(values: Dictionary, axis: int) -> String:
+	return start(values,axis) if active(values.get(start(values,axis),"auto")) else ENDS[axis]
+static func paired(values: Dictionary, axis: int) -> bool:
+	return active(values.get(start(values,axis),"auto")) and active(values.get(ENDS[axis],"auto"))
+static func application(values: Dictionary) -> Vector2:
+	var result:=Vector2.ZERO
+	for axis in range(2):
+		for key in STARTS[axis]+[ENDS[axis]]:
+			var spec:=Length.parse(values.get(key,"auto"),"position")
+			if not spec.has("error") and spec.get("application",false): result[axis]=1
+	return result
 static func owned(values: Dictionary) -> Vector3:
 	var result=Vector3.ZERO
-	for index in range(2):
-		var spec=Length.parse(values.get(["x","y"][index],"auto"),"position")
-		if not spec.has("error") and spec.unit!="auto": result[index]=1
+	for axis in range(2):
+		for key in STARTS[axis]+[ENDS[axis]]:
+			if active(values.get(key,"auto")): result[axis]=1
 	return result
 static func detached(values: Dictionary) -> bool: return owned(values)==Vector3(1,1,0)
 static func error(values: Dictionary, placement: Dictionary = {}, entry: bool = false) -> Dictionary:
-	for key in ["x","y"]:
+	for key in COORDINATES:
 		var parsed=Length.parse(values.get(key,"auto"),"position")
 		if parsed.has("error"): return {"field":key,"error":parsed.error}
+	for axis in range(2):
+		var keys: Array=STARTS[axis]
+		if active(values.get(keys[0],"auto")) and active(values.get(keys[1],"auto")): return {"field":keys[1],"error":"duplicate start authority: "+keys[0]+" and "+keys[1]}
+		if paired(values,axis):
+			var size_key: String=["width","height"][axis]
+			if active(values.get(size_key,"auto")): return {"field":size_key,"error":"opposing edges require auto size"}
+			var first:=Length.parse(values[start(values,axis)],"position")
+			var last:=Length.parse(values[ENDS[axis]],"position")
+			if first.get("application",false)!=last.get("application",false): return {"field":ENDS[axis],"error":"opposing edges require the same reference space"}
+	if entry:
+		for key in EDGES:
+			if active(values.get(key,"auto")): return {"field":key,"error":"edge anchors are unsupported on independent Entry roots"}
 	var axes=owned(values)
 	if axes==Vector3.ZERO or entry: return {}
 	for key in TRANSLATION:
@@ -31,6 +65,8 @@ static func error(values: Dictionary, placement: Dictionary = {}, entry: bool = 
 			if placement.has(key): return {"field":key,"error":"both coordinates authored: no Grid cell may be reserved"}
 	return {}
 static func allocation(values: Dictionary, direction: String) -> Dictionary:
+	for axis in range(2):
+		if paired(values,axis) and (values.get("grow",0)>0 and axis==(0 if direction=="row" else 1) or values.get("stretch",0)!=0 or values.get("align_self","auto")=="stretch"): return {"field":"grow" if values.get("grow",0)>0 else "stretch","error":"opposing edges own size allocation"}
 	var axes=owned(values)
 	if direction in ["row","column"] and axes[0 if direction=="row" else 1]>0 and values.get("grow",0)>0:
 		return {"field":"grow","error":"authored main coordinate has no flow allocation for grow"}

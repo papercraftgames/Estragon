@@ -21,7 +21,8 @@ func _allocation_allowed(key: String, value) -> bool:
 	var parent=layout.parent_coordinator()
 	while parent!=null and parent._mode==Coordinator.Mode.COMPOSITION: parent=parent.parent_coordinator()
 	if parent==null: return true
-	var values={"x":x,"y":y,"grow":grow,"stretch":stretch,"align_self":align_self}
+	var values={}
+	for field in GeometryContract.FIELDS: values[field]=get(field)
 	values[key]=value
 	var direction: String="grid" if parent.model.strategy=="grid" else ("none" if parent.model.strategy=="none" else ("row" if parent.model.axis==0 else "column"))
 	var problem:=GeometryContract.allocation(values,direction)
@@ -29,9 +30,17 @@ func _allocation_allowed(key: String, value) -> bool:
 	push_error("Estragon geometry: "+problem.error)
 	return false
 func _assign_length(name: String, value, kind: String = "") -> bool:
-	if name in ["x","y"] and not _allocation_allowed(name,value): return false
+	if name in GeometryContract.COORDINATES+["width","height"] and not _geometry_commit:
+		var values={}
+		for field in GeometryContract.FIELDS: values[field]=get(field)
+		values[name]=value
+		var problem:=GeometryContract.error(values,{},_is_layout_entry())
+		if not problem.is_empty():
+			push_error("Estragon geometry: "+problem.error)
+			return false
+		if not _allocation_allowed(name,value): return false
 	if is_inside_tree() and not Engine.is_editor_hint() and not _is_layout_entry():
-		if (name in ["x","y"] and not is_same(value,"auto")) or value is String and value.strip_edges().begins_with("@"):
+		if (name in GeometryContract.COORDINATES and not is_same(value,"auto")) or value is String and value.strip_edges().begins_with("@"):
 			if layout.scope_root()==null or is_set_as_top_level():
 				push_error("Estragon geometry: property "+name+" requires a compatible containing Entry/transform")
 				return false
@@ -274,6 +283,26 @@ var y: Variant = "auto":
 		if is_same(y,value) or not _assign_length("y",value): return
 		y = value
 		_changed()
+var top: Variant = "auto":
+	set(value):
+		if is_same(top,value) or not _assign_length("top",value): return
+		top=value
+		_changed()
+var right: Variant = "auto":
+	set(value):
+		if is_same(right,value) or not _assign_length("right",value): return
+		right=value
+		_changed()
+var bottom: Variant = "auto":
+	set(value):
+		if is_same(bottom,value) or not _assign_length("bottom",value): return
+		bottom=value
+		_changed()
+var left: Variant = "auto":
+	set(value):
+		if is_same(left,value) or not _assign_length("left",value): return
+		left=value
+		_changed()
 var gap: Variant = 0.0:
 	set(value):
 		if is_same(gap,value) or not _assign_length("gap",value): return
@@ -333,7 +362,7 @@ var layout_size: Vector2:
 var _layout_size := Vector2.ZERO
 var layout = Coordinator.new(self, 2, Coordinator.Mode.ENTRY if _is_layout_entry() else Coordinator.Mode.PARTICIPANT)
 func _get_property_list() -> Array[Dictionary]:
-	var properties := Length.properties(["width","height","min_width","min_height","max_width","max_height","x","y","gap","padding","padding_top","padding_right","padding_bottom","padding_left","margin","margin_top","margin_right","margin_bottom","margin_left"])
+	var properties := Length.properties(["width","height","min_width","min_height","max_width","max_height","x","y","top","right","bottom","left","gap","padding","padding_top","padding_right","padding_bottom","padding_left","margin","margin_top","margin_right","margin_bottom","margin_left"])
 	properties.append_array(Length.properties(["row_gap","column_gap"]))
 	properties.append_array(Length.properties(Length.SCROLLBAR_SIZES))
 	if VisualStyle.supported(get_script()): properties.append_array(Length.properties(["border_width","border_top_width","border_right_width","border_bottom_width","border_left_width","background_color","border_color"]))
@@ -434,7 +463,7 @@ func _validate_geometry_context() -> void:
 	var application: bool=false
 	for spec in lengths.specs.values()+_visual_style.radii.values(): application=application or spec.get("application",false)
 	application=application or layout.model.application_tracks
-	if GeometryContract.owned({"x":x,"y":y})==Vector3.ZERO and not application: return
+	if GeometryContract.owned({"x":x,"y":y,"left":left,"right":right,"top":top,"bottom":bottom})==Vector3.ZERO and not application: return
 	var problem:=GeometryContract.context(self)
 	if not problem.is_empty(): push_error("Estragon geometry: "+problem)
 

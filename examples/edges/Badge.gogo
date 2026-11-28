@@ -1,0 +1,6 @@
+extends Node2D
+const Element=preload("../../../addons/estragon/runtime/composition/element.gd")
+const Button=preload("../../../addons/estragon/runtime/node/button.gd")
+@bindable var label: String="Badge"
+func build_view() -> Element:
+    return <Button name="Button" right="12px" bottom="8px" margin="3px" text={self.label}/>
