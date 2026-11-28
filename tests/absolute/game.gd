@@ -88,6 +88,12 @@ func run(host) -> Dictionary:
     check(not probe.absolute,"omitted previously authored absolute restores false")
     host.override_props={"absolute":true}
     await frames(host)
+    host.override_props={"absolute":true,"grow":0}
+    await frames(host)
+    var quiet=[probe.layout.model.measure_count,probe.layout.model.arrange_count]
+    host.override_props={"absolute":true,"grow":0}
+    await frames(host)
+    check(quiet==[probe.layout.model.measure_count,probe.layout.model.arrange_count],"same numeric zero grow leaves absolute mode and layout quiet")
     var scroll=host.get_node("UI/Scroll")
     var floating=scroll.get_layout_child("Floating")
     scroll.scroll_offset=scroll.scroll_range

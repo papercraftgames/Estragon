@@ -616,6 +616,7 @@ func _absolute_values(desired, previous) -> Dictionary:
 		values[key] = node.get(key) if node!=null else fallback
 		if previous!=null and previous.properties.has(key) and not desired.properties.has(key): values[key] = fallback
 		if desired.properties.has(key): values[key] = desired.properties[key]
+	if values.grow is int: values.grow = float(values.grow)
 	for key in AbsoluteContract.TRANSLATION:
 		if desired.properties.has(key): values[key] = desired.properties[key]
 	if node is Node2D: values.top_level = node.is_set_as_top_level()
@@ -637,9 +638,15 @@ func _absolute_grid_root(desired, values: Dictionary, parent: Node) -> Dictionar
 	if containing==null or containing.model.strategy!="grid": return {}
 	if values.absolute and not placement.is_empty(): return {"error":"absolute managed root cannot reserve its transparent host a Grid cell"}
 	var placements: Array = []
-	for sibling in containing.model.children:
-		if sibling!=proxy.model and not sibling.absolute: placements.append(sibling.placement)
-	if not values.absolute: placements.append(placement)
+	var owner: Node = containing._host.get_ref()
+	var logical: Array = owner._layout_children() if owner.has_method("_layout_children") else owner.get_children()
+	for item in Hosts.children(owner,logical):
+		if owner.has_method("_composition_is_private") and owner._composition_is_private(item): continue
+		var sibling = containing.participant(item)
+		if sibling==proxy:
+			if not values.absolute: placements.append(placement)
+		elif sibling!=null and sibling.participates() and not sibling.model.absolute:
+			placements.append(Hosts.get_placement(item))
 	return GridDefinition.configuration(containing.model.grid_config,placements)
 
 func _absolute_scope(parent: Node) -> bool:
