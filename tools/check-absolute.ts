@@ -1,7 +1,7 @@
 /** LAYOUT-02 local acceptance: one immutable development Yarn payload, two Linux engines. */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import {ROOT,parseCLI,newSandbox,runCommand,writeJSON,sha256,indexProject,ERROR} from './compat-kit.ts';
+import {ROOT,parseCLI,newSandbox,runCommand,writeJSON,sha256,indexProject,ERROR,gitHead,gitDirty} from './compat-kit.ts';
 import {buttonImportsPackage} from './button-imports-package.ts';
 const focused=process.argv.includes('--focused');
 const options=parseCLI(process.argv.slice(2).filter(arg=>arg!=='--focused'),{editor:true});
@@ -81,6 +81,7 @@ for(const selection of options.engines){
    box.env.LAYOUT02_EDITOR='1';
    for(const stage of ['editor','editor-restart'])await run(stage,[...args,...graphics,'--editor'],'LAYOUT02_EDITOR_OK');
   }
+  if(gitHead()!==packed.manifest.sourceHead||gitDirty())throw Error("Source or fixtures changed during acceptance; discard this run");
   for(const [file,hash]of Object.entries(packed.manifest.files))if(sha256(path.join(installed,file))!==hash)throw Error('Installed bytes/UID changed: '+file);
   for(const name of ['Absolute','Badge']){
    const generated=path.join(box.project,'examples/absolute/generated',name+'.gd'),source=path.join(box.project,'examples/absolute',name+'.gogo'),map=JSON.parse(fs.readFileSync(generated+'.map.json','utf8'));
