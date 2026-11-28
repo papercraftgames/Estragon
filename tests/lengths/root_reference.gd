@@ -83,7 +83,7 @@ func run(t) -> void:
 func references(t) -> void:
 	# Every eligible root spec uses the viewport, even with a fractional root.
 	t.root.size = Vector2i(640,480)
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.position = Vector2(7,11)
 	entry.width = "50%"
 	entry.height = "50%"
@@ -92,7 +92,7 @@ func references(t) -> void:
 	entry.gap = "1%"
 	entry.x = "10%"
 	entry.y = "-5%"
-	var box := Box.new()
+	var box := Box.new(); box.direction="row"
 	box.width = "100%"
 	box.height = "100%"
 	box.padding = "5%"
@@ -114,7 +114,7 @@ func references(t) -> void:
 	t.check(entry.layout_size==Vector2(500,400) and entry.position==Vector2(107,-29),"L07 percentage offset applies viewport resize delta once")
 	var plain := Node2D.new()
 	box.add_child(plain)
-	var independent := Entry.new()
+	var independent := Entry.new(); independent.direction="row"
 	independent.width = "100%"
 	independent.height = "50%"
 	plain.add_child(independent)
@@ -125,7 +125,7 @@ func references(t) -> void:
 	var view := SubViewport.new()
 	view.size = Vector2i(400,300)
 	t.root.add_child(view)
-	entry = Entry.new()
+	entry = Entry.new(); entry.direction="row"
 	entry.width = "100%"
 	entry.height = "50%"
 	view.add_child(entry)
@@ -146,7 +146,7 @@ func references(t) -> void:
 	var old_size: Vector2i = t.root.content_scale_size
 	t.root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	t.root.content_scale_size = Vector2i(400,300)
-	entry = Entry.new()
+	entry = Entry.new(); entry.direction="row"
 	entry.width = "100%"
 	entry.height = "100%"
 	t.root.add_child(entry)
@@ -157,8 +157,8 @@ func references(t) -> void:
 	t.root.content_scale_size = old_size
 	await t.frames()
 	# An auto content axis is still indefinite for ordinary descendants.
-	entry = Entry.new()
-	box = Box.new()
+	entry = Entry.new(); entry.direction="row"
+	box = Box.new(); box.direction="row"
 	leaf = Rect.new()
 	leaf.width = "50%"
 	box.add_child(leaf)

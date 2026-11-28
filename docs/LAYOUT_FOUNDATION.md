@@ -35,7 +35,7 @@ point, without per-child rounding or clipping.
 Child width/height percentages use [L12 immediate-parent policy budgets](PARENT_PERCENTAGES.md), never the leftover after fixed siblings. Nonwrap stacks/Grid deduct applicable physical gaps; Wrap keeps the full content reference. Other Length domains remain separate. Independent2D Entry roots use their visible Viewport as an
 implicit containing rectangle:100% is full viewport,50% half,150% overflow;
 100vw/100vh remain equivalent explicit syntax. This applies to root dimensions,
-insets, margins, direction-aware gap and additive offsets. Root margin is not
+insets, margins, direction-aware gap and independent 2D coordinate authority. Root margin is not
 consumed without a layout parent. All ordinary children use their immediate
 parent content box; auto/cyclic ordinary percentages remain zero with a warning.
 Nested independent Entries retain their own viewport scope. L07 #160 supersedes
@@ -80,7 +80,7 @@ Control properties, out-of-flow mode, shrink/basis shorthand or CSS engine.
 | Parent content / unit basis | arranged extent minus padding; `content_reference` axes are -1 when indefinite; an independent2D Entry receives its visible viewport containing reference; retained specs resolve only on changed references |
 | Child placement | ordered measured policy input: preferred/minimum/requested, grow, stretch, fill, outer/leading margin |
 | Allocated slot | parent `slots[index] = {position, extent}` relative to content origin, including leading child margin, excluding child offset |
-| Final arrangement | parent padding + slot position + child additive length offset; native adapter applies position/extent |
+| Final arrangement | auto coordinate: parent padding + slot; authored coordinate: parent content origin + Length + margin; native adapter applies position/extent |
 
 `stack_policy.gd` assigns slots without Nodes, subscriptions or mutation of children.
 Core measurement/invalidation/cache stays in `layout_core.gd`; the coordinator
@@ -144,7 +144,7 @@ request first, otherwise the parent's cross policy. Ordinary native Godot Contro
 participate in parent cross alignment/minimums without acquiring align_self.
 Public 3D properties are unchanged. All cross stretching applies only to auto child
 axes; explicit percentage/fixed dimensions win, and authored/native minima remain
-floors. Outer margins are subtracted before cross placement; x/y remain additive
+floors. Outer margins are subtracted before cross placement; authored x/y independently override placement
 post-slot offsets. Self stretch carries the existing definite percentage authority
 to descendants; explicit self start/end/center can remove the old stretch request.
 
@@ -179,6 +179,6 @@ No foreign Node properties, wrappers, polling, CSS renderer or 3D plane are adde
 
 Ordinary stacks compose descendant unbreakable floors, and ordinary/transparent wrappers forward only relevant capacity ceilings. Capacity does not grant percentage authority or finite scroll growth space. Existing mathematical policies, weak core ownership, coordinator/native event handling and retained reconciliation remain the sole production path. No per-frame solver or Gogo view invocation is introduced. See the constraint gallery and focused `tools/check-responsive.ts --constraints --editor` proof; the live #201 PR controls merge status.
 
-## LAYOUT-02 local absolute participants
+## LAYOUT-02A independent geometry
 
-[Absolute positioning](ABSOLUTE_POSITIONING.md) keeps native children retained while excluding them from flow measurement, gap budgets and Grid reservations. The existing core resolves their geometry against final immediate content after insets/gutters; ordinary flow semantics below remain unchanged.
+[Independent geometry](ABSOLUTE_POSITIONING.md) retains native children and tracks each coordinate independently. Box defaults to none, taking natural per-axis maxima. Auto main coordinates occupy Stack/Wrap slots; Grid reserves a cell while either coordinate is auto. Authored coordinates use final parent content or application space. Existing core/policies/coordinators remain authoritative.

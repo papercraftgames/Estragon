@@ -23,10 +23,10 @@ func _initialize(): run.call_deferred()
 func run():
 	root.size = Vector2i(640,460)
 	var neutral := Color("#383838")
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 620;entry.height = 440;entry.padding = 20;entry.direction = "column";entry.gap = 12
 	entry.background_color = Color("#181818")
-	var row := Box.new();row.gap = 20
+	var row := Box.new(); row.direction="row";row.gap = 20
 	var input := Field.new();input.value = "Unstyled Input";input.width = 250
 	var button := UiButton.new();button.text = "Unstyled Button";button.width = 250
 	row.add_child(input);row.add_child(button);entry.add_child(row)

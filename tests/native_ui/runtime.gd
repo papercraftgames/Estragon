@@ -36,7 +36,7 @@ func run() -> void:
 	check(OS.get_environment("PATH").ends_with("no-tools"),"Godot-only runtime")
 	check(OS.get_name()=="Linux","acceptance uses Linux")
 	root.size = Vector2i(640,420)
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 100
 	var column := VBox.new()
 	column.grow = 1

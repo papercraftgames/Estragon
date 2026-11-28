@@ -9,7 +9,7 @@ const Toggle = preload("../../../addons/estragon/runtime/node/toggle.gd")
 var clicks: int = 0
 func pressed(): clicks += 1
 func build_view() -> Element:
-	return <Entry2D name="UI" width="100%" height="100%" padding="20px" background_color="#171b24">
+	return <Entry2D direction="row" name="UI" width="100%" height="100%" padding="20px" background_color="#171b24">
 		<VBox horizontal_align="stretch" name="Scroll" width="300px" height="300px" vertical_scroll background_color="#252b38">
 				<Button name="First" height="300px" pressed={pressed}>First</Button>
 				<NativeButton name="Middle" custom_minimum_size={Vector2(0,300)} pressed={pressed}>Native middle</NativeButton>

@@ -65,6 +65,8 @@ func build_view() -> Element:
 		(self.selected)
 	)
 
+const _GOGO_DATA_TYPES_e0c0f9f327123430 = {"checked": TYPE_BOOL,"props": TYPE_DICTIONARY,}
+
 const _GOGO_RENDER_FUNCTIONS_e0c0f9f327123430 = {
 "ordinary": ["pressed", "native_pressed", "typed", "constructors", "member_and_string"],
 "reactive": ["build_view"]
@@ -122,6 +124,6 @@ class _GogoFactories_0:
 		_gogo_element_10.resolve_bindings()
 		var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Column", "width": "100%", "gap": "8px"}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_7, _gogo_element_8, _gogo_element_9, _gogo_element_10], "examples/button_imports/Buttons.gogo:29:3", null, false)
 		_gogo_element_1.resolve_bindings()
-		var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"name": "UI", "width": "100%", "height": "100%", "padding": "12px", "background_color": "#171b24", "vertical_scroll": true}, {}, [_gogo_element_1], "examples/button_imports/Buttons.gogo:28:9", null, false)
+		var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"direction": "row", "name": "UI", "width": "100%", "height": "100%", "padding": "12px", "background_color": "#171b24", "vertical_scroll": true}, {}, [_gogo_element_1], "examples/button_imports/Buttons.gogo:28:9", null, false)
 		_gogo_element_0.resolve_bindings()
 		return _gogo_element_0

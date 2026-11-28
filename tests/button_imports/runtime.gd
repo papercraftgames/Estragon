@@ -116,7 +116,7 @@ func run():
 	host.free()
 	await frames()
 	var legacy = load("res://app/generated/LegacyAlias.gd").new()
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 640
 	entry.height = 240
 	entry.add_child(legacy)

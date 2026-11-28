@@ -8,4 +8,4 @@ var views: int = 0
 func build_view() -> Element:
     views += 1
     var label: String = "null" if self.model == null else self.model.label
-    return <Box width="180px" height="32px"><Text text={label} /></Box>
+    return <Box direction="row" width="180px" height="32px"><Text text={label} /></Box>

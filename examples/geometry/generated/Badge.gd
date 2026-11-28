@@ -13,7 +13,7 @@ var floating: bool=true:
         return floating
 
 signal offset_changed(previous: float, value: float)
-var offset: float=110.0:
+var offset: float=150.0:
     set(_gogo_incoming_offset):
         if is_same(offset, _gogo_incoming_offset): return
         var _gogo_previous_offset: float = offset
@@ -24,15 +24,15 @@ var offset: float=110.0:
         return offset
 
 func build_view() -> Element:
-    return _GogoFactories_0._gogo_build_0((self.floating), (self.offset))
+    return _GogoFactories_0._gogo_build_0((self.offset if self.floating else "auto"), ("18px" if self.floating else "auto"))
 
-const _GOGO_DATA_TYPES_4914bc8e4a149f60 = {"floating": TYPE_BOOL,"offset": TYPE_FLOAT,}
+const _GOGO_DATA_TYPES_948001d21efcee9c = {"floating": TYPE_BOOL,"offset": TYPE_FLOAT,}
 
-const _GOGO_RENDER_FUNCTIONS_4914bc8e4a149f60 = {
+const _GOGO_RENDER_FUNCTIONS_948001d21efcee9c = {
 "ordinary": [],
 "reactive": ["build_view"]
 }
-const _GOGO_BINDABLE_PROPERTIES_4914bc8e4a149f60 = {
+const _GOGO_BINDABLE_PROPERTIES_948001d21efcee9c = {
 "floating": "bool",
 "offset": "float"
 }
@@ -45,7 +45,7 @@ class _GogoFactories_0:
     const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
-    static func _gogo_build_0(_gogo_value_0: bool, _gogo_value_1: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoImport_0, {"name": "Button", "absolute": _gogo_value_0, "x": _gogo_value_1, "y": "12px", "width": "90px", "height": "32px", "text": "Badge"}, {}, [], "examples/absolute/Badge.gogo:7:12", null, false)
+    static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: Variant) -> _GogoElement_0:
+        var _gogo_element_0 := _GogoElement_0.new(_GogoImport_0, {"name": "Button", "x": _gogo_value_0, "y": _gogo_value_1, "width": "110px", "height": "40px", "text": "Badge"}, {}, [], "examples/geometry/Badge.gogo:7:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

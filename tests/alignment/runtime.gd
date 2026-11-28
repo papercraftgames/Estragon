@@ -26,10 +26,10 @@ func click(button: Node) -> void:
 	root.push_input(event,true)
 func _initialize() -> void: run.call_deferred()
 func run() -> void:
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 400
 	entry.height = 200
-	var box := Box.new()
+	var box := Box.new(); box.direction="row"
 	box.width = 340
 	box.height = 120
 	box.padding = 10
@@ -89,7 +89,7 @@ func run() -> void:
 	check(a.layout_size.y==0 and descendant.layout_size.y==0,"explicit self start removes old stretch percentage authority without churn")
 	entry.free()
 	await frames()
-	var minimum_entry := Entry.new()
+	var minimum_entry := Entry.new(); minimum_entry.direction="row"
 	minimum_entry.width = 100
 	minimum_entry.height = 50
 	minimum_entry.gap = 10

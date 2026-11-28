@@ -60,9 +60,11 @@ func build_view() -> Element:
         (preload("../../../addons/estragon/runtime/composition/binding.gd").new(self, func(_gogo_root): return _gogo_root if _gogo_root != null else null, "enabled", func(_gogo_source, _gogo_edit: bool): _gogo_source.enabled = _gogo_edit, "self.enabled", (self.enabled) if self != null else null)),
         (false),
         (self.native_clicked),
-        (keys.map(func(id): return preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/styling/WidgetGallery.gogo:3222", id, func(_gogo_mount_key): return _GogoFactories_0._gogo_build_1((_gogo_mount_key), ("Key"+str(id)))))),
+        (keys.map(func(id): return preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/styling/WidgetGallery.gogo:3238", id, func(_gogo_mount_key): return _GogoFactories_0._gogo_build_1((_gogo_mount_key), ("Key"+str(id)))))),
         (_GogoFactories_0._gogo_build_2() if self.extra else null)
     )
+
+const _GOGO_DATA_TYPES_a636d14d4f74f3c0 = {"enabled": TYPE_BOOL,"flipped": TYPE_BOOL,"extra": TYPE_BOOL,}
 
 const _GOGO_RENDER_FUNCTIONS_a636d14d4f74f3c0 = {
 "ordinary": ["clicked", "native_clicked"],
@@ -130,7 +132,7 @@ class _GogoFactories_0:
         _gogo_element_16.resolve_bindings()
         var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Panel", "grow": _gogo_value_0, "stretch": _gogo_value_1, "padding": "12px", "gap": "8px", "background_color": "#252b38", "border_color": "#8295bc", "border_width": "2px"}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_6, _gogo_element_11, _gogo_element_15, _gogo_element_16, _gogo_value_10], "examples/styling/WidgetGallery.gogo:24:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"name": "UI", "width": "100%", "height": "100%", "padding": "8px", "background_color": "#171b24"}, {}, [_gogo_element_1], "examples/styling/WidgetGallery.gogo:23:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"direction": "row", "name": "UI", "width": "100%", "height": "100%", "padding": "8px", "background_color": "#171b24"}, {}, [_gogo_element_1], "examples/styling/WidgetGallery.gogo:23:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 

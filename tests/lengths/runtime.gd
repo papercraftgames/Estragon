@@ -145,11 +145,11 @@ func compiler_units() -> void:
 			script.source_code = result.code
 			check(script.reload()==OK,"generated mixed unit native semantics "+unit)
 func native_lengths() -> void:
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 600
 	entry.height = 400
 	entry.padding = 0
-	var row := Box.new()
+	var row := Box.new(); row.direction="row"
 	row.width = "100%"
 	row.height = "100%"
 	row.gap = "2%"
@@ -173,8 +173,8 @@ func native_lengths() -> void:
 	entry.add_child(row)
 	root.add_child(entry)
 	await frames()
-	check(row.layout.model.padding.x==30 and first.layout_size.x==273 and first.layout_size.y==16,"native string assignment content-box widths and absolute units")
-	check(first.position==Vector2(30+5.7-10,4+100),"axis-aware percent margins and negative additive slot offsets")
+	check(row.layout.model.padding.x==30 and first.layout_size.x==285 and first.layout_size.y==16,"native string assignment content-box widths and absolute units")
+	check(first.position==Vector2(30+5.7-10,4+100),"axis-aware percent margins and negative local coordinates")
 	check(is_equal_approx(second.layout_size.x,third.layout_size.x*2) and second.layout_size.y==400,"weighted flex2:1 and explicit cross stretch")
 	var count := clicks
 	click(first,first.layout_size)
@@ -194,13 +194,13 @@ func native_lengths() -> void:
 	await frames()
 	first.width = "125%"
 	await frames()
-	check(first.layout_size.x==682.5 and second.layout_size.x==0,"intentional overflow above100% reserves remaining-space zero")
+	check(first.layout_size.x==712.5 and second.layout_size.x>0,"positioned overflow above100% does not reserve a flow slot")
 	var packed := PackedScene.new()
 	packed.pack(first)
 	var restored = packed.instantiate()
 	check(restored.width=="125%" and restored.x=="50%","native scene pack preserves authored unit specs")
 	restored.free()
-	var alternate := Box.new()
+	var alternate := Box.new(); alternate.direction="row"
 	alternate.width = 200
 	alternate.height = 100
 	entry.add_child(alternate)
@@ -214,7 +214,7 @@ func viewport_and_spatial() -> void:
 	var view := SubViewport.new()
 	view.size = Vector2i(400,300)
 	root.add_child(view)
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = "50vh"
 	entry.height = "10vmax"
 	view.add_child(entry)

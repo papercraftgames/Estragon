@@ -27,4 +27,4 @@ func build_view() -> Element:
     if self.constrained:
         panel.properties["min_width"] = self.floor_width
         panel.properties["min_height"] = "200px"
-    return <Entry2D name="UI" width="100%" height="100%" padding="12px" background_color="#171b24">{panel}</Entry2D>
+    return <Entry2D direction="row" name="UI" width="100%" height="100%" padding="12px" background_color="#171b24">{panel}</Entry2D>

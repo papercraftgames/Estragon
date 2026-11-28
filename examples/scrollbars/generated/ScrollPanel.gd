@@ -25,6 +25,6 @@ class _GogoFactories_0:
         _gogo_element_2.resolve_bindings()
         var _gogo_element_3 := _GogoElement_0.new(_GogoImport_0, {"width": "186px", "text": "Next line"}, {}, [], "examples/scrollbars/ScrollPanel.gogo:9:9", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"name": "Panel", "wrap": true, "width": "100%", "column_gap": "8px", "row_gap": "8px", "background_color": "#535353"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3], "examples/scrollbars/ScrollPanel.gogo:6:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Box, {"direction": "row", "name": "Panel", "wrap": true, "width": "100%", "column_gap": "8px", "row_gap": "8px", "background_color": "#535353"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3], "examples/scrollbars/ScrollPanel.gogo:6:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

@@ -25,7 +25,7 @@ func row(index: int) -> Element:
 	return <Button key={index} name={"Row"+str(index)} height="60px" pressed={pressed}>Item {str(index)}</Button>
 func build_view() -> Element:
 	var panel := {"background_color":"#252b38","padding":"8px"}
-	return <Entry2D name="UI" width="100%" height="100%" padding="12px" background_color="#171b24">
+	return <Entry2D direction="row" name="UI" width="100%" height="100%" padding="12px" background_color="#171b24">
 		<VBox name="Content" width="100%" height="100%" gap="6px" horizontal_align="end">
 			<Text name="Greeting">Hello {self.username}!</Text>
 			<HBox name="Wrap" wrap gap="8px" row_gap="6px">

@@ -54,7 +54,7 @@ func badge() -> Element:
     </Box>
 func nested() -> Element:
     counts.nested += 1
-    return <Box>{badge()}</Box>
+    return <Box direction="row">{badge()}</Box>
 func branch() -> Element:
     counts.branch += 1
     var current: Model = self.replacement if self.choose else self.model
@@ -65,7 +65,7 @@ func row(item: Model) -> Element:
     if item.id not in row_counts: row_counts[item.id] = 0
     row_counts[item.id] += 1
     var label: String = item.label+":"+str(item.value)
-    return <Box key={item.id} name={"Row"+str(item.id)} width="180px" height="20px"><Text text={label} /></Box>
+    return <Box direction="row" key={item.id} name={"Row"+str(item.id)} width="180px" height="20px"><Text text={label} /></Box>
 func mutating() -> Element:
     counts.mutate += 1
     var current: int = self.model.value if self.model!=null else -1
@@ -82,21 +82,21 @@ func lambda_container() -> Element:
         counts.lambda_body += 1
         var label: String = "null" if self.model==null else self.model.label
         return <Text text={label} />
-    return <Box name="Lambda">{part()}{part.call()}</Box>
+    return <Box direction="row" name="Lambda">{part()}{part.call()}</Box>
 func keyed_group() -> Element:
     counts.group += 1
-    return <Box name="KeyedZero" direction="column">{self.items.map(func(item): return <Box key={item.id} name={"Key"+str(item.id)}>{badge()}</Box>)}</Box>
+    return <Box name="KeyedZero" direction="column">{self.items.map(func(item): return <Box direction="row" key={item.id} name={"Key"+str(item.id)}>{badge()}</Box>)}</Box>
 func controlled() -> Element:
     return <Toggle width="180px" value={self.model.alternate} /> if self.model!=null else <Text text="No controlled model" />
 func build_view() -> Element:
     counts.root += 1
     var shared_control: Element = controlled()
     var shared: Element = manual()
-    return <Entry name="UI" width="640px" height="480px" padding="8px" background_color="#172332">
+    return <Entry direction="row" name="UI" width="640px" height="480px" padding="8px" background_color="#172332">
         <Box name="Column" direction="column" gap="2px">
             <Text text={"Core reactive calls "+str(self.tick)} />
-            <Box name="Badges" gap="4px">{badge()}{badge()}{nested()}</Box>
-            <Box name="Ordinary" gap="4px"><Text name="Static" text={zero()} />{wrapper()}{shared}{shared}<Text name="Collection" text={observed_argument(collection)} /></Box>
+            <Box direction="row" name="Badges" gap="4px">{badge()}{badge()}{nested()}</Box>
+            <Box direction="row" name="Ordinary" gap="4px"><Text name="Static" text={zero()} />{wrapper()}{shared}{shared}<Text name="Collection" text={observed_argument(collection)} /></Box>
             {branch()}
             {mutating()}
             {disposable_view(self.disposable)}
@@ -104,7 +104,7 @@ func build_view() -> Element:
             <Text name="StaticImport" text={Ordinary.static_label("static import")} />
             <Text name="Plain" text={array_label(self.plain_values)} />
             <Button name="Action" text="Native event" width="180px" pressed={self.pressed} />
-            <Box name="SharedControls">{shared_control}{shared_control if self.show_pair else null}</Box>
+            <Box direction="row" name="SharedControls">{shared_control}{shared_control if self.show_pair else null}</Box>
             <Leaf name="First" model={self.model} />
             {<Leaf name="Second" model={self.model} /> if self.show else null}
             <Box name="Rows" direction="column">{self.items.map(func(item): return row(item))}</Box>

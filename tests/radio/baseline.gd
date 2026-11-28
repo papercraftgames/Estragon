@@ -15,7 +15,7 @@ func click(node):
 		Input.parse_input_event(event)
 		await frames()
 func run():
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.direction = "row"
 	entry.gap = 12
 	var a := Toggle.new()

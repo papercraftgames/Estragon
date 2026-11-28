@@ -6,9 +6,9 @@ const Custom = preload("res://examples/ggx/probe_2d.gd")
 
 func build_view() -> Element:
     return _GogoFactories_0._gogo_build_0(
-        (Vector2((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/ggx/TwoD.gogo:412", value, ["root", 50], func(): value("root",50)) as float),100)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/ggx/TwoD.gogo:440", value, ["gap", 30], func(): value("gap",30)) as float)),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/ggx/TwoD.gogo:494", value, ["first", 120], func(): value("first",120)) as float)),
+        (Vector2((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/ggx/TwoD.gogo:428", value, ["root", 50], func(): value("root",50)) as float),100)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/ggx/TwoD.gogo:456", value, ["gap", 30], func(): value("gap",30)) as float)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/ggx/TwoD.gogo:510", value, ["first", 120], func(): value("first",120)) as float)),
         (70.0),
         (PackedVector2Array([Vector2.ZERO,Vector2(100,0),Vector2(100,60),Vector2(0,60)])),
         (Color(0.2,0.8,0.6)),
@@ -16,7 +16,7 @@ func build_view() -> Element:
         (Color(0.55,0.35,0.9)),
         (true),
         (on_timeout),
-        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/ggx/TwoD.gogo:1016", value, ["custom", 7], func(): value("custom",7)) as float)),
+        ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/ggx/TwoD.gogo:1032", value, ["custom", 7], func(): value("custom",7)) as float)),
         (palette),
         (Vector2(10,150)),
         (Vector2(3,4))
@@ -73,6 +73,6 @@ class _GogoFactories_0:
         _gogo_element_7.resolve_bindings()
         var _gogo_element_6 := _GogoElement_0.new(Custom, {"name": "Custom", "amount": _gogo_value_10, "palette": _gogo_value_11, "position": _gogo_value_12}, {}, [_gogo_element_7], "examples/ggx/TwoD.gogo:16:9", null, false)
         _gogo_element_6.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "Entry", "position": _gogo_value_0, "gap": _gogo_value_1}, {}, [_gogo_element_1, _gogo_element_3, _gogo_element_5, _gogo_element_6], "examples/ggx/TwoD.gogo:8:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "Entry", "position": _gogo_value_0, "gap": _gogo_value_1}, {}, [_gogo_element_1, _gogo_element_3, _gogo_element_5, _gogo_element_6], "examples/ggx/TwoD.gogo:8:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

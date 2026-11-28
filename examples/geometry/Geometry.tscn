@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://examples/geometry/generated/Geometry.gd" id="1_1ea6a"]
+
+[node name="Geometry" type="Node2D" unique_id=847820137]
+script = ExtResource("1_1ea6a")

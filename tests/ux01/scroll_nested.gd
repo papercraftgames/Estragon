@@ -23,7 +23,7 @@ func event(button: int, point: Vector2):
 		Input.parse_input_event(input)
 func _initialize(): run.call_deferred()
 func run():
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 640
 	entry.height = 480
 	var outer := Scroll.new()

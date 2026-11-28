@@ -47,6 +47,12 @@ func _accept(key: String, value) -> bool:
 	var placements: Array = []
 	for child in _get_layout_coordinator().model.children: placements.append(child.placement)
 	var parsed := Definition.configuration(config,placements if direction=="grid" else [])
+	if not parsed.has("error") and is_inside_tree() and not Engine.is_editor_hint() and layout.scope_root()==null:
+		for axis in ["columns","rows"]:
+			for track in parsed[axis]:
+				if track.get("application",false):
+					push_error("Estragon Grid: application tracks require a containing Entry")
+					return false
 	if parsed.has("error"): push_error("Estragon Grid: "+parsed.error)
 	return not parsed.has("error")
 # Whole-description preflight validated the final config and all placements.

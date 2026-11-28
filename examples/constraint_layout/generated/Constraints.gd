@@ -117,7 +117,7 @@ class _GogoFactories_0:
         _gogo_element_3.resolve_bindings()
         var _gogo_element_1 := _GogoElement_0.new(Grid, {"name": "Grid", "width": "100%", "height": "100%", "columns": _gogo_value_0, "rows": _gogo_value_1, "column_gap": "20px", "row_gap": "12px"}, {}, [_gogo_value_2, _gogo_element_2, _gogo_element_3], "examples/constraint_layout/Constraints.gogo:21:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "width": "100%", "height": "100%"}, {}, [_gogo_element_1], "examples/constraint_layout/Constraints.gogo:20:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "UI", "width": "100%", "height": "100%"}, {}, [_gogo_element_1], "examples/constraint_layout/Constraints.gogo:20:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 

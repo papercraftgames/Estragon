@@ -84,11 +84,13 @@ func build_view() -> Element:
 		(self.username),
 		(pressed),
 		(pressed),
-		(preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/ux01/UXGallery.gogo:2442", "overflow", func(_gogo_mount_key): return _GogoFactories_0._gogo_build_7()) if self.show_overflow else null),
+		(preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/ux01/UXGallery.gogo:2458", "overflow", func(_gogo_mount_key): return _GogoFactories_0._gogo_build_7()) if self.show_overflow else null),
 		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot(panel)),
 		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot(self.extra)),
 		(self.order.map(row))
 	)
+
+const _GOGO_DATA_TYPES_8649457af7ae8c14 = {"username": TYPE_STRING,"enabled": TYPE_BOOL,"order": TYPE_ARRAY,"extra": TYPE_DICTIONARY,"show_overflow": TYPE_BOOL,}
 
 const _GOGO_RENDER_FUNCTIONS_8649457af7ae8c14 = {
 "ordinary": ["pressed"],
@@ -204,7 +206,7 @@ class _GogoFactories_0:
 		_gogo_element_9.resolve_bindings()
 		var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Content", "width": "100%", "height": "100%", "gap": "6px", "horizontal_align": "end"}, {}, [_gogo_element_2, _gogo_element_3, _gogo_value_3, _gogo_element_9], "examples/ux01/UXGallery.gogo:29:3", null, false)
 		_gogo_element_1.resolve_bindings()
-		var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"name": "UI", "width": "100%", "height": "100%", "padding": "12px", "background_color": "#171b24"}, {}, [_gogo_element_1], "examples/ux01/UXGallery.gogo:28:9", null, false)
+		var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"direction": "row", "name": "UI", "width": "100%", "height": "100%", "padding": "12px", "background_color": "#171b24"}, {}, [_gogo_element_1], "examples/ux01/UXGallery.gogo:28:9", null, false)
 		_gogo_element_0.resolve_bindings()
 		return _gogo_element_0
 

@@ -200,6 +200,8 @@ func _update_scroll() -> void:
 		var entry = host.get_layout_root()
 		if entry!=null and entry.has_method("_get_pointer_router"): entry._get_pointer_router().cancel()
 	_content.position = -host.get_content_rect().position-host.scroll_offset
+	var scope=host.layout.scope_root()
+	if scope!=null: Hosts.refresh_application_positions(scope)
 	if _geometry.is_empty():
 		_updating = false
 		return

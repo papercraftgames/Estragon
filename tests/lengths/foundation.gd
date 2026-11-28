@@ -97,10 +97,10 @@ func run(t) -> void:
 	file.close()
 	# The same slot policy on both axes: nonzero preferred basis plus growth.
 	for axis in range(2):
-		var entry := Entry.new()
+		var entry := Entry.new(); entry.direction="row"
 		entry.width = 600
 		entry.height = 400
-		var box := Box.new()
+		var box := Box.new(); box.direction="row"
 		box.direction = "row" if axis==0 else "column"
 		box.width = "100%"
 		box.height = "100%"

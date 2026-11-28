@@ -35,13 +35,13 @@ var _GogoLayout_24 = preload("../../../addons/estragon/runtime/composition/prese
 "rows": null,
 "template": ""
 }, "examples/proportions/Layout.gogo:11:15")
-var _GogoLayout_26 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoProject_1, Callable(self, "_GogoLayout_26_defaults"), {
+var _GogoLayout_26 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_26_defaults"), {
 "area": "Header"
 }, "examples/proportions/Layout.gogo:12:6")
 var _GogoLayout_28 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_28_defaults"), {
 "area": "Side"
 }, "examples/proportions/Layout.gogo:13:6")
-var _GogoLayout_30 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_30_defaults"), {
+var _GogoLayout_29 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_29_defaults"), {
 "area": "Body"
 }, "examples/proportions/Layout.gogo:13:15")
 func build_view() -> Element:
@@ -54,6 +54,8 @@ func build_view() -> Element:
         (self.borrowed)
     )
 
+const _GOGO_DATA_TYPES_97b2aa55f76156fb = {"target": TYPE_STRING,"revision": TYPE_INT,}
+
 const _GOGO_RENDER_FUNCTIONS_97b2aa55f76156fb = {
 "ordinary": [],
 "reactive": ["build_view"]
@@ -65,11 +67,9 @@ const _GOGO_BINDABLE_PROPERTIES_97b2aa55f76156fb = {
 
 const _GogoLayout_0 = preload("../../../addons/estragon/runtime/node/grid.gd")
 
-const _GogoProject_1 = preload("../../layouts/generated/Header.gd")
-
 const _GogoLayout_0_ = preload("../../../addons/estragon/runtime/node/box.gd")
 
-const _GogoProject_3 = preload("Panel.gd")
+const _GogoProject_2 = preload("Panel.gd")
 
 func _GogoLayout_24_defaults(): return [[["columns", 2, "examples/proportions/Layout.gogo:11:32"], ["column_gap", "20px", "examples/proportions/Layout.gogo:11:44"], ["row_gap", "12px", "examples/proportions/Layout.gogo:11:62"]]]
 
@@ -77,7 +77,7 @@ func _GogoLayout_26_defaults(): return [[], []]
 
 func _GogoLayout_28_defaults(): return [[]]
 
-func _GogoLayout_30_defaults(): return [[]]
+func _GogoLayout_29_defaults(): return [[]]
 
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
@@ -107,17 +107,17 @@ class _GogoFactories_0:
         var _gogo_element_5 := _GogoElement_0.new(preload("../../../addons/estragon/runtime/composition/preset.gd").type_of(_gogo_value_2), {"name": "Side", "width": "25%", "background_color": "#453747"}, {}, [_gogo_element_6], "examples/proportions/Layout.gogo:20:13", null, false)
         _gogo_element_5.resolve_bindings()
         _gogo_element_5 = preload("../../../addons/estragon/runtime/composition/preset.gd").apply(_gogo_value_2, _gogo_element_5)
-        var _gogo_element_7 := _GogoElement_0.new(_GogoProject_3, {"area": "Body", "name": "Panel", "width_target": _gogo_value_3, "revision": _gogo_value_4}, {}, [], "examples/proportions/Layout.gogo:21:13", null, false)
+        var _gogo_element_7 := _GogoElement_0.new(_GogoProject_2, {"area": "Body", "name": "Panel", "width_target": _gogo_value_3, "revision": _gogo_value_4}, {}, [], "examples/proportions/Layout.gogo:21:13", null, false)
         _gogo_element_7.origins["area"] = "examples/proportions/Layout.gogo:21:20"
         _gogo_element_7.resolve_bindings()
         var _gogo_element_2 := _GogoElement_0.new(preload("../../../addons/estragon/runtime/composition/preset.gd").type_of(_gogo_value_0), {"name": "Grid", "width": "100%", "height": "280px"}, {}, [_gogo_element_3, _gogo_element_5, _gogo_element_7], "examples/proportions/Layout.gogo:18:9", null, false)
         _gogo_element_2.resolve_bindings()
         _gogo_element_2 = preload("../../../addons/estragon/runtime/composition/preset.gd").apply(_gogo_value_0, _gogo_element_2)
-        var _gogo_element_9 := _GogoElement_0.new(Box, {"width": "25%", "height": "40px", "background_color": "#5995b5"}, {}, [], "examples/proportions/Layout.gogo:24:13", null, false)
+        var _gogo_element_9 := _GogoElement_0.new(Box, {"direction": "row", "width": "25%", "height": "40px", "background_color": "#5995b5"}, {}, [], "examples/proportions/Layout.gogo:24:13", null, false)
         _gogo_element_9.resolve_bindings()
-        var _gogo_element_10 := _GogoElement_0.new(Box, {"width": "75%", "height": "40px", "background_color": "#70ab82"}, {}, [], "examples/proportions/Layout.gogo:25:13", null, false)
+        var _gogo_element_10 := _GogoElement_0.new(Box, {"direction": "row", "width": "75%", "height": "40px", "background_color": "#70ab82"}, {}, [], "examples/proportions/Layout.gogo:25:13", null, false)
         _gogo_element_10.resolve_bindings()
-        var _gogo_element_8 := _GogoElement_0.new(Box, {"name": "PlainRow", "width": "300px", "column_gap": "20px"}, {}, [_gogo_element_9, _gogo_element_10], "examples/proportions/Layout.gogo:23:9", null, false)
+        var _gogo_element_8 := _GogoElement_0.new(Box, {"direction": "row", "name": "PlainRow", "width": "300px", "column_gap": "20px"}, {}, [_gogo_element_9, _gogo_element_10], "examples/proportions/Layout.gogo:23:9", null, false)
         _gogo_element_8.resolve_bindings()
         var _gogo_element_11 := _GogoElement_0.new(Text, {"text": "Row: 70 + gap20 + 210 = 300 / Wrap keeps 25% + 75% of full content"}, {}, [], "examples/proportions/Layout.gogo:28:9", null, false)
         _gogo_element_11.resolve_bindings()

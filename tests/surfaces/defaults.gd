@@ -5,7 +5,7 @@ var failed := false
 func _initialize(): run.call_deferred()
 func run():
 	root.size = Vector2i(640,480)
-	var ui := Entry.new()
+	var ui := Entry.new(); ui.direction="row"
 	var samples: Array = []
 	ui.width = 640
 	ui.height = 480

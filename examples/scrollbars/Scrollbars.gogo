@@ -15,14 +15,14 @@ func build_view() -> Element:
         <Box name="Body" direction="column" width="400px" height="300px" vertical_scroll horizontal_scroll scrollbar_size={self.thickness} {...self.chrome} background_color="#383838">
             <Panel name="Wrapped" />
             <Input name="Editor" width="100%" value={self.draft} />
-            <Box name="Nested" width="100%" height="100px" vertical_scroll background_color="#484848">
-                <Box width="100%" height="300px"><Text text="Nested independent gutter" /></Box>
+            <Box direction="row" name="Nested" width="100%" height="100px" vertical_scroll background_color="#484848">
+                <Box direction="row" width="100%" height="300px"><Text text="Nested independent gutter" /></Box>
             </Box>
-            <Box width="600px" height="500px" background_color="#537666"><Text text="Wheel, Shift-wheel, track click and native thumb drag" /></Box>
+            <Box direction="row" width="600px" height="500px" background_color="#537666"><Text text="Wheel, Shift-wheel, track click and native thumb drag" /></Box>
         </Box>
         <Box name="InsetBody" direction="column" width="400px" height="260px" padding="20px" border_width="5px" border_color="#ababab" vertical_scroll horizontal_scroll scrollbar_size={self.thickness} horizontal_scrollbar_height="16px" scrollbar_style={{"thumb_color":"#38a58c","thumb_hover_color":"#58c5ac","thumb_pressed_color":"#18856c"}} background_color="#383838">
             <Text text="Border / track / padding" />
             <Input name="Editor" width="100%" value={self.draft} />
-            <Box width="600px" height="500px" background_color="#537666" />
+            <Box direction="row" width="600px" height="500px" background_color="#537666" />
         </Box>
     </Entry>

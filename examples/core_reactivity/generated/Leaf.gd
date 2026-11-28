@@ -37,8 +37,8 @@ class _GogoFactories_0:
 
 
     static func _gogo_build_0(_gogo_value_0: String) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(Text, {"text": _gogo_value_0}, {}, [], "examples/core_reactivity/Leaf.gogo:11:45", null, false)
+        var _gogo_element_1 := _GogoElement_0.new(Text, {"text": _gogo_value_0}, {}, [], "examples/core_reactivity/Leaf.gogo:11:61", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"width": "180px", "height": "32px"}, {}, [_gogo_element_1], "examples/core_reactivity/Leaf.gogo:11:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Box, {"direction": "row", "width": "180px", "height": "32px"}, {}, [_gogo_element_1], "examples/core_reactivity/Leaf.gogo:11:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

@@ -5,7 +5,7 @@ const VBox = preload("../../../addons/estragon/runtime/node/vbox.gd")
 const HBox = preload("../../../addons/estragon/runtime/node/hbox.gd")
 const Text = preload("../../../addons/estragon/runtime/node/text.gd")
 func build_view() -> Element:
-    return <Entry name="UI" width="100vw" height="100vh">
+    return <Entry direction="row" name="UI" width="100vw" height="100vh">
         <VBox name="Page" grow={1} stretch={1} padding={24} gap={12}>
             <Text text="Retained unit lengths" font_size={26} />
             <HBox name="Content" grow={1} stretch={1} padding={12} gap={16}>

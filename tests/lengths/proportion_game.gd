@@ -16,13 +16,13 @@ func near(a: float,b: float) -> bool: return absf(a-b)<0.01
 func frames():
 	for i in range(10): await tree.process_frame
 func box(width: Variant="auto",height: Variant="auto"):
-	var value=Box.new();value.width=width;value.height=height;return value
+	var value=Box.new(); value.direction="row";value.width=width;value.height=height;return value
 func run(context: SceneTree):
 	tree = context;root = tree.root
 	var records_before = State.records.keys()
 	var controls_before = Hosts.controls.keys()
 	root.size = Vector2i(640,800)
-	var entry=Entry.new();entry.width=600;entry.height=700;entry.direction="column"
+	var entry=Entry.new(); entry.direction="row";entry.width=600;entry.height=700;entry.direction="column"
 	var row=box(300,100);row.column_gap=20
 	var a=box("25%",20);var b=box("75%",20)
 	row.add_child(a);row.add_child(b);entry.add_child(row);root.add_child(entry);await frames()
@@ -100,7 +100,7 @@ func run(context: SceneTree):
 	check(nested.width=="100%" and near(nested.get_node("ThreeQuarters").layout_size.x,120),"nested Wrap uses immediate actual content")
 	var bridge_row=box(300,30);bridge_row.column_gap=20
 	var quarter=box("25%",20);bridge_row.add_child(quarter)
-	var bridge_host=panel.get_script().new();bridge_row.add_child(bridge_host);var bridge_entry=Entry.new();bridge_entry.width=300;bridge_entry.height=200;bridge_entry.add_child(bridge_row);root.add_child(bridge_entry);await frames()
+	var bridge_host=panel.get_script().new();bridge_row.add_child(bridge_host);var bridge_entry=Entry.new(); bridge_entry.direction="row";bridge_entry.width=300;bridge_entry.height=200;bridge_entry.add_child(bridge_row);root.add_child(bridge_entry);await frames()
 	check(near(quarter.layout_size.x,70),"visible transparent participant contributes one stack gap")
 	bridge_host.get_node("Body").hide();await frames()
 	check(near(quarter.layout_size.x,75),"hidden managed root removes transparent participant gap")

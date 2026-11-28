@@ -68,14 +68,14 @@ func parser_and_compiler() -> void:
 		check(legacy.ok,"shared "+script+" background now compiles through the base API")
 	var base = preload("res://addons/estragon/runtime/node/component_2d.gd").new()
 	base.background_color = "#123456"
-	var separate := Box.new()
+	var separate := Box.new(); separate.direction="row"
 	base.add_child(separate)
 	check(base.background_color=="#123456" and separate.background_color=="transparent" and separate._visual_style.colors.background_color==Color.TRANSPARENT,"base participant style is local; child transparent value is never inherited")
 	base.free()
 	var valid := Compiler.compile(head+'<Box background_color="#252b38" border_color={Color.WHITE} border_width="2px" border_left_width="auto" />\n',"res://styles.gogo","res://generated/Styles.gd")
 	check(valid.ok and valid.code.contains('"#252b38"'),"Color union and border units compile with retained quoted specs")
 func geometry() -> void:
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 300
 	entry.height = 120
 	entry.border_width = 2
@@ -86,7 +86,7 @@ func geometry() -> void:
 	entry.padding_bottom = 9
 	entry.background_color = "#252b38"
 	entry.border_color = "#8295bc"
-	var child := Box.new()
+	var child := Box.new(); child.direction="row"
 	child.width = "100%"
 	child.height = "100%"
 	child.background_color = "#344139"
@@ -210,7 +210,7 @@ func gallery() -> void:
 	home.free()
 	await frames()
 func lifecycle() -> void:
-	var entry := Entry.new()
+	var entry := Entry.new(); entry.direction="row"
 	entry.width = 100
 	entry.height = 80
 	var custom = preload("custom_box.gd").new()

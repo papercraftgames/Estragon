@@ -59,7 +59,7 @@ func button(text: String):
 func _initialize(): run.call_deferred()
 func run():
 	root.size = Vector2i(640,600)
-	var entry = Entry.new()
+	var entry = Entry.new(); entry.direction="row"
 	entry.width = 260
 	entry.height = 560
 	entry.direction = "column"
@@ -210,7 +210,7 @@ func run():
 	bottom.height = 90
 	scroll.add_child(top)
 	scroll.add_child(bottom)
-	var second = Entry.new()
+	var second = Entry.new(); second.direction="row"
 	second.position = Vector2(300,0)
 	second.width = 200
 	second.height = 200
@@ -229,7 +229,7 @@ func run():
 	scroll.scroll_offset = Vector2(0,44)
 	await frames()
 	check(not top.has_focus(),"scrolling focused rectangle fully out of clip releases focus eventfully")
-	var overlapping = Entry.new()
+	var overlapping = Entry.new(); overlapping.direction="row"
 	overlapping.position = a.global_position
 	overlapping.width = 180
 	overlapping.height = 60
@@ -260,7 +260,7 @@ func run():
 	var isolated := SubViewport.new()
 	isolated.size = Vector2i(200,100)
 	root.add_child(isolated)
-	var isolated_entry = Entry.new()
+	var isolated_entry = Entry.new(); isolated_entry.direction="row"
 	isolated_entry.width = 180
 	isolated_entry.height = 90
 	var isolated_button = button("Isolated")

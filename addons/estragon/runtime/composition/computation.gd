@@ -1,7 +1,7 @@
 extends RefCounted
 const GridDefinition = preload("../node/internal/grid_definition.gd")
 const GRID_CONFIG := ["columns","rows","areas","template","horizontal_align","vertical_align"]
-const AbsoluteContract = preload("../node/internal/absolute_contract.gd")
+const GeometryContract = preload("../node/internal/geometry_contract.gd")
 const StackContract = preload("../node/internal/stack_contract.gd")
 const VisualStyle = preload("../node/internal/visual_style_2d.gd")
 const Length = preload("../node/internal/length.gd")
@@ -147,6 +147,7 @@ func _flush() -> void:
 		_subscribe(repair_reads)
 		push_error(validation_error if not validation_error.is_empty() else "Invalid composition output or foreign boundary conflict; previous tree retained")
 		return
+	if layout_host.layout!=null: layout_host.layout.context_owner=null
 	committed_reads = reads.duplicate()
 	_subscribe(reads)
 	# A nested array may be an empty get_children() result. Observe native
@@ -346,6 +347,9 @@ func _mount(desired: Element, parent: Node, owner: Node) -> Mounted:
 	return record
 func _apply(desired: Element, record: Mounted) -> void:
 	var node: Node = record.node.get_ref()
+	if node.has_method("_get_layout_coordinator"):
+		var layout=node._get_layout_coordinator()
+		layout.geometry_source=desired.location("x" if desired.properties.has("x") else "y")
 	var numeric := preload("../node/internal/numeric_contract.gd").marked(desired.type)
 	# Capture the real class/_init defaults before its first authored write, with
 	# no probe instances. Later first ownership preserves preexisting native state.
@@ -358,19 +362,19 @@ func _apply(desired: Element, record: Mounted) -> void:
 			if key=="name" and str(record.defaults[key]).is_empty(): record.defaults[key] = node.get_class()
 	var resets := _spread_resets(desired,record)
 	var context_changed := Hosts.get_placement(node)!=desired.placement
-	for key in AbsoluteContract.TRANSLATION+["top_level"]:
+	for key in GeometryContract.TRANSLATION+["top_level"]:
 		if record.properties.has(key)!=desired.properties.has(key) or desired.properties.has(key) and not is_same(record.properties.get(key),desired.properties[key]): context_changed = true
-	var absolute_api := AbsoluteContract.marked(desired.type)
-	if absolute_api:
+	var geometry_api := GeometryContract.marked(desired.type)
+	if geometry_api:
 		if record.properties.has("top_level") and not desired.properties.has("top_level"): node.set_as_top_level(false)
-		var values := _absolute_values(desired,record)
+		var values := _geometry_values(desired,record)
 		var changed := false
-		for key in AbsoluteContract.FIELDS:
+		for key in GeometryContract.FIELDS:
 			if not is_same(node.get(key),values[key]):
 				changed = true
 				writes += 1
 				if Profile.is_enabled(): Profile.add("property_writes")
-		if changed: node._apply_absolute_policy(values)
+		if changed: node._apply_geometry(values)
 	for key in record.bindings.keys():
 		if not desired.bindings.has(key) or not record.bindings[key].same(desired.bindings[key]):
 			record.bindings[key].disconnect_edit()
@@ -406,10 +410,11 @@ func _apply(desired: Element, record: Mounted) -> void:
 				if Profile.is_enabled(): Profile.add("property_writes")
 	if stack:
 		var policy := resets.duplicate()
+		if record.properties.has("direction") and not desired.properties.has("direction"): policy.direction=StackContract.initial(desired.type)
 		policy.merge(desired.properties,true)
 		node._apply_stack_policy(policy)
 	for key in resets:
-		if absolute_api and key in AbsoluteContract.FIELDS: continue
+		if geometry_api and key in GeometryContract.FIELDS: continue
 		if scroll and key=="scroll_offset": continue
 		if numeric and key in preload("../node/internal/numeric_contract.gd").FIELDS: continue
 		if (not stack or key not in ["direction","horizontal_align","vertical_align"]) and (not grid or key not in GRID_CONFIG): node.set(key,resets[key])
@@ -437,7 +442,7 @@ func _apply(desired: Element, record: Mounted) -> void:
 		writes += 1
 		if Profile.is_enabled(): Profile.add("property_writes")
 	for key in desired.properties:
-		if absolute_api and key in AbsoluteContract.FIELDS: continue
+		if geometry_api and key in GeometryContract.FIELDS: continue
 		if numeric and key in preload("../node/internal/numeric_contract.gd").FIELDS: continue
 		if scroll and key=="scroll_offset": continue
 		if not record.properties.has(key) or not is_same(record.properties[key],desired.properties[key]) or key=="value" and Binding.declared(node.get_script(),"value",typeof(desired.properties[key])) and not is_same(node.get(key),desired.properties[key]):
@@ -616,16 +621,16 @@ func _grid_config(desired: Element) -> Dictionary:
 		if desired.properties.has(key): result[key] = desired.properties[key]
 	return result
 
-func _absolute_values(desired, previous) -> Dictionary:
+func _geometry_values(desired, previous) -> Dictionary:
 	var values := {}
 	var node: Node = previous.node.get_ref() if _compatible(desired,previous) else null
-	for key in AbsoluteContract.FIELDS:
-		var fallback = false if key=="absolute" else ("auto" if key=="align_self" else 0)
+	for key in GeometryContract.FIELDS:
+		var fallback = "auto" if key in ["x","y","width","height","align_self"] else 0
 		values[key] = node.get(key) if node!=null else fallback
 		if previous!=null and previous.properties.has(key) and not desired.properties.has(key): values[key] = fallback
 		if desired.properties.has(key): values[key] = desired.properties[key]
 	if values.grow is int: values.grow = float(values.grow)
-	for key in AbsoluteContract.TRANSLATION:
+	for key in GeometryContract.TRANSLATION:
 		if desired.properties.has(key): values[key] = desired.properties[key]
 	if node is Node2D: values.top_level = node.is_set_as_top_level()
 	if previous!=null and previous.properties.has("top_level") and not desired.properties.has("top_level"): values.top_level = false
@@ -635,8 +640,8 @@ func _absolute_values(desired, previous) -> Dictionary:
 # A transparent component reveals its root in its own existing computation.
 # Validate its prospective participation against the actual containing Grid,
 # without running its body early or reserving a speculative cell for the host.
-func _absolute_grid_root(desired, values: Dictionary, parent: Node) -> Dictionary:
-	if parent==null or parent.has_method("_get_layout_coordinator") or AbsoluteContract.marked(desired.type,"ESTRAGON_ENTRY_2D"): return {}
+func _geometry_grid_root(desired, values: Dictionary, parent: Node) -> Dictionary:
+	if parent==null or parent.has_method("_get_layout_coordinator") or GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"): return {}
 	var proxy = Hosts.find(parent)
 	var containing = proxy.parent_coordinator() if proxy!=null else null
 	var placement := Hosts.get_placement(parent)
@@ -645,7 +650,7 @@ func _absolute_grid_root(desired, values: Dictionary, parent: Node) -> Dictionar
 		placement = proxy.model.placement
 		containing = proxy.parent_coordinator()
 	if containing==null or containing.model.strategy!="grid": return {}
-	if values.absolute and not placement.is_empty(): return {"error":"absolute managed root cannot reserve its transparent host a Grid cell"}
+	if GeometryContract.detached(values) and not placement.is_empty(): return {"error":"fully positioned managed root cannot reserve its transparent host a Grid cell"}
 	var placements: Array = []
 	var owner: Node = containing._host.get_ref()
 	var logical: Array = owner._layout_children() if owner.has_method("_layout_children") else owner.get_children()
@@ -653,8 +658,8 @@ func _absolute_grid_root(desired, values: Dictionary, parent: Node) -> Dictionar
 		if owner.has_method("_composition_is_private") and owner._composition_is_private(item): continue
 		var sibling = containing.participant(item)
 		if sibling==proxy:
-			if not values.absolute: placements.append(placement)
-		elif sibling!=null and sibling.participates() and not sibling.model.absolute:
+			if not GeometryContract.detached(values): placements.append(placement)
+		elif sibling!=null and sibling.participates() and not (sibling.model.positioned(0) and sibling.model.positioned(1)):
 			placements.append(Hosts.get_placement(item))
 	return GridDefinition.configuration(containing.model.grid_config,placements)
 
@@ -666,33 +671,39 @@ func _authored_properties(record, node: Node) -> Dictionary:
 		if not values.is_empty(): return values
 	return {}
 
-func _absolute_host_error(parent: Node) -> Dictionary:
+func _geometry_host_error(parent: Node) -> Dictionary:
 	var layout = Hosts.find(parent)
 	while layout!=null and layout._mode==layout.Mode.COMPOSITION:
 		var node: Node = layout._host.get_ref()
 		var outer = parent_computation.get_ref() if parent_computation!=null else null
 		while outer!=null:
 			var values: Dictionary = outer._authored_properties(outer.mounted,node)
-			var placement := {"absolute":true}
-			for key in AbsoluteContract.TRANSLATION:
+			var placement := {"x":0,"y":0}
+			for key in GeometryContract.TRANSLATION:
 				if values.has(key): placement[key] = values[key]
 			placement.top_level = node.is_set_as_top_level()
-			var problem := AbsoluteContract.error(placement)
+			var problem := GeometryContract.error(placement)
 			if not problem.is_empty(): return problem
 			outer = outer.parent_computation.get_ref() if outer.parent_computation!=null else null
 		layout = layout.parent_coordinator()
 	return {}
 
-func _absolute_scope(parent: Node) -> bool:
+func _geometry_scope(parent: Node) -> bool:
 	if parent==null: return false
 	var layout = parent._get_layout_coordinator() if parent.has_method("_get_layout_coordinator") else Hosts.find(parent)
 	return layout!=null and layout._dimension==2 and layout.scope_root()!=null
 
-func _preflight(desired, previous, parent: Node, contracts: Variant = null, placement_scope: bool = false) -> bool:
+func _preflight(desired, previous, parent: Node, contracts: Variant = null, placement_scope: bool = false, app_linear: Transform2D = Transform2D.IDENTITY, app_valid: bool = true) -> bool:
 	if Profile.is_enabled(): Profile.add("preflights")
 	if desired == null: return true
 	if desired.borrowed != null: return desired.borrowed.get_ref() != null
-	if parent!=null: placement_scope = _absolute_scope(parent)
+	if parent!=null:
+		placement_scope = _geometry_scope(parent)
+		var layout=parent._get_layout_coordinator() if parent.has_method("_get_layout_coordinator") else Hosts.find(parent)
+		var root=layout.root_host() if layout!=null else null
+		if root is Node2D and parent is CanvasItem:
+			app_valid=absf(root.get_global_transform_with_canvas().x.cross(root.get_global_transform_with_canvas().y))>0.000001
+			if app_valid: app_linear=root.get_global_transform_with_canvas().affine_inverse()*parent.get_global_transform_with_canvas()
 	if parent!=null and (not _radio_context(desired,previous,parent) or not _option_context(desired,previous,parent)): return false
 	# Cache only within this synchronous desired-tree validation. No Script
 	# contracts survive a commit or hide editor reload/metadata changes.
@@ -713,29 +724,47 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 			script = script.get_base_script()
 		contracts[desired.type] = {"properties":properties,"signals":signals}
 	var properties: Dictionary = contracts[desired.type].properties
-	if not AbsoluteContract.marked(desired.type) and _compatible(desired,previous):
+	if not GeometryContract.marked(desired.type) and _compatible(desired,previous):
 		var proxy = Hosts.find(previous.node.get_ref())
-		if proxy!=null and proxy.model.absolute:
-			var values := {"absolute":true}
-			for key in AbsoluteContract.TRANSLATION:
+		if proxy!=null and proxy.model.position_owned!=Vector3.ZERO:
+			var values := {"x":0 if proxy.model.positioned(0) else "auto","y":0 if proxy.model.positioned(1) else "auto"}
+			for key in GeometryContract.TRANSLATION:
 				if desired.properties.has(key): values[key] = desired.properties[key]
 			if desired.properties.has("top_level"): values.top_level = desired.properties.top_level
-			var problem := AbsoluteContract.error(values,desired.placement)
+			var problem := GeometryContract.error(values,desired.placement)
 			if not problem.is_empty(): return _invalid_attribute(desired,problem.field,"transparent host: "+problem.error)
-	if AbsoluteContract.marked(desired.type):
-		var values := _absolute_values(desired,previous)
-		var problem := AbsoluteContract.error(values,desired.placement)
+	if GeometryContract.marked(desired.type):
+		var values := _geometry_values(desired,previous)
+		var problem := GeometryContract.error(values,desired.placement,GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"))
 		if not problem.is_empty(): return _invalid_attribute(desired,problem.field,problem.error)
-		if values.absolute and (not placement_scope or AbsoluteContract.marked(desired.type,"ESTRAGON_ENTRY_2D")): return _invalid_attribute(desired,"absolute","absolute requires an immediate participating 2D parent in an Entry; Entry roots are independent")
-		if values.absolute and parent!=null:
-			var host_error := _absolute_host_error(parent)
-			if not host_error.is_empty(): return _invalid_attribute(desired,"absolute","transparent host: "+host_error.error)
-		var grid_root := _absolute_grid_root(desired,values,parent)
-		if grid_root.has("error"): return _invalid_attribute(desired,"absolute",grid_root.error)
-	if not AbsoluteContract.marked(desired.type):
+		if GeometryContract.owned(values)!=Vector3.ZERO and not placement_scope and not GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"): return _invalid_attribute(desired,"x","authored geometry requires an immediate participating 2D parent in an Entry")
+		if parent!=null and not GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"):
+			var containing=parent._get_layout_coordinator() if parent.has_method("_get_layout_coordinator") else Hosts.find(parent)
+			while containing!=null and containing._mode==containing.Mode.COMPOSITION: containing=containing.parent_coordinator()
+			if containing!=null:
+				var direction: String="grid" if containing.model.strategy=="grid" else ("none" if containing.model.strategy=="none" else ("row" if containing.model.axis==0 else "column"))
+				var allocation := GeometryContract.allocation(values,direction)
+				if not allocation.is_empty(): return _invalid_attribute(desired,allocation.field,allocation.error)
+		if GeometryContract.owned(values)!=Vector3.ZERO and parent!=null:
+			var host_error := _geometry_host_error(parent)
+			if not host_error.is_empty(): return _invalid_attribute(desired,"x","transparent host: "+host_error.error)
+		var app_axes := Vector2.ZERO
+		for index in range(2):
+			var spec := Length.parse(values[["x","y"][index]],"position")
+			if not spec.has("error") and spec.get("application",false): app_axes[index]=1
+		if app_axes!=Vector2.ZERO and not GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"):
+			var solved := preload("../node/internal/coordinator.gd").solve_application(app_linear,Vector2.ZERO,app_axes)
+			if not app_valid or solved.has("error"):
+				if layout_host.layout!=null:
+					layout_host.layout.context_owner=weakref(self)
+					layout_host.layout._last_context=layout_host.layout._context()
+				return _invalid_attribute(desired,"x" if app_axes.x>0 else "y",solved.get("error","singular application transform"))
+		var grid_root := _geometry_grid_root(desired,values,parent)
+		if grid_root.has("error"): return _invalid_attribute(desired,"x",grid_root.error)
+	if not GeometryContract.marked(desired.type):
 		var native: String = desired.type if desired.type is String else desired.type.get_instance_base_type()
 		if ClassDB.is_parent_class(native,"Control"):
-			var grid_root := _absolute_grid_root(desired,{"absolute":false},parent)
+			var grid_root := _geometry_grid_root(desired,{"x":"auto","y":"auto"},parent)
 			if grid_root.has("error"): return _invalid_attribute(desired,"name",grid_root.error)
 	if preload("../node/internal/numeric_contract.gd").marked(desired.type):
 		var numeric = _numeric_config(desired,previous)
@@ -756,6 +785,7 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 		if not _radio_identities(desired,{},previous): return false
 	if StackContract.registered(desired.type):
 		var policy: Dictionary = previous.properties.duplicate() if previous!=null and _compatible(desired,previous) else {}
+		if previous!=null and previous.properties.has("direction") and not desired.properties.has("direction"): policy.direction=StackContract.initial(desired.type)
 		policy.merge(_spread_resets(desired,previous),true)
 		policy.merge(desired.properties,true)
 		var fixed := StackContract.preset(desired.type)
@@ -810,14 +840,14 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 					for key in ["anchor_left","anchor_right","anchor_top","anchor_bottom","rotation","scale","pivot_offset","top_level"]:
 						if child.properties.has(key): field = key
 					return _invalid_attribute(child,field,message)
-			if child.borrowed==null and not AbsoluteContract.marked(child.type) and GridDefinition.component(child.type):
+			if child.borrowed==null and not GeometryContract.marked(child.type) and GridDefinition.component(child.type):
 				var old = grid_matches[desired.children.find(child)]
 				var proxy = Hosts.find(old.node.get_ref()) if old!=null else null
 				# A fresh opaque host has no compatible root yet. Its computation
 				# validates actual flow participation before mounting that root.
-				if proxy==null or not proxy.participates() or proxy.model.absolute: continue
-			if AbsoluteContract.marked(child.type) and _absolute_values(child,grid_matches[desired.children.find(child)]).absolute:
-				var problem := AbsoluteContract.error(_absolute_values(child,grid_matches[desired.children.find(child)]),child.placement)
+				if proxy==null or not proxy.participates() or proxy.model.position_owned==Vector3(1,1,0): continue
+			if GeometryContract.marked(child.type) and GeometryContract.detached(_geometry_values(child,grid_matches[desired.children.find(child)])):
+				var problem := GeometryContract.error(_geometry_values(child,grid_matches[desired.children.find(child)]),child.placement)
 				if not problem.is_empty(): return _invalid_attribute(child,problem.field,problem.error)
 				continue
 			placements.append(child.placement)
@@ -827,6 +857,12 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 			var origin = grid_children[parsed.item] if parsed.has("item") else desired
 			var key: String = str(origin.placement.keys()[0]) if parsed.has("item") and not origin.placement.is_empty() else parsed.get("field","columns")
 			return _invalid_attribute(origin,key,parsed.error)
+	if GridDefinition.marked(desired.type) and not placement_scope and not GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"):
+		var config := GridDefinition.configuration(_grid_config(desired),[])
+		if not config.has("error"):
+			for axis in ["columns","rows"]:
+				for track in config[axis]:
+					if track.get("application",false): return _invalid_attribute(desired,axis,"application tracks require a containing Entry")
 	if VisualStyle.rect_conflict(desired.type,desired.properties.keys()):
 		validation_error = desired.location("fill")+": Rect fill and background_color conflict; previous tree retained"
 		return false
@@ -834,6 +870,9 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 		var native: String = desired.type if desired.type is String else desired.type.get_instance_base_type()
 		if not properties.has(key) or not NativeAttributes.writable(native,desired.type,str(key),properties[key]): return _invalid_attribute(desired,str(key),"unknown, read-only or reserved native property")
 		var value = desired.properties[key]
+		if Length.registered(desired.type,str(key)) and value is String and value.strip_edges().begins_with("@"):
+			if not GeometryContract.marked(desired.type): return _invalid_attribute(desired,str(key),"application Lengths require a 2D participant")
+			if not placement_scope and not GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"): return _invalid_attribute(desired,str(key),"application Lengths require a containing Entry")
 		if VisualStyle.supported(desired.type) and key in VisualStyle.SURFACE:
 			var message := VisualStyle.surface_error(key,value)
 			if not message.is_empty(): return _invalid_attribute(desired,str(key),message)
@@ -886,14 +925,30 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 	if node != null:
 		for child in previous.children:
 			if child != null and child.node.get_ref()!=null: known.append(child.node.get_ref())
+	var child_linear := app_linear
+	var child_app_valid := app_valid
+	var rotation = desired.properties.get("rotation",node.rotation if node is Node2D else 0.0)
+	var scale_value = desired.properties.get("scale",node.scale if node is Node2D else Vector2.ONE)
+	if rotation is float or rotation is int:
+		if scale_value is Vector2:
+			var local := Transform2D(Vector2(cos(rotation),sin(rotation))*scale_value.x,Vector2(-sin(rotation),cos(rotation))*scale_value.y,Vector2.ZERO)
+			if desired.properties.get("transform") is Transform2D: local=desired.properties.transform
+			child_linear=app_linear*local
+	if GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"):
+		child_app_valid=absf(child_linear.x.cross(child_linear.y))>0.000001
+		child_linear=Transform2D.IDENTITY
 	var names := {}
 	var matches := _matches(desired.children,previous.children if node!=null else [])
 	for index in range(desired.children.size()):
 		var child = desired.children[index]
 		if child == null or child.borrowed != null: continue
 		var old = matches[index]
-		var child_scope := AbsoluteContract.marked(desired.type,"ESTRAGON_ENTRY_2D") or placement_scope and AbsoluteContract.marked(desired.type)
-		if not _preflight(child,old,null,contracts,child_scope): return false
+		if StackContract.registered(desired.type) and GeometryContract.marked(child.type):
+			var direction: String=desired.properties.get("direction",StackContract.initial(desired.type))
+			var allocation := GeometryContract.allocation(_geometry_values(child,old),direction)
+			if not allocation.is_empty(): return _invalid_attribute(child,allocation.field,allocation.error)
+		var child_scope := GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D") or placement_scope and GeometryContract.marked(desired.type)
+		if not _preflight(child,old,null,contracts,child_scope,child_linear,child_app_valid): return false
 		var name := _effective_name(child,old)
 		if not name.is_empty():
 			if names.has(name): return _invalid_attribute(child,"name","duplicate effective sibling name "+name)

@@ -17,7 +17,7 @@ func edited(_previous: bool, value: bool) -> void: events.append(value)
 func layout_trace(node) -> Array:
 	return [node.get_layout_stats(),node.lengths.parse_count,node.get_visual_style_stats()]
 func run(p) -> void:
-	var entry = Entry.new()
+	var entry = Entry.new(); entry.direction="row"
 	entry.width = 600
 	entry.height = 400
 	p.root.add_child(entry)

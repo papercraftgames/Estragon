@@ -100,6 +100,8 @@ func write_proof() -> void:
     var file := FileAccess.open("res://.godot/lists-play.json",FileAccess.WRITE)
     file.store_string(JSON.stringify({"count":items.size(),"text":get_node("UI/Panel/Row1/Caption").text}))
 
+const _GOGO_DATA_TYPES_113af4fb15483b9b = {"items": TYPE_ARRAY,"show_note": TYPE_BOOL,"use_map": TYPE_BOOL,}
+
 const _GOGO_RENDER_FUNCTIONS_113af4fb15483b9b = {
 "ordinary": ["append_item", "insert_item", "remove_item", "reverse_items", "replace_item", "first_state", "rename_item", "toggle_note", "toggle_map", "_ready", "write_proof"],
 "reactive": ["build_view"]
@@ -183,7 +185,7 @@ class _GogoFactories_0:
         _gogo_element_9.resolve_bindings()
         var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Panel", "width": "100%", "gap": _gogo_value_1}, {}, [_gogo_element_2, _gogo_value_2, _gogo_value_3, _gogo_element_3, _gogo_element_4, _gogo_element_9], "examples/inventory/Inventory.gogo:22:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/inventory/Inventory.gogo:21:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/inventory/Inventory.gogo:21:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 

@@ -28,7 +28,7 @@ func click(point: Vector2): press(point,true); press(point,false)
 func _initialize(): run.call_deferred()
 func run():
 	root.size = Vector2i(640,480)
-	var ui := Entry.new()
+	var ui := Entry.new(); ui.direction="row"
 	ui.width = 640
 	ui.height = 480
 	ui.background_color = "#142536"
@@ -153,7 +153,7 @@ func run():
 	if not failed: print("S04_RUNTIME_OK")
 	quit(1 if failed else 0)
 func states():
-	var ui := Entry.new()
+	var ui := Entry.new(); ui.direction="row"
 	ui.direction = "column"
 	ui.width = 300
 	ui.height = 180
@@ -187,7 +187,7 @@ func states():
 	ui.free()
 	await frames()
 func clipping():
-	var ui := Entry.new()
+	var ui := Entry.new(); ui.direction="row"
 	ui.width = 600
 	ui.height = 400
 	ui.background_color = "#142536"

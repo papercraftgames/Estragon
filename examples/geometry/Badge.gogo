@@ -2,6 +2,6 @@ extends Node2D
 const Element=preload("../../../addons/estragon/runtime/composition/element.gd")
 const Button=preload("../../../addons/estragon/runtime/node/button.gd")
 @bindable var floating: bool=true
-@bindable var offset: float=110.0
+@bindable var offset: float=150.0
 func build_view() -> Element:
-    return <Button name="Button" absolute={self.floating} x={self.offset} y="12px" width="90px" height="32px" text="Badge" />
+    return <Button name="Button" x={self.offset if self.floating else "auto"} y={"18px" if self.floating else "auto"} width="110px" height="40px" text="Badge" />

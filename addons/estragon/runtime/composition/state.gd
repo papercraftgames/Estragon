@@ -57,6 +57,9 @@ func finish() -> Dictionary:
 func lifecycle(host: Node, what: int) -> void:
 	if Engine.is_editor_hint(): return
 	var id := host.get_instance_id()
+	if what==2000:
+		var layout=preload("../node/internal/composition_hosts.tres").find(host)
+		if layout!=null: layout.transform_changed()
 	if what == Node.NOTIFICATION_READY:
 		if not records.has(id):
 			var record = preload("computation.gd").new(host,self)

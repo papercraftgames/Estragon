@@ -56,6 +56,8 @@ func write_proof() -> void:
     var file := FileAccess.open("res://.godot/c3-play.json",FileAccess.WRITE)
     file.store_string(JSON.stringify({"count":count,"text":ui.get_node("Panel/Count").text,"native":ui.get_layout_root()==ui}))
 
+const _GOGO_DATA_TYPES_a330e7f91c606dcf = {"count": TYPE_INT,}
+
 const _GOGO_RENDER_FUNCTIONS_a330e7f91c606dcf = {
 "ordinary": ["_ready", "increment", "reset_count", "write_proof"],
 "reactive": ["build_view"]
@@ -111,6 +113,6 @@ class _GogoFactories_0:
         _gogo_element_8.resolve_bindings()
         var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Panel", "width": "100%", "gap": _gogo_value_1}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_element_5, _gogo_element_8], "examples/counter/Counter.gogo:18:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/counter/Counter.gogo:17:12", null, false)
+        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/counter/Counter.gogo:17:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
