@@ -24,7 +24,8 @@ func click(button: Node) -> void:
 	await frames()
 	event = event.duplicate()
 	event.pressed = false
-	root.push_input(event,true)
+	Input.parse_input_event(event)
+	await frames()
 func _initialize() -> void: run.call_deferred()
 func run() -> void:
 	var entry := Entry.new(); entry.direction="row"
