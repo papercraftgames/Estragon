@@ -1,6 +1,7 @@
 extends RefCounted
 const GridDefinition = preload("../node/internal/grid_definition.gd")
 const GRID_CONFIG := ["columns","rows","areas","template","horizontal_align","vertical_align"]
+const AbsoluteContract = preload("../node/internal/absolute_contract.gd")
 const StackContract = preload("../node/internal/stack_contract.gd")
 const VisualStyle = preload("../node/internal/visual_style_2d.gd")
 const Length = preload("../node/internal/length.gd")
@@ -356,6 +357,13 @@ func _apply(desired: Element, record: Mounted) -> void:
 			# Godot retains authority over sibling-name uniqueness.
 			if key=="name" and str(record.defaults[key]).is_empty(): record.defaults[key] = node.get_class()
 	var resets := _spread_resets(desired,record)
+	var absolute_api := AbsoluteContract.marked(desired.type)
+	if absolute_api:
+		var values := _absolute_values(desired,record)
+		var changed := false
+		for key in AbsoluteContract.FIELDS:
+			if not is_same(node.get(key),values[key]): changed = true
+		if changed: node._apply_absolute_policy(values)
 	for key in record.bindings.keys():
 		if not desired.bindings.has(key) or not record.bindings[key].same(desired.bindings[key]):
 			record.bindings[key].disconnect_edit()
@@ -390,6 +398,7 @@ func _apply(desired: Element, record: Mounted) -> void:
 		policy.merge(desired.properties,true)
 		node._apply_stack_policy(policy)
 	for key in resets:
+		if absolute_api and key in AbsoluteContract.FIELDS: continue
 		if scroll and key=="scroll_offset": continue
 		if numeric and key in preload("../node/internal/numeric_contract.gd").FIELDS: continue
 		if (not stack or key not in ["direction","horizontal_align","vertical_align"]) and (not grid or key not in GRID_CONFIG): node.set(key,resets[key])
@@ -417,6 +426,7 @@ func _apply(desired: Element, record: Mounted) -> void:
 		writes += 1
 		if Profile.is_enabled(): Profile.add("property_writes")
 	for key in desired.properties:
+		if absolute_api and key in AbsoluteContract.FIELDS: continue
 		if numeric and key in preload("../node/internal/numeric_contract.gd").FIELDS: continue
 		if scroll and key=="scroll_offset": continue
 		if not record.properties.has(key) or not is_same(record.properties[key],desired.properties[key]) or key=="value" and Binding.declared(node.get_script(),"value",typeof(desired.properties[key])) and not is_same(node.get(key),desired.properties[key]):
@@ -595,10 +605,30 @@ func _grid_config(desired: Element) -> Dictionary:
 		if desired.properties.has(key): result[key] = desired.properties[key]
 	return result
 
-func _preflight(desired, previous, parent: Node, contracts: Variant = null) -> bool:
+func _absolute_values(desired, previous) -> Dictionary:
+	var values := {}
+	var node: Node = previous.node.get_ref() if _compatible(desired,previous) else null
+	for key in AbsoluteContract.FIELDS:
+		var fallback = false if key=="absolute" else ("auto" if key=="align_self" else 0)
+		values[key] = node.get(key) if node!=null else fallback
+		if previous!=null and previous.properties.has(key) and not desired.properties.has(key): values[key] = fallback
+		if desired.properties.has(key): values[key] = desired.properties[key]
+	for key in AbsoluteContract.TRANSLATION:
+		if desired.properties.has(key): values[key] = desired.properties[key]
+	if node is Node2D: values.top_level = node.is_set_as_top_level()
+	if desired.properties.has("top_level"): values.top_level = desired.properties.top_level
+	return values
+
+func _absolute_scope(parent: Node) -> bool:
+	if parent==null: return false
+	var layout = parent._get_layout_coordinator() if parent.has_method("_get_layout_coordinator") else Hosts.find(parent)
+	return layout!=null and layout._dimension==2 and layout.scope_root()!=null
+
+func _preflight(desired, previous, parent: Node, contracts: Variant = null, placement_scope: bool = false) -> bool:
 	if Profile.is_enabled(): Profile.add("preflights")
 	if desired == null: return true
 	if desired.borrowed != null: return desired.borrowed.get_ref() != null
+	if parent!=null: placement_scope = _absolute_scope(parent)
 	if parent!=null and (not _radio_context(desired,previous,parent) or not _option_context(desired,previous,parent)): return false
 	# Cache only within this synchronous desired-tree validation. No Script
 	# contracts survive a commit or hide editor reload/metadata changes.
@@ -619,6 +649,12 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null) -> b
 			script = script.get_base_script()
 		contracts[desired.type] = {"properties":properties,"signals":signals}
 	var properties: Dictionary = contracts[desired.type].properties
+	if AbsoluteContract.marked(desired.type):
+		var values := _absolute_values(desired,previous)
+		var problem := AbsoluteContract.error(values,desired.placement)
+		if not problem.is_empty(): return _invalid_attribute(desired,problem.field,problem.error)
+		if values.absolute and (not placement_scope or AbsoluteContract.marked(desired.type,"ESTRAGON_ENTRY_2D")): return _invalid_attribute(desired,"absolute","absolute requires an immediate participating 2D parent in an Entry; Entry roots are independent")
+		if values.absolute and parent!=null and not Hosts.get_placement(parent).is_empty(): return _invalid_attribute(desired,"absolute","absolute managed root cannot reserve its transparent host a Grid cell")
 	if preload("../node/internal/numeric_contract.gd").marked(desired.type):
 		var numeric = _numeric_config(desired,previous)
 		if numeric.has("error"): return _invalid_attribute(desired,numeric.field,numeric.error)
@@ -692,6 +728,10 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null) -> b
 					for key in ["anchor_left","anchor_right","anchor_top","anchor_bottom","rotation","scale","pivot_offset","top_level"]:
 						if child.properties.has(key): field = key
 					return _invalid_attribute(child,field,message)
+			if AbsoluteContract.marked(child.type) and _absolute_values(child,grid_matches[desired.children.find(child)]).absolute:
+				var problem := AbsoluteContract.error(_absolute_values(child,grid_matches[desired.children.find(child)]),child.placement)
+				if not problem.is_empty(): return _invalid_attribute(child,problem.field,problem.error)
+				continue
 			placements.append(child.placement)
 			grid_children.append(child)
 		var parsed := GridDefinition.configuration(config,placements if grid_active else [])
@@ -764,7 +804,8 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null) -> b
 		var child = desired.children[index]
 		if child == null or child.borrowed != null: continue
 		var old = matches[index]
-		if not _preflight(child,old,null,contracts): return false
+		var child_scope := AbsoluteContract.marked(desired.type,"ESTRAGON_ENTRY_2D") or placement_scope and AbsoluteContract.marked(desired.type)
+		if not _preflight(child,old,null,contracts,child_scope): return false
 		var name := _effective_name(child,old)
 		if not name.is_empty():
 			if names.has(name): return _invalid_attribute(child,"name","duplicate effective sibling name "+name)

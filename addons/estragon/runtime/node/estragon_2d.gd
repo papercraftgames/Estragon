@@ -1,6 +1,7 @@
 @tool
 class_name Estragon2D
 extends "box.gd"
+const ESTRAGON_ENTRY_2D := true
 ## Explicit independent layout scope; does not assign native scene owner.
 func _is_layout_entry() -> bool:
 	return true

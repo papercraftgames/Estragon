@@ -7,6 +7,7 @@ const Model = preload("model.gd")
 const Source = preload("source.gd")
 const Resolver = preload("native/resolver.gd")
 const GridDefinition = preload("../runtime/node/internal/grid_definition.gd")
+const AbsoluteContract = preload("../runtime/node/internal/absolute_contract.gd")
 const StackContract = preload("../runtime/node/internal/stack_contract.gd")
 const VisualStyle = preload("../runtime/node/internal/visual_style_2d.gd")
 const Length = preload("../runtime/node/internal/length.gd")
@@ -78,6 +79,27 @@ func _component(node: Model.Component) -> void:
 	if VisualStyle.rect_conflict(resolved.script,node.attributes.map(func(item): return item.name)):
 		_error("Rect fill and background_color conflict; author only the canonical background_color or legacy fill",node.name_span)
 		return
+	if AbsoluteContract.marked(resolved.script) and not node.attributes.any(func(attribute): return attribute.kind=="spread"):
+		var values := {}
+		var placement := {}
+		for attribute in node.attributes:
+			if attribute.name in AbsoluteContract.TRANSLATION: values[attribute.name] = null
+			if attribute.name in AbsoluteContract.PLACEMENT: placement[attribute.name] = null
+			if attribute.value is Model.Literal: values[attribute.name] = attribute.value.value
+			elif attribute.value is Model.GdExpression:
+				var tokens := _expression_tokens(attribute.value)
+				if tokens.size()==1:
+					var text: String = tokens[0].text
+					if text in ["true","false"]: values[attribute.name] = text=="true"
+					elif text.is_valid_int(): values[attribute.name] = int(text)
+					elif text.is_valid_float(): values[attribute.name] = float(text)
+		var problem := AbsoluteContract.error(values,placement)
+		if typeof(values.get("absolute",false))==TYPE_BOOL and values.get("absolute",false) and AbsoluteContract.marked(resolved.script,"ESTRAGON_ENTRY_2D"): problem = {"field":"absolute","error":"absolute cannot position an independent Entry"}
+		if not problem.is_empty():
+			for attribute in node.attributes:
+				if attribute.name==problem.field:
+					_error(problem.error,attribute.name_span)
+					return
 	var seen: Dictionary = {}
 	var expanded := node.attributes.any(func(item): return item.kind=="spread")
 	for attribute in node.attributes:

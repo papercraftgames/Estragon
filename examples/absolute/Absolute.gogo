@@ -1,0 +1,39 @@
+extends Node2D
+const Element=preload("../../../addons/estragon/runtime/composition/element.gd")
+const Entry=preload("../../../addons/estragon/runtime/node/estragon_2d.gd")
+const Box=preload("../../../addons/estragon/runtime/node/box.gd")
+const Grid=preload("../../../addons/estragon/runtime/node/grid.gd")
+const Text=preload("../../../addons/estragon/runtime/node/text.gd")
+const Button=preload("../../../addons/estragon/runtime/node/button.gd")
+const Badge=preload("Badge.gd")
+@bindable var floating: bool=true
+@bindable var offset: float=110.0
+@bindable var override_props: Dictionary={"absolute":true}
+@bindable var wide: bool=false
+func toggle_mode() -> void: floating=not floating
+func move_badge() -> void: offset=150.0 if offset==110.0 else 110.0
+func resize_panel() -> void: wide=not wide
+func build_view() -> Element:
+    return <Entry name="UI" width="100%" height="100%" direction="column" padding="16px" gap="12px" background_color="#f2f3f4">
+        <Text text="Absolute positioning" color={Color("#202428")} />
+        <Box name="Controls" gap="8px">
+            <Button name="Toggle" text="Toggle flow" pressed={toggle_mode} />
+            <Button name="Move" text="Move badge" pressed={move_badge} />
+            <Button name="Resize" text="Resize panel" pressed={resize_panel} />
+        </Box>
+        <Box name="Panel" width={440 if self.wide else 360} height="100px" padding="12px" border_width="2px" border_color="#808890" background_color="#e0e4e8" gap="10px">
+            <Button name="FlowA" text="Flow A" width="80px" height="32px" />
+            <Badge name="Badge" floating={self.floating} offset={self.offset} />
+            <Button name="FlowB" text="Flow B" width="80px" height="32px" />
+            <Button name="Probe" x="10px" y="50px" height="32px" text="Overlay" {...self.override_props} />
+        </Box>
+        <Grid name="Grid" width="360px" height="90px" columns={2} rows={["1fr"]} gap="8px" padding="10px" border_width="2px" border_color="#808890">
+            <Text text="Cell A" color={Color.BLACK} /><Text text="Cell B" color={Color.BLACK} />
+            <Button name="Overlay" absolute x="50%" y="50%" width="100px" height="30px" text="Grid" />
+        </Grid>
+        <Box name="Scroll" width="260px" height="120px" horizontal_scroll vertical_scroll clip_content padding="10px" border_width="2px" border_color="#808890">
+            <Text text="Scroll to the floating button" color={Color.BLACK} />
+            <Button name="Floating" absolute x="300px" y="180px" width="110px" height="32px" text="Scroll" />
+        </Box>
+        <Button name="HUD" absolute x="75%" y="18px" text="Local HUD" />
+    </Entry>

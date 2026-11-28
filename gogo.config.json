@@ -26,6 +26,7 @@
     "examples/data",
     "examples/constraint_layout",
     "examples/radio",
-    "examples/values"
+    "examples/values",
+    "examples/absolute"
   ]
 }

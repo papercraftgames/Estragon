@@ -204,3 +204,7 @@ surface props. No shadow/transition/style-resource or cascade API is introduced.
 ## UI-03 editable Input
 
 `EstragonInput` is a native Node2D participant with typed observable String value, placeholder, focus/invalid and disabled/read-only states. A private native LineEdit owns editing, caret, selection and clipboard in the actual border-box and clipped scene ancestry; local surface/padding/font and the existing core own geometry/skin. No authored wrapper, additional layout adapter or second binding runtime. [Input API and native platform limits](INPUT.md), [implicit Bool/String ownership](TWO_WAY_BINDINGS.md).
+
+## LAYOUT-02 local absolute placement
+
+Component2D supports the local Bool `absolute` through the existing shared core. See [placement, percentages, transparent roots, scroll/input and scope restrictions](ABSOLUTE_POSITIONING.md).
