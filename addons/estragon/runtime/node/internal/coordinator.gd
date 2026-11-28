@@ -239,18 +239,19 @@ func _frame() -> CanvasItem:
 	return projected if projected is CanvasItem else (node.get_parent() if node.get_parent() is CanvasItem else null)
 
 func _edge_transform_error(affine: Transform2D) -> String:
+	if model.pair_owned*model.application_position!=Vector3.ZERO and absf(affine.x.cross(affine.y))<0.000001: return "singular containing transform"
 	for axis in range(2):
 		if model.pair_owned[axis]>0 and model.application_position[axis]>0 and (affine[axis][axis]<=0.000001 or absf(affine[axis][1-axis])>0.000001 or absf(affine[1-axis][axis])>0.000001): return "paired application edges require a positive axis-aligned containing basis"
 	return ""
 func _refresh_edge_basis() -> void:
-	if _dimension!=2 or model.application_position==Vector3.ZERO or not active: return
+	if _dimension!=2 or model.pair_owned*model.application_position==Vector3.ZERO or not active: return
 	var root=root_host()
 	var frame=_frame()
 	if not root is Node2D or frame==null: return
 	var transform: Transform2D=root.get_global_transform_with_canvas()
 	if absf(transform.x.cross(transform.y))<0.000001: return
 	var affine: Transform2D=transform.affine_inverse()*frame.get_global_transform_with_canvas()
-	if not _edge_transform_error(affine).is_empty(): return
+	if not _edge_transform_error(affine).is_empty() or solve_application(affine,Vector2.ZERO,Vector2(model.application_position.x,model.application_position.y)).has("error"): return
 	var basis:=Vector2(affine.x.x,affine.y.y)
 	if model.application_basis==basis and _placement_error.is_empty(): return
 	model.application_basis=basis
@@ -352,6 +353,7 @@ func _arranged(size: Vector3) -> void:
 		if model.application_position!=Vector3.ZERO:
 			var root=root_host()
 			var frame=_frame()
+			if root is Node2D and model.pair_owned*model.application_position!=Vector3.ZERO and absf(root.get_global_transform_with_canvas().x.cross(root.get_global_transform_with_canvas().y))<=0.000001: return
 			if root is Node2D and frame!=null and absf(root.get_global_transform_with_canvas().x.cross(root.get_global_transform_with_canvas().y))>0.000001:
 				if not _edge_transform_error(root.get_global_transform_with_canvas().affine_inverse()*frame.get_global_transform_with_canvas()).is_empty(): return
 		host.apply_layout_size(size)
