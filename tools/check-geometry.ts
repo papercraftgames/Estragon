@@ -1,4 +1,4 @@
-/** LAYOUT-02 local acceptance: one immutable development Yarn payload, two Linux engines. */
+/** LAYOUT-02A local acceptance: one immutable development Yarn payload, two Linux engines. */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {ROOT,parseCLI,newSandbox,runCommand,writeJSON,sha256,indexProject,ERROR,gitHead,gitDirty} from './compat-kit.ts';
@@ -14,8 +14,8 @@ for(const selection of options.engines){
  try{
   async function run(name:string,args:string[],marker?:string,env=box.env){
    const editing=name.startsWith('editor');
-   const authored=/^ERROR: (?:examples\/geometry\/Geometry|tests\/geometry\/Dynamic)\.gogo:\d+:\d+(?: \(spread key '[^']+'\))?: attribute '(?:absolute|x|y|column|position|top_level)': .+$/;
-   const expected: [RegExp,number][] = name==='native'?[[/^ERROR: Estragon geometry: mixed application X\/local Y has no unique affine solution; previous native placement retained$/,1]]:name==='transactions'?[[authored,6]]:editing?[[/^ERROR: An EditorPlugin build callback failed\.$/,name==='editor'?4:0],[authored,name==='editor'?4:0]]:[];
+   const authored=/^ERROR: (?:examples\/geometry\/Geometry|tests\/geometry\/(?:Dynamic|Scope))\.gogo:\d+:\d+(?: \(spread key '[^']+'\))?: attribute '(?:absolute|x|y|column|position|top_level|grow|stretch|width)': .+$/;
+   const expected: [RegExp,number][] = name==='native'?[[/^ERROR: Estragon geometry: mixed application X\/local Y has no unique affine solution; previous native placement retained$/,1]]:name==='transactions'?[[authored,10]]:editing?[[/^ERROR: An EditorPlugin build callback failed\.$/,name==='editor'?4:0],[authored,0]]:[];
    const logFile=path.join(out,name+'.log');
    const result=await runCommand(args,name==='install'?box.project:box.workspace,env,logFile,marker,{timeout:editing?360000:120000,abortOnError:!expected.length,expectedErrors:!!expected.length});
    const log=fs.readFileSync(logFile,'utf8'),counts=expected.map(()=>0),unexpected:string[]=[];

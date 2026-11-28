@@ -58,9 +58,15 @@ func run(host) -> Dictionary:
     await capture(host,"geometry-wide")
     var scroll=host.get_node("UI/Scroll")
     var pinned=scroll.get_layout_child("Pinned")
+    var pinned_events:Array=[]
+    pinned.pressed.connect(func():pinned_events.append(true))
+    await click(host,pinned.global_position+Vector2(20,20))
+    check(pinned_events.is_empty(),"app-positioned axis remains clipped by actual scroll ancestor")
     scroll.scroll_offset=scroll.scroll_range
     await frames(host)
     check(absf(pinned.global_position.x-80)<0.02,"mixed application X pinned inside native scroll content")
+    await click(host,pinned.global_position+Vector2(20,20))
+    check(pinned_events.size()==1,"app-positioned button becomes normally interactive inside clip")
     var range_before=scroll.scroll_range
     var fixed_x=pinned.global_position.x
     scroll.scroll_offset=Vector2(40,scroll.scroll_range.y)

@@ -48,7 +48,7 @@ func play(mode: String) -> void:
 	else: interface.play_current_scene()
 	if await until(game_ready,"actual native LAYOUT02A game",60000):
 		var result = JSON.parse_string(FileAccess.get_file_as_string(file))
-		check(result.ok and result.checks==18,mode+" actual independent geometry/input/focus game at two sizes")
+		check(result.ok and result.checks==20,mode+" actual independent geometry/input/focus game at two sizes")
 	interface.stop_playing_scene()
 	await until(func(): return not interface.is_playing_scene(),"game stops")
 func run() -> void:
@@ -70,6 +70,7 @@ func run() -> void:
 		var buffer := code()
 		var source := buffer.text
 		await completion_proof(buffer,source)
+		await geometry_completion(buffer,source)
 		check(buffer.syntax_highlighter!=null,"native Gogo highlighter attached to actual LAYOUT02A source")
 		var output := "res://examples/geometry/generated/Geometry.gd"
 		for mode in ["current","main"]:
@@ -122,6 +123,16 @@ func completion_proof(buffer: CodeEdit,source: String) -> void:
 	buffer.text = source
 	await wait()
 
+func geometry_completion(buffer: CodeEdit, source: String) -> void:
+	buffer.text=source+"\nfunc geometry_completion_probe():\n    return <Box "
+	buffer.set_caret_line(buffer.get_line_count()-1)
+	buffer.set_caret_column(buffer.get_line(buffer.get_line_count()-1).length())
+	buffer.request_code_completion(true)
+	await wait()
+	var options=buffer.get_code_completion_options()
+	check(options.any(func(item): return item.insert_text.begins_with("x")) and options.any(func(item): return item.insert_text.begins_with("direction")) and not options.any(func(item): return item.insert_text.begins_with("absolute")),"actual CodeEdit completes independent geometry and removes Bool mode")
+	buffer.cancel_code_completion()
+	buffer.text=source
 func fragment_proof() -> void:
 	var fragment=preload("res://addons/estragon/runtime/node/box.gd").new()
 	fragment.name="NativeFragment"

@@ -691,7 +691,12 @@ func _geometry_host_error(parent: Node) -> Dictionary:
 func _geometry_scope(parent: Node) -> bool:
 	if parent==null: return false
 	var layout = parent._get_layout_coordinator() if parent.has_method("_get_layout_coordinator") else Hosts.find(parent)
-	return layout!=null and layout._dimension==2 and layout.scope_root()!=null
+	return layout!=null and layout._dimension==2 and layout.scope_root()!=null and layout.scope_root()._mode==layout.Mode.ENTRY
+
+func _native_final(desired, previous, node: Node, key: String, fallback):
+	if desired.properties.has(key): return desired.properties[key]
+	if previous!=null and previous.properties.has(key): return previous.defaults.get(key,fallback)
+	return node.get(key) if node is Node2D else fallback
 
 func _preflight(desired, previous, parent: Node, contracts: Variant = null, placement_scope: bool = false, app_linear: Transform2D = Transform2D.IDENTITY, app_valid: bool = true) -> bool:
 	if Profile.is_enabled(): Profile.add("preflights")
@@ -927,11 +932,13 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 			if child != null and child.node.get_ref()!=null: known.append(child.node.get_ref())
 	var child_linear := app_linear
 	var child_app_valid := app_valid
-	var rotation = desired.properties.get("rotation",node.rotation if node is Node2D else 0.0)
-	var scale_value = desired.properties.get("scale",node.scale if node is Node2D else Vector2.ONE)
+	var rotation = _native_final(desired,previous,node,"rotation",0.0)
+	if desired.properties.has("rotation_degrees"): rotation=deg_to_rad(desired.properties.rotation_degrees)
+	var skew = _native_final(desired,previous,node,"skew",0.0)
+	var scale_value = _native_final(desired,previous,node,"scale",Vector2.ONE)
 	if rotation is float or rotation is int:
 		if scale_value is Vector2:
-			var local := Transform2D(Vector2(cos(rotation),sin(rotation))*scale_value.x,Vector2(-sin(rotation),cos(rotation))*scale_value.y,Vector2.ZERO)
+			var local := Transform2D(Vector2(cos(rotation),sin(rotation))*scale_value.x,Vector2(-sin(rotation+skew),cos(rotation+skew))*scale_value.y,Vector2.ZERO)
 			if desired.properties.get("transform") is Transform2D: local=desired.properties.transform
 			child_linear=app_linear*local
 	if GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"):

@@ -239,7 +239,7 @@ func _context() -> Array:
 	var frame = _frame()
 	var root = root_host()
 	var node = _host.get_ref()
-	return [frame.get_global_transform_with_canvas() if frame!=null else Transform2D.IDENTITY,root.get_global_transform_with_canvas() if root is CanvasItem else Transform2D.IDENTITY,node.get_parent().get_global_transform_with_canvas() if node.get_parent() is CanvasItem else Transform2D.IDENTITY]
+	return [frame.get_global_transform_with_canvas() if frame!=null else Transform2D.IDENTITY,root.get_global_transform_with_canvas() if root is CanvasItem else Transform2D.IDENTITY,node.get_parent().get_global_transform_with_canvas() if node.get_parent() is CanvasItem else Transform2D.IDENTITY,node.is_set_as_top_level() if node is Node2D else false]
 
 func transform_changed() -> void:
 	if not active or _dimension!=2: return
@@ -266,6 +266,10 @@ func _place(offset: Vector3) -> void:
 	var parent = parent_coordinator()
 	var forwarded: bool = parent!=null and parent._mode==Mode.COMPOSITION
 	_last_context = _context() if _dimension==2 and host.is_inside_tree() else []
+	if _dimension==2 and model.position_owned!=Vector3.ZERO and _mode!=Mode.ENTRY and host.is_set_as_top_level():
+		if _placement_error!="top_level": push_error("Estragon geometry: authored x/y conflict with top_level; previous native placement retained")
+		_placement_error="top_level"
+		return
 	if _dimension==2 and model.application_position!=Vector3.ZERO and not forwarded:
 		var root = root_host()
 		var frame = _frame()
@@ -283,6 +287,7 @@ func _place(offset: Vector3) -> void:
 			return
 		_placement_error=""
 		point=solved.point
+	_placement_error=""
 	_placing=true
 	if host.has_method("apply_layout_position"): host.apply_layout_position(Vector3(point.x,point.y,offset.z))
 	elif _dimension==2: host.position=point

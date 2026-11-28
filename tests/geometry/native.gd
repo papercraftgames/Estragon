@@ -178,6 +178,21 @@ func run():
     parent.rotation=0.2
     await frames()
     check(near(entry.to_local(child.global_position).x,200) and near(child.position.y,25),"valid native transform event automatically recovers placement")
+    var native=preload("res://addons/estragon/runtime/node/native_2d.gd").new()
+    native.x="@70px"
+    native.y=60
+    var body=StaticBody2D.new()
+    body.position=Vector2(17,23)
+    var collision=CollisionShape2D.new()
+    var shape=RectangleShape2D.new()
+    shape.size=Vector2(40,30)
+    collision.shape=shape
+    body.add_child(collision)
+    native.add_child(body)
+    entry.add_child(native)
+    await frames()
+    check(body.position==Vector2(17,23) and shape.size==Vector2(40,30) and collision.position==Vector2.ZERO and body.get_parent()==native,"mixed Native2D wrapper preserves physics ownership and local geometry")
+    native.free()
     var scene=Box.new()
     scene.name="Authored"
     var saved=Rect.new()
