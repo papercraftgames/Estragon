@@ -488,6 +488,9 @@ func _clear_allocation(authority: Vector3) -> void:
 func overflow_extent() -> Vector3:
 	# Ancestors see the clipped participant's viewport, not its hidden content.
 	if clips_content or scroll_axes!=Vector2.ZERO: return size
+	# The containing parent consumes the forwarded root margin. Transparent
+	# overflow must not add the same trailing margin inside the proxy too.
+	if transparent and children.size()==1: return children[0].overflow_extent()
 	var result := size
 	for index in range(3): result[index] = maxf(result[index],natural_extent[index])
 	for child in children:
