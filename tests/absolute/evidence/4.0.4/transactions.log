@@ -1,0 +1,100 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+LAYOUT02_TRANSACTION actual-path dynamic desired fixture: true
+LAYOUT02_TRANSACTION absolute does not consume bounded Grid reservation: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: tests/absolute/Dynamic.gogo:9:188 (spread key 'column'): attribute 'column': absolute cannot reserve a Grid cell; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION atomic absolute/Grid placement conflict: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: tests/absolute/Dynamic.gogo:9:188 (spread key 'row_span'): attribute 'row_span': absolute cannot reserve a Grid cell; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION atomic absolute/Grid placement conflict: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: tests/absolute/Dynamic.gogo:9:188 (spread key 'area'): attribute 'area': absolute cannot reserve a Grid cell; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION atomic absolute/Grid placement conflict: true
+ERROR: tests/absolute/Dynamic.gogo:9:188 (spread key 'row'): attribute 'row': placement exceeds finite tracks; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_TRANSACTION bounded Grid rejection preserves mode too: true
+LAYOUT02_TRANSACTION actual-path dynamic desired fixture: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: tests/absolute/Dynamic.gogo:10:54: attribute 'absolute': absolute requires an immediate participating 2D parent in an Entry; Entry roots are independent; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION plain/free/native Control/dimension boundary retains prior tree Node2D: true
+LAYOUT02_TRANSACTION scope repair retains identity: true
+LAYOUT02_TRANSACTION actual-path dynamic desired fixture: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: tests/absolute/Dynamic.gogo:10:54: attribute 'absolute': absolute requires an immediate participating 2D parent in an Entry; Entry roots are independent; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION plain/free/native Control/dimension boundary retains prior tree Node3D: true
+LAYOUT02_TRANSACTION scope repair retains identity: true
+LAYOUT02_TRANSACTION actual-path dynamic desired fixture: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: tests/absolute/Dynamic.gogo:10:55: attribute 'absolute': absolute requires an immediate participating 2D parent in an Entry; Entry roots are independent; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION plain/free/native Control/dimension boundary retains prior tree Control: true
+LAYOUT02_TRANSACTION scope repair retains identity: true
+LAYOUT02_TRANSACTION actual-path dynamic desired fixture: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: tests/absolute/Dynamic.gogo:10:60: attribute 'absolute': absolute requires an immediate participating 2D parent in an Entry; Entry roots are independent; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION plain/free/native Control/dimension boundary retains prior tree StaticBody2D: true
+LAYOUT02_TRANSACTION scope repair retains identity: true
+LAYOUT02_TRANSACTION actual-path dynamic desired fixture: true
+LAYOUT02_TRANSACTION keyed reorder and mode retain both native identities: true
+LAYOUT02_TRANSACTION keyed reorder and mode retain both native identities: true
+LAYOUT02_TRANSACTION keyed reorder and mode retain both native identities: true
+LAYOUT02_TRANSACTION keyed reorder and mode retain both native identities: true
+LAYOUT02_TRANSACTION actual-path dynamic desired fixture: true
+LAYOUT02_TRANSACTION fresh transparent absolute root consumes no bounded Grid cell: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: examples/absolute/Badge.gogo:7:12: attribute 'absolute': automatic placement exceeds finite tracks; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION transparent root transition rejects finite Grid overflow before commit: true
+LAYOUT02_TRANSACTION transparent root repairs without remount: true
+LAYOUT02_TRANSACTION actual-path dynamic desired fixture: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: tests/absolute/Dynamic.gogo:9:82 (spread key 'position'): attribute 'position': transparent host: absolute owns layout translation; authored position conflicts; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION authored transparent-host translation rejects before edits: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: tests/absolute/Dynamic.gogo:9:82 (spread key 'global_position'): attribute 'global_position': transparent host: absolute owns layout translation; authored global_position conflicts; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION authored transparent-host translation rejects before edits: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: tests/absolute/Dynamic.gogo:9:82 (spread key 'transform'): attribute 'transform': transparent host: absolute owns layout translation; authored transform conflicts; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION authored transparent-host translation rejects before edits: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: tests/absolute/Dynamic.gogo:9:82 (spread key 'top_level'): attribute 'top_level': transparent host: absolute requires the containing layout transform; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION authored transparent-host translation rejects before edits: true
+LAYOUT02_TRANSACTION actual-path dynamic desired fixture: true
+LAYOUT02_EXPECTED_BEGIN
+ERROR: examples/absolute/Badge.gogo:7:12: attribute 'absolute': transparent host: absolute owns layout translation; authored position conflicts; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_EXPECTED_END
+LAYOUT02_TRANSACTION fresh transparent root refuses conflicting authored host translation: true
+LAYOUT02_TRANSACTION invalid host authority does not schedule a repair loop: true
+LAYOUT02_TRANSACTION host authority removal repairs via existing scheduler: true
+LAYOUT02_TRANSACTION actual-path dynamic desired fixture: true
+LAYOUT02_TRANSACTION preexisting flow transform authority remains supported: true
+LAYOUT02_TRANSACTION mode and owned native transform removal commit coherently: true
+LAYOUT02_TRANSACTION flow authority restores independently of attribute order: true
+LAYOUT02_TRANSACTION all scope subscriptions released: true
+LAYOUT02_TRANSACTION_ASSERTIONS 41 failed=false
+LAYOUT02_TRANSACTIONS_OK

@@ -1,0 +1,25 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+ERROR: Estragon absolute: absolute conflicts with nondefault grow
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_NATIVE_REJECTION native conflicting absolute assignment rejected: true
+ERROR: Estragon absolute conflicts with grow
+   at: push_error (core/variant/variant_utility.cpp:903)
+ERROR: Estragon absolute conflicts with stretch
+   at: push_error (core/variant/variant_utility.cpp:903)
+ERROR: Estragon absolute conflicts with align_self
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_NATIVE_REJECTION native Inspector flow policy conflicts reject: true
+ERROR: Estragon absolute: absolute is not valid on an independent Entry
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_NATIVE_REJECTION independent Entry context rejects: true
+ERROR: Estragon absolute: absolute requires an immediate 2D layout parent connected to an Entry
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_NATIVE_REJECTION plain Node boundary rejects after attachment: true
+LAYOUT02_NATIVE_REJECTION outside tree construction valid until scope known: true
+ERROR: Estragon absolute: absolute requires an immediate 2D layout parent connected to an Entry
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02_NATIVE_REJECTION independent native participant cannot borrow ancestor viewport: true
+LAYOUT02_NATIVE_REJECTION_ASSERTIONS 6 failed=false
+LAYOUT02_NATIVE_REJECTIONS_OK
