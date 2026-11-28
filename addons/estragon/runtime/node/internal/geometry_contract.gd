@@ -65,8 +65,12 @@ static func error(values: Dictionary, placement: Dictionary = {}, entry: bool = 
 			if placement.has(key): return {"field":key,"error":"both coordinates authored: no Grid cell may be reserved"}
 	return {}
 static func allocation(values: Dictionary, direction: String) -> Dictionary:
+	var main:=0 if direction=="row" else 1
 	for axis in range(2):
-		if paired(values,axis) and (values.get("grow",0)>0 and axis==(0 if direction=="row" else 1) or values.get("stretch",0)!=0 or values.get("align_self","auto")=="stretch"): return {"field":"grow" if values.get("grow",0)>0 else "stretch","error":"opposing edges own size allocation"}
+		if not paired(values,axis): continue
+		var growth: bool=direction in ["row","column"] and axis==main and values.get("grow",0)>0
+		var cross: bool=(direction not in ["row","column"] or axis!=main) and (values.get("stretch",0)!=0 or values.get("align_self","auto")=="stretch")
+		if growth or cross: return {"field":"grow" if growth else "stretch","error":"opposing edges own size allocation"}
 	var axes=owned(values)
 	if direction in ["row","column"] and axes[0 if direction=="row" else 1]>0 and values.get("grow",0)>0:
 		return {"field":"grow","error":"authored main coordinate has no flow allocation for grow"}

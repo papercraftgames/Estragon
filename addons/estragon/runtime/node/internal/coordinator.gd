@@ -252,7 +252,7 @@ func _refresh_edge_basis() -> void:
 	var affine: Transform2D=transform.affine_inverse()*frame.get_global_transform_with_canvas()
 	if not _edge_transform_error(affine).is_empty(): return
 	var basis:=Vector2(affine.x.x,affine.y.y)
-	if model.application_basis==basis: return
+	if model.application_basis==basis and _placement_error.is_empty(): return
 	model.application_basis=basis
 	model.invalidate()
 

@@ -71,6 +71,14 @@ func _initialize():
         auto.set_children([model({size_key:90,cross_key:30,end:10})])
         layout(auto)
         check(auto.size[axis]==0,"positioned end does not create auto floor axis"+str(axis))
+    for axis in range(2):
+        var grid=model({"width":400,"height":300})
+        grid.set_strategy("grid","start",{"columns":2,"rows":["1fr"]})
+        grid.set_policy(["stretch","stretch","start"])
+        var partial=model({["left","top"][axis]:10,["right","bottom"][axis]:20})
+        grid.set_children([partial,model({"width":10,"height":10})])
+        layout(grid)
+        check(grid.flow_indices==[0,1] and partial.size[axis]==(370 if axis==0 else 270) and partial.size[1-axis]==(300 if axis==0 else 200),"partial Grid pair overrides only its size axis "+str(axis))
     var fractional=model({"width":400.5,"height":300.5,"padding_left":17.25,"padding_right":8.5,"padding_top":11.5,"padding_bottom":6.25,"border_width":3.5,"scrollbar_size":12.25})
     fractional.set_scroll_axes(Vector2.ONE)
     var pair=model({"left":6.5,"right":9.25,"top":4.5,"bottom":8.25,"margin_left":3,"margin_right":5,"margin_top":2.5,"margin_bottom":4})
@@ -84,6 +92,9 @@ func _initialize():
     bounded.set_children([wrap])
     layout(bounded)
     check(wrap.size==Vector3(130,50,0),"pair width is authority for bounded dependent Wrap height")
+    check(Geometry.allocation({"left":0,"right":0,"stretch":1},"row").is_empty(),"paired main leaves real cross stretch eligible")
+    check(Geometry.allocation({"top":0,"bottom":0,"grow":1},"row").is_empty(),"paired cross leaves real main growth eligible")
+    check(not Geometry.allocation({"top":0,"bottom":0,"stretch":1},"row").is_empty(),"paired cross rejects competing cross stretch")
     for values in [{"x":0,"left":0},{"y":0,"top":0},{"left":0,"right":0,"width":10},{"top":0,"bottom":0,"height":"20px"},{"left":0,"right":"@0px"},{"top":"@0px","bottom":0}]:
         check(not Geometry.error(values).is_empty(),"conflict "+str(values))
     for key in Geometry.EDGES:

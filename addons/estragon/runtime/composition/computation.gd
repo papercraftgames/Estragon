@@ -351,7 +351,7 @@ func _apply(desired: Element, record: Mounted) -> void:
 		var layout=node._get_layout_coordinator()
 		layout.geometry_source=desired.location("x")
 		for field in GeometryContract.COORDINATES:
-			if desired.properties.has(field):
+			if desired.properties.has(field) and GeometryContract.active(desired.properties[field]):
 				layout.geometry_source=desired.location(field)
 				break
 	var numeric := preload("../node/internal/numeric_contract.gd").marked(desired.type)

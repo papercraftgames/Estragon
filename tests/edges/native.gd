@@ -90,7 +90,16 @@ func run():
     frame.scale=Vector2(-1,1)
     await frames()
     check(app.position==old_pos and app.layout_size==old_size,"reversed app pair retains prior usable native geometry")
+    entry.width=440
+    entry.height=420
+    await frames()
+    check(app.position==old_pos and app.layout_size==old_size,"app resize during unsupported pair preserves native snapshot")
     frame.rotation=0
+    frame.scale=Vector2(2,2)
+    await frames()
+    check(app.layout_size.is_equal_approx(Vector2(200,190)),"same prior valid basis recovers resized app allocation")
+    entry.width=400
+    entry.height=400
     frame.scale=Vector2(1,1)
     await frames()
     check(app.layout_size.is_equal_approx(Vector2(360,360)),"valid native basis automatically recovers pair allocation")
