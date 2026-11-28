@@ -362,7 +362,10 @@ func _apply(desired: Element, record: Mounted) -> void:
 		var values := _absolute_values(desired,record)
 		var changed := false
 		for key in AbsoluteContract.FIELDS:
-			if not is_same(node.get(key),values[key]): changed = true
+			if not is_same(node.get(key),values[key]):
+				changed = true
+				writes += 1
+				if Profile.is_enabled(): Profile.add("property_writes")
 		if changed: node._apply_absolute_policy(values)
 	for key in record.bindings.keys():
 		if not desired.bindings.has(key) or not record.bindings[key].same(desired.bindings[key]):
@@ -619,6 +622,26 @@ func _absolute_values(desired, previous) -> Dictionary:
 	if desired.properties.has("top_level"): values.top_level = desired.properties.top_level
 	return values
 
+# A transparent component reveals its root in its own existing computation.
+# Validate its prospective participation against the actual containing Grid,
+# without running its body early or reserving a speculative cell for the host.
+func _absolute_grid_root(desired, values: Dictionary, parent: Node) -> Dictionary:
+	if parent==null or parent.has_method("_get_layout_coordinator") or AbsoluteContract.marked(desired.type,"ESTRAGON_ENTRY_2D"): return {}
+	var proxy = Hosts.find(parent)
+	var containing = proxy.parent_coordinator() if proxy!=null else null
+	var placement := Hosts.get_placement(parent)
+	while containing!=null and containing._mode==containing.Mode.COMPOSITION:
+		proxy = containing
+		placement = proxy.model.placement
+		containing = proxy.parent_coordinator()
+	if containing==null or containing.model.strategy!="grid": return {}
+	if values.absolute and not placement.is_empty(): return {"error":"absolute managed root cannot reserve its transparent host a Grid cell"}
+	var placements: Array = []
+	for sibling in containing.model.children:
+		if sibling!=proxy.model and not sibling.absolute: placements.append(sibling.placement)
+	if not values.absolute: placements.append(placement)
+	return GridDefinition.configuration(containing.model.grid_config,placements)
+
 func _absolute_scope(parent: Node) -> bool:
 	if parent==null: return false
 	var layout = parent._get_layout_coordinator() if parent.has_method("_get_layout_coordinator") else Hosts.find(parent)
@@ -654,7 +677,13 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 		var problem := AbsoluteContract.error(values,desired.placement)
 		if not problem.is_empty(): return _invalid_attribute(desired,problem.field,problem.error)
 		if values.absolute and (not placement_scope or AbsoluteContract.marked(desired.type,"ESTRAGON_ENTRY_2D")): return _invalid_attribute(desired,"absolute","absolute requires an immediate participating 2D parent in an Entry; Entry roots are independent")
-		if values.absolute and parent!=null and not Hosts.get_placement(parent).is_empty(): return _invalid_attribute(desired,"absolute","absolute managed root cannot reserve its transparent host a Grid cell")
+		var grid_root := _absolute_grid_root(desired,values,parent)
+		if grid_root.has("error"): return _invalid_attribute(desired,"absolute",grid_root.error)
+	if not AbsoluteContract.marked(desired.type):
+		var native: String = desired.type if desired.type is String else desired.type.get_instance_base_type()
+		if ClassDB.is_parent_class(native,"Control"):
+			var grid_root := _absolute_grid_root(desired,{"absolute":false},parent)
+			if grid_root.has("error"): return _invalid_attribute(desired,"name",grid_root.error)
 	if preload("../node/internal/numeric_contract.gd").marked(desired.type):
 		var numeric = _numeric_config(desired,previous)
 		if numeric.has("error"): return _invalid_attribute(desired,numeric.field,numeric.error)
@@ -728,6 +757,12 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 					for key in ["anchor_left","anchor_right","anchor_top","anchor_bottom","rotation","scale","pivot_offset","top_level"]:
 						if child.properties.has(key): field = key
 					return _invalid_attribute(child,field,message)
+			if child.borrowed==null and not AbsoluteContract.marked(child.type) and GridDefinition.component(child.type):
+				var old = grid_matches[desired.children.find(child)]
+				var proxy = Hosts.find(old.node.get_ref()) if old!=null else null
+				# A fresh opaque host has no compatible root yet. Its computation
+				# validates actual flow participation before mounting that root.
+				if proxy==null or proxy.model.absolute: continue
 			if AbsoluteContract.marked(child.type) and _absolute_values(child,grid_matches[desired.children.find(child)]).absolute:
 				var problem := AbsoluteContract.error(_absolute_values(child,grid_matches[desired.children.find(child)]),child.placement)
 				if not problem.is_empty(): return _invalid_attribute(child,problem.field,problem.error)

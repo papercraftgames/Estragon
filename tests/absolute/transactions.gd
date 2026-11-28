@@ -11,7 +11,7 @@ func check(ok: bool,label: String):
 func frames():
     for i in range(8): await process_frame
 func compile_host(body: String,extra: String=""):
-    var source='extends Node2D\nconst Element=preload("res://addons/estragon/runtime/composition/element.gd")\nconst Entry=preload("res://addons/estragon/runtime/node/estragon_2d.gd")\nconst Grid=preload("res://addons/estragon/runtime/node/grid.gd")\nconst Box=preload("res://addons/estragon/runtime/node/box.gd")\n@bindable var props: Dictionary={"absolute":true}\n'+extra+'func build_view() -> Element:\n    return '+body+'\n'
+    var source='extends Node2D\nconst Badge=preload("res://examples/absolute/generated/Badge.gd")\nconst Element=preload("res://addons/estragon/runtime/composition/element.gd")\nconst Entry=preload("res://addons/estragon/runtime/node/estragon_2d.gd")\nconst Grid=preload("res://addons/estragon/runtime/node/grid.gd")\nconst Box=preload("res://addons/estragon/runtime/node/box.gd")\n@bindable var props: Dictionary={"absolute":true}\n'+extra+'func build_view() -> Element:\n    return '+body+'\n'
     serial+=1
     var output="res://tests/absolute/generated/Dynamic"+str(serial)+".gd"
     var result=Compiler.compile(source,"tests/absolute/Dynamic.gogo",output)
@@ -65,6 +65,21 @@ func run():
         host.floating=mode
         await frames()
         check(host.get_node("UI/Parent/A")==a and host.get_node("UI/Parent/B")==b and b.absolute==mode,"keyed reorder and mode retain both native identities")
+    host.free()
+    host=compile_host('<Entry name="UI"><Grid name="Grid" columns={["1fr"]} rows={["auto"]} width="250px"><Box name="Flow" width="40px" height="20px"/><Badge name="Badge" floating={self.floating}/></Grid></Entry>','@bindable var floating: bool=true\n')
+    root.add_child(host)
+    await frames()
+    var badge=host.get_node("UI/Grid/Badge")
+    var button=badge.get_node("Button")
+    check(button.absolute and host.get_node("UI/Grid").layout.model.flow_indices==[0],"fresh transparent absolute root consumes no bounded Grid cell")
+    print("LAYOUT02_EXPECTED_BEGIN")
+    host.floating=false
+    await frames()
+    print("LAYOUT02_EXPECTED_END")
+    check(badge.get_node("Button")==button and button.absolute,"transparent root transition rejects finite Grid overflow before commit")
+    host.floating=true
+    await frames()
+    check(badge.get_node("Button")==button and button.absolute,"transparent root repairs without remount")
     host.free()
     await frames()
     check(State.records.is_empty(),"all scope subscriptions released")

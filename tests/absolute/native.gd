@@ -93,6 +93,7 @@ func run():
     check(body.get_parent()==native and collision.get_parent()==body,"native physics parenting untouched")
     native.free()
     var authored=Box.new()
+    authored.name="Authored"
     authored.width=220
     authored.height=180
     var child=Rect.new()

@@ -14,7 +14,7 @@ for(const selection of options.engines){
   async function run(name:string,args:string[],marker?:string,env=box.env){
    const editing=name.startsWith('editor');
    const absolute=/^ERROR: examples\/absolute\/Absolute\.gogo:\d+:\d+ \(spread key '(?:absolute|grow|stretch|align_self|position|top_level|area)'\): attribute '[^']+': .+; previous tree retained$/;
-   const expected: [RegExp,number][] = name==='game'?[[absolute,7]]:name==='native-rejections'?[[/^ERROR: Estragon absolute(?:: .+| conflicts with (?:grow|stretch|align_self))$/,7]]:name==='transactions'?[[/^ERROR: tests\/absolute\/Dynamic\.gogo:\d+:\d+(?: \(spread key '(?:column|row_span|area|row)'\))?: attribute '(?:column|row_span|area|row|absolute)': .+; previous tree retained$/,8]]:editing?[[/^ERROR: An EditorPlugin build callback failed\.$/,name==='editor'?4:0],[absolute,name==='editor'?14:7]]:[];
+   const expected: [RegExp,number][] = name==='game'?[[absolute,7]]:name==='native-rejections'?[[/^ERROR: Estragon absolute(?:: .+| conflicts with (?:grow|stretch|align_self))$/,7]]:name==='transactions'?[[/^ERROR: tests\/absolute\/Dynamic\.gogo:\d+:\d+(?: \(spread key '(?:column|row_span|area|row)'\))?: attribute '(?:column|row_span|area|row|absolute)': .+; previous tree retained$/,8],[/^ERROR: examples\/absolute\/Badge\.gogo:\d+:\d+: attribute 'absolute': automatic placement exceeds finite tracks; previous tree retained$/,1]]:editing?[[/^ERROR: An EditorPlugin build callback failed\.$/,name==='editor'?4:0],[absolute,name==='editor'?14:7]]:[];
    const logFile=path.join(out,name+'.log');
    const result=await runCommand(args,name==='install'?box.project:box.workspace,env,logFile,marker,{timeout:editing?360000:120000,abortOnError:!expected.length,expectedErrors:!!expected.length});
    const log=fs.readFileSync(logFile,'utf8'),counts=expected.map(()=>0),unexpected:string[]=[];
@@ -35,6 +35,9 @@ for(const selection of options.engines){
    fs.mkdirSync(path.join(box.project,folder),{recursive:true});
    for(const entry of fs.readdirSync(path.join(ROOT,folder),{withFileTypes:true})){
     const file=path.join(folder,entry.name);
+    const fixtures:Record<string,string[]>={value:["game","select_game","numeric_game","scene","wheel","geometry"],radio:["game","scene"],input:["game","scene"],checkbox:["game","scene"],scrollbars:["placement_runtime","placement_game","game"],lengths:["proportions","proportion_runtime","proportion_game"],responsive:["math","constraints"],focus:["runtime"]};
+    const selected=folder.startsWith("tests/")?fixtures[folder.slice(6)]:undefined;
+    if(selected&&!selected.some(name=>entry.name===name+".gd"||entry.name===name+".gd.uid"))continue;
     if(entry.isDirectory()){if(entry.name==='generated'){
      fs.mkdirSync(path.join(box.project,file),{recursive:true});
      for(const uid of fs.readdirSync(path.join(ROOT,file)).filter(name=>name.endsWith('.gd.uid')))fs.copyFileSync(path.join(ROOT,file,uid),path.join(box.project,file,uid));
