@@ -14,7 +14,7 @@ func run(t) -> void:
 	for invalid in [Grid.normalize(2,2,["a a","a b"]),Grid.normalize(2,2,[". a","a a"]),Grid.normalize(2,2,["a","b c"]),Grid.normalize(2,2,[],[{"area":"unknown"}]),Grid.normalize(2,2,["a a","b c"],[{"area":"a"},{"area":"a"}]),Grid.normalize(2,2,[],[{"row":0,"column":0,"row_span":3}]),Grid.normalize(["0fr"],1),Grid.normalize(["1em"],1)]:
 		t.check(invalid.has("error"),"L07A invalid grid rejects "+str(invalid))
 	var source := Build.header("res://app/Test.gogo",["Element","Box","VBox","Spacer"])
-	for invalid in ['<Box horizontal_align="stretch" />','<VBox vertical_align="stretch" />','<VBox direction="row" />','<Box vertical_align="space-between" />','<Spacer flex={1} />']:
+	for invalid in ['<Box direction="row" horizontal_align="stretch" />','<VBox vertical_align="stretch" />','<VBox direction="row" />','<Box direction="row" vertical_align="space-between" />','<Spacer flex={1} />']:
 		var result := Compiler.compile(source+"func view() -> Element:\n\treturn "+invalid+"\n","res://app/Test.gogo")
 		t.check(not result.ok and not result.diagnostics.is_empty(),"L07A source-positioned policy/migration rejects "+invalid)
 	var policy = load("res://app/generated/Policy.gd").new()

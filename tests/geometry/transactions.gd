@@ -10,6 +10,16 @@ func check(ok: bool,label: String):
     print("LAYOUT02A_TRANSACTION ",label,": ",ok)
 func frames():
     for i in range(8): await process_frame
+func compile_host(body: String, extra: String=""):
+    var source='extends Node2D\nconst Element=preload("res://addons/estragon/runtime/composition/element.gd")\nconst Entry=preload("res://addons/estragon/runtime/node/estragon_2d.gd")\nconst Box=preload("res://addons/estragon/runtime/node/box.gd")\n'+extra+'func build_view() -> Element:\n    return '+body+'\n'
+    serial+=1
+    var output="res://tests/geometry/generated/Boundary"+str(serial)+".gd"
+    var result=Compiler.compile(source,"tests/geometry/Dynamic.gogo",output)
+    var script=GDScript.new()
+    script.resource_path=output
+    script.source_code=result.code
+    check(result.ok and script.reload()==OK,"actual-path retained boundary fixture")
+    return script.new()
 func _initialize(): run.call_deferred()
 func run():
     var source='extends Node2D\nconst Element=preload("res://addons/estragon/runtime/composition/element.gd")\nconst Entry=preload("res://addons/estragon/runtime/node/estragon_2d.gd")\nconst Grid=preload("res://addons/estragon/runtime/node/grid.gd")\nconst Box=preload("res://addons/estragon/runtime/node/box.gd")\n@bindable var props: Dictionary={}\n@bindable var direction: String="grid"\n@bindable var angle: float=0.0\nfunc build_view() -> Element:\n    return <Entry name="UI" width="600px" height="400px"><Grid name="Grid" direction={self.direction} rotation={self.angle} columns={2} rows={["1fr"]} width="400px" height="160px"><Box name="A" width="40px" height="30px"/><Box name="B" {...self.props}/></Grid></Entry>\n'
@@ -71,6 +81,32 @@ func run():
     await frames()
     check(b.x=="auto" and b.y==20 and b.grow==1,"cross authored item keeps eligible main growth")
     host.free()
+    await frames()
+    for parent_type in ["Node2D","Node3D","Control","StaticBody2D"]:
+        var boundary=compile_host('<Entry name="UI">{<'+parent_type+' name="Boundary"><Box x={0}/></'+parent_type+'> if self.invalid else <Box name="Valid"/>}</Entry>','@bindable var invalid: bool=false\n')
+        root.add_child(boundary)
+        await frames()
+        var valid=boundary.get_node("UI/Valid")
+        print("LAYOUT02A_EXPECTED_BEGIN")
+        boundary.invalid=true
+        await frames()
+        print("LAYOUT02A_EXPECTED_END")
+        check(boundary.get_node("UI/Valid")==valid and not boundary.has_node("UI/Boundary"),"native boundary retains prior tree "+parent_type)
+        boundary.invalid=false
+        await frames()
+        check(boundary.get_node("UI/Valid")==valid,"boundary repair retains identity "+parent_type)
+        boundary.free()
+    var keyed=compile_host('<Entry name="UI"><Box name="Parent" direction="row" width="200px">{[<Box key="b" name="B" x={0 if self.floating else "auto"} width="30px"/>,<Box key="a" name="A" width="20px"/>] if self.reverse else [<Box key="a" name="A" width="20px"/>,<Box key="b" name="B" x={0 if self.floating else "auto"} width="30px"/>]}</Box></Entry>','@bindable var reverse: bool=false\n@bindable var floating: bool=true\n')
+    root.add_child(keyed)
+    await frames()
+    var a=keyed.get_node("UI/Parent/A")
+    var kb=keyed.get_node("UI/Parent/B")
+    for mode in [false,true,false,true]:
+        keyed.reverse=not keyed.reverse
+        keyed.floating=mode
+        await frames()
+        check(keyed.get_node("UI/Parent/A")==a and keyed.get_node("UI/Parent/B")==kb and a.position.x==(30 if not mode and keyed.reverse else 0) and kb.position.x==(0 if mode or keyed.reverse else 20),"keyed reorder plus explicit/auto retains Nodes and exact slots")
+    keyed.free()
     await frames()
     var scoped_source='extends Node2D\nconst Element=preload("res://addons/estragon/runtime/composition/element.gd")\nconst Box=preload("res://addons/estragon/runtime/node/box.gd")\n@bindable var props: Dictionary={"width":"@50%"}\nfunc build_view() -> Element:\n    return <Box {...self.props}/>\n'
     var scoped_result=Compiler.compile(scoped_source,"tests/geometry/Scope.gogo","res://tests/geometry/generated/Scope.gd")

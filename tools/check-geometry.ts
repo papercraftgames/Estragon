@@ -15,7 +15,7 @@ for(const selection of options.engines){
   async function run(name:string,args:string[],marker?:string,env=box.env){
    const editing=name.startsWith('editor');
    const authored=/^ERROR: (?:examples\/geometry\/Geometry|tests\/geometry\/(?:Dynamic|Scope))\.gogo:\d+:\d+(?: \(spread key '[^']+'\))?: attribute '(?:absolute|x|y|column|position|top_level|grow|stretch|width)': .+$/;
-   const expected: [RegExp,number][] = name==='native'?[[/^ERROR: Estragon geometry: mixed application X\/local Y has no unique affine solution; previous native placement retained$/,1]]:name==='transactions'?[[authored,10]]:editing?[[/^ERROR: An EditorPlugin build callback failed\.$/,name==='editor'?4:0],[authored,0]]:[];
+   const expected: [RegExp,number][] = name==='native'?[[/^ERROR: Estragon geometry: mixed application X\/local Y has no unique affine solution; previous native placement retained$/,1]]:name==='transactions'?[[authored,14]]:editing?[[/^ERROR: An EditorPlugin build callback failed\.$/,name==='editor'?4:0],[authored,0]]:[];
    const logFile=path.join(out,name+'.log');
    const result=await runCommand(args,name==='install'?box.project:box.workspace,env,logFile,marker,{timeout:editing?360000:120000,abortOnError:!expected.length,expectedErrors:!!expected.length});
    const log=fs.readFileSync(logFile,'utf8'),counts=expected.map(()=>0),unexpected:string[]=[];
@@ -36,7 +36,7 @@ for(const selection of options.engines){
    fs.mkdirSync(path.join(box.project,folder),{recursive:true});
    for(const entry of fs.readdirSync(path.join(ROOT,folder),{withFileTypes:true})){
     const file=path.join(folder,entry.name);
-    const fixtures:Record<string,string[]>={value:["game","select_game","numeric_game","scene","wheel","geometry"],radio:["game","scene"],input:["game","scene"],checkbox:["game","scene"],scrollbars:["placement_runtime","placement_game","game"],lengths:["proportions","proportion_runtime","proportion_game"],responsive:["math","constraints"],focus:["runtime"]};
+    const fixtures:Record<string,string[]>={alignment:["runtime"],value:["game","select_game","numeric_game","scene","wheel","geometry"],radio:["game","scene"],input:["game","scene"],checkbox:["game","scene"],scrollbars:["placement_runtime","placement_game","game"],lengths:["proportions","proportion_runtime","proportion_game"],responsive:["math","constraints"],focus:["runtime"]};
     const selected=folder.startsWith("tests/")?fixtures[folder.slice(6)]:undefined;
     if(selected&&!selected.some(name=>entry.name===name+".gd"||entry.name===name+".gd.uid"))continue;
     if(entry.isDirectory()){if(entry.name==='generated'){
@@ -45,6 +45,7 @@ for(const selection of options.engines){
     }continue;}
     let text=fs.readFileSync(path.join(ROOT,file),'utf8').replaceAll('res://addons/estragon','res://'+addon).replaceAll('../../../addons/estragon','../../../'+addon);
     if(folder==='examples/geometry'&&entry.name==='Geometry.gogo')text+='\nfunc _ready() -> void:\n    if OS.get_environment("LAYOUT02A_EDITOR")=="1": _geometry_probe.call_deferred()\nfunc _geometry_probe() -> void:\n    var probe=preload("res://tests/geometry/game.gd").new()\n    var result=await probe.run(self)\n    var file=FileAccess.open("res://.godot/layout02a-game.json",FileAccess.WRITE)\n    file.store_string(JSON.stringify(result))\n    file.close()\n';
+    if(folder==='tests/alignment')text=text.replaceAll('app/','examples/alignment/');
     if(folder==='tests/scrollbars')text=text.replaceAll('app/','examples/scrollbars/');
     if(folder==='tests/lengths')text=text.replaceAll('app/','examples/proportions/');
     if(folder==='tests/input')text=text.replaceAll('app/','examples/input/');
@@ -53,9 +54,9 @@ for(const selection of options.engines){
     fs.writeFileSync(path.join(box.project,file),text);
    }
   }
-  const examples=focused?['geometry']:['geometry','values','radio','input','checkbox','scrollbars','proportions','data'];
+  const examples=focused?['geometry']:['geometry','alignment','values','radio','input','checkbox','scrollbars','proportions','data'];
   for(const suite of examples)copy('examples/'+suite);
-  for(const suite of focused?['geometry']:['geometry','value','radio','input','checkbox','scrollbars','lengths','responsive','focus'])copy('tests/'+suite);
+  for(const suite of focused?['geometry']:['geometry','alignment','value','radio','input','checkbox','scrollbars','lengths','responsive','focus'])copy('tests/'+suite);
   for(const file of ['examples/godot_button.gd','examples/godot_button.gd.uid'])fs.copyFileSync(path.join(ROOT,file),path.join(box.project,file));
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:examples.map(name=>'examples/'+name)});
   fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="LAYOUT02A independent geometry"\nrun/main_scene="res://examples/geometry/Geometry.tscn"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[display]\nwindow/size/viewport_width=840\nwindow/size/viewport_height=1000\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
@@ -67,7 +68,7 @@ for(const selection of options.engines){
   ].filter(entry=>!focused||entry[1]!.startsWith('tests/geometry/')))await run(name!,[...args,'--headless','--script','res://'+script],marker);
   for(const [name,script,marker]of [
    ['native','tests/geometry/native.gd','LAYOUT02A_NATIVE_OK'],['game','tests/geometry/scene.gd','LAYOUT02A_GAME_OK'],['transactions','tests/geometry/transactions.gd','LAYOUT02A_TRANSACTIONS_OK'],
-   ['layout-native','tests/responsive/constraints.gd','LAYOUT01_NATIVE_OK'],['l12-native','tests/lengths/proportion_runtime.gd','L12_NATIVE_OK'],
+   ['alignment-native','tests/alignment/runtime.gd','L08_RUNTIME_OK'],['layout-native','tests/responsive/constraints.gd','LAYOUT01_NATIVE_OK'],['l12-native','tests/lengths/proportion_runtime.gd','L12_NATIVE_OK'],
    ['scroll-native','tests/scrollbars/placement_runtime.gd','U04_NATIVE_OK'],['values-native','tests/value/scene.gd','UI05_GRAPHICS_OK'],['values-wheel','tests/value/wheel.gd','UI05_WHEEL_OK'],['values-geometry','tests/value/geometry.gd','UI05_GEOMETRY_OK'],
    ['radio-native','tests/radio/scene.gd','UI04_GRAPHICS_OK'],['input-native','tests/input/scene.gd','UI03_SCENE_OK'],['checkbox-native','tests/checkbox/scene.gd','UI02_SCENE_OK'],['focus-native','tests/focus/runtime.gd','UI01_RUNTIME_OK'],
   ].filter(entry=>!focused||entry[1]!.startsWith('tests/geometry/')))await run(name!,[...args,...graphics,'--script','res://'+script],marker);
