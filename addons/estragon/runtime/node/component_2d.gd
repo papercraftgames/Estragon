@@ -432,7 +432,8 @@ func _enter_tree() -> void:
 func _validate_geometry_context() -> void:
 	if not is_inside_tree(): return
 	var application: bool=false
-	for spec in lengths.specs.values(): application=application or spec.get("application",false)
+	for spec in lengths.specs.values()+_visual_style.radii.values(): application=application or spec.get("application",false)
+	application=application or layout.model.application_tracks
 	if GeometryContract.owned({"x":x,"y":y})==Vector3.ZERO and not application: return
 	var problem:=GeometryContract.context(self)
 	if not problem.is_empty(): push_error("Estragon geometry: "+problem)

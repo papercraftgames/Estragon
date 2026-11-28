@@ -79,6 +79,7 @@ var _application_axes := Vector3.ZERO
 var application_style_axes := Vector3.ZERO
 var application_branch_axes := Vector3.ZERO
 var _application_policy_axes := Vector3.ZERO
+var application_tracks := false
 var flow_indices: Array = []
 var flow_slots: Dictionary = {}
 
@@ -188,11 +189,13 @@ func set_strategy(value: String, content_alignment: String = "start", config: Di
 	if strategy==value and align_content==content_alignment and grid_config==config: return
 	grid_config = config.duplicate(true)
 	_application_policy_axes=Vector3.ZERO
+	application_tracks=false
 	if value=="grid":
 		var parsed:=GridDefinition.configuration(config,[])
 		if not parsed.has("error"):
 			for index in range(2):
 				for track in parsed.columns if index==0 else parsed.rows:
+					application_tracks=application_tracks or track.get("application",false)
 					if track.get("application",false) and track.unit=="%": _application_policy_axes[index]=1
 	_application_axes=Length.dependencies(length_specs,axis)[2]+application_style_axes+_application_policy_axes
 	grid_definition = {}

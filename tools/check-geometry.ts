@@ -15,7 +15,7 @@ for(const selection of options.engines){
   async function run(name:string,args:string[],marker?:string,env=box.env){
    const editing=name.startsWith('editor');
    const authored=/^ERROR: (?:examples\/geometry\/Geometry|tests\/geometry\/(?:Dynamic|Scope))\.gogo:\d+:\d+(?: \(spread key '[^']+'\))?: attribute '(?:absolute|x|y|column|position|top_level|grow|stretch|width)': .+$/;
-   const expected: [RegExp,number][] = name==='native'?[[/^ERROR: Estragon geometry: mixed application X\/local Y has no unique affine solution; previous native placement retained$/,1]]:name==='transactions'?[[authored,14]]:editing?[[/^ERROR: An EditorPlugin build callback failed\.$/,name==='editor'?4:0],[authored,0]]:[];
+   const expected: [RegExp,number][] = name==='native'?[[/^ERROR: Estragon geometry: mixed application X\/local Y has no unique affine solution; previous native placement retained$/,1],[/^ERROR: Estragon geometry: authored layout coordinates require an immediate 2D participant parent in an Entry$/,2]]:name==='transactions'?[[authored,14]]:editing?[[/^ERROR: An EditorPlugin build callback failed\.$/,name==='editor'?4:0],[authored,0]]:[];
    const logFile=path.join(out,name+'.log');
    const result=await runCommand(args,name==='install'?box.project:box.workspace,env,logFile,marker,{timeout:editing?360000:120000,abortOnError:!expected.length,expectedErrors:!!expected.length});
    const log=fs.readFileSync(logFile,'utf8'),counts=expected.map(()=>0),unexpected:string[]=[];

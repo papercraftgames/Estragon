@@ -193,6 +193,26 @@ func run():
     await frames()
     check(body.position==Vector2(17,23) and shape.size==Vector2(40,30) and collision.position==Vector2.ZERO and body.get_parent()==native,"mixed Native2D wrapper preserves physics ownership and local geometry")
     native.free()
+    var orphan_grid=preload("res://addons/estragon/runtime/node/grid.gd").new()
+    orphan_grid.width=200
+    orphan_grid.height=40
+    orphan_grid.columns=["@10%","1fr"]
+    orphan_grid.add_child(Rect.new())
+    orphan_grid.add_child(Rect.new())
+    var orphan_style=Rect.new()
+    orphan_style.corner_radius="@2%"
+    print("LAYOUT02A_EXPECTED_BEGIN")
+    root.add_child(orphan_grid)
+    root.add_child(orphan_style)
+    await frames()
+    print("LAYOUT02A_EXPECTED_END")
+    check(orphan_grid.get_layout_root()==null and orphan_grid.columns[0]=="@10%" and orphan_style.corner_radius=="@2%","native outside-tree app tracks/radii diagnose absent scope and retain authored storage")
+    root.remove_child(orphan_grid)
+    entry.add_child(orphan_grid)
+    await frames()
+    check(orphan_grid.layout.model.policy_result.columns==[100.0,100.0],"native app-track scope repairs on attachment without reconstruction")
+    orphan_style.free()
+    orphan_grid.free()
     var scene=Box.new()
     scene.name="Authored"
     var saved=Rect.new()
