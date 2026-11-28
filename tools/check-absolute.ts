@@ -3,7 +3,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {ROOT,parseCLI,newSandbox,runCommand,writeJSON,sha256,indexProject,ERROR} from './compat-kit.ts';
 import {buttonImportsPackage} from './button-imports-package.ts';
-const options=parseCLI(process.argv.slice(2),{editor:true});
+const focused=process.argv.includes('--focused');
+const options=parseCLI(process.argv.slice(2).filter(arg=>arg!=='--focused'),{editor:true});
 if(process.platform!=='linux')throw Error('Approved Linux engines only');
 fs.mkdirSync(options.output,{recursive:true});
 const packed=buttonImportsPackage(path.join(options.output,'packed'),'absolute-layout');
@@ -52,9 +53,9 @@ for(const selection of options.engines){
     fs.writeFileSync(path.join(box.project,file),text);
    }
   }
-  const examples=['absolute','values','radio','input','checkbox','scrollbars','proportions','data'];
+  const examples=focused?['absolute']:['absolute','values','radio','input','checkbox','scrollbars','proportions','data'];
   for(const suite of examples)copy('examples/'+suite);
-  for(const suite of ['absolute','value','radio','input','checkbox','scrollbars','lengths','responsive','focus'])copy('tests/'+suite);
+  for(const suite of focused?['absolute']:['absolute','value','radio','input','checkbox','scrollbars','lengths','responsive','focus'])copy('tests/'+suite);
   for(const file of ['examples/godot_button.gd','examples/godot_button.gd.uid'])fs.copyFileSync(path.join(ROOT,file),path.join(box.project,file));
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:examples.map(name=>'examples/'+name)});
   fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="LAYOUT02 absolute layout"\nrun/main_scene="res://examples/absolute/Absolute.tscn"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[display]\nwindow/size/viewport_width=840\nwindow/size/viewport_height=720\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
@@ -63,7 +64,7 @@ for(const selection of options.engines){
   for(const [name,script,marker]of [
    ['math','tests/absolute/math.gd','LAYOUT02_MATH_OK'],['frontend','tests/absolute/frontend.gd','LAYOUT02_FRONTEND_OK'],
    ['layout-math','tests/responsive/math.gd','L0910_MATH_OK'],['l12-math','tests/lengths/proportions.gd','L12_PERCENT_OK'],
-  ])await run(name!,[...args,'--headless','--script','res://'+script],marker);
+  ].filter(entry=>!focused||entry[1]!.startsWith('tests/absolute/')))await run(name!,[...args,'--headless','--script','res://'+script],marker);
   for(const [name,script,marker]of [
    ['native','tests/absolute/native.gd','LAYOUT02_NATIVE_OK'],['native-rejections','tests/absolute/native_rejections.gd','LAYOUT02_NATIVE_REJECTIONS_OK'],['game','tests/absolute/scene.gd','LAYOUT02_GAME_OK'],['transactions','tests/absolute/transactions.gd','LAYOUT02_TRANSACTIONS_OK'],
    ['layout-native','tests/responsive/constraints.gd','LAYOUT01_NATIVE_OK'],['l12-native','tests/lengths/proportion_runtime.gd','L12_NATIVE_OK'],
@@ -87,7 +88,7 @@ for(const selection of options.engines){
    writeJSON(path.join(out,name+'-map.json'),{source:sha256(source),generated:sha256(generated),map:sha256(generated+'.map.json'),uid:sha256(generated+'.uid'),verified:true});
   }
   for(const name of fs.readdirSync(box.project).filter(name=>name.startsWith('layout02-')&&name.endsWith('.png')))fs.copyFileSync(path.join(box.project,name),path.join(out,name));
-  writeJSON(path.join(out,'summary.json'),{status:'PASS',checks:results,tarball_sha256:packed.manifest.tarball_sha256,canonical_uids:packed.manifest.canonical_uids,installed_bytes_unchanged:true,manual_interactive_smoke:'UNTESTED',other_platforms:'UNTESTED'});
+  writeJSON(path.join(out,'summary.json'),{status:'PASS',scope:focused?'feature-only':'full',checks:results,tarball_sha256:packed.manifest.tarball_sha256,canonical_uids:packed.manifest.canonical_uids,installed_bytes_unchanged:true,manual_interactive_smoke:'UNTESTED',other_platforms:'UNTESTED'});
  }finally{box.dispose();}
 }
 console.log('LAYOUT02_ACCEPTANCE_OK');

@@ -31,5 +31,9 @@ static func context(node: Node) -> String:
 	var layout = node._get_layout_coordinator()
 	var parent = layout.parent_coordinator()
 	if parent!=null and parent._mode==parent.Mode.COMPOSITION and not parent.model.placement.is_empty(): return "absolute managed root cannot reserve its transparent host a Grid cell"
-	if parent==null or parent.scope_root()==null: return "absolute requires an immediate 2D layout parent connected to an Entry"
+	if parent==null or parent.scope_root()==null:
+		# Editing a reusable native scene fragment does not establish its runtime
+		# containing scope. Preserve authored storage until actual instantiation.
+		if Engine.is_editor_hint(): return ""
+		return "absolute requires an immediate 2D layout parent connected to an Entry"
 	return ""

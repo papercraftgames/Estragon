@@ -21,3 +21,5 @@ Authored native scenes serialize absolute and length specs normally. Managed gen
 Current paired proof and exact limitations are recorded in [LAYOUT-02 evidence](evidence/LAYOUT02_ABSOLUTE.md). No release, certification or publication is part of this feature.
 
 Transparent host authoring is included in translation-authority checks. Repairing a rejected root's host placement retries that root through the existing composition queue; it does not require user invalidation or a polling repair loop. Removing previously owned top_level while switching to absolute, and restoring it with flow, is validated as one final-state update. Open `examples/absolute/Absolute.tscn` and use Play Current Scene to try the gallery; Resize panel changes both width and height.
+
+Reusable native scenes may be edited before their containing Entry exists. The editor preserves their authored absolute storage in that incomplete context; actual runtime instantiation still validates and rejects a missing scope. Known Entry/top_level and allocation conflicts remain invalid.

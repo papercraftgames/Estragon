@@ -53,6 +53,7 @@ func play(mode: String) -> void:
 	await until(func(): return not interface.is_playing_scene(),"game stops")
 func run() -> void:
 	if not await until(ready,"installed addon ready",120000): finish(); return
+	await fragment_proof()
 	var prefs := interface.get_editor_settings()
 	prefs.set_setting("run/auto_save/save_before_running",false)
 	prefs.set_setting("text_editor/behavior/files/autosave_interval_secs",0)
@@ -120,3 +121,23 @@ func completion_proof(buffer: CodeEdit,source: String) -> void:
 	check(buffer.text.contains("# LAYOUT02 source undo proof"),"native source edit redo")
 	buffer.text = source
 	await wait()
+
+func fragment_proof() -> void:
+	var fragment=preload("res://addons/estragon/runtime/node/box.gd").new()
+	fragment.name="NativeFragment"
+	var child=preload("res://addons/estragon/runtime/node/rect.gd").new()
+	child.name="Floating"
+	child.absolute=true
+	child.width="25%"
+	child.x="50%"
+	fragment.add_child(child)
+	child.owner=fragment
+	get_tree().root.add_child(fragment)
+	for index in range(4): await get_tree().process_frame
+	check(child.absolute and child.get_layout_root()==null,"editor fragment preserves absolute before containing Entry exists")
+	var packed=PackedScene.new()
+	var valid: bool=packed.pack(fragment)==OK
+	var restored=packed.instantiate() if valid else null
+	check(valid and restored.get_node("Floating").absolute and restored.get_node("Floating").width=="25%" and restored.get_node("Floating").x=="50%","editor native fragment packs and reopens authored mode/lengths")
+	if restored!=null: restored.free()
+	fragment.free()
