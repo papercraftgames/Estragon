@@ -19,3 +19,5 @@ Absolute does not raise z or create a popup layer. Godot GUI keeps first refusal
 Authored native scenes serialize absolute and length specs normally. Managed generated output has no persisted scene owner. The same signal-driven scheduler, retained reconciler and bounded measure/allocate/remeasure/arrange core handle updates; idle frames do no layout work.
 
 Current paired proof and exact limitations are recorded in [LAYOUT-02 evidence](evidence/LAYOUT02_ABSOLUTE.md). No release, certification or publication is part of this feature.
+
+Transparent host authoring is included in translation-authority checks. Repairing a rejected root's host placement retries that root through the existing composition queue; it does not require user invalidation or a polling repair loop. Removing previously owned top_level while switching to absolute, and restoring it with flow, is validated as one final-state update. Open `examples/absolute/Absolute.tscn` and use Play Current Scene to try the gallery; Resize panel changes both width and height.

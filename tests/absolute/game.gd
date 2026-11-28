@@ -58,7 +58,7 @@ func run(host) -> Dictionary:
     check(button.get_instance_id()==id and badge.position==Vector2(164,26) and flow_b.position.x==104,"reactive offset and mode share existing scheduler")
     host.resize_panel()
     await frames(host)
-    check(panel.layout_size.x==440 and badge.position==Vector2(164,26),"reactive resize retains local px offset")
+    check(panel.layout_size==Vector2(440,140) and badge.position==Vector2(164,26),"reactive resize retains local px offset")
     await capture(host,"layout02-wide")
     var probe=panel.get_node("Probe")
     var probe_id=probe.get_instance_id()

@@ -21,7 +21,7 @@ func build_view() -> Element:
             <Button name="Move" text="Move badge" pressed={move_badge} />
             <Button name="Resize" text="Resize panel" pressed={resize_panel} />
         </Box>
-        <Box name="Panel" width={440 if self.wide else 360} height="100px" padding="12px" border_width="2px" border_color="#808890" background_color="#e0e4e8" gap="10px">
+        <Box name="Panel" width={440 if self.wide else 360} height={140 if self.wide else 100} padding="12px" border_width="2px" border_color="#808890" background_color="#e0e4e8" gap="10px">
             <Button name="FlowA" text="Flow A" width="80px" height="32px" />
             <Badge name="Badge" floating={self.floating} offset={self.offset} />
             <Button name="FlowB" text="Flow B" width="80px" height="32px" />

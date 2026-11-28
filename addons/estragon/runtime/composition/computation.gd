@@ -357,8 +357,12 @@ func _apply(desired: Element, record: Mounted) -> void:
 			# Godot retains authority over sibling-name uniqueness.
 			if key=="name" and str(record.defaults[key]).is_empty(): record.defaults[key] = node.get_class()
 	var resets := _spread_resets(desired,record)
+	var context_changed := Hosts.get_placement(node)!=desired.placement
+	for key in AbsoluteContract.TRANSLATION+["top_level"]:
+		if record.properties.has(key)!=desired.properties.has(key) or desired.properties.has(key) and not is_same(record.properties.get(key),desired.properties[key]): context_changed = true
 	var absolute_api := AbsoluteContract.marked(desired.type)
 	if absolute_api:
+		if record.properties.has("top_level") and not desired.properties.has("top_level"): node.set_as_top_level(false)
 		var values := _absolute_values(desired,record)
 		var changed := false
 		for key in AbsoluteContract.FIELDS:
@@ -385,6 +389,10 @@ func _apply(desired: Element, record: Mounted) -> void:
 			if Profile.is_enabled(): Profile.add("property_writes")
 		binding.attach(node,self)
 	Hosts.set_placement(node,desired.placement)
+	# A failed transparent root may depend on host placement authority rather
+	# than a user getter. Retry through the existing computation queue on the
+	# corresponding committed authoring change, never by polling or a new binder.
+	if context_changed and Hosts.find(node)!=null and state.get_ref().records.has(node.get_instance_id()): state.get_ref().records[node.get_instance_id()].schedule()
 	var grid := GridDefinition.marked(desired.type)
 	if grid:
 		node._apply_grid(_grid_config(desired))
@@ -620,6 +628,7 @@ func _absolute_values(desired, previous) -> Dictionary:
 	for key in AbsoluteContract.TRANSLATION:
 		if desired.properties.has(key): values[key] = desired.properties[key]
 	if node is Node2D: values.top_level = node.is_set_as_top_level()
+	if previous!=null and previous.properties.has("top_level") and not desired.properties.has("top_level"): values.top_level = false
 	if desired.properties.has("top_level"): values.top_level = desired.properties.top_level
 	return values
 
@@ -648,6 +657,31 @@ func _absolute_grid_root(desired, values: Dictionary, parent: Node) -> Dictionar
 		elif sibling!=null and sibling.participates() and not sibling.model.absolute:
 			placements.append(Hosts.get_placement(item))
 	return GridDefinition.configuration(containing.model.grid_config,placements)
+
+func _authored_properties(record, node: Node) -> Dictionary:
+	if record==null: return {}
+	if record.node.get_ref()==node: return record.properties
+	for child in record.children:
+		var values := _authored_properties(child,node)
+		if not values.is_empty(): return values
+	return {}
+
+func _absolute_host_error(parent: Node) -> Dictionary:
+	var layout = Hosts.find(parent)
+	while layout!=null and layout._mode==layout.Mode.COMPOSITION:
+		var node: Node = layout._host.get_ref()
+		var outer = parent_computation.get_ref() if parent_computation!=null else null
+		while outer!=null:
+			var values: Dictionary = outer._authored_properties(outer.mounted,node)
+			var placement := {"absolute":true}
+			for key in AbsoluteContract.TRANSLATION:
+				if values.has(key): placement[key] = values[key]
+			placement.top_level = node.is_set_as_top_level()
+			var problem := AbsoluteContract.error(placement)
+			if not problem.is_empty(): return problem
+			outer = outer.parent_computation.get_ref() if outer.parent_computation!=null else null
+		layout = layout.parent_coordinator()
+	return {}
 
 func _absolute_scope(parent: Node) -> bool:
 	if parent==null: return false
@@ -679,11 +713,23 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 			script = script.get_base_script()
 		contracts[desired.type] = {"properties":properties,"signals":signals}
 	var properties: Dictionary = contracts[desired.type].properties
+	if not AbsoluteContract.marked(desired.type) and _compatible(desired,previous):
+		var proxy = Hosts.find(previous.node.get_ref())
+		if proxy!=null and proxy.model.absolute:
+			var values := {"absolute":true}
+			for key in AbsoluteContract.TRANSLATION:
+				if desired.properties.has(key): values[key] = desired.properties[key]
+			if desired.properties.has("top_level"): values.top_level = desired.properties.top_level
+			var problem := AbsoluteContract.error(values,desired.placement)
+			if not problem.is_empty(): return _invalid_attribute(desired,problem.field,"transparent host: "+problem.error)
 	if AbsoluteContract.marked(desired.type):
 		var values := _absolute_values(desired,previous)
 		var problem := AbsoluteContract.error(values,desired.placement)
 		if not problem.is_empty(): return _invalid_attribute(desired,problem.field,problem.error)
 		if values.absolute and (not placement_scope or AbsoluteContract.marked(desired.type,"ESTRAGON_ENTRY_2D")): return _invalid_attribute(desired,"absolute","absolute requires an immediate participating 2D parent in an Entry; Entry roots are independent")
+		if values.absolute and parent!=null:
+			var host_error := _absolute_host_error(parent)
+			if not host_error.is_empty(): return _invalid_attribute(desired,"absolute","transparent host: "+host_error.error)
 		var grid_root := _absolute_grid_root(desired,values,parent)
 		if grid_root.has("error"): return _invalid_attribute(desired,"absolute",grid_root.error)
 	if not AbsoluteContract.marked(desired.type):
@@ -769,7 +815,7 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 				var proxy = Hosts.find(old.node.get_ref()) if old!=null else null
 				# A fresh opaque host has no compatible root yet. Its computation
 				# validates actual flow participation before mounting that root.
-				if proxy==null or proxy.model.absolute: continue
+				if proxy==null or not proxy.participates() or proxy.model.absolute: continue
 			if AbsoluteContract.marked(child.type) and _absolute_values(child,grid_matches[desired.children.find(child)]).absolute:
 				var problem := AbsoluteContract.error(_absolute_values(child,grid_matches[desired.children.find(child)]),child.placement)
 				if not problem.is_empty(): return _invalid_attribute(child,problem.field,problem.error)

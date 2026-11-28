@@ -81,6 +81,49 @@ func run():
     await frames()
     check(badge.get_node("Button")==button and button.absolute,"transparent root repairs without remount")
     host.free()
+    host=compile_host('<Entry name="UI"><Box name="Parent" width="300px"><Badge name="Badge" {...self.props}/></Box></Entry>')
+    host.props={}
+    root.add_child(host)
+    await frames()
+    badge=host.get_node("UI/Parent/Badge")
+    button=badge.get_node("Button")
+    for props in [{"position":Vector2.ZERO},{"global_position":Vector2.ZERO},{"transform":Transform2D.IDENTITY},{"top_level":true}]:
+        print("LAYOUT02_EXPECTED_BEGIN")
+        host.props=props
+        await frames()
+        print("LAYOUT02_EXPECTED_END")
+        check(badge.get_node("Button")==button and button.absolute and not badge.is_set_as_top_level(),"authored transparent-host translation rejects before edits")
+        host.props={}
+        await frames()
+    host.free()
+    host=compile_host('<Entry name="UI"><Box name="Parent" width="300px"><Badge name="Badge" {...self.props}/></Box></Entry>')
+    host.props={"position":Vector2.ZERO}
+    print("LAYOUT02_EXPECTED_BEGIN")
+    root.add_child(host)
+    await frames()
+    print("LAYOUT02_EXPECTED_END")
+    badge=host.get_node("UI/Parent/Badge")
+    check(badge.get_child_count()==0,"fresh transparent root refuses conflicting authored host translation")
+    var quiet=State.records[badge.get_instance_id()].runs
+    await frames()
+    check(State.records[badge.get_instance_id()].runs==quiet,"invalid host authority does not schedule a repair loop")
+    host.props={}
+    await frames()
+    check(badge.has_node("Button") and badge.get_node("Button").absolute,"host authority removal repairs via existing scheduler")
+    host.free()
+    host=compile_host('<Entry name="UI"><Box name="Probe" width="40px" height="20px" {...self.props}/></Entry>')
+    host.props={"absolute":false,"top_level":true}
+    root.add_child(host)
+    await frames()
+    var probe=host.get_node("UI/Probe")
+    check(probe.is_set_as_top_level() and not probe.absolute,"preexisting flow transform authority remains supported")
+    host.props={"absolute":true}
+    await frames()
+    check(probe.absolute and not probe.is_set_as_top_level(),"mode and owned native transform removal commit coherently")
+    host.props={"top_level":true,"absolute":false}
+    await frames()
+    check(not probe.absolute and probe.is_set_as_top_level(),"flow authority restores independently of attribute order")
+    host.free()
     await frames()
     check(State.records.is_empty(),"all scope subscriptions released")
     print("LAYOUT02_TRANSACTION_ASSERTIONS ",checks," failed=",failed)
