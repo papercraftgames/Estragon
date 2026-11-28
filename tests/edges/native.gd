@@ -91,7 +91,7 @@ func run():
     await frames()
     check(app.position==old_pos and app.layout_size==old_size,"reversed app pair retains prior usable native geometry")
     print("LAYOUT02B_EXPECTED_BEGIN")
-    frame.scale=Vector2(0,1)
+    frame.transform=Transform2D(Vector2.ZERO,Vector2(0,1),frame.position)
     await frames()
     print("LAYOUT02B_EXPECTED_END")
     check(app.position==old_pos and app.layout_size==old_size,"singular app pair retains snapshot without repeated invalidation")
