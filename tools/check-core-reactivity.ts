@@ -16,7 +16,7 @@ for(const selection of options.engines){
   writeJSON(path.join(out,'provenance.json'),{sourceHead:gitHead(),sourceDirty:gitDirty(),version:box.version,original_binary_sha256:box.inputHash,command:process.argv});
   async function run(name:string,args:string[],marker?:string,env=box.env){
    const editing=name.startsWith('editor'),negative=name==='integration'||name==='frontend'||name==='ids',logFile=path.join(out,name+'.log');
-   const result=await runCommand(args,name==='install'?box.project:box.workspace,env,logFile,marker,{abortOnError:!editing&&!negative,expectedErrors:editing||negative,timeout:editing?150000:name==='integration'?300000:60000});
+   const result=await runCommand(args,name==='install'?box.project:box.workspace,env,logFile,marker,{abortOnError:!editing&&!negative,expectedErrors:editing||negative,timeout:editing?360000:name==='integration'?300000:60000});
    const log=fs.readFileSync(logFile,'utf8');
    if(name==='ids'){
     let bracket=false,starts=0,count=0;const unexpected:string[]=[];

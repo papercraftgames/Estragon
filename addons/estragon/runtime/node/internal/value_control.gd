@@ -107,7 +107,8 @@ func _binding_replaced() -> void: _close_endpoint()
 func _close_endpoint() -> void:
 	if _endpoint is OptionButton: _endpoint.get_popup().hide()
 func _entered() -> void:
-	if not Focus.eligible(_focus_endpoint): _focus_endpoint.release_focus(); return
+	# Validate after the native focus transition through the existing registry.
+	if not Focus.eligible(_focus_endpoint): Focus.refresh()
 	queue_redraw()
 	focus_entered.emit()
 func _exited() -> void:

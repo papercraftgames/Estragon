@@ -102,3 +102,14 @@ func component_id_checks():
 	row=lines.size()-1
 	options=completion.candidates(authored,"res://Probe.gogo",lexical,row,lines[row].length())
 	check(options.any(func(item): return item.text.contains("Declare component variable")) and options.any(func(item): return item.text.contains("native property via spread") and item.insert=='{...{"id": ""}}' and item.select_start>=0),"CORE03 reserved ID/native spread completion immediately distinguished")
+	result = compile('func build_view()->Element:return <Node id="café_node" />\n')
+	check(result.ok and native(result),"CORE03 supported native Unicode identifier grammar")
+	result = compile('layout const <NamedLayout><NamedZone /></NamedLayout>\nfunc build_view()->Element:return <NamedLayout id="grid_host"><NamedZone id="zone_host" /></NamedLayout>\n')
+	check(result.ok and native(result) and not result.code.contains('var grid_host: Variant') and not result.code.contains('var zone_host: Node '),"CORE03 preset IDs retain actual resolved Script types")
+	result = compile('const Leaf=preload("res://app/generated/Leaf.gd")\nfunc build_view()->Element:return <Leaf id="child_host" />\n')
+	check(result.ok and native(result) and result.code.contains('var child_host: _GogoProject_'),"CORE03 project Gogo ID uses hygienic actual typed component import")
+	for body in ['static var taken: int=0\nfunc build_view()->Element:return <Node id="taken" />\n','@bindable var taken: int=0\nfunc build_view()->Element:return <Node id="taken_changed" />\n','const _GOGO_COMPONENT_IDS_fake={}\nfunc build_view()->Element:return <Node />\n','class Inner:\n\tfunc make():return <Node id="inside" />\nfunc build_view()->Element:return <Node />\n']:
+		result = compile(body)
+		check(not result.ok and not result.diagnostics.is_empty(),"CORE03 static/generated/native declaration conflict or unsupported inner scope")
+	result = compile('layout const <NamedLayout><NamedZone /></NamedLayout>\nfunc build_view()->Element:return <Node id="NamedLayout" />\n')
+	check(not result.ok and result.diagnostics[0].message.contains('conflict'),"CORE03 class-level preset cannot be overwritten by ID")

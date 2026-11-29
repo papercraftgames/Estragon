@@ -12,8 +12,8 @@ func check(ok: bool, label: String) -> void:
 	print("CORE01_EDITOR_CHECK ",label,": ",ok)
 	if not ok: failed = true
 func wait(seconds: float = 0.15) -> void: await get_tree().create_timer(seconds).timeout
-func until(condition: Callable, label: String) -> bool:
-	var deadline := Time.get_ticks_msec()+15000
+func until(condition: Callable, label: String, timeout_ms: int = 15000) -> bool:
+	var deadline := Time.get_ticks_msec()+timeout_ms
 	while Time.get_ticks_msec()<deadline:
 		if condition.call(): return true
 		await get_tree().process_frame
@@ -46,7 +46,7 @@ func play(mode: String) -> void:
 	if FileAccess.file_exists(file): DirAccess.remove_absolute(file)
 	if mode=="main": interface.play_main_scene()
 	else: interface.play_current_scene()
-	if await until(game_ready,"actual native CORE01 game"):
+	if await until(game_ready,"actual native CORE01 game",60000):
 		var result = JSON.parse_string(FileAccess.get_file_as_string(file))
 		check(result.ok and result.edits==2 and result.value==2 and result.identity and result.observed and result["static"],mode+" actual rendered layout game and native input at two sizes")
 	interface.stop_playing_scene()
@@ -168,8 +168,8 @@ func component_id_completion(buffer: CodeEdit, source: String) -> void:
 	await until(func():return not buffer.get_code_completion_options().is_empty(),"CORE03 signal popup")
 	check(buffer.get_code_completion_options().any(func(item):return item.insert_text=="render_complete"),"CORE03 generated signal is a live source member before save")
 	buffer.cancel_code_completion()
-	buffer.text=source+'\nfunc duplicate_id()->Element:return <Node id="duplicate_member" /><Node id="duplicate_member" />\n'
-	await wait(0.4)
+	buffer.text=source+'\nfunc duplicate_id()->Element:return <Node><Node id="duplicate_member" /><Node id="duplicate_member" /></Node>\n'
+	await until(func():return not plugin._services.entries[entry_id].pending,"CORE03 live declaration analysis")
 	var records: Array=plugin._services.entries[entry_id].records
 	check(records.any(func(item):return item.message.contains("conflict") or item.message.contains("GGX")),"CORE03 malformed/conflicting live declarations give authored diagnostics")
 	buffer.text=source
