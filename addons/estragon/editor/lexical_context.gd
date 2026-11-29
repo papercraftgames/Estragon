@@ -174,7 +174,7 @@ func paired_names(text: String) -> Array:
 		for token in line(row).tokens:
 			if token.kind!="tag": continue
 			if token.text in ["<","</"]:
-				headers.append({"closing":token.text=="</","name":"","start":-1,"end":-1,"valid":true})
+				headers.append({"closing":token.text=="</","name":"","start":-1,"end":-1,"valid":true,"expected":offset+token.end})
 			elif token.text in [">","/>"]:
 				if headers.is_empty(): continue
 				var header: Dictionary = headers.pop_back()
@@ -183,11 +183,12 @@ func paired_names(text: String) -> Array:
 				if not header.closing: opened.append(header)
 				elif not opened.is_empty():
 					var opening: Dictionary = opened.pop_back()
-					if opening.name==header.name and opening.valid:
+					if opening.name==header.name and opening.valid and header.valid:
 						pairs.append({"first":Vector2i(opening.start,opening.end),"second":Vector2i(header.start,header.end)})
 					else:
 						for ancestor in opened: ancestor.valid = false
 			elif not headers.is_empty() and headers[-1].name.is_empty():
+				headers[-1].valid = offset+token.start==headers[-1].expected and valid_tag_name(token.text)
 				headers[-1].name = token.text
 				headers[-1].start = offset+token.start
 				headers[-1].end = offset+token.end

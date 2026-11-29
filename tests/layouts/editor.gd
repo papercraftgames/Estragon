@@ -376,14 +376,14 @@ var literal="<Node></Node>"']:
 	buffer.deselect()
 	await wait()
 	await rename_key(KEY_BACKSPACE)
-	check(buffer.text==deleting.replace('Node2D','Node2'),"#238 native backspace mirrors a single closing-name character")
+	check(buffer.text==deleting.replace('<Node2D>','<Node2>').replace('</Node2D>','</Node2>'),"#238 native backspace mirrors a single closing-name character")
 	await rename_key(KEY_Z,0,true)
 	check(buffer.text==deleting,"#238 single deletion undo restores exact original pair")
 	name_selection(buffer,deleting,deleting.find('<Node2D>')+1,0)
 	buffer.deselect()
 	await wait()
 	await rename_key(KEY_DELETE)
-	check(buffer.text==deleting.replace('Node2D','ode2D'),"#238 native forward delete mirrors opening-name character")
+	check(buffer.text==deleting.replace('<Node2D>','<ode2D>').replace('</Node2D>','</ode2D>'),"#238 native forward delete mirrors opening-name character")
 	# Decline ambiguous multi-caret edits; normal native editing still works.
 	var multiple := 'extends Node2D\nfunc view(): return <Node></Node>\n# marker'
 	name_selection(buffer,multiple,multiple.find('<Node>')+5,0)
@@ -434,6 +434,8 @@ var literal="<Node></Node>"']:
 	await rename_key(KEY_V,0,true)
 	var accepted := buffer.text
 	check(accepted==subject.replace('<Node><Node /></Node>','<Node2D><Node /></Node2D>'),"#238 native paired rename retained in actual current/main Play source")
+	await RenderingServer.frame_post_draw
+	check(interface.get_base_control().get_viewport().get_texture().get_image().save_png("res://issue238-paired-name.png")==OK,"#238 actual paired-name editor capture saved")
 	return accepted
 
 func paired_lifecycle_proof(buffer: CodeEdit, source: String) -> CodeEdit:

@@ -219,6 +219,8 @@ func pair_regressions() -> void:
 		['var x="<Node></Node>" # <Node></Node>',0],
 		['func x(): return 1 < 2 and 3 > 0',0],
 		['func x(): return <Node />',0],
+		['func x(): return < Node></Node>',0],
+		['func x(): return <Node></ Node>',0],
 		['func x(): return <Node></Node2D>',0],
 		['func x(): return <Node>',0],
 		['func x(): return <Node><!-- <fake></fake> --></Node>',1]]:
