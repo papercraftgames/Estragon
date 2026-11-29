@@ -33,7 +33,7 @@ for(const selection of options.engines){
    const target=path.join(box.project,file);fs.mkdirSync(path.dirname(target),{recursive:true});
    let content=fs.readFileSync(path.join(ROOT,file),'utf8').replaceAll('res://addons/estragon','res://'+addon);
    if(file.endsWith('.gogo'))content=content.replaceAll('../../../addons/estragon','../../../'+addon);
-   if(file==='examples/text/TextLayout.gogo')content+='\nfunc _ready() -> void:\n    if OS.get_environment("TEXT01_EDITOR")=="1": _text_probe.call_deferred()\nfunc _text_probe() -> void:\n    var probe=preload("res://tests/text/game.gd").new()\n    var result=await probe.run(self)\n    var file=FileAccess.open("res://.godot/text01-game.tmp",FileAccess.WRITE)\n    file.store_string(JSON.stringify(result))\n    file.close()\n    DirAccess.rename_absolute("res://.godot/text01-game.tmp","res://.godot/text01-game.json")\n';
+   if(file==='examples/text/TextLayout.gogo')content+='\nfunc _ready() -> void:\n    if OS.get_environment("TEXT01_EDITOR")=="1" and name=="TextLayout": _text_probe.call_deferred()\nfunc _text_probe() -> void:\n    var probe=preload("res://tests/text/game.gd").new()\n    var result=await probe.run(self)\n    var file=FileAccess.open("res://.godot/text01-game.tmp",FileAccess.WRITE)\n    file.store_string(JSON.stringify(result))\n    file.close()\n    DirAccess.rename_absolute("res://.godot/text01-game.tmp","res://.godot/text01-game.json")\n';
    fs.writeFileSync(target,content);
   }
   for(const folder of ['tests/text','examples/text'])for(const entry of fs.readdirSync(path.join(ROOT,folder),{withFileTypes:true}))if(entry.isFile())copy(folder+'/'+entry.name);

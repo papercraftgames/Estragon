@@ -83,6 +83,7 @@ func run(host: Node):
     var packed=PackedScene.new()
     check(packed.pack(host)==OK,"authored Gogo host packs without managed text output")
     var restored=packed.instantiate()
+    restored.name="TextLayoutReload"
     check(restored.get_child_count()==0,"no shaped caches or private GUI delegates serialized")
     tree.root.add_child(restored)
     await frames(tree)
