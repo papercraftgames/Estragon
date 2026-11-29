@@ -6,6 +6,8 @@ var counts: Dictionary = {}
 var timings: Dictionary = {}
 var maxima: Dictionary = {}
 const SAMPLE_LIMIT := 4096
+func set_enabled(value: bool) -> void:
+	enabled = value
 func reset() -> void:
 	counts.clear()
 	timings.clear()

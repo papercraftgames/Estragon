@@ -93,8 +93,14 @@ func run():
     if not enabled: await wait(1)
     var prefs=interface.get_editor_settings()
     prefs.set_setting("text_editor/behavior/files/autosave_interval_secs",0)
+    if not enabled:
+        var extensions=str(prefs.get_setting("docks/filesystem/textfile_extensions"))
+        prefs.set_setting("docks/filesystem/textfile_extensions",extensions+",gogo")
+        get_tree().root.propagate_notification(EditorSettings.NOTIFICATION_EDITOR_SETTINGS_CHANGED)
+        interface.get_resource_filesystem().scan()
+        await until(func(): return not interface.get_resource_filesystem().is_scanning(),"disabled text file inventory")
     prefs.set_setting("run/auto_save/save_before_running",false)
-    Profile.enabled=true
+    Profile.set_enabled(true)
     data.environment={"os":OS.get_name(),"engine":Engine.get_version_info(),"processors":OS.get_processor_count(),"processor":OS.get_processor_name(),"renderer":RenderingServer.get_video_adapter_name(),"addon_enabled":enabled,"macos":"UNTESTED"}
     for path in ["res://app/Counter.gogo","res://app/Large.gogo","res://app/ordinary.gd"]:
         reset()
@@ -135,10 +141,10 @@ func run():
         await wait(0.7)
         store("tabs",[])
         if OS.get_environment("EDIT_PERF_ASSERT")=="1": check(plugin.build_count==builds,"warm tab changes do not recompile project")
-    Profile.enabled=false
+    Profile.set_enabled(false)
     finish()
 func finish():
-    Profile.enabled=false
+    Profile.set_enabled(false)
     data.ok=not failed
     data.checks=checks
     var file=FileAccess.open("res://edit-perf.json",FileAccess.WRITE)
