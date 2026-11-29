@@ -1,0 +1,51 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02A_NATIVE neutral default includes Entry: true
+LAYOUT02A_NATIVE both app axes under actual rotated/scaled native ancestors: true
+LAYOUT02A_NATIVE app extent uses Entry border box: true
+LAYOUT02A_NATIVE mixed app X/local Y solves one affine constraint: true
+LAYOUT02A_NATIVE mixed local X/app Y: true
+LAYOUT02A_NATIVE own native rotation remains owned by Godot: true
+LAYOUT02A_NATIVE event-driven ancestor move compensates without layout: true
+LAYOUT02A_NATIVE app point pinned across inherited scroll translation: true
+LAYOUT02A_NATIVE local axes scroll naturally: true
+LAYOUT02A_NATIVE app compensation cannot feed scroll range: true
+LAYOUT02A_NATIVE settled app placement is idle: true
+LAYOUT02A_NATIVE app scalar insets resolve physical axes independently: true
+LAYOUT02A_NATIVE eligible app percentage track uses Entry instead of Grid: true
+LAYOUT02A_NATIVE app scalar/track dependencies invalidate fixed-size descendants: true
+LAYOUT02A_NATIVE application dependencies propagate through fixed intermediate branches: true
+LAYOUT02A_NATIVE local final percentages include asymmetric margins/insets and app scalar gutters once: true
+LAYOUT02A_NATIVE nearest nested Entry unpadded border box is application: true
+LAYOUT02A_NATIVE nested application resizing is independent of outer Entry: true
+LAYOUT02A_NATIVE SubViewport Entry uses its own app and viewport context: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: Estragon geometry: mixed application X/local Y has no unique affine solution; previous native placement retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _place (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/coordinator.gd:312)
+       [1] refresh_application_positions (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/composition_hosts.gd:210)
+       [2] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/coordinator.gd:215)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_NATIVE unsatisfiable mixed axes retain prior native placement: true
+LAYOUT02A_NATIVE valid native transform event automatically recovers placement: true
+LAYOUT02A_NATIVE mixed Native2D wrapper preserves physics ownership and local geometry: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: Estragon geometry: authored layout coordinates require an immediate 2D participant parent in an Entry
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _validate_geometry_context (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/component_2d.gd:468)
+ERROR: Estragon geometry: authored layout coordinates require an immediate 2D participant parent in an Entry
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _validate_geometry_context (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/component_2d.gd:468)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_NATIVE native outside-tree app tracks/radii diagnose absent scope and retain authored storage: true
+LAYOUT02A_NATIVE native app-track scope repairs on attachment without reconstruction: true
+LAYOUT02A_NATIVE native authored scene packs: true
+LAYOUT02A_NATIVE storage preserves explicit zero/auto/exact app spec: true
+LAYOUT02A_NATIVE_ASSERTIONS 26 failed=false
+LAYOUT02A_NATIVE_OK

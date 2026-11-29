@@ -1,0 +1,45 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02B_EDITOR_CHECK editor fragment preserves independent geometry before Entry exists: true
+LAYOUT02B_EDITOR_CHECK editor native fragment packs and reopens authored authority/exact app lengths: true
+LAYOUT02B_EDITOR_CHECK native Inspector history records authority clear: true
+LAYOUT02B_EDITOR_CHECK native Inspector undo restores explicit numeric zero: true
+LAYOUT02B_EDITOR_CHECK native Inspector redo restores auto: true
+LAYOUT02B_EDITOR_CHECK real native authored LAYOUT02B scene imports: true
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02B_GAME intrinsic end-only actual local trailing edge: true
+LAYOUT02B_GAME changing intrinsic label pins same edge and Node: true
+LAYOUT02B_GAME intrinsic edge update retains native editor caret/focus: true
+LAYOUT02B_GAME opposing edges allocate descendant width and content once: true
+LAYOUT02B_GAME transparent Gogo root forwards trailing geometry once: true
+LAYOUT02B_GAME actual native hit at computed end anchor fires once: true
+LAYOUT02B_GAME reset edges returns native component to neutral flow: true
+LAYOUT02B_GAME parent two-axis resize updates end and pair allocations: true
+LAYOUT02B_GAME native capture edges-wide: true
+LAYOUT02B_GAME mixed app start/local bottom scroll remains pinned on app axis: true
+LAYOUT02B_GAME edge scroll compensation does not expand range: true
+LAYOUT02B_GAME application right/bottom follow resized Entry: true
+LAYOUT02B_GAME native app end hit follows resized final size: true
+LAYOUT02B_GAME native capture edges-resized: true
+LAYOUT02B_GAME settled edge gallery does no repeat layout: true
+LAYOUT02B_GAME managed anchored ownership stays transient: true
+LAYOUT02B_GAME #241 authored no-height width100% gallery contains local children: true
+LAYOUT02B_GAME #241 actual trailing and four-edge geometry without artificial parent height: true
+LAYOUT02B_GAME #241 real native pointer and focus in naturally sized gallery: true
+LAYOUT02B_GAME #241 removed paired content releases old allocation with focus retained: true
+LAYOUT02B_GAME #241 switching only bottom to app excludes only its natural Y contribution: true
+LAYOUT02B_GAME #241 local bottom restores auto-height contribution: true
+LAYOUT02B_GAME #241 reactive restoration retains all native identities and focus: true
+LAYOUT02B_GAME #241 restored natural gallery stays idle: true
+LAYOUT02B_GAME native capture edges-containment: true
+LAYOUT02B_EDITOR_CHECK main actual independent geometry/input/focus game at two sizes: true
+LAYOUT02B_EDITOR_CHECK native editor scene has no transient managed output persisted: true
+LAYOUT02B_EDITOR_ASSERTIONS 8 failed=false
+LAYOUT02B_EDITOR_OK
