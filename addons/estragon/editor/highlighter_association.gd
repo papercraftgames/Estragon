@@ -1,5 +1,6 @@
 @tool
 extends RefCounted
+const Profile = preload("profile.tres")
 ## Repair extension association after native tab creation / cached state restore.
 ## Kept separate from compilation; no timer, file writes or editor preferences.
 const Highlighter = preload("highlighter.gd")
@@ -44,6 +45,12 @@ func _queue_refresh() -> void:
 		_refresh.call_deferred()
 
 func _refresh() -> void:
+	if not Profile.enabled: _refresh_profiled()
+	else:
+		var start := Time.get_ticks_usec()
+		_refresh_profiled()
+		Profile.elapsed("association.refresh",start)
+func _refresh_profiled() -> void:
 	_pending = false
 	if not _active: return
 	for editor in _scripts.get_open_script_editors():

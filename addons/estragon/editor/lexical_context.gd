@@ -1,5 +1,6 @@
 @tool
 extends RefCounted
+const Profile = preload("profile.tres")
 ## Tolerant, line-cached editor contexts. Shares native identifier/operator and
 ## expression-start rules; never substitutes source or executes authored code.
 const Lexer = preload("../compiler/lexer.gd")
@@ -11,6 +12,7 @@ var records: Array = []
 var scanned_lines := 0
 
 func update(text: String) -> void:
+	if Profile.enabled: Profile.add("lexical.update")
 	var next := text.split("\n")
 	var same := 0
 	while same < mini(lines.size(), next.size()) and lines[same] == next[same]: same += 1
@@ -25,6 +27,7 @@ func line(index: int) -> Dictionary:
 		var state: Dictionary = initial() if records.is_empty() else records[-1].state.duplicate(true)
 		records.append(scan(lines[records.size()], state))
 		scanned_lines += 1
+		if Profile.enabled: Profile.add("lexical.scan_line")
 	return records[index] if index >= 0 and index < records.size() else {"tokens":[], "state":initial()}
 
 func context(index: int, column: int) -> Dictionary:

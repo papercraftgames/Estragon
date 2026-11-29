@@ -1,5 +1,6 @@
 @tool
 extends RefCounted
+const Profile = preload("profile.tres")
 ## Lexical declarations + public ClassDB metadata. No authored Script loads/new().
 const ComponentIDs = preload("../compiler/component_ids.gd")
 const Parser = preload("../compiler/parser.gd")
@@ -75,6 +76,12 @@ func _declared_type(tokens: Array, start: int) -> String:
 		type += "."+tokens[index+1].text
 	return type
 func _declarations(text: String, source: String) -> Dictionary:
+	if not Profile.enabled: return _declarations_profiled(text,source)
+	var start := Time.get_ticks_usec()
+	var result: Dictionary = _declarations_profiled(text,source)
+	Profile.elapsed("completion.declarations",start)
+	return result
+func _declarations_profiled(text: String, source: String) -> Dictionary:
 	var tokens := _tokens(text)
 	# Indentation block identities distinguish a local declaration from names
 	# in an exited/sibling block. Compute once with the declaration index.
@@ -149,9 +156,13 @@ func _declarations(text: String, source: String) -> Dictionary:
 			if not scoped[scope].has(name): scoped[scope][name] = {"type":_declared_type(tokens,index+1),"owner":scope,"row":tokens[index].row,"block":blocks.get(tokens[index].row,[]),"kind":CodeEdit.KIND_VARIABLE}
 			if not symbols.has(name): symbols[name] = scoped[scope][name]
 	if source.ends_with(".gogo"):
-		if project_index==null: project_index = ProjectSources.new()
+		if project_index==null:
+			if Profile.enabled: Profile.add("completion.project_discovery")
+			project_index = ProjectSources.new()
 		project_index.overrides = sources.duplicate()
+		var named_start := Time.get_ticks_usec() if Profile.enabled else 0
 		var named := ComponentIDs.source_index(text,source,project_index)
+		if Profile.enabled: Profile.elapsed("completion.component_ids",named_start)
 		if not scoped.has(""): scoped[""] = {}
 		for declaration in named.ids:
 			var info := {"type":declaration.type,"owner":"","row":declaration.row,"column":declaration.column,"source":source,"block":[],"writable":false,"kind":CodeEdit.KIND_MEMBER,"component_id":true}
@@ -166,6 +177,7 @@ func _index(text: String, source: String) -> void:
 	if text == _text and source == _path: return
 	_text = text
 	_path = source
+	if Profile.enabled: Profile.add("completion.index_miss")
 	var declarations := _declarations(text,source)
 	_symbols = declarations.symbols
 	_owners = declarations.owners
@@ -176,6 +188,7 @@ func _index(text: String, source: String) -> void:
 	_base = declarations.base
 func _script(path: String) -> Dictionary:
 	var text: String = sources[path] if sources.has(path) else FileAccess.get_file_as_string(path)
+	if Profile.enabled and not sources.has(path): Profile.add("completion.script_read")
 	if not _script_cache.has(path) or _script_cache[path].text != text:
 		_script_cache[path] = {"text":text,"declarations":_declarations(text,path)}
 	return _script_cache[path].declarations
@@ -313,6 +326,7 @@ func _members(type: String, aliases: Dictionary, visited: Array = []) -> Diction
 	if name.is_empty() or name in visited or visited.size() >= 12: return {}
 	if ClassDB.class_exists(name):
 		if _native_cache.has(name): return _native_cache[name]
+		if Profile.enabled: Profile.add("completion.native_reflection")
 		var result: Dictionary = {}
 		for prop in ClassDB.class_get_property_list(name):
 			if str(prop.name).is_valid_identifier() and not (int(prop.usage) & (PROPERTY_USAGE_CATEGORY|PROPERTY_USAGE_GROUP|PROPERTY_USAGE_SUBGROUP)):
@@ -367,7 +381,14 @@ func _node_type(type: String, aliases: Dictionary, visited: Array = []) -> bool:
 	var declarations := _script(name)
 	return not declarations.required_initializer and _node_type(declarations.base,declarations.aliases,visited+[name])
 func _project_items() -> Array:
+	if not Profile.enabled: return _project_items_profiled()
+	var start := Time.get_ticks_usec()
+	var result: Array = _project_items_profiled()
+	Profile.elapsed("completion.project_items",start)
+	return result
+func _project_items_profiled() -> Array:
 	if project_index == null:
+		if Profile.enabled: Profile.add("completion.project_discovery")
 		project_index = ProjectSources.new()
 		project_index.discover()
 	project_index.overrides = sources.duplicate()
@@ -604,6 +625,12 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 	return result
 
 func _layout_aliases(text: String, source: String, row: int, existing: Dictionary) -> Dictionary:
+	if not Profile.enabled: return _layout_aliases_profiled(text,source,row,existing)
+	var start := Time.get_ticks_usec()
+	var result: Dictionary = _layout_aliases_profiled(text,source,row,existing)
+	Profile.elapsed("completion.layouts",start)
+	return result
+func _layout_aliases_profiled(text: String, source: String, row: int, existing: Dictionary) -> Dictionary:
 	# Completion is tolerant and source-only. Use completed declarations before
 	# the edited line; incomplete markup must never execute/load authored code.
 	var file := Source.new(text,source)
