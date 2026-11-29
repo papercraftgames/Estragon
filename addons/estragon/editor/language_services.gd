@@ -168,7 +168,7 @@ func _accept(replace: bool, id: int) -> void:
 		while end < line.length() and matched < remaining.length() and line[end] == remaining[matched]: end += 1; matched += 1
 	if option.get("path",false) and insert[-1] in ['"',"'"] and end < line.length() and line[end] == insert[-1]: end += 1
 	var requests: Array = option.get("imports",[])
-	var plan: Dictionary = entry.model.import_plan(code.text,entry.path,requests) if not requests.is_empty() else {"row":0,"text":""}
+	var plan: Dictionary = entry.model.import_plan(code.text,entry.path,requests,row) if not requests.is_empty() else {"row":0,"text":""}
 	code.cancel_code_completion()
 	entry.mutating = true
 	code.begin_complex_operation()

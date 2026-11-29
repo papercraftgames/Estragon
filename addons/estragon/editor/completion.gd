@@ -26,6 +26,7 @@ var _symbols: Dictionary = {}
 var _aliases: Dictionary = {}
 var _plain_aliases: Dictionary = {}
 var _layout_names: Dictionary = {}
+var _layout_spans: Array = []
 var _owners: Dictionary = {}
 var _scoped: Dictionary = {}
 var _blocks: Dictionary = {}
@@ -379,21 +380,31 @@ func _project_path(name: String) -> String:
 	for entry in ProjectSettings.get_global_class_list():
 		if str(entry["class"])==name and FileAccess.file_exists(str(entry.path)) and (matches.size()!=1 or str(entry.path)!=matches[0].path): return ""
 	return matches[0].path if matches.size()==1 else ""
-func _project_options(prefix: String) -> Dictionary:
+func _import_context(row: int) -> Dictionary:
+	var symbols := _symbols.duplicate()
+	var aliases := _plain_aliases.duplicate()
+	var scope := _scope_members(row)
+	for name in aliases.keys():
+		if _layout_names.has(name) or scope.get(name,{})!=_scoped.get("",{}).get(name,{}): aliases.erase(name)
+	for name in _layout_names: symbols[name] = {}
+	return {"symbols":symbols,"aliases":aliases}
+func _project_options(prefix: String, row: int) -> Dictionary:
 	var result := {}
+	var imports := _import_context(row)
 	for item in _project_items():
-		var alias: String = Imports.alias_for(item,_symbols,_aliases)
+		var alias: String = Imports.alias_for(item,imports.symbols,imports.aliases)
 		if not str(item.alias).begins_with(prefix) and not alias.begins_with(prefix): continue
 		var label: String = item.alias+" — Gogo Component — "+item.source+" ("+item.native+")"
 		result[label] = {"kind":CodeEdit.KIND_CLASS,"insert":alias,"import":{"alias":alias,"path":item.path},"match":prefix}
 	return result
-func _catalog_options(prefix: String, tags: bool) -> Dictionary:
+func _catalog_options(prefix: String, tags: bool, row: int) -> Dictionary:
 	var result: Dictionary = {}
+	var imports := _import_context(row)
 	var dimension := 3 if _base == "Node3D" or ClassDB.class_exists(_base) and ClassDB.is_parent_class(_base,"Node3D") else (2 if _base == "Node2D" or ClassDB.class_exists(_base) and ClassDB.is_parent_class(_base,"Node2D") else 0)
 	for item in Catalog.ITEMS:
 		if tags and (item.dimension == 0 or dimension != 0 and item.dimension != dimension): continue
 		if not tags and item.dimension != 0: continue
-		var alias: String = Imports.alias_for(item,_symbols,_aliases)
+		var alias: String = Imports.alias_for(item,imports.symbols,imports.aliases)
 		var label: String = item.canonical if str(item.canonical).begins_with(prefix) and not str(item.alias).begins_with(prefix) else item.alias
 		if not label.begins_with(prefix) and not alias.begins_with(prefix): continue
 		if alias != item.alias: label += " (as "+alias+")"
@@ -438,20 +449,29 @@ func _path_options(left: String, context: Dictionary, source: String, row: int, 
 		name = access.get_next()
 	access.list_dir_end()
 	return result
-func import_plan(text: String, source: String, requests: Array = []) -> Dictionary:
+func import_plan(text: String, source: String, requests: Array = [], caret_row: int = -1) -> Dictionary:
 	_index(text,source)
+	# candidates() leaves a cursor-specific merged type lookup. Rebuild from
+	# lexical imports even on an unchanged/cached buffer before planning edits.
+	_aliases = _layout_aliases(text,source,caret_row if caret_row>=0 else text.count("\n"),_plain_aliases)
+	var imports := _import_context(caret_row if caret_row>=0 else text.count("\n"))
 	if requests.is_empty():
 		var lexical := Context.new()
 		lexical.update(text)
+		var file := Source.new(text,source)
 		for row in range(lexical.lines.size()):
+			_aliases = _layout_aliases(text,source,row,_plain_aliases)
 			for token in lexical.line(row).tokens:
 				if token.kind != "tag" or not token.text.is_valid_identifier(): continue
+				var offset: int=file.line_start(row+1)+token.start
+				if _layout_spans.any(func(span): return offset>=span.start.index and offset<span.end.index): continue
+				if _layout_names.has(token.text): continue
 				var item := Catalog.named(token.text)
-				# A bare native spelling already has meaning. Only explicit popup
-				# selection requests its colliding Estragon import.
+				# Bare native spellings keep their meaning; only deliberate popup
+				# selection imports a colliding Estragon component such as Button.
 				if not item.is_empty() and item.dimension != 0 and not _symbols.has(token.text) and not ClassDB.class_exists(token.text): requests.append({"alias":token.text,"path":Catalog.path(item)})
 				if item.is_empty() and not _project_path(token.text).is_empty(): requests.append({"alias":token.text,"path":_project_path(token.text)})
-	return Imports.plan(text,source,requests,_symbols,_aliases,_tokens(text))
+	return Imports.plan(text,source,requests,imports.symbols,imports.aliases,_tokens(text))
 func definition(text: String, source: String, symbol: String) -> String:
 	_index(text,source)
 	var target: String = _aliases.get(symbol,_project_path(symbol))
@@ -498,14 +518,14 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 			for item in Catalog.ITEMS:
 				for alias in _aliases:
 					if not _layout_names.has(alias) and _aliases[alias] == Catalog.path(item): offered.erase(alias)
-			offered.merge(_catalog_options(prefix,true))
+			offered.merge(_catalog_options(prefix,true,row))
 			# A bare native/global spelling with a project collision would fail
 			# compilation. Offer a source-qualified explicit choice instead.
 			var project_items := _project_items()
 			if not project_items.is_empty():
 				for name in offered.keys():
 					if not _aliases.has(name) and not project_index.named(str(name)).is_empty(): offered.erase(name)
-			offered.merge(_project_options(prefix))
+			offered.merge(_project_options(prefix,row))
 		else:
 			if not _node_type(context.tag,_aliases): return []
 			var members := _members(context.tag,_aliases)
@@ -530,7 +550,7 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 		for field in _symbols:
 			if _symbols[field].owner.is_empty() or _symbols[field].owner == _owners.get(row,""): offered[field] = _symbols[field]
 		offered.merge(_members(_base,_aliases),false)
-		offered.merge(_catalog_options(prefix,false))
+		offered.merge(_catalog_options(prefix,false,row))
 		if cursor >= 0 and left[cursor] == "@":
 			offered.clear()
 			for name in ["bindable","tool","export","export_range","onready","warning_ignore"]: offered[name] = {"kind":CodeEdit.KIND_PLAIN_TEXT}
@@ -562,6 +582,9 @@ func _layout_aliases(text: String, source: String, row: int, existing: Dictionar
 	var target := file.line_start(row+1)
 	var result := existing.duplicate()
 	_layout_names.clear()
+	_layout_spans.clear()
+	for part in module.parts:
+		if part is Model.Layout: _layout_spans.append(part.span)
 	var paths := {}
 	for part in module.parts:
 		if not part is Model.Layout or part.span.end.index>target: continue

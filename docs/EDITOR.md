@@ -151,3 +151,9 @@ After restoring a script layout, select each restored native Script tab once bef
 ## Format Gogo / Auto Indent
 
 Use **Project → Tools → Format Gogo / Auto Indent**, or **Cmd+I / Ctrl+I** while an authored `.gogo` CodeEdit has focus. The command indents the whole unsaved buffer using its configured tabs/spaces, with one native Undo/Redo operation and retained selection, carets and scroll. It does not save or edit generated scripts/maps. Repeating is a no-op. Ambiguous/malformed structure is refused with a diagnostic. Literal contents and layout matrix row boundaries are preserved. See [the formatter contract and bounds](GOGO_FORMATTING.md); this supported Tools action is separate from Godot's GDScript-only Auto Indent menu.
+
+### Layout presets and component auto-imports
+
+Tag/property assistance understands visible layout presets, but presets are not reusable preload aliases. Selecting an Estragon or project component imports that actual Script, reusing only a genuine lexical alias that is unshadowed at the caret. Visible preset names remain occupied: a preset named Box therefore leaves the actual Box candidate a distinct noncolliding alias. Ordinary preset tag/property completion, native Button versus explicit Estragon Button choice, relative generated-directory paths, cancel behavior and one-step tag+import undo remain unchanged.
+
+**Add Missing Gogo Imports** repairs unbound component uses independently of any earlier completion request on the buffer. It leaves layout declarations and visible preset uses intact. The action never renames user presets or performs background source rewriting. Regression proof for #237 extends the existing EL02 frontend/native CodeEdit fixtures and E03 probe in the installed direct-Yarn two-engine `tools/check-layouts.ts --editor` acceptance.

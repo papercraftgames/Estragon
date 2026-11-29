@@ -144,6 +144,7 @@ func _initialize():
 	var lexical := Context.new()
 	lexical.update(matrix)
 	check(lexical.line(0).tokens.any(func(token): return token.kind=="keyword" and token.text=="layout") and lexical.line(0).tokens.any(func(token):return token.kind=="tag" and token.text=="App"),"editor recognizes layout keyword and GGX root")
+	import_regressions()
 	print("EL02_FRONTEND_ASSERTIONS ",assertions," failures=",failures)
 	if failures==0: print("EL02_FRONTEND_OK")
 	quit(0 if failures==0 else 1)
@@ -153,3 +154,56 @@ func released_model(script: Script) -> Array:
 	# Test the actual ownership graph after that native evaluation stack unwinds.
 	var model = script.new()
 	return [weakref(model),model.App]
+
+func import_candidate(model, text: String, label: String) -> Dictionary:
+	var lines:=text.split("\n")
+	var choices: Array=model.candidates(text,"res://app/ImportProbe.gogo",Context.new(),lines.size()-1,lines[-1].length())
+	for item in choices:
+		if item.text.contains(label) and not item.imports.is_empty(): return item
+	return {}
+func import_regressions() -> void:
+	var model:=Completion.new()
+	var regions:='layout const <Side>\n    <Top height="200px"/>\n    <Content direction="column"/>\n</Side>\n'
+	var text:='extends Node2D\n'+regions+'func view():\n    return <Bo'
+	var item:=import_candidate(model,text,"EstragonBox")
+	check(item.get("insert","")=="Box" and item.imports[0].alias=="Box","#237 actual Box candidate does not reuse Top/Content preset")
+	var plan:=model.import_plan(text,"res://app/ImportProbe.gogo",item.get("imports",[]),text.count("\n"))
+	check(plan.text=='const Box = preload("../../addons/estragon/runtime/node/box.gd")\n',"#237 cached acceptance inserts generated-directory-relative real Box preload")
+	var collision:='extends Node2D\nlayout const <Side><Box /></Side>\nfunc view():\n    return <Bo'
+	item=import_candidate(model,collision,"EstragonBox")
+	check(item.get("insert","")=="EstragonBox","#237 preset Box reserves its name for noncolliding actual import")
+	plan=model.import_plan(collision,"res://app/ImportProbe.gogo",item.get("imports",[]),collision.count("\n"))
+	check(plan.text.contains('const EstragonBox = preload('),"#237 preset Box is not mistaken for requested real import")
+	var explicit:='extends Node2D\nconst PanelBox=preload("../../addons/estragon/runtime/node/box.gd")\n'+regions+'func view():\n    return <Bo'
+	item=import_candidate(model,explicit,"EstragonBox")
+	check(item.get("insert","")=="PanelBox" and model.import_plan(explicit,"res://app/ImportProbe.gogo",item.imports,explicit.count("\n")).text.is_empty(),"#237 genuine unshadowed explicit alias reused without duplicate preload")
+	var shadowed:=explicit.replace('    return <Bo','    var PanelBox: int=0\n    return <Bo')
+	item=import_candidate(model,shadowed,"EstragonBox")
+	check(item.get("insert","")=="Box","#237 locally shadowed real alias is not reused")
+	var nested:='extends Node2D\nconst Box=preload("../../addons/estragon/runtime/node/box.gd")\nlayout const <Side><Box /></Side>\nfunc view():\n    return <Bo'
+	item=import_candidate(model,nested,"EstragonBox")
+	check(item.get("insert","")=="EstragonBox","#237 preset shadowing genuine import still requires separate component alias")
+	var grid:='extends Node2D\nlayout const <App><Top /></App>\nfunc view():\n    return <Gr'
+	item=import_candidate(model,grid,"EstragonGrid")
+	check(item.get("insert","")=="Grid","#237 Grid-backed root is not a reusable Grid import")
+	var missing:='extends Node2D\n'+regions+'func view():\n    return <Box />\n'
+	var fresh:=Completion.new()
+	var before:=fresh.import_plan(missing,"res://app/ImportProbe.gogo")
+	import_candidate(model,missing.trim_suffix("\n"),"EstragonBox")
+	var after:=model.import_plan(missing,"res://app/ImportProbe.gogo")
+	check(before==after and before.text.contains('const Box = preload(') and not before.text.contains('const Top'),"#237 Add Missing repairs Box equally before/after cached completion")
+	var bound:='extends Node2D\nlayout const <Box><Top /></Box>\nfunc view():\n    return <Box><Top /></Box>\n'
+	check(fresh.import_plan(bound,"res://app/ImportProbe.gogo").text.is_empty(),"#237 Add Missing leaves preset declaration and actual preset uses alone")
+	import_candidate(model,bound.trim_suffix("\n"),"EstragonBox")
+	check(model.import_plan(bound,"res://app/ImportProbe.gogo").text.is_empty(),"#237 cached Add Missing preserves bound preset Box")
+	var preset:='extends Node2D\n'+regions+'func view():\n    return <To'
+	var offered:=model.candidates(preset,"res://app/ImportProbe.gogo",Context.new(),preset.count("\n"),preset.split("\n")[-1].length())
+	check(offered.any(func(value):return value.insert=="Top" and value.imports.is_empty()),"#237 ordinary preset completion remains a preset")
+	preset=preset.trim_suffix("To")+'Top wid'
+	offered=model.candidates(preset,"res://app/ImportProbe.gogo",Context.new(),preset.count("\n"),preset.split("\n")[-1].length())
+	check(offered.any(func(value):return value.insert=="width"),"#237 combined preset type lookup retains native property assistance")
+	var project:='extends Node2D\nconst Layouts=preload("Layouts.gd")\nlayout const <Side><Layouts /></Side>\nfunc view():\n    return <La'
+	item=import_candidate(model,project,"Gogo Component")
+	check(item.get("insert","")=="LayoutsComponent" and item.imports[0].path=="res://app/generated/Layouts.gd","#237 project candidate also separates preset from lexical import")
+	plan=model.import_plan(project,"res://app/ImportProbe.gogo",item.get("imports",[]),project.count("\n"))
+	check(plan.text=='const LayoutsComponent = preload("Layouts.gd")\n',"#237 real project component preload uses actual generated path")
