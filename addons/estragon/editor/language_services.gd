@@ -165,6 +165,10 @@ func _accept(replace: bool, id: int) -> void:
 	var entry: Dictionary = entries[id]
 	var code = entry.code.get_ref()
 	if code == null: return
+	var current := _format_entry()
+	if current.is_empty() or current.id!=id:
+		code.cancel_code_completion()
+		return
 	var selected: int = code.get_code_completion_selected_index()
 	if selected < 0 or code.get_caret_count() != 1 or entry.snapshot != code.get_version():
 		code.cancel_code_completion()
