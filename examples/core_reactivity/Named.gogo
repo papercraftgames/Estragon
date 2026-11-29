@@ -14,6 +14,7 @@ func _ready() -> void:
     render_complete.connect(initialize_controls)
 func initialize_controls() -> void:
     if commits == 0 and self.search_input != null:
+        self.search_input.get_focus_control().tooltip_text = "Ready after composition"
         self.search_input.get_focus_control().grab_focus()
     commits += 1
 func focus_search() -> void:

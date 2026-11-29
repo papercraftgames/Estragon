@@ -220,11 +220,12 @@ func component_authoring_regressions(buffer: CodeEdit, source: String) -> void:
 	check(selected>=0 and options.any(func(item):return str(item.display_text).contains("layout preset")),"CORE03 actual preset is distinct from importable native component")
 	if selected>=0:
 		var original:=buffer.text
+		var alias: String=options[selected].default_value.imports[0].alias
 		buffer.set_code_completion_selected_index(selected)
 		buffer.confirm_code_completion()
 		await wait()
 		var imported:=buffer.text
-		check(imported.contains('const Box2 = preload(') and imported.contains('<Box2 />') and imported.contains('layout const <Box>'),"CORE03 #237 import uses noncolliding alias without overwriting preset")
+		check(alias!="Box" and imported.contains('const '+alias+' = preload(') and imported.contains('<'+alias+' />') and imported.contains('layout const <Box>'),"CORE03 #237 import uses noncolliding alias without overwriting preset")
 		buffer.undo()
 		check(buffer.text==original,"CORE03 preset/import completion one undo")
 		buffer.redo()

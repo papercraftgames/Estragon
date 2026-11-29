@@ -46,37 +46,42 @@ func named_components(host: Node) -> bool:
 	await frames(tree)
 	var input=demo.search_input
 	var last=demo.item_button
-	var ok: bool=demo.commits==1 and input!=null and input.get_focus_control().has_focus() and last.text=="Item 3"
+	print("CORE03_GAME_INITIAL ",JSON.stringify({"commits":demo.commits,"input":input!=null,"focus":input.get_focus_control().has_focus(),"last":last.text}))
+	var ok: bool=named_check(demo.commits==1 and input!=null and input.get_focus_control().tooltip_text=="Ready after composition" and last.text=="Item 3","initial completion/native initialization/last item")
 	await click(demo.reverse_button)
 	await frames(tree)
-	ok=ok and demo.item_button.text=="Item 1" and last!=demo.item_button and is_instance_valid(last) and demo.search_input==input
+	ok=named_check(demo.item_button.text=="Item 1" and last!=demo.item_button and is_instance_valid(last) and demo.search_input==input,"keyed reorder retains native members") and ok
 	await click(demo.last_button)
 	await frames(tree)
-	ok=ok and demo.item_button.get_focus_control().has_focus()
+	ok=named_check(demo.item_button.get_focus_control().has_focus(),"imperative last item focus") and ok
 	await click(demo.focus_button)
 	await frames(tree)
-	ok=ok and input.get_focus_control().has_focus()
+	ok=named_check(input.get_focus_control().has_focus(),"imperative input focus") and ok
 	input.get_focus_control().text="Imperative native edit"
 	input.get_focus_control().text_changed.emit("Imperative native edit")
 	await frames(tree)
-	ok=ok and demo.query=="Imperative native edit" and demo.search_input==input
+	ok=named_check(demo.query=="Imperative native edit" and demo.search_input==input,"native edit projects through two-way value") and ok
 	await click(demo.clear_button)
 	await frames(tree)
-	ok=ok and demo.item_button==null
+	ok=named_check(demo.item_button==null,"empty list clears ID") and ok
 	await click(demo.clear_button)
 	await frames(tree)
-	ok=ok and demo.item_button!=null and demo.item_button.text=="Item 3"
+	ok=named_check(demo.item_button!=null and demo.item_button.text=="Item 3","list restoration republishes last item") and ok
 	await click(demo.details_button)
 	await frames(tree)
-	ok=ok and demo.detail_label==null
+	ok=named_check(demo.detail_label==null,"conditional removal clears ID") and ok
 	await click(demo.details_button)
 	await frames(tree)
 	var commits: int=demo.commits
 	await frames(tree)
-	ok=ok and demo.detail_label!=null and demo.commits==commits
+	ok=named_check(demo.detail_label!=null and demo.commits==commits,"conditional restoration and idle") and ok
 	await RenderingServer.frame_post_draw
 	tree.root.get_texture().get_image().save_png("res://core03-named-components.png")
 	print("CORE03_GAME native ID focus/keyed reorder/clear/conditional/two-way/idle: ",ok)
 	demo.free()
 	host.get_node("UI").show()
 	return ok
+
+func named_check(value: bool,label: String) -> bool:
+	print("CORE03_GAME_CHECK ",label,": ",value)
+	return value
