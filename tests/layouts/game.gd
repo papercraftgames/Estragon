@@ -2,14 +2,21 @@ extends RefCounted
 func frames(tree: SceneTree):
 	for i in range(10): await tree.process_frame
 func click(node: Node):
+	# Dispatch through native Input and let GUI hover/focus settle between events.
+	var motion := InputEventMouseMotion.new()
+	motion.position = node.get_global_transform_with_canvas()*Vector2(12,12)
+	Input.parse_input_event(motion)
+	await frames(node.get_tree())
 	var event := InputEventMouseButton.new()
-	event.position = node.get_global_transform_with_canvas()*Vector2(12,12)
+	event.position = motion.position
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = true
-	node.get_viewport().push_input(event,true)
+	Input.parse_input_event(event)
+	await frames(node.get_tree())
 	event = event.duplicate()
 	event.pressed = false
-	node.get_viewport().push_input(event,true)
+	Input.parse_input_event(event)
+	await frames(node.get_tree())
 func run(host: Node) -> Dictionary:
 	var tree := host.get_tree()
 	await frames(tree)
@@ -23,8 +30,8 @@ func run(host: Node) -> Dictionary:
 		tree.root.size = size
 		await frames(tree)
 		ok = ok and app.layout_size==Vector2(tree.root.size) and side.layout_size.x==160 and action.get_instance_id()==identity and body.get_node("Imported/Shared/Upper").layout_size.y>0
-		click(action)
-		click(body.get_node("Toggle"))
+		await click(action)
+		await click(body.get_node("Toggle"))
 		await frames(tree)
 		await RenderingServer.frame_post_draw
 		tree.root.get_texture().get_image().save_png("res://layout-game-"+str(size.x)+".png")
