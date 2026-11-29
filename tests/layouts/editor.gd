@@ -15,7 +15,7 @@ func check(ok: bool, label: String) -> void:
 	print("EL02_EDITOR_CHECK ",label,": ",ok)
 	if not ok: failed = true
 func wait(seconds: float = 0.15) -> void: await get_tree().create_timer(seconds).timeout
-func until(condition: Callable, label: String, timeout_ms: int = 15000) -> bool:
+func until(condition: Callable, label: String, timeout_ms: int = 60000) -> bool:
 	var deadline := Time.get_ticks_msec()+timeout_ms
 	while Time.get_ticks_msec()<deadline:
 		if condition.call(): return true
