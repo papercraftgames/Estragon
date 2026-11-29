@@ -12,6 +12,8 @@ const Profile = preload("../../composition/profile.tres")
 signal invalidated
 signal placed(offset)
 signal arranged(size)
+signal intrinsic_requested(content_width)
+var width_dependent := false
 var length_specs: Dictionary = {}
 var grow: float = 0.0
 var stretch: int = 0
@@ -447,7 +449,9 @@ func outer_extent() -> Vector3:
 func track_contribution() -> Vector3:
 	if transparent and children.size()==1: return children[0].track_contribution()
 	var result := measured
-	if strategy=="wrap" and scroll_axes[axis]==0 and requested[axis]<0:
+	if width_dependent and requested.x<0:
+		result.x = maxf(minimum().x,leading(padding+border).x+trailing(padding+border).x)
+	elif strategy=="wrap" and scroll_axes[axis]==0 and requested[axis]<0:
 		result[axis] = intrinsic[axis]
 		for child in _flow_children(): result[axis] = maxf(result[axis],maxf(child.measured[axis],child.minimum()[axis])+child.outer_extent()[axis])
 		result[axis] = maxf(result[axis],_local_bounds[axis])
@@ -531,6 +535,7 @@ func _grid(items: Array, content: Vector3) -> Dictionary:
 # Only independently assigned axes may supply a basis; auto cycles stay absent.
 func _uses_capacity(index: int) -> bool:
 	if requested[index]>=0 or index<2 and scroll_axes[index]>0: return false
+	if width_dependent and index==0: return true
 	if strategy=="wrap" and index==axis: return true
 	for child in _flow_children():
 		if child._uses_capacity(index): return true
@@ -543,7 +548,7 @@ func set_capacity(value: Vector3) -> void:
 			var main: float = value[axis]
 			value = Vector3(-1,-1,-1)
 			value[axis] = main
-		elif children.is_empty(): return
+		elif children.is_empty() and not width_dependent: return
 		else:
 			for index in range(3):
 				if requested[index]>=0: value[index] = -1
@@ -584,7 +589,7 @@ func measure_allocated(extent: Vector3, authority: Vector3) -> void:
 		set_capacity(extent)
 		children[0].measure_allocated(extent,authority)
 		_measure_dirty = true
-	elif strategy in ["wrap","grid"] or scroll_axes!=Vector2.ZERO or dimension_budget_enabled and not children.is_empty():
+	elif width_dependent or strategy in ["wrap","grid"] or scroll_axes!=Vector2.ZERO or dimension_budget_enabled and not children.is_empty():
 		set_capacity(extent)
 		var next := Vector3(-1,-1,-1)
 		for index in range(2):
@@ -738,6 +743,13 @@ func measure() -> Vector3:
 							if authority[cross]>0 and children[index].pair_owned[cross]==0: fixed[cross] = extent[cross]
 						independent_allocations[index] = fixed
 	if not transparent: _measure_local_bounds(independent_allocations)
+	if width_dependent:
+		var width := _capacity_basis(_content_basis()).x
+		var cap := maximum().x
+		if cap>=0:
+			cap = maxf(0,maxf(cap,minimum().x)-leading(padding+border).x-trailing(padding+border).x)
+			width = minf(width,cap) if width>=0 else cap
+		intrinsic_requested.emit(width)
 	var natural := _natural_size()
 	if not transparent:
 		var provisional := natural

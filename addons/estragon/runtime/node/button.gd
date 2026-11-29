@@ -120,8 +120,8 @@ func get_background_color() -> Color:
 	return _visual_style.colors.hover_background_color if _hovered else super.get_background_color()
 func get_label_origin() -> Vector2:
 	var content := get_content_rect()
-	var remaining := (content.size-_measure_label())*0.5
-	return content.position+Vector2(maxf(0,remaining.x),maxf(0,remaining.y))
+	var remaining := (content.size-_draw_label_size())*0.5
+	return content.position+Vector2(maxf(0,remaining.x) if autowrap_mode==TextServer.AUTOWRAP_OFF and horizontal_alignment==HORIZONTAL_ALIGNMENT_LEFT else 0.0,maxf(0,remaining.y))
 func _draw() -> void:
 	if get_content_rect().size.x>0 and get_content_rect().size.y>0:
 		_draw_label(get_label_origin(),Color(1,1,1,0.5) if disabled else Color.WHITE)

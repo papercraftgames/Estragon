@@ -208,3 +208,5 @@ surface props. No shadow/transition/style-resource or cascade API is introduced.
 ## LAYOUT-02A independent geometry
 
 Component2D x/y default to auto and independently select layout, local or application coordinates. Box defaults to none; HBox/VBox/Grid retain deliberate defaults. The old Bool mode and additive child offsets are removed. See [geometry, scalar references, transparent roots, scroll/input and scope restrictions](ABSOLUTE_POSITIONING.md).
+
+TEXT-01 adds native TextParagraph wrapping, direction/language/localization and width-driven intrinsic height to Text and inherited form labels. See [Text contract and accessibility limits](TEXT.md). The same pure core/coordinator handles allocated width; no text shaper or second layout system.
