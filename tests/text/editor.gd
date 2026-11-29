@@ -61,7 +61,7 @@ func run() -> void:
 	await until(func(): return interface.get_edited_scene_root()!=null and interface.get_edited_scene_root().scene_file_path=="res://examples/text/TextLayout.tscn","authored scene opens")
 	await settle()
 
-	check(interface.get_edited_scene_root().get_script().resource_path=="res://examples/radio/generated/Radios.gd","real native authored TEXT01 scene imports")
+	check(interface.get_edited_scene_root().get_script().resource_path=="res://examples/text/generated/TextLayout.gd","real native authored TEXT01 scene imports")
 	if not FileAccess.file_exists("res://.godot/text01-restart"):
 		await plugin._navigation.open("res://examples/text/TextLayout.gogo")
 		await until(func(): return code()!=null,"exact associated source CodeEdit opens")
@@ -70,16 +70,17 @@ func run() -> void:
 		var source := buffer.text
 		await completion_proof(buffer,source)
 		check(buffer.syntax_highlighter!=null,"native Gogo highlighter attached to actual TEXT01 source")
-		var output := "res://examples/radio/generated/Radios.gd"
+		var output := "res://examples/text/generated/TextLayout.gd"
 		for mode in ["current","main"]:
 			var bytes := FileAccess.get_file_as_bytes(output)
 			var maps := FileAccess.get_file_as_bytes(output+".map.json")
 			var timestamp := FileAccess.get_modified_time(output)
 			var uid := FileAccess.get_file_as_bytes(output+".uid") if FileAccess.file_exists(output+".uid") else PackedByteArray()
 			var cached = load(output)
+			check(bytes.size()>0 and maps.size()>0 and cached!=null,mode+" rollback observes actual compiled text output and cache")
 			var property := source.replace('<Text name="Intro"','<Text bad_text_property="bad" name="Intro"')
-			var typed_data := source.replace('autowrap_mode={3}','autowrap_mode="bad"')
-			for broken in [property,typed_data]:
+			var text_type :=  source.replace('autowrap_mode={3}','autowrap_mode="bad"')
+			for broken in [property,text_type]:
 				print("TEXT01_EXPECTED_PLAY_REJECTION_BEGIN")
 				buffer.text = broken
 				if mode=="main": interface.play_main_scene()
