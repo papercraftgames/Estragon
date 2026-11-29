@@ -85,6 +85,10 @@ func build_view()->Element:
 	await frames()
 	check(host.winner.id=="4" and host.complete==4,"new repeated occurrence becomes winner")
 	var selected=host.winner
+	host.winner=host.root_node.get_node("Keyed/Row3")
+	host.tick+=1
+	await frames()
+	check(host.winner==selected,"successful retained commit restores the owned slot to its actual selected node")
 	var previous=host.complete
 	host.tick+=1
 	await frames()

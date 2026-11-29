@@ -113,3 +113,10 @@ func component_id_checks():
 		check(not result.ok and not result.diagnostics.is_empty(),"CORE03 static/generated/native declaration conflict or unsupported inner scope")
 	result = compile('layout const <NamedLayout><NamedZone /></NamedLayout>\nfunc build_view()->Element:return <Node id="NamedLayout" />\n')
 	check(not result.ok and result.diagnostics[0].message.contains('conflict'),"CORE03 class-level preset cannot be overwritten by ID")
+
+	result = compile('func build_view()->Element:return <Node id="PROCESS_MODE_DISABLED" />\n')
+	check(not result.ok and result.diagnostics[0].message.contains('conflict'),"CORE03 inherited native integer constants cannot be shadowed by IDs")
+	authored=HEADER+'const Actual=preload("res://app/native_id.gd")\nfunc build_view()->Element:return <Actual id'
+	lines=authored.split("\n")
+	row=lines.size()-1
+	check(completion.call_hint(authored,"res://Probe.gogo",lexical,row,lines[row].length()).contains('{...{"id": value}}'),"CORE03 native collision immediately explains the spread escape in supported CodeEdit hint")

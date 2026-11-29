@@ -289,6 +289,10 @@ func call_hint(text: String, source: String, lexical: RefCounted, row: int, colu
 	_index(text,source)
 	lexical.update(text)
 	var state: Dictionary = lexical.context(row,column)
+	if state.mode=="tag" and not state.name_pending and _node_type(state.tag,_aliases):
+		var member: Dictionary = _members(state.tag,_aliases).get("id",{})
+		if member.get("kind",-1)==CodeEdit.KIND_MEMBER and member.get("writable",true):
+			return 'id="name" declares a typed component variable. Native id property: {...{"id": value}}'
 	if state.suppressed or state.mode!="gd": return ""
 	var tokens := _chain_tokens(lexical,row,column)
 	var depth := 0

@@ -1217,7 +1217,9 @@ func _publish_ids(excluding: int = 0) -> void:
 		_id_callbacks.erase(name)
 		if owner!=null: owner.set(name,null)
 	for name in selected:
-		if _id_slots.has(name): continue
+		if _id_slots.has(name):
+			if owner!=null and owner.get(name)!=selected[name]: owner.set(name,selected[name])
+			continue
 		var node: Node = selected[name]
 		if owner!=null: owner.set(name,node)
 		_id_slots[name] = weakref(node)
@@ -1225,7 +1227,21 @@ func _publish_ids(excluding: int = 0) -> void:
 		_id_callbacks[name] = callback
 		node.connect("tree_exiting",callback)
 func _departing_id(id: int) -> void:
-	# Clear a departing winner before free; repair an earlier live occurrence.
-	_publish_ids(id)
+	var selected := false
+	for name in _id_slots.keys():
+		var node = _id_slots[name].get_ref()
+		if node==null or node.get_instance_id()!=id: continue
+		selected = true
+		if not _rendering: continue
+		# During commit only invalidate departing values. Publish new winners
+		# once the entire tree is complete, never an intermediate old subtree.
+		if node.is_connected("tree_exiting",_id_callbacks[name]): node.disconnect("tree_exiting",_id_callbacks[name])
+		_id_slots.erase(name)
+		_id_callbacks.erase(name)
+		var owner = host.get_ref()
+		if owner!=null: owner.set(name,null)
+	# Unnamed frees require no whole-tree traversal; external exits repair a
+	# surviving occurrence through the same retained records, without a signal.
+	if selected and not _rendering: _publish_ids(id)
 func _clear_ids() -> void:
 	_publish_ids()

@@ -70,6 +70,7 @@ func run() -> void:
 		var source := buffer.text
 		await completion_proof(buffer,source)
 		await component_id_completion(buffer,source)
+		await component_authoring_regressions(buffer,source)
 		check(buffer.syntax_highlighter!=null,"native Gogo highlighter attached to actual CORE01 source")
 		var output := "res://app/generated/Core.gd"
 		for mode in ["current","main"]:
@@ -149,7 +150,7 @@ func component_id_completion(buffer: CodeEdit, source: String) -> void:
 	for i in range(options.size()):
 		if str(options[i].display_text).contains("native property via spread"): selected=i
 		if str(options[i].display_text).contains("Declare component variable"): declaration=i
-	check(selected>=0 and declaration>=0 and buffer.text==probe,"CORE03 immediate reserved/native collision distinction without popup source mutation")
+	check(selected>=0 and declaration>=0 and buffer.text==probe and plugin._services.entries[entry_id].hint.contains('{...{"id": value}}'),"CORE03 immediate reserved/native collision distinction without popup source mutation")
 	if selected>=0:
 		buffer.set_code_completion_selected_index(selected)
 		buffer.confirm_code_completion()
@@ -172,5 +173,59 @@ func component_id_completion(buffer: CodeEdit, source: String) -> void:
 	await until(func():return not plugin._services.entries[entry_id].pending,"CORE03 live declaration analysis")
 	var records: Array=plugin._services.entries[entry_id].records
 	check(records.any(func(item):return item.message.contains("conflict") or item.message.contains("GGX")),"CORE03 malformed/conflicting live declarations give authored diagnostics")
+	buffer.text=source
+	await wait()
+
+func native_key(key: int, unicode: int=0, ctrl: bool=false) -> void:
+	var event:=InputEventKey.new()
+	event.keycode=key
+	event.unicode=unicode
+	event.ctrl_pressed=ctrl
+	event.pressed=true
+	Input.parse_input_event(event)
+	await wait(0.06)
+	event=event.duplicate()
+	event.pressed=false
+	Input.parse_input_event(event)
+	await wait(0.03)
+func component_authoring_regressions(buffer: CodeEdit, source: String) -> void:
+	var text: String='extends Node2D\nfunc view():return <Node id="outer_node"><Node /></Node>\n'
+	buffer.text=text
+	buffer.set_caret_line(1)
+	buffer.set_caret_column(text.split("\n")[1].find('<Node ')+5)
+	buffer.select(1,text.split("\n")[1].find('<Node ')+1,1,text.split("\n")[1].find('<Node ')+5)
+	buffer.grab_focus()
+	await wait()
+	DisplayServer.clipboard_set("Node2D")
+	await native_key(KEY_V,0,true)
+	var changed:=text.replace('<Node id=','<Node2D id=').replace('</Node>','</Node2D>')
+	check(buffer.text==changed,"CORE03 #238 paired native tag edit preserves ID declaration and self-closing child")
+	await native_key(KEY_Z,0,true)
+	check(buffer.text==text,"CORE03 paired rename remains one native undo")
+	await native_key(KEY_Y,0,true)
+	check(buffer.text==changed,"CORE03 paired rename remains one native redo")
+	buffer.text='extends Node2D\nlayout const <Box><Region /></Box>\nfunc view():return <Bo />\n'
+	buffer.set_caret_line(2)
+	buffer.set_caret_column(buffer.get_line(2).find('<Bo')+3)
+	await wait()
+	buffer.request_code_completion(true)
+	await until(func():return not buffer.get_code_completion_options().is_empty(),"CORE03 #237 preset/import popup")
+	var options:=buffer.get_code_completion_options()
+	var selected:=-1
+	for i in range(options.size()):
+		var data=options[i].get("default_value")
+		if data is Dictionary and data.get("imports",[]).any(func(item):return item.path.ends_with('/runtime/node/box.gd')): selected=i
+	check(selected>=0 and options.any(func(item):return str(item.display_text).contains("layout preset")),"CORE03 actual preset is distinct from importable native component")
+	if selected>=0:
+		var original:=buffer.text
+		buffer.set_code_completion_selected_index(selected)
+		buffer.confirm_code_completion()
+		await wait()
+		var imported:=buffer.text
+		check(imported.contains('const Box2 = preload(') and imported.contains('<Box2 />') and imported.contains('layout const <Box>'),"CORE03 #237 import uses noncolliding alias without overwriting preset")
+		buffer.undo()
+		check(buffer.text==original,"CORE03 preset/import completion one undo")
+		buffer.redo()
+		check(buffer.text==imported,"CORE03 preset/import completion redo")
 	buffer.text=source
 	await wait()

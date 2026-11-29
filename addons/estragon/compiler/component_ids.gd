@@ -48,6 +48,7 @@ func apply(module, source_only := false) -> void:
 	var inherited: Dictionary = base.get("members",{}).duplicate()
 	for name in base.get("signals",{}): inherited[name] = true
 	if not base.is_empty():
+		for name in ClassDB.class_get_integer_constant_list(base.native): inherited[name] = true
 		for item in ClassDB.class_get_property_list(base.native): inherited[item.name] = true
 		for item in ClassDB.class_get_method_list(base.native): inherited[item.name] = true
 		for item in ClassDB.class_get_signal_list(base.native): inherited[item.name] = true
