@@ -156,6 +156,8 @@ const _GogoArrayCollection = preload("../../../addons/estragon/runtime/data/arra
 
 const _GOGO_DATA_TYPES_3658ddff408a495c = {"model": Model,"items": [Item],"caption": TYPE_STRING,"flag": TYPE_BOOL,"numeric_props": TYPE_DICTIONARY,"revision": TYPE_INT,"props": TYPE_DICTIONARY,"option_props": TYPE_DICTIONARY,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_3658ddff408a495c = {
 "ordinary": [],
 "reactive": ["option", "build_view"]

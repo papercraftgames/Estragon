@@ -66,6 +66,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_a636d14d4f74f3c0 = {"enabled": TYPE_BOOL,"flipped": TYPE_BOOL,"extra": TYPE_BOOL,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_a636d14d4f74f3c0 = {
 "ordinary": ["clicked", "native_clicked"],
 "reactive": ["build_view"]

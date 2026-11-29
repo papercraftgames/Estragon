@@ -11,7 +11,9 @@ func _ready() -> void:
 	visibility_changed.connect(_visibility)
 func _entered() -> void:
 	var host = _estragon_focus_host()
-	if not Focus.eligible(self): release_focus(); return
+	# Native focus_entered is still inside Godot's focus transition.
+	# Synchronous release here can repeatedly reenter native focus acquisition.
+	if not Focus.eligible(self): Focus.refresh()
 	host._queue_style_redraw()
 	host.focus_entered.emit()
 func _exited() -> void:

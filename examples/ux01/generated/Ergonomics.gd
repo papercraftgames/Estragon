@@ -71,6 +71,10 @@ func build_view() -> Element:
 		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot(self.extra))
 	)
 
+const _GOGO_DATA_TYPES_218b05e548d670a9 = {"username": TYPE_STRING,"label": TYPE_STRING,"extra": TYPE_DICTIONARY,"bad_text": TYPE_BOOL,}
+
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_218b05e548d670a9 = {
 "ordinary": ["body_value", "pressed"],
 "reactive": ["build_view"]

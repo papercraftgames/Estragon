@@ -214,6 +214,8 @@ func _accept(replace: bool, id: int) -> void:
 		code.set_caret_line(row)
 		code.set_caret_column(start)
 		code.insert_text_at_caret(insert)
+	if option.get("select_start",-1)>=0:
+		code.select(row,start+option.select_start,row,start+option.select_start+option.select_length)
 	if not paired.is_empty(): entry.tags.mirror(code,paired)
 	_apply_imports(code,plan)
 	code.end_complex_operation()
@@ -247,6 +249,16 @@ func _lookup(symbol: String, _row: int, _column: int, id: int) -> void:
 	var entry: Dictionary = entries[id]
 	var code = entry.code.get_ref()
 	if code == null: return
+	var location: Dictionary = entry.model.definition_location(code.text,entry.path,symbol,_row)
+	if not location.is_empty():
+		if location.source!=entry.path: await navigation.open(location.source)
+		for other in entries.values():
+			var target = other.code.get_ref()
+			if target!=null and other.path==location.source:
+				target.set_caret_line(location.row)
+				target.set_caret_column(location.column)
+				target.grab_focus()
+		return
 	var path: String = entry.model.definition(code.text,entry.path,symbol)
 	if not path.is_empty(): navigation.open(path)
 func _analyze() -> void:
@@ -262,12 +274,15 @@ func _analyze() -> void:
 			var source := Source.new(code.text,entry.path)
 			var module = Parser.new(source).parse()
 			if module != null: Bindable.new(source).apply(module)
+			if module != null and source.diagnostics.is_empty():
+				var named = preload("../compiler/component_ids.gd").source_index(code.text,entry.path,entry.model.project_index)
+				source.diagnostics.append_array(named.diagnostics)
 			entry.records = []
 			for diagnostic in source.diagnostics:
 				entry.records.append({"source":entry.path,"line":diagnostic.span.start.line,"column":diagnostic.span.start.column,"end_line":diagnostic.span.end.line,"end_column":diagnostic.span.end.column,"message":diagnostic.message})
 			_mark(entry)
 		records.append_array(entry.records)
-	diagnostics_changed.emit(records,"Typing feedback — syntax only; save/Play validates semantics")
+	diagnostics_changed.emit(records,"Typing feedback — syntax and component declarations; save/Play validates native semantics")
 func report_build(report: Dictionary) -> void:
 	for entry in entries.values():
 		entry.records = []

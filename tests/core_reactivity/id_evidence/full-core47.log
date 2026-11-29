@@ -1,0 +1,279 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:9610) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 0.80s.
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+CORE01_BUILD {"changed":["app/generated/Base.gd","app/generated/Base.gd.map.json","app/generated/Model.gd","app/generated/Model.gd.map.json","app/generated/Leaf.gd","app/generated/Leaf.gd.map.json","app/generated/Core.gd","app/generated/Core.gd.map.json","app/generated/Derived.gd","app/generated/Derived.gd.map.json","app/generated/Named.gd","app/generated/Named.gd.map.json"],"diagnostics":[],"isolated_preflight":{"reason":"","status":"PASS"},"ok":true,"outputs":["app/generated/Base.gd","app/generated/Model.gd","app/generated/Leaf.gd","app/generated/Core.gd","app/generated/Derived.gd","app/generated/Named.gd"],"source_diagnostics":[],"symlink_checks":{"reason":"Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced.","status":"PASS"}}
+CORE01_BUILD_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+CORE01_FRONTEND CORE03 forward native/Script typed IDs across unused helpers and closures: true
+CORE01_FRONTEND CORE03 hoisted useful nullable native and Script types: true
+CORE01_FRONTEND CORE03 reserved ID is provenance, never a native property: true
+CORE01_FRONTEND CORE03 hoisted declaration maps to authored ID: true
+CORE01_FRONTEND CORE03 no-ID composition has native completion signal: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id={"valid"} />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id={42} />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="two words" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="if" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="int" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="name" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="render_complete" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="same" id="other" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node><Node id="same" /><Node id="same" /></Node>: true
+CORE01_FRONTEND CORE03 class declaration conflict var taken: Node: true
+CORE01_FRONTEND CORE03 class declaration conflict const taken=42: true
+CORE01_FRONTEND CORE03 class declaration conflict func taken():pass: true
+CORE01_FRONTEND CORE03 class declaration conflict signal taken: true
+CORE01_FRONTEND CORE03 class declaration conflict const taken=preload("res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/box.gd"): true
+CORE01_FRONTEND CORE03 static owner is diagnosed before native emission: true
+CORE01_FRONTEND CORE03 generated native signal collision diagnosed: true
+CORE01_FRONTEND CORE03 repeated same declaration site and underscore ID compile: true
+CORE01_FRONTEND CORE03 independent typed native property spread and explicit declaration: true
+CORE01_FRONTEND CORE03 native id collision gives concrete spread escape: true
+CORE01_FRONTEND CORE03 declaration pass preserves code-only bindable data: true
+CORE01_FRONTEND CORE03 live source-only typed Script ID property/native method completion before build: true
+CORE01_FRONTEND CORE03 symbol lookup targets authored ID declaration: true
+CORE01_FRONTEND CORE03 reserved ID/native spread completion immediately distinguished: true
+CORE01_FRONTEND CORE03 supported native Unicode identifier grammar: true
+CORE01_FRONTEND CORE03 preset IDs retain actual resolved Script types: true
+CORE01_FRONTEND CORE03 project Gogo ID uses hygienic actual typed component import: true
+CORE01_FRONTEND CORE03 static/generated/native declaration conflict or unsupported inner scope: true
+CORE01_FRONTEND CORE03 static/generated/native declaration conflict or unsupported inner scope: true
+CORE01_FRONTEND CORE03 static/generated/native declaration conflict or unsupported inner scope: true
+CORE01_FRONTEND CORE03 static/generated/native declaration conflict or unsupported inner scope: true
+CORE01_FRONTEND CORE03 class-level preset cannot be overwritten by ID: true
+CORE01_FRONTEND CORE03 inherited native integer constants cannot be shadowed by IDs: true
+CORE01_FRONTEND CORE03 native collision immediately explains the spread escape in supported CodeEdit hint: true
+CORE01_FRONTEND CORE03 fully typed Unicode ID prefix uses the shared native lexer in completion: true
+CORE01_FRONTEND native typed calls, inferred locals and GGX helper lowering: true
+CORE01_FRONTEND actual authored GGX classifies reactive functions; ordinary function stays opaque: true
+CORE01_FRONTEND distinct sourced invocation sites and preserved return inference: true
+CORE01_FRONTEND deterministic sourced call lowering: true
+CORE01_FRONTEND generated call maps to authored call expression: true
+CORE01_FRONTEND imported ordinary .gd call retains native inferred return type: true
+CORE01_FRONTEND ordinary imported map method is memoized; native traversal spelling is not a global exemption: true
+CORE01_FRONTEND ordinary loops, void native calls and keyed descriptions compile: true
+CORE01_FRONTEND native calls can contain GGX expression arguments: true
+CORE01_FRONTEND static GGX helper classification uses authored body: true
+CORE01_FRONTEND manual Element construction is an ordinary function: true
+CORE01_FRONTEND handler references are not invocations: true
+CORE01_FRONTEND strings and comments do not acquire calls: true
+CORE01_EXPECTED_SEMANTIC_BEGIN
+SCRIPT ERROR: Parse Error: Cannot pass a value of type "int" as "String".
+          at: GDScript::reload (res://generated/Probe42.gd:6)
+          GDScript backtrace (most recent call first):
+              [0] native (res://tests/core_reactivity/frontend.gd:19)
+              [1] _initialize (res://tests/core_reactivity/frontend.gd:52)
+SCRIPT ERROR: Parse Error: Invalid argument for "helper()" function: argument 1 should be "String" but is "int".
+          at: GDScript::reload (res://generated/Probe42.gd:6)
+          GDScript backtrace (most recent call first):
+              [0] native (res://tests/core_reactivity/frontend.gd:19)
+              [1] _initialize (res://tests/core_reactivity/frontend.gd:52)
+CORE01_FRONTEND native proof preserves invalid argument rejection: true
+CORE01_EXPECTED_SEMANTIC_END
+CORE01_FRONTEND hygienic render metadata collision rejects: true
+CORE01_FRONTEND_ASSERTIONS 56 failures=0
+CORE01_FRONTEND_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+CORE01 compiler: true
+CORE01 native semantics: true
+CORE01 two independent reactive occurrences and one ordinary call: true
+CORE01 native void Array.append statements execute without return adapters: true
+CORE01 distinct native mounts: true
+CORE01 unrelated parent reexecution uses helper caches: true
+CORE01 zero-arg ordinary body has no hidden observation: true
+CORE01 GGX local/branch read invalidates both structures: true
+CORE01 retained native identities: true
+CORE01 idle zero function work: true
+CORE01 unmount clears manager: true
+CORE01_RUNTIME_ASSERTIONS 11 errors=0
+CORE01_RUNTIME_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+CORE01_INTEGRATION distinct helper occurrences and opaque ordinary wrapper: true
+CORE01_INTEGRATION anonymous GGX bodies own independent reactive call occurrences: true
+CORE01_INTEGRATION ordinary imported static function uses native Script Callable on both engines: true
+CORE01_INTEGRATION handler references never invoke during render: true
+CORE01_INTEGRATION two independent components observe shared model: true
+CORE01_INTEGRATION one cached controlled description owns independent native edit connections: true
+CORE01_INTEGRATION first cached controlled mount edits and projects both native controls: true
+CORE01_INTEGRATION second cached controlled mount edits independently: true
+CORE01_INTEGRATION removing a peer disconnects only that mount's binding: true
+CORE01_INTEGRATION remaining cached controlled mount still accepts native input: true
+CORE01_INTEGRATION cached description mounted twice has distinct native nodes: true
+CORE01_INTEGRATION unchanged arguments skip reactive and imported ordinary bodies: true
+CORE01_INTEGRATION sibling component isolation under unrelated parent update: true
+CORE01_INTEGRATION rapid chained writes coalesce without losing final value: true
+CORE01_INTEGRATION unread shared property does not rerun sibling leaf views: true
+CORE01_INTEGRATION dirty nested GGX invocation propagates but ordinary wrapper stays static: true
+CORE01_INTEGRATION GGX local branch replaces child type; opaque wrapper retains original structure: true
+CORE01_INTEGRATION retained native state and shared description independence: true
+CORE01_INTEGRATION anonymous GGX local read invalidates cached enclosing function: true
+CORE01_INTEGRATION two components independently rerun on shared read: true
+CORE01_INTEGRATION zero-argument ordinary and manual Element helpers remain static: true
+CORE01_INTEGRATION ordinary Callable.call uses the same explicit-argument cache across parent updates: true
+CORE01_INTEGRATION same values produce no notification/layout storms: true
+CORE01_INTEGRATION same-identity observable argument invalidates on real change signal: true
+CORE01_INTEGRATION same observable argument value is quiet: true
+CORE01_INTEGRATION raw collection identity stays memoized after in-place mutation and unrelated render: true
+CORE01_INTEGRATION new Array reference invalidates explicit argument cache: true
+CORE01_EXPECTED_REJECTION_BEGIN
+ERROR: app/Core.gogo:62:12: invalid length 'width': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+CORE01_INTEGRATION failed desired preflight retains previous native values: true
+ERROR: app/Core.gogo:62:12: invalid length 'width': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+CORE01_INTEGRATION repeated rejected descriptions release obsolete repair subscriptions 0: true
+ERROR: app/Core.gogo:62:12: invalid length 'width': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+CORE01_INTEGRATION repeated rejected descriptions release obsolete repair subscriptions 1: true
+ERROR: app/Core.gogo:62:12: invalid length 'width': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+CORE01_INTEGRATION repeated rejected descriptions release obsolete repair subscriptions 2: true
+CORE01_EXPECTED_REJECTION_END
+CORE01_INTEGRATION new conditional subscriptions recover after rejected desired output: true
+CORE01_INTEGRATION changed conditional dependencies detach from old source: true
+CORE01_INTEGRATION null model propagates to independent scopes: true
+CORE01_INTEGRATION model replacement releases old source and weak argument subscriptions: true
+CORE01_INTEGRATION parent-first removal cancels dirty descendant safely: true
+CORE01_INTEGRATION conditional remount creates independent scope: true
+CORE01_INTEGRATION reentrant same-drain write is observed and final value committed: true
+CORE01_INTEGRATION native observable argument source mounts: true
+CORE01_INTEGRATION native source disposal invalidates its weak dependent cache: true
+CORE01_INTEGRATION actual native event executes normally with synchronous model writes: true
+CORE01_INTEGRATION actual native geometry/rendered capture: true
+CORE01_INTEGRATION real keyed helper and keyed zero-argument occurrences 128: true
+CORE01_INTEGRATION one row invalidates one render invocation and leaves other branches quiet 128: true
+CORE01_INTEGRATION row update retains every native node identity 128: true
+CORE01_INTEGRATION keyed reorder preserves call caches and native instances 128: true
+CORE01_INTEGRATION unrelated parent update retains all keyed helper caches 128: true
+CORE01_INTEGRATION keyed nested dependency links propagate through cached enclosing GGX function: true
+CORE01_INTEGRATION removed branches release bounded cache entries 128: true
+CORE01_INTEGRATION real keyed helper and keyed zero-argument occurrences 256: true
+CORE01_INTEGRATION one row invalidates one render invocation and leaves other branches quiet 256: true
+CORE01_INTEGRATION row update retains every native node identity 256: true
+CORE01_INTEGRATION same-order replacement preserves call caches and native instances 256: true
+CORE01_INTEGRATION unrelated parent update retains all keyed helper caches 256: true
+CORE01_INTEGRATION idle zero descriptions/computations/layout counters: true
+CORE01_INTEGRATION host exit disconnects observations and releases caches: true
+CORE01_INTEGRATION host reentry retains native nodes and rebuilds scopes: true
+CORE01_INTEGRATION all native lifetimes and manager stacks clean: true
+CORE01_INTEGRATION inherited and explicit super functions mount independent call caches: true
+CORE01_INTEGRATION unchanged super arguments and reactive base body reuse cached results: true
+CORE01_INTEGRATION changed inherited typed arguments invalidate both explicit call sites: true
+CORE01_INTEGRATION super GGX body observes bindable locals in its own base scope: true
+CORE01_INTEGRATION ordinary override and zero-argument super body stay opaque despite inherited GGX metadata: true
+CORE01_INTEGRATION inherited function invalidation retains native node identities: true
+CORE01_INTEGRATION inherited invocation caches dispose with their native owner: true
+CORE01_INTEGRATION_ASSERTIONS 65 errors=0
+CORE01_INTEGRATION_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+CORE03_NATIVE compile Ids: true
+CORE03_NATIVE native typed semantics Ids: true
+CORE03_NATIVE construction leaves all typed fields null: true
+CORE03_NATIVE description evaluation outside rendering never writes fields: true
+CORE03_NATIVE normal READY connection sees first completed native tree and properties: true
+CORE03_NATIVE actual typed native member supports imperative calls and independent native id: true
+CORE03_NATIVE normalized preorder selects last cached unkeyed occurrence; discarded helper stays null: true
+CORE03_NATIVE ID never leaks into native name/metadata/persistent ownership: true
+CORE03_NATIVE no idle render, signal or field work: true
+CORE03_NATIVE keyed reorder selects current last retained instance without allocations: true
+CORE03_NATIVE removing last occurrence selects previous surviving native item: true
+CORE03_NATIVE new repeated occurrence becomes winner: true
+CORE03_NATIVE successful retained commit restores the owned slot to its actual selected node: true
+CORE03_NATIVE successful unchanged retained commit emits exactly once: true
+CORE03_EXPECTED_REJECTION_BEGIN
+ERROR: res://Ids.gogo:25:68 (spread key 'id'): attribute 'id': incompatible native value type; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+CORE03_EXPECTED_REJECTION_END
+CORE03_NATIVE invalid native id spread preserves entire previous tree/slots without signal: true
+CORE03_NATIVE repair commits once with retained winner: true
+CORE03_EXPECTED_REJECTION_BEGIN
+ERROR: res://Ids.gogo:25:12: GGX id belongs to a different declaring component; foreign-owner ID descriptions cannot be mounted here; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+CORE03_EXPECTED_REJECTION_END
+CORE03_NATIVE foreign lexical owner rejects before native or slot mutation: true
+CORE03_NATIVE conditional removal clears slot before native disposal: true
+CORE03_NATIVE conditional restoration republishes actual node: true
+CORE03_NATIVE completion handler state change schedules exactly one guarded follow-up: true
+CORE03_NATIVE native free immediately repairs surviving winner without success notification: true
+CORE03_NATIVE all repeated occurrences removed clears field: true
+CORE03_NATIVE suspend clears inactive slots synchronously: true
+CORE03_NATIVE successful reentry republishes live retained tree: true
+CORE03_NATIVE different class instances own independent named storage: true
+CORE03_NATIVE disposal releases records, selection callbacks and queued work: true
+CORE03_NATIVE compile IdBase: true
+CORE03_NATIVE native typed semantics IdBase: true
+CORE03_NATIVE compile IdDerived: true
+CORE03_NATIVE native typed semantics IdDerived: true
+CORE03_NATIVE inherited effective build_view and native completion signal publish base helper ID: true
+CORE03_NATIVE native host with named transient tree packs: true
+CORE03_NATIVE pack/reload never serializes live ID pointer: true
+CORE03_NATIVE packed host reconstructs named tree and first completion: true
+CORE03_NATIVE compile IdChild: true
+CORE03_NATIVE native typed semantics IdChild: true
+CORE03_NATIVE compile IdParent: true
+CORE03_NATIVE native typed semantics IdParent: true
+CORE03_NATIVE parent ID identifies typed child host; independently scheduled child signal is its own barrier: true
+CORE03_NATIVE independent nested subtree disposal releases both computations: true
+CORE03_NATIVE compile NoIds: true
+CORE03_NATIVE native typed semantics NoIds: true
+CORE03_NATIVE component with zero IDs emits first native completion: true
+CORE03_NATIVE no-ID retained reconciliation emits once even with unchanged native tree: true
+CORE03_NATIVE no-ID idle frames emit nothing: true
+CORE03_NATIVE compile OwnedId: true
+CORE03_NATIVE native typed semantics OwnedId: true
+CORE03_NATIVE ordinary native attribute validation cannot overwrite hoisted storage through an id spread: true
+CORE03_NATIVE authored real native id remains an ordinary writable property: true
+CORE03_NATIVE_ASSERTIONS 49 failures=0
+CORE03_NATIVE_OK
+Done in 64.64s.

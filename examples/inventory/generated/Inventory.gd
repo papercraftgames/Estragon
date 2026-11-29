@@ -102,6 +102,8 @@ func write_proof() -> void:
 
 const _GOGO_DATA_TYPES_113af4fb15483b9b = {"items": TYPE_ARRAY,"show_note": TYPE_BOOL,"use_map": TYPE_BOOL,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_113af4fb15483b9b = {
 "ordinary": ["append_item", "insert_item", "remove_item", "reverse_items", "replace_item", "first_state", "rename_item", "toggle_note", "toggle_map", "_ready", "write_proof"],
 "reactive": ["build_view"]

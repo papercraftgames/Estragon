@@ -1,0 +1,53 @@
+extends Node2D
+const Element = preload("../../../addons/estragon/runtime/composition/element.gd")
+const Entry = preload("../../../addons/estragon/runtime/node/estragon_2d.gd")
+const VBox = preload("../../../addons/estragon/runtime/node/vbox.gd")
+const HBox = preload("../../../addons/estragon/runtime/node/hbox.gd")
+const Text = preload("../../../addons/estragon/runtime/node/text.gd")
+const Button = preload("../../../addons/estragon/runtime/node/button.gd")
+const Input = preload("../../../addons/estragon/runtime/node/input.gd")
+@bindable var query: String = "Named native input"
+@bindable var items: Array = [1, 2, 3]
+@bindable var details: bool = true
+var commits: int = 0
+func _ready() -> void:
+    render_complete.connect(initialize_controls)
+func initialize_controls() -> void:
+    if commits == 0 and self.search_input != null:
+        self.search_input.get_focus_control().tooltip_text = "Ready after composition"
+        self.search_input.get_focus_control().grab_focus()
+    commits += 1
+func focus_search() -> void:
+    if self.search_input != null:
+        self.search_input.get_focus_control().grab_focus()
+func focus_last() -> void:
+    if self.item_button != null:
+        self.item_button.get_focus_control().grab_focus()
+func reverse_items() -> void:
+    var next: Array = self.items.duplicate()
+    next.reverse()
+    self.items = next
+func toggle_items() -> void:
+    self.items = [1, 2, 3] if self.items.is_empty() else []
+func toggle_details() -> void:
+    self.details = not self.details
+func row(item: int) -> Element:
+    return <Button id="item_button" key={item} text={"Item " + str(item)} width="200px" />
+func build_view() -> Element:
+    return <Entry width="100%" height="100%" background_color="#ecf0f3">
+        <VBox padding="16px" gap="10px">
+            <Text text="Named native components" color={Color.BLACK} />
+            <Input id="search_input" value={self.query} width="320px" />
+            <HBox gap="8px">
+                <Button id="focus_button" text="Focus input" pressed={focus_search} />
+                <Button id="last_button" text="Focus last item" pressed={focus_last} />
+            </HBox>
+            <HBox gap="8px">
+                <Button id="reverse_button" text="Reverse keyed items" pressed={reverse_items} />
+                <Button id="clear_button" text="Clear / restore" pressed={toggle_items} />
+                <Button id="details_button" text="Details" pressed={toggle_details} />
+            </HBox>
+            <VBox gap="4px">{self.items.map(func(item): return row(item))}</VBox>
+            {<Text id="detail_label" text="item_button always refers to the last mounted item." color={Color.BLACK} /> if self.details else null}
+        </VBox>
+    </Entry>

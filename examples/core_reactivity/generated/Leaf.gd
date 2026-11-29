@@ -20,6 +20,8 @@ func build_view() -> Element:
     var label: String = "null" if self.model == null else self.model.label
     return _GogoFactories_0._gogo_build_0((label))
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_4aa00326bb5946cd = {
 "ordinary": [],
 "reactive": ["build_view"]

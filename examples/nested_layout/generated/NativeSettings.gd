@@ -6,6 +6,8 @@ func exit() -> void:
 func build_view() -> Element:
 	return _GogoFactories_0._gogo_build_0((self.exit))
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_88ee654dea9a491a = {
 "ordinary": ["exit"],
 "reactive": ["build_view"]

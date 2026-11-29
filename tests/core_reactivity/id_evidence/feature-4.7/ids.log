@@ -1,0 +1,70 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+CORE03_NATIVE compile Ids: true
+CORE03_NATIVE native typed semantics Ids: true
+CORE03_NATIVE construction leaves all typed fields null: true
+CORE03_NATIVE description evaluation outside rendering never writes fields: true
+CORE03_NATIVE normal READY connection sees first completed native tree and properties: true
+CORE03_NATIVE actual typed native member supports imperative calls and independent native id: true
+CORE03_NATIVE normalized preorder selects last cached unkeyed occurrence; discarded helper stays null: true
+CORE03_NATIVE ID never leaks into native name/metadata/persistent ownership: true
+CORE03_NATIVE no idle render, signal or field work: true
+CORE03_NATIVE keyed reorder selects current last retained instance without allocations: true
+CORE03_NATIVE removing last occurrence selects previous surviving native item: true
+CORE03_NATIVE new repeated occurrence becomes winner: true
+CORE03_NATIVE successful retained commit restores the owned slot to its actual selected node: true
+CORE03_NATIVE successful unchanged retained commit emits exactly once: true
+CORE03_EXPECTED_REJECTION_BEGIN
+ERROR: res://Ids.gogo:25:68 (spread key 'id'): attribute 'id': incompatible native value type; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+CORE03_EXPECTED_REJECTION_END
+CORE03_NATIVE invalid native id spread preserves entire previous tree/slots without signal: true
+CORE03_NATIVE repair commits once with retained winner: true
+CORE03_EXPECTED_REJECTION_BEGIN
+ERROR: res://Ids.gogo:25:12: GGX id belongs to a different declaring component; foreign-owner ID descriptions cannot be mounted here; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+CORE03_EXPECTED_REJECTION_END
+CORE03_NATIVE foreign lexical owner rejects before native or slot mutation: true
+CORE03_NATIVE conditional removal clears slot before native disposal: true
+CORE03_NATIVE conditional restoration republishes actual node: true
+CORE03_NATIVE completion handler state change schedules exactly one guarded follow-up: true
+CORE03_NATIVE native free immediately repairs surviving winner without success notification: true
+CORE03_NATIVE all repeated occurrences removed clears field: true
+CORE03_NATIVE suspend clears inactive slots synchronously: true
+CORE03_NATIVE successful reentry republishes live retained tree: true
+CORE03_NATIVE different class instances own independent named storage: true
+CORE03_NATIVE disposal releases records, selection callbacks and queued work: true
+CORE03_NATIVE compile IdBase: true
+CORE03_NATIVE native typed semantics IdBase: true
+CORE03_NATIVE compile IdDerived: true
+CORE03_NATIVE native typed semantics IdDerived: true
+CORE03_NATIVE inherited effective build_view and native completion signal publish base helper ID: true
+CORE03_NATIVE native host with named transient tree packs: true
+CORE03_NATIVE pack/reload never serializes live ID pointer: true
+CORE03_NATIVE packed host reconstructs named tree and first completion: true
+CORE03_NATIVE compile IdChild: true
+CORE03_NATIVE native typed semantics IdChild: true
+CORE03_NATIVE compile IdParent: true
+CORE03_NATIVE native typed semantics IdParent: true
+CORE03_NATIVE parent ID identifies typed child host; independently scheduled child signal is its own barrier: true
+CORE03_NATIVE independent nested subtree disposal releases both computations: true
+CORE03_NATIVE compile NoIds: true
+CORE03_NATIVE native typed semantics NoIds: true
+CORE03_NATIVE component with zero IDs emits first native completion: true
+CORE03_NATIVE no-ID retained reconciliation emits once even with unchanged native tree: true
+CORE03_NATIVE no-ID idle frames emit nothing: true
+CORE03_NATIVE compile OwnedId: true
+CORE03_NATIVE native typed semantics OwnedId: true
+CORE03_NATIVE ordinary native attribute validation cannot overwrite hoisted storage through an id spread: true
+CORE03_NATIVE authored real native id remains an ordinary writable property: true
+CORE03_NATIVE_ASSERTIONS 49 failures=0
+CORE03_NATIVE_OK

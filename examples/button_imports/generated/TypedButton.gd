@@ -16,6 +16,8 @@ var supplied: _GogoImport_0 = null:
 func build_view() -> Element:
 	return _GogoFactories_0._gogo_build_0(("Typed import: "+("none" if self.supplied==null else self.supplied.text)))
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_6fd729170aeab802 = {
 "ordinary": [],
 "reactive": ["build_view"]

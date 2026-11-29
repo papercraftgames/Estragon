@@ -5,6 +5,8 @@ const Text = preload("../../../addons/estragon/runtime/node/text.gd")
 func build_view() -> Element:
 	return _GogoFactories_0._gogo_build_0((Color("#ffcc66")))
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_fbf19920f1bd6529 = {
 "ordinary": [],
 "reactive": ["build_view"]

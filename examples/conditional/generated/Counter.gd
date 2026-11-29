@@ -117,6 +117,8 @@ func to_data():
 
 const _GOGO_DATA_TYPES_931a37ec9eea88a3 = {"count": TYPE_INT,"show_bonus": TYPE_BOOL,"show_child": TYPE_BOOL,"unobserved": TYPE_INT,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_931a37ec9eea88a3 = {
 "ordinary": ["increment", "toggle_bonus", "toggle_child", "_ready", "write_proof"],
 "reactive": ["build_view"]

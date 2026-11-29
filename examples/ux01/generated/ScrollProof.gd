@@ -28,6 +28,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_737610e287a175fb = {"enabled": TYPE_BOOL,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_737610e287a175fb = {
 "ordinary": ["pressed"],
 "reactive": ["build_view"]

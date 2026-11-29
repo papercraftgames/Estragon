@@ -134,6 +134,9 @@ class Module extends RefCounted:
 	var identifier_imports: Array = []
 	var project_imports: Dictionary = {}
 	var resource_imports: Array = []
+	var component_ids: Array = []
+	var completion_signal := false
+	var inherited_composition := false
 	var composition: bool = false
 	var parts: Array[SyntaxNode] = []
 	var identifiers: PackedStringArray = []

@@ -62,6 +62,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_caa4e942d97250c3 = {"revision": TYPE_INT,"draft": TYPE_STRING,"chrome": TYPE_DICTIONARY,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_caa4e942d97250c3 = {
 "ordinary": [],
 "reactive": ["build_view"]

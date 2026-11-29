@@ -19,6 +19,11 @@ static func writable(native: String, script, name: String, property: Dictionary)
 	# base Script used for metadata lookup. They have ordinary GDScript setters.
 	if property.get("source_writable",false): return true
 	while script is Script:
+		# Hoisted component members are reconciler-owned storage, not writable
+		# native attribute targets (including a member literally named id).
+		for constant in script.get_script_constant_map():
+			var declared = script.get_script_constant_map()[constant]
+			if str(constant).begins_with("_GOGO_COMPONENT_IDS_") and declared is Dictionary and declared.has(name): return false
 		for field in script.get_script_property_list():
 			if str(field.name)==name: return true
 		script = script.get_base_script()

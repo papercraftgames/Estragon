@@ -120,7 +120,7 @@ func resolve(name: String, span: Model.Span, project_tags: bool = true) -> Dicti
 		var global := _script(name,globals[name],span,project_tags)
 		return _import(name,global,global.get("gogo_path",""),span) if project_tags else global
 	if not ClassDB.class_exists(name): return _fail("Unknown Node GGX component %s; use a native class or explicit preload alias" % JSON.stringify(name), span)
-	if not ClassDB.is_parent_class(name, "Node") or not ClassDB.can_instantiate(name):
+	if project_tags and (not ClassDB.is_parent_class(name, "Node") or not ClassDB.can_instantiate(name)):
 		return _fail("Unknown or non-constructible Node GGX type " + name, span)
 	return {"native": name, "script": null}
 
@@ -152,7 +152,7 @@ func _script(name: String, path: String, span: Model.Span, check_constructor: bo
 	# Never mutate an application's live Script during metadata analysis.
 	if script is GDScript and script.source_code.replace("\r\n","\n") != FileAccess.get_file_as_string(path).replace("\r\n","\n"):
 		return _fail("Imported Script has unsynchronized disk/cache source; reload it in Godot before compiling GGX: " + path, span)
-	if not script is GDScript or not ClassDB.is_parent_class(script.get_instance_base_type(), "Node") or not ClassDB.can_instantiate(script.get_instance_base_type()):
+	if not script is GDScript or check_constructor and (not ClassDB.is_parent_class(script.get_instance_base_type(), "Node") or not ClassDB.can_instantiate(script.get_instance_base_type())):
 		return _fail("GGX hierarchy script must be a constructible Node: " + name, span)
 	if not Engine.is_editor_hint() and not script.can_instantiate(): return _fail("GGX hierarchy script must be a constructible Node: "+name,span)
 	if script.has_method("is_abstract") and script.call("is_abstract"): return _fail("Abstract GGX component: "+name,span)
@@ -170,7 +170,7 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 	# Explicit imports can reach this path before project-tag lookup initializes
 	# the optional scope. Initialize it before testing its source index.
 	scope()
-	var text: String = scope().read(project.authored(authored)) if project.sources.has(project.authored(authored)) else FileAccess.get_file_as_string(authored)
+	var text: String = scope().overrides[authored] if scope().overrides.has(authored) else (scope().read(project.authored(authored)) if project.sources.has(project.authored(authored)) else FileAccess.get_file_as_string(authored))
 	var source := Source.new(text,authored,path,project)
 	var module = Parser.new(source).parse()
 	if module != null: Bindable.new(source).apply(module)
@@ -208,10 +208,12 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 		break
 	visiting.erase(path)
 	if base.is_empty(): return _fail("Gogo component requires an explicit constructible Node base: "+authored,span)
-	if not ClassDB.is_parent_class(base.native,"Node"): return _fail("GGX hierarchy script must be a constructible Node: "+name,span)
+	if check_constructor and not ClassDB.is_parent_class(base.native,"Node"): return _fail("GGX hierarchy script must be a constructible Node: "+name,span)
 	var required: bool = base.get("required_initializer",false)
 	var properties: Dictionary = base.get("properties",{}).duplicate()
 	var signals: Dictionary = base.get("signals",{}).duplicate()
+	var members: Dictionary = base.get("members",{}).duplicate()
+	var composition: bool = base.get("composition",false)
 	var declarations: Array = []
 	for index in range(tokens.size()-3):
 		var token = tokens[index]
@@ -236,6 +238,9 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 						optional = false
 					else: parameter = true
 		if token.text=="signal" and token.span.start.column==1: signals[tokens[index+1].text] = {"name":tokens[index+1].text}
+		if token.span.start.column==1 and token.text in ["var","const","func","signal","class","enum"]:
+			members[tokens[index+1].text] = true
+			if token.text=="func" and tokens[index+1].text=="build_view": composition = true
 		var start: int = source.line_start(token.span.start.line)
 		if token.text!="var" or source.text.substr(start,1) in [" ","\t"] or tokens[index+2].text!=":": continue
 		if index>0 and tokens[index-1].text=="static" and tokens[index-1].span.start.line==token.span.start.line: continue
@@ -258,8 +263,10 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 			else: qualified = name+"."+type
 		properties[part.name] = {"name":part.name,"type":kind,"class_name":qualified,"usage":PROPERTY_USAGE_DEFAULT,"source_writable":true,"source_bindable":not part.signal_name.is_empty()}
 		if not part.signal_name.is_empty(): signals[part.signal_name] = {"name":part.signal_name,"args":[{"type":kind},{"type":kind}]}
+	for part in module.parts: _id_members(part,members)
+	if composition: signals["render_complete"] = {"name":"render_complete","args":[]}
 	if check_constructor and required: return _fail("GGX construction requires a zero-argument initializer: "+name,span)
-	return {"native":base.native,"script":base.script,"properties":properties,"signals":signals,"required_initializer":required,"gogo_path":path}
+	return {"members":members,"composition":composition,"native":base.native,"script":base.script,"properties":properties,"signals":signals,"required_initializer":required,"gogo_path":path}
 
 func _fail(message: String, span: Model.Span) -> Dictionary:
 	file.fail(message, span.start.index, span.end.index)
@@ -298,3 +305,13 @@ func signal_contract(script: Script, event: Dictionary) -> Dictionary:
 	# proof that a valid inherited Bool endpoint is unobservable.
 	var base = script.get_base_script()
 	return signal_contract(base,event) if base!=null else event
+
+# Declaration names only, for inherited conflict checks; no evaluation or Nodes.
+func _id_members(node, members: Dictionary) -> void:
+	if node is Model.Component:
+		for attribute in node.attributes:
+			if attribute.name=="id" and attribute.value is Model.Literal: members[str(attribute.value.value)] = true
+			if attribute.value is Model.GdExpression: _id_members(attribute.value,members)
+		for child in node.children: _id_members(child,members)
+	elif node is Model.GdExpression:
+		for part in node.parts: _id_members(part,members)

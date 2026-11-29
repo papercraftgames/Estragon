@@ -1,0 +1,201 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+LAYOUT02B_MATH #241 local positions supply neutral intrinsic bounds180x80: true
+LAYOUT02B_MATH #241 trailing intrinsic content includes end insets100x40: true
+LAYOUT02B_MATH #241 paired intrinsic descendants determine independent110x50: true
+LAYOUT02B_MATH #241 local containment max preserves flow stack0: true
+LAYOUT02B_MATH #241 no extra directional slot stack0: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment stack0: true
+LAYOUT02B_MATH #241 local containment max preserves flow wrap0: true
+LAYOUT02B_MATH #241 no extra directional slot wrap0: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment wrap0: true
+LAYOUT02B_MATH #241 local containment max preserves flow grid0: true
+LAYOUT02B_MATH #241 no extra directional slot grid0: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment grid0: true
+LAYOUT02B_MATH #241 local containment max preserves flow none0: true
+LAYOUT02B_MATH #241 no extra directional slot none0: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment none0: true
+LAYOUT02B_MATH #241 local containment max preserves flow stack1: true
+LAYOUT02B_MATH #241 no extra directional slot stack1: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment stack1: true
+LAYOUT02B_MATH #241 local containment max preserves flow wrap1: true
+LAYOUT02B_MATH #241 no extra directional slot wrap1: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment wrap1: true
+LAYOUT02B_MATH #241 local containment max preserves flow grid1: true
+LAYOUT02B_MATH #241 no extra directional slot grid1: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment grid1: true
+LAYOUT02B_MATH #241 local containment max preserves flow none1: true
+LAYOUT02B_MATH #241 no extra directional slot none1: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment none1: true
+LAYOUT02B_MATH #241 margins/insets once for paired content axis0: true
+LAYOUT02B_MATH #241 end edit grows parent without allocation feedback axis0: true
+LAYOUT02B_MATH #241 negative end keeps origin and preferred extent axis0: true
+LAYOUT02B_MATH #241 clear edges shrinks natural containment axis0: true
+LAYOUT02B_MATH #241 dependent offset has explicit overflow without an equation axis0: true
+LAYOUT02B_MATH #241 settled percentage bound does not remeasure or grow axis0: true
+LAYOUT02B_MATH #241 scalar app lengths with local position still contribute axis0: true
+LAYOUT02B_MATH #241 scalar app sizes alone stay in intrinsic flow axis0: true
+LAYOUT02B_MATH #241 empty pair contributes anchors without invented content axis0: true
+LAYOUT02B_MATH #241 independent child minimum contributes before pair allocation axis0: true
+LAYOUT02B_MATH #241 parent maximum wins while child minimum overflows axis0: true
+LAYOUT02B_MATH #241 larger flow keeps exact slots and gap axis0: true
+LAYOUT02B_MATH #241 extending local overlay changes size not ordinary slots axis0: true
+LAYOUT02B_MATH #241 stack track floor retains local overlay bounds axis0: true
+LAYOUT02B_MATH #241 Wrap unbreakable floor retains local containment axis0: true
+LAYOUT02B_MATH #241 margins/insets once for paired content axis1: true
+LAYOUT02B_MATH #241 end edit grows parent without allocation feedback axis1: true
+LAYOUT02B_MATH #241 negative end keeps origin and preferred extent axis1: true
+LAYOUT02B_MATH #241 clear edges shrinks natural containment axis1: true
+LAYOUT02B_MATH #241 dependent offset has explicit overflow without an equation axis1: true
+LAYOUT02B_MATH #241 settled percentage bound does not remeasure or grow axis1: true
+LAYOUT02B_MATH #241 scalar app lengths with local position still contribute axis1: true
+LAYOUT02B_MATH #241 scalar app sizes alone stay in intrinsic flow axis1: true
+LAYOUT02B_MATH #241 empty pair contributes anchors without invented content axis1: true
+LAYOUT02B_MATH #241 independent child minimum contributes before pair allocation axis1: true
+LAYOUT02B_MATH #241 parent maximum wins while child minimum overflows axis1: true
+LAYOUT02B_MATH #241 larger flow keeps exact slots and gap axis1: true
+LAYOUT02B_MATH #241 extending local overlay changes size not ordinary slots axis1: true
+LAYOUT02B_MATH #241 stack track floor retains local overlay bounds axis1: true
+LAYOUT02B_MATH #241 Wrap unbreakable floor retains local containment axis1: true
+LAYOUT02B_MATH #241 local cross bound preserves ordinary main slot axis0: true
+LAYOUT02B_MATH #241 app cross exclusion preserves main flow axis0: true
+LAYOUT02B_MATH #241 local cross bound preserves ordinary main slot axis1: true
+LAYOUT02B_MATH #241 app cross exclusion preserves main flow axis1: true
+LAYOUT02B_MATH #241 Wrap cross bound does not inflate line heights or slots: true
+LAYOUT02B_MATH #241 contained local Wrap child leaves larger flow extent unchanged: true
+LAYOUT02B_MATH #241 app Wrap cross opt-out leaves line composition unchanged: true
+LAYOUT02B_MATH #241 Grid overlay extends bounds without cells or wider tracks: true
+LAYOUT02B_MATH #241 app Grid X removes only containment X: true
+LAYOUT02B_MATH #241 explicit viewport preserves gutter geometry and local overflow: true
+LAYOUT02B_MATH #241 real parent allocation wins over independent natural containment: true
+WARNING: Estragon application percentage has no authoritative Entry axis and resolves to zero
+     at: push_warning (core/variant/variant_utility.cpp:923)
+LAYOUT02B_MATH #241 local placement cannot unlock cyclic app scalar percentages: true
+LAYOUT02B_MATH #241 positional app authority can use final auto app reference: true
+LAYOUT02B_MATH #241 retained auto edge sentinels are not negative insets: true
+LAYOUT02B_MATH #241 independently fixed track extent contains positioned child without changing track: true
+LAYOUT02B_MATH #241 independent fixed cell constrains Wrap before local bounds without changing tracks: true
+LAYOUT02B_MATH #241 overlapping children contribute maxima rather than sums: true
+LAYOUT02B_MATH #241 removing larger overlapping child shrinks both axes: true
+LAYOUT02B_MATH #241 negative leading overflow keeps origin fixed: true
+LAYOUT02B_MATH #241 dependent trailing percentages resolve once and preserve explicit overflow: true
+LAYOUT02B_MATH #241 dependent paired allocation never becomes its own intrinsic floor: true
+LAYOUT02B_MATH #241 repeated paired percentage layout remains bounded: true
+LAYOUT02B_MATH #241 transparent root forwards independent paired preference exactly once: true
+LAYOUT02B_MATH #241 transparent pair uses actual explicit parent allocation: true
+LAYOUT02B_MATH #241 transparent auto reset discards previous paired allocation floor: true
+LAYOUT02B_MATH #241 independent physical and viewport references contribute directly: true
+LAYOUT02B_MATH #241 parent maximum constrains actual size without shifting local overflow: true
+LAYOUT02B_MATH #241 constrained child natural size and parent minimum retain actual trailing edge: true
+LAYOUT02B_MATH #241 clearing parent minima restores smaller constrained intrinsic bounds: true
+LAYOUT02B_MATH end-only final80 pins270 axis0: true
+LAYOUT02B_MATH dynamic120 pins230 axis0: true
+LAYOUT02B_MATH pair40/310 axis0: true
+LAYOUT02B_MATH pair allocation supplies descendant percent axis0: true
+LAYOUT02B_MATH minimum wins retains start axis0: true
+LAYOUT02B_MATH maximum wins retains start axis0: true
+WARNING: Estragon percentage has no definite containing content axis and resolves to zero; give the containing auto layout axis an independent extent or grow allocation; independent 2D Entries use their visible viewport
+     at: push_warning (core/variant/variant_utility.cpp:923)
+LAYOUT02B_MATH end-only pins constrained actual size axis0: true
+LAYOUT02B_MATH negative end extends axis0: true
+LAYOUT02B_MATH zero is active axis0: true
+LAYOUT02B_MATH edge ownership slots stack0: true
+LAYOUT02B_MATH edge ownership slots wrap0: true
+LAYOUT02B_MATH edge ownership slots grid0: true
+LAYOUT02B_MATH edge ownership slots none0: true
+LAYOUT02B_MATH local positioned end contributes independent intrinsic floor axis0: true
+LAYOUT02B_MATH end-only final80 pins270 axis1: true
+LAYOUT02B_MATH dynamic120 pins230 axis1: true
+LAYOUT02B_MATH pair40/310 axis1: true
+LAYOUT02B_MATH pair allocation supplies descendant percent axis1: true
+LAYOUT02B_MATH minimum wins retains start axis1: true
+LAYOUT02B_MATH maximum wins retains start axis1: true
+WARNING: Estragon percentage has no definite containing content axis and resolves to zero; give the containing auto layout axis an independent extent or grow allocation; independent 2D Entries use their visible viewport
+     at: push_warning (core/variant/variant_utility.cpp:923)
+LAYOUT02B_MATH end-only pins constrained actual size axis1: true
+LAYOUT02B_MATH negative end extends axis1: true
+LAYOUT02B_MATH zero is active axis1: true
+LAYOUT02B_MATH edge ownership slots stack1: true
+LAYOUT02B_MATH edge ownership slots wrap1: true
+LAYOUT02B_MATH edge ownership slots grid1: true
+LAYOUT02B_MATH edge ownership slots none1: true
+LAYOUT02B_MATH local positioned end contributes independent intrinsic floor axis1: true
+LAYOUT02B_MATH partial Grid pair overrides only its size axis 0: true
+LAYOUT02B_MATH partial Grid pair overrides only its size axis 1: true
+LAYOUT02B_MATH fractional asymmetric insets margins and dual gutters count once: true
+LAYOUT02B_MATH pair width is authority for bounded dependent Wrap height: true
+LAYOUT02B_MATH paired main leaves real cross stretch eligible: true
+LAYOUT02B_MATH paired cross leaves real main growth eligible: true
+LAYOUT02B_MATH paired cross rejects competing cross stretch: true
+LAYOUT02B_MATH conflict { "x": 0, "left": 0 }: true
+LAYOUT02B_MATH conflict { "y": 0, "top": 0 }: true
+LAYOUT02B_MATH conflict { "left": 0, "right": 0, "width": 10 }: true
+LAYOUT02B_MATH conflict { "top": 0, "bottom": 0, "height": "20px" }: true
+LAYOUT02B_MATH conflict { "left": 0, "right": "@0px" }: true
+LAYOUT02B_MATH conflict { "top": "@0px", "bottom": 0 }: true
+LAYOUT02B_MATH sole grammar left0: true
+LAYOUT02B_MATH sole grammar left-20: true
+LAYOUT02B_MATH sole grammar leftauto: true
+LAYOUT02B_MATH sole grammar left@20px: true
+LAYOUT02B_MATH sole grammar left@-2.5in: true
+LAYOUT02B_MATH sole grammar left@1e2px: true
+LAYOUT02B_MATH sole grammar left10%: true
+LAYOUT02B_MATH sole grammar left@10vw: true
+LAYOUT02B_MATH sole grammar left@2cm: true
+LAYOUT02B_MATH sole grammar left@2mm: true
+LAYOUT02B_MATH sole grammar left@2q: true
+LAYOUT02B_MATH sole grammar left@2pt: true
+LAYOUT02B_MATH sole grammar left@2pc: true
+LAYOUT02B_MATH sole grammar left@2vh: true
+LAYOUT02B_MATH sole grammar left@2vmin: true
+LAYOUT02B_MATH sole grammar left@2vmax: true
+LAYOUT02B_MATH sole grammar right0: true
+LAYOUT02B_MATH sole grammar right-20: true
+LAYOUT02B_MATH sole grammar rightauto: true
+LAYOUT02B_MATH sole grammar right@20px: true
+LAYOUT02B_MATH sole grammar right@-2.5in: true
+LAYOUT02B_MATH sole grammar right@1e2px: true
+LAYOUT02B_MATH sole grammar right10%: true
+LAYOUT02B_MATH sole grammar right@10vw: true
+LAYOUT02B_MATH sole grammar right@2cm: true
+LAYOUT02B_MATH sole grammar right@2mm: true
+LAYOUT02B_MATH sole grammar right@2q: true
+LAYOUT02B_MATH sole grammar right@2pt: true
+LAYOUT02B_MATH sole grammar right@2pc: true
+LAYOUT02B_MATH sole grammar right@2vh: true
+LAYOUT02B_MATH sole grammar right@2vmin: true
+LAYOUT02B_MATH sole grammar right@2vmax: true
+LAYOUT02B_MATH sole grammar top0: true
+LAYOUT02B_MATH sole grammar top-20: true
+LAYOUT02B_MATH sole grammar topauto: true
+LAYOUT02B_MATH sole grammar top@20px: true
+LAYOUT02B_MATH sole grammar top@-2.5in: true
+LAYOUT02B_MATH sole grammar top@1e2px: true
+LAYOUT02B_MATH sole grammar top10%: true
+LAYOUT02B_MATH sole grammar top@10vw: true
+LAYOUT02B_MATH sole grammar top@2cm: true
+LAYOUT02B_MATH sole grammar top@2mm: true
+LAYOUT02B_MATH sole grammar top@2q: true
+LAYOUT02B_MATH sole grammar top@2pt: true
+LAYOUT02B_MATH sole grammar top@2pc: true
+LAYOUT02B_MATH sole grammar top@2vh: true
+LAYOUT02B_MATH sole grammar top@2vmin: true
+LAYOUT02B_MATH sole grammar top@2vmax: true
+LAYOUT02B_MATH sole grammar bottom0: true
+LAYOUT02B_MATH sole grammar bottom-20: true
+LAYOUT02B_MATH sole grammar bottomauto: true
+LAYOUT02B_MATH sole grammar bottom@20px: true
+LAYOUT02B_MATH sole grammar bottom@-2.5in: true
+LAYOUT02B_MATH sole grammar bottom@1e2px: true
+LAYOUT02B_MATH sole grammar bottom10%: true
+LAYOUT02B_MATH sole grammar bottom@10vw: true
+LAYOUT02B_MATH sole grammar bottom@2cm: true
+LAYOUT02B_MATH sole grammar bottom@2mm: true
+LAYOUT02B_MATH sole grammar bottom@2q: true
+LAYOUT02B_MATH sole grammar bottom@2pt: true
+LAYOUT02B_MATH sole grammar bottom@2pc: true
+LAYOUT02B_MATH sole grammar bottom@2vh: true
+LAYOUT02B_MATH sole grammar bottom@2vmin: true
+LAYOUT02B_MATH sole grammar bottom@2vmax: true
+LAYOUT02B_MATH_ASSERTIONS 191 failed=false
+LAYOUT02B_MATH_OK

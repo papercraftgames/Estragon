@@ -1,0 +1,255 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:5631) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 1.16s.
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+CORE02_BUILD {"changed":["examples/data/generated/Details.gd","examples/data/generated/Details.gd.map.json","examples/data/generated/Item.gd","examples/data/generated/Item.gd.map.json","examples/data/generated/Inventory.gd","examples/data/generated/Inventory.gd.map.json","examples/data/generated/Gallery.gd","examples/data/generated/Gallery.gd.map.json"],"diagnostics":[],"isolated_preflight":{"reason":"Unavailable native path API; mandatory transactional actual-path validation used instead","status":"BLOCKED"},"ok":true,"outputs":["examples/data/generated/Details.gd","examples/data/generated/Item.gd","examples/data/generated/Inventory.gd","examples/data/generated/Gallery.gd"],"source_diagnostics":[],"symlink_checks":{"reason":"Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced.","status":"BLOCKED"}}
+CORE02_BUILD_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+CORE02_FRONTEND typed declarations, reassignment, nested members and self member: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND hydration executes and sibling lexical shadow remains native: true
+CORE02_FRONTEND typed parameter member boundary hydrates: true
+CORE02_FRONTEND typed local collection lowers: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND native collection iteration and insertion hydration: true
+CORE02_FRONTEND authored reserved-method/signal collision diagnostic: true
+CORE02_FRONTEND authored reserved-method/signal collision diagnostic: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND uninitialized fields keep native typed defaults: true
+CORE02_FRONTEND inherited data shape compiles: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND inherited fields and defaults serialize: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND native typed Array fields hydrate atomically and stay native: true
+CORE02_FRONTEND authored notification method retained with cleanup: true
+CORE02_FRONTEND invalid native typed Array element rejected before setter: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND observable ownership cycle detected before attachment: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND self-qualified typed collection uses safe native iteration: true
+CORE02_FRONTEND hydrated writes retain native member-assignment semantic proof: true
+CORE02_FRONTEND_CHECKS 23 ERRORS 0
+CORE02_FRONTEND_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+CORE02 recursive typed hydration: true
+CORE02 declared and native defaults; nullable model: true
+CORE02 real parsed JSON numeric fields hydrate: true
+CORE02 recursive serialization: true
+CORE02 grandchild same-identity upward notification: true
+CORE02 shared child diamond emits once at root: true
+CORE02 reentrant listener settles without notification storm: true
+CORE02 duplicate instance membership subscribes once: true
+CORE02 duplicate remaining membership stays observed: true
+CORE02 last membership removal detaches: true
+CORE02 one structural notification for mutation batch: true
+CORE02 replacement detaches nested graph: true
+CORE02_EXPECTED_REJECTION_BEGIN
+ERROR: ArrayCollection: ArrayCollection[1].id: incompatible value type 4
+   at: push_error (core/variant/variant_utility.cpp:903)
+CORE02 invalid reset rejected: true
+CORE02 invalid index rejected: true
+ERROR: ArrayCollection: insert index out of range
+   at: push_error (core/variant/variant_utility.cpp:903)
+ERROR: fixture.gogo:1:1.items[1]: unknown field unknown
+   at: push_error (core/variant/variant_utility.cpp:903)
+CORE02_EXPECTED_REJECTION_END
+CORE02 failed collection and hydration keep prior state atomically: true
+CORE02 plain-data cycles rejected: true
+CORE02 unsupported native values rejected: true
+CORE02 malformed collection rejected: true
+CORE02 deeply nested typed collections hydrate: true
+CORE02 nested collections bubble grandchild changes: true
+CORE02 model JSON-like round trip: true
+CORE02 null scalar rejected: true
+CORE02 nullable model and collection references: true
+CORE02 parent GC disconnects child subscriptions: true
+CORE02 real keyed GGX mounts: true
+CORE02 raw Array and Dictionary in-place mutations remain unobserved: true
+CORE02 raw reference replacement stays native and observable: true
+CORE02 same root argument invalidates opaque summary: true
+CORE02 only affected row recomputes: true
+CORE02 leaf edits retain native nodes and handlers: true
+CORE02 burst leaf edits coalesce in the existing scheduler: true
+CORE02 reordering retains keyed identities: true
+CORE02_EXPECTED_REJECTION_BEGIN
+ERROR: Invalid composition output or foreign boundary conflict; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+CORE02_EXPECTED_REJECTION_END
+CORE02 duplicate keys reject before native changes: true
+CORE02 idle has no row computations: true
+CORE02 compiled property Array assignment hydrates: true
+CORE02 compiled model reassignment hydrates and updates native UI: true
+CORE02 conditional removes rows: true
+CORE02 empty collection renders: true
+CORE02 unmount removes render computations: true
+CORE02 unmount disconnects render subscriptions: true
+CORE02_CHECKS 40 ERRORS 0
+CORE02_RUNTIME_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+CORE02_GAME native keyboard edits typed item once: true
+CORE02_GAME keyed reorder retains real focus and control identity: true
+CORE02_GAME arranged native hit follows reordered row: true
+CORE02_GAME native keyboard edits typed item once: true
+CORE02_GAME keyed reorder retains real focus and control identity: true
+CORE02_GAME arranged native hit follows reordered row: true
+CORE02_GAME_RESULT {"checks":6,"edits":4,"focus":true,"identity":true,"ok":true,"quantity":5}
+CORE02_INTEGRATION_OK
+yarn add v1.22.22
+info No lockfile found.
+(node:5863) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 1.25s.
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+CORE02_BUILD {"changed":["examples/data/generated/Details.gd","examples/data/generated/Details.gd.map.json","examples/data/generated/Item.gd","examples/data/generated/Item.gd.map.json","examples/data/generated/Inventory.gd","examples/data/generated/Inventory.gd.map.json","examples/data/generated/Gallery.gd","examples/data/generated/Gallery.gd.map.json"],"diagnostics":[],"isolated_preflight":{"reason":"","status":"PASS"},"ok":true,"outputs":["examples/data/generated/Details.gd","examples/data/generated/Item.gd","examples/data/generated/Inventory.gd","examples/data/generated/Gallery.gd"],"source_diagnostics":[],"symlink_checks":{"reason":"Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced.","status":"PASS"}}
+CORE02_BUILD_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+CORE02_FRONTEND typed declarations, reassignment, nested members and self member: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND hydration executes and sibling lexical shadow remains native: true
+CORE02_FRONTEND typed parameter member boundary hydrates: true
+CORE02_FRONTEND typed local collection lowers: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND native collection iteration and insertion hydration: true
+CORE02_FRONTEND authored reserved-method/signal collision diagnostic: true
+CORE02_FRONTEND authored reserved-method/signal collision diagnostic: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND uninitialized fields keep native typed defaults: true
+CORE02_FRONTEND inherited data shape compiles: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND inherited fields and defaults serialize: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND native typed Array fields hydrate atomically and stay native: true
+CORE02_FRONTEND authored notification method retained with cleanup: true
+CORE02_FRONTEND invalid native typed Array element rejected before setter: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND observable ownership cycle detected before attachment: true
+CORE02_FRONTEND native 4.0-compatible emitted semantics: true
+CORE02_FRONTEND self-qualified typed collection uses safe native iteration: true
+CORE02_FRONTEND hydrated writes retain native member-assignment semantic proof: true
+CORE02_FRONTEND_CHECKS 23 ERRORS 0
+CORE02_FRONTEND_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+CORE02 recursive typed hydration: true
+CORE02 declared and native defaults; nullable model: true
+CORE02 real parsed JSON numeric fields hydrate: true
+CORE02 recursive serialization: true
+CORE02 grandchild same-identity upward notification: true
+CORE02 shared child diamond emits once at root: true
+CORE02 reentrant listener settles without notification storm: true
+CORE02 duplicate instance membership subscribes once: true
+CORE02 duplicate remaining membership stays observed: true
+CORE02 last membership removal detaches: true
+CORE02 one structural notification for mutation batch: true
+CORE02 replacement detaches nested graph: true
+CORE02_EXPECTED_REJECTION_BEGIN
+ERROR: ArrayCollection: ArrayCollection[1].id: incompatible value type 4
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _reject (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/data/array_collection.gd:108)
+       [1] reset (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/data/array_collection.gd:82)
+       [2] run (res://tests/data/runtime.gd:68)
+CORE02 invalid reset rejected: true
+CORE02 invalid index rejected: true
+ERROR: ArrayCollection: insert index out of range
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _reject (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/data/array_collection.gd:108)
+       [1] insert (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/data/array_collection.gd:50)
+       [2] run (res://tests/data/runtime.gd:69)
+ERROR: fixture.gogo:1:1.items[1]: unknown field unknown
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] assign (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/data/state.gd:208)
+       [1] run (res://tests/data/runtime.gd:70)
+CORE02_EXPECTED_REJECTION_END
+CORE02 failed collection and hydration keep prior state atomically: true
+CORE02 plain-data cycles rejected: true
+CORE02 unsupported native values rejected: true
+CORE02 malformed collection rejected: true
+CORE02 deeply nested typed collections hydrate: true
+CORE02 nested collections bubble grandchild changes: true
+CORE02 model JSON-like round trip: true
+CORE02 null scalar rejected: true
+CORE02 nullable model and collection references: true
+CORE02 parent GC disconnects child subscriptions: true
+CORE02 real keyed GGX mounts: true
+CORE02 raw Array and Dictionary in-place mutations remain unobserved: true
+CORE02 raw reference replacement stays native and observable: true
+CORE02 same root argument invalidates opaque summary: true
+CORE02 only affected row recomputes: true
+CORE02 leaf edits retain native nodes and handlers: true
+CORE02 burst leaf edits coalesce in the existing scheduler: true
+CORE02 reordering retains keyed identities: true
+CORE02_EXPECTED_REJECTION_BEGIN
+ERROR: Invalid composition output or foreign boundary conflict; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+CORE02_EXPECTED_REJECTION_END
+CORE02 duplicate keys reject before native changes: true
+CORE02 idle has no row computations: true
+CORE02 compiled property Array assignment hydrates: true
+CORE02 compiled model reassignment hydrates and updates native UI: true
+CORE02 conditional removes rows: true
+CORE02 empty collection renders: true
+CORE02 unmount removes render computations: true
+CORE02 unmount disconnects render subscriptions: true
+CORE02_CHECKS 40 ERRORS 0
+CORE02_RUNTIME_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+CORE02_GAME native keyboard edits typed item once: true
+CORE02_GAME keyed reorder retains real focus and control identity: true
+CORE02_GAME arranged native hit follows reordered row: true
+CORE02_GAME native keyboard edits typed item once: true
+CORE02_GAME keyed reorder retains real focus and control identity: true
+CORE02_GAME arranged native hit follows reordered row: true
+CORE02_GAME_RESULT {"checks":6,"edits":4,"focus":true,"identity":true,"ok":true,"quantity":5}
+CORE02_INTEGRATION_OK
+CORE02_ACCEPTANCE_OK
+Done in 44.02s.

@@ -15,6 +15,10 @@ var title: String = "Native layout presets":
 func build_view() -> Element:
     return _GogoFactories_0._gogo_build_0((Color("#ffffff")), (self.title))
 
+const _GOGO_DATA_TYPES_57de39bc188d30d1 = {"title": TYPE_STRING,}
+
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_57de39bc188d30d1 = {
 "ordinary": [],
 "reactive": ["build_view"]

@@ -6,6 +6,8 @@ func construct() -> Button: return Button.new()
 func build_view() -> Element:
 	return _GogoFactories_0._gogo_build_0((pressed))
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_e098fd201e9a2ee6 = {
 "ordinary": ["pressed", "construct"],
 "reactive": ["build_view"]

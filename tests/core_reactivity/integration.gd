@@ -21,14 +21,14 @@ func entries(entry) -> int:
 		for child in bucket: count += entries(child)
 	return count
 func click(node: Node):
-	var event := InputEventMouseButton.new()
-	event.position = node.get_global_transform_with_canvas()*Vector2(12,12)
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = true
-	root.push_input(event,true)
-	event = event.duplicate()
-	event.pressed = false
-	root.push_input(event,true)
+	for down in [true,false]:
+		var event := InputEventMouseButton.new()
+		event.position=node.get_global_transform_with_canvas()*Vector2(12,12)
+		event.button_index=MOUSE_BUTTON_LEFT
+		event.pressed=down
+		Input.parse_input_event(event)
+		for index in range(8): await node.get_tree().process_frame
+
 func _initialize(): run.call_deferred()
 func run():
 	root.size = Vector2i(640,480)
@@ -49,16 +49,16 @@ func run():
 	var control_one = controls.get_child(0)
 	var control_two = controls.get_child(1)
 	check(control_one!=control_two and control_one.value_changed.get_connections().size()==1 and control_two.value_changed.get_connections().size()==1,"one cached controlled description owns independent native edit connections")
-	click(control_one)
+	await click(control_one)
 	await frames()
 	check(host.model.alternate and control_one.value and control_two.value,"first cached controlled mount edits and projects both native controls")
-	click(control_two)
+	await click(control_two)
 	await frames()
 	check(not host.model.alternate and not control_one.value and not control_two.value,"second cached controlled mount edits independently")
 	host.show_pair=false
 	await frames()
 	check(controls.get_child_count()==1 and control_one.value_changed.get_connections().size()==1,"removing a peer disconnects only that mount's binding")
-	click(control_one)
+	await click(control_one)
 	await frames()
 	check(host.model.alternate and control_one.value,"remaining cached controlled mount still accepts native input")
 	var original := ids(badges)
@@ -163,7 +163,7 @@ func run():
 	check(column.get_node("Disposable").text=="gone","native source disposal invalidates its weak dependent cache")
 	host.disposable=null
 	await frames()
-	click(column.get_node("Action"))
+	await click(column.get_node("Action"))
 	await frames()
 	check(host.edits==1 and host.model.value==103,"actual native event executes normally with synchronous model writes")
 	await RenderingServer.frame_post_draw

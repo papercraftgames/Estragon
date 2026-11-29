@@ -10,6 +10,7 @@ const Composition = preload("composition.gd")
 const Layouts = preload("layouts.gd")
 const RenderCalls = preload("render_calls.gd")
 const ImportAliases = preload("import_aliases.gd")
+const ComponentIDs = preload("component_ids.gd")
 const Data = preload("data.gd")
 
 static func analyze(text: String, source_name: String = "<source>", output_path: String = "", project_sources = null) -> Model.Result:
@@ -21,6 +22,7 @@ static func analyze(text: String, source_name: String = "<source>", output_path:
 	if module != null: Bindable.new(file).apply(module)
 	if module != null and file.diagnostics.is_empty(): Composition.new(file).apply(module)
 	if module != null and file.diagnostics.is_empty(): Validator.new(file).validate(module)
+	if module != null and file.diagnostics.is_empty(): ComponentIDs.new(file).apply(module)
 	if module != null and file.diagnostics.is_empty(): ImportAliases.new(file).apply(module)
 	if module != null and file.diagnostics.is_empty(): RenderCalls.new(file).apply(module)
 	if module != null and file.diagnostics.is_empty(): Data.new(file).apply(module)

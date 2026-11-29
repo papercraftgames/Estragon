@@ -46,6 +46,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_4607800c3a8b3df4 = {"inset": TYPE_FLOAT,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_4607800c3a8b3df4 = {
 "ordinary": ["change_padding"],
 "reactive": ["build_view"]

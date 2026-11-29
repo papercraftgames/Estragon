@@ -89,6 +89,10 @@ func build_view() -> Element:
 		(PANEL_TEXTURE)
 	)
 
+const _GOGO_DATA_TYPES_9ecfc7b1c195977d = {"props": TYPE_DICTIONARY,"clipped": TYPE_BOOL,"enabled": TYPE_BOOL,"checked": TYPE_BOOL,}
+
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_9ecfc7b1c195977d = {
 "ordinary": ["pressed"],
 "reactive": ["build_view"]

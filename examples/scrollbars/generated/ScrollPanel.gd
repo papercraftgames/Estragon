@@ -5,6 +5,8 @@ const _GogoImport_0 = preload("../../../addons/estragon/runtime/node/button.gd")
 func build_view() -> Element:
     return _GogoFactories_0._gogo_build_0()
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_4ba53689790f78b0 = {
 "ordinary": [],
 "reactive": ["build_view"]

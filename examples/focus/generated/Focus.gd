@@ -69,6 +69,10 @@ func build_view() -> Element:
         (18)
     )
 
+const _GOGO_DATA_TYPES_42c469322dc6e198 = {"caption": TYPE_STRING,"show_first": TYPE_BOOL,"reversed": TYPE_BOOL,"selected": TYPE_BOOL,}
+
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_42c469322dc6e198 = {
 "ordinary": ["clicked", "native_clicked"],
 "reactive": ["first", "toggle", "build_view"]

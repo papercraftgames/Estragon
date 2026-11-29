@@ -61,6 +61,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_7b24a7b6211e187c = {"constrained": TYPE_BOOL,"floor_width": TYPE_STRING,"enabled": TYPE_BOOL,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_7b24a7b6211e187c = {
 "ordinary": ["pressed", "native_pressed"],
 "reactive": ["build_view"]

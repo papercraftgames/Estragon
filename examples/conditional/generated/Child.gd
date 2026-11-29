@@ -27,6 +27,10 @@ var value: int = 0:
 func build_view() -> Element:
     return _GogoFactories_0._gogo_build_0(("%s: %d" % [model.title,value]))
 
+const _GOGO_DATA_TYPES_94c18c773c8d006d = {"value": TYPE_INT,}
+
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_94c18c773c8d006d = {
 "ordinary": [],
 "reactive": ["build_view"]
