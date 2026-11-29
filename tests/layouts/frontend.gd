@@ -145,6 +145,7 @@ func _initialize():
 	lexical.update(matrix)
 	check(lexical.line(0).tokens.any(func(token): return token.kind=="keyword" and token.text=="layout") and lexical.line(0).tokens.any(func(token):return token.kind=="tag" and token.text=="App"),"editor recognizes layout keyword and GGX root")
 	import_regressions()
+	pair_regressions()
 	print("EL02_FRONTEND_ASSERTIONS ",assertions," failures=",failures)
 	if failures==0: print("EL02_FRONTEND_OK")
 	quit(0 if failures==0 else 1)
@@ -207,3 +208,24 @@ func import_regressions() -> void:
 	check(item.get("insert","")=="LayoutsComponent" and item.imports[0].path=="res://app/generated/Layouts.gd","#237 project candidate also separates preset from lexical import")
 	plan=model.import_plan(project,"res://app/ImportProbe.gogo",item.get("imports",[]),project.count("\n"))
 	check(plan.text=='const LayoutsComponent = preload("Layouts.gd")\n',"#237 real project component preload uses actual generated path")
+
+func pair_regressions() -> void:
+	var context := Context.new()
+	for specimen in [
+		['func x(): return <Node><Node></Node><Node /></Node>',2],
+		['func x(): return <Node a={<Node></Node>}><Node></Node></Node>',3],
+		['layout const <Root>\n <Part></Part>\n</Root>',2],
+		['func x(): return <Node\n name="<ignored>"\n><Node /></Node>',1],
+		['var x="<Node></Node>" # <Node></Node>',0],
+		['func x(): return 1 < 2 and 3 > 0',0],
+		['func x(): return <Node />',0],
+		['func x(): return < Node></Node>',0],
+		['func x(): return <Node></ Node>',0],
+		['func x(): return <Node></Node2D>',0],
+		['func x(): return <Node>',0],
+		['func x(): return <Node><!-- <fake></fake> --></Node>',1]]:
+		var pairs := context.paired_names(specimen[0])
+		check(pairs.size()==specimen[1],"#238 structural lexical pairs "+str(specimen[1])+" for "+specimen[0])
+		for pair in pairs:
+			check(specimen[0].substr(pair.first.x,pair.first.y-pair.first.x)==specimen[0].substr(pair.second.x,pair.second.y-pair.second.x),"#238 exact matched component name spans")
+	check(Context.valid_tag_name('library.Header') and Context.valid_tag_name('Node2D') and Context.valid_tag_name('some-name:Part') and not Context.valid_tag_name('2Node') and not Context.valid_tag_name('Node />'),"#238 component name grammar is the compiler reader")
