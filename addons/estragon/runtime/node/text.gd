@@ -112,7 +112,7 @@ func _measure_native() -> Vector2:
 	return _measure_label()
 func _measure_constrained_native(width: float) -> Vector2:
 	var natural := _measure_native()
-	if autowrap_mode == TextServer.AUTOWRAP_OFF or width < 0: return natural
+	if autowrap_mode == TextServer.AUTOWRAP_OFF or width < 0 or text.is_empty(): return natural
 	var label := _paragraph_size(_paragraph(maxf(0,width-_label_inset())))
 	return Vector2(label.x+_label_inset(),maxf(label.y,_label_min_height()))
 func _label_min_height() -> float:

@@ -201,6 +201,11 @@ func run():
     check(node.layout_size.x>640,"unwrapped overflow remains explicit")
     await release(node)
 
+    var empty=Text.new()
+    empty.autowrap_mode=3
+    await mount(empty)
+    check(near(empty.layout_size.y,empty.font.get_height(empty.font_size)),"empty Text retains one intrinsic font line")
+    await release(empty)
     for kind in [UiButton,Checkbox,Radio]:
         node=kind.new()
         node.text=prose
@@ -211,6 +216,10 @@ func run():
         var content: Rect2=node.get_content_rect()
         check(node.layout_size.y>=await native_height(node,content.size.x-inset),"inherited label wraps within padding/indicator "+str(kind))
         check(node.get_label_origin().x>=content.position.x+inset,"indicator/content origin preserved")
+        node.text=""
+        node.width="auto"
+        await frames()
+        check(node.layout_size.x>=node._label_min_height(),"empty wrapped control preserves native indicator footprint")
         await release(node)
 
     var scroll=VBox.new()
