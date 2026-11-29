@@ -1,0 +1,106 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02B_TRANSACTION actual-path typed edge host: true
+LAYOUT02B_TRANSACTION end-only removes actual Grid cell: true
+LAYOUT02B_TRANSACTION owned width omission plus pair switches atomically: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'left'): attribute 'left': duplicate start authority: x and left; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'top'): attribute 'top': duplicate start authority: y and top; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'width'): attribute 'width': opposing edges require auto size; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'height'): attribute 'height': opposing edges require auto size; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'right'): attribute 'right': opposing edges require the same reference space; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'right'): attribute 'right': Length requires int, float or a unit string; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'bottom'): attribute 'bottom': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'column'): attribute 'column': both coordinates authored: no Grid cell may be reserved; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'position'): attribute 'position': authored x/y own layout translation; position conflicts; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'top_level'): attribute 'top_level': authored x/y require the containing layout transform; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'stretch'): attribute 'stretch': fully positioned child has no allocation for stretch; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:148)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION omission restores each owned edge and cell: true
+LAYOUT02B_TRANSACTION edge computations tear down: true
+LAYOUT02B_TRANSACTION_ASSERTIONS 22 failed=false
+LAYOUT02B_TRANSACTIONS_OK

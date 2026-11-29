@@ -1,0 +1,56 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02B_NATIVE intrinsic right/bottom pins final border-box: true
+LAYOUT02B_NATIVE intrinsic text and native minimum changes pin without lag: true
+LAYOUT02B_NATIVE local opposing edges allocate both axes: true
+LAYOUT02B_NATIVE paired child padding and descendant percentages use allocated content: true
+WARNING: Estragon percentage has no definite containing content axis and resolves to zero; give the containing auto layout axis an independent extent or grow allocation; independent 2D Entries use their visible viewport
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _warn_unanchored (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:281)
+         [1] arrange (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:800)
+         [2] arrange (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:910)
+         [3] arrange (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:910)
+         [4] arrange (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:910)
+         [5] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/coordinator.gd:228)
+LAYOUT02B_NATIVE clear only edges restores neutral auto coordinates: true
+LAYOUT02B_NATIVE app scale2 exact local80 transposed115: true
+LAYOUT02B_NATIVE app ends pin logical corners after size and ancestor changes: true
+LAYOUT02B_NATIVE paired app size divides positive containing basis: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: Estragon geometry: paired application edges require a positive axis-aligned containing basis; previous native placement retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _place (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/coordinator.gd:312)
+       [1] refresh_application_positions (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/composition_hosts.gd:210)
+       [2] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/coordinator.gd:215)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_NATIVE unsupported rotated app pair retains usable native geometry: true
+LAYOUT02B_NATIVE reversed app pair retains prior usable native geometry: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: Estragon geometry: singular containing transform; previous native placement retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _place (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/coordinator.gd:312)
+       [1] refresh_application_positions (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/composition_hosts.gd:210)
+       [2] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/coordinator.gd:215)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_NATIVE singular app pair retains snapshot without repeated invalidation: true
+LAYOUT02B_NATIVE app resize during unsupported pair preserves native snapshot: true
+LAYOUT02B_NATIVE same prior valid basis recovers resized app allocation: true
+LAYOUT02B_NATIVE valid native basis automatically recovers pair allocation: true
+LAYOUT02B_NATIVE rotated single app ends use projected logical corners: true
+LAYOUT02B_NATIVE app right with local Y solves mixed affine translation: true
+LAYOUT02B_NATIVE local X with app bottom solves transposed mixed constraint: true
+LAYOUT02B_NATIVE nearest Entry unpadded app far edges: true
+LAYOUT02B_NATIVE local end scroll and app end pin cannot feed ranges: true
+LAYOUT02B_NATIVE settled edge geometry is idle: true
+LAYOUT02B_NATIVE SubViewport application end anchors are independently bounded: true
+LAYOUT02B_NATIVE bounded borrowed edge uses logical content while preserving native parent owner: true
+LAYOUT02B_NATIVE native authored edge scene saves: true
+LAYOUT02B_NATIVE roundtrip preserves explicit0/auto/exact app edge: true
+LAYOUT02B_NATIVE_ASSERTIONS 24 failed=false
+LAYOUT02B_NATIVE_OK
