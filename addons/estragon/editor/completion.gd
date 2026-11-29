@@ -34,6 +34,7 @@ var _blocks: Dictionary = {}
 var _base := "Node"
 var _native_cache: Dictionary = {}
 var _types = Validator.new(Source.new(""))
+var _identifier = preload("../compiler/lexer.gd").new(Source.new(""))
 
 func _init() -> void:
 	_classes = ClassDB.get_class_list()
@@ -515,7 +516,7 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 	var left: String = lexical.lines[row].left(column)
 	var prefix := ""
 	var cursor := left.length()-1
-	while cursor >= 0 and (left[cursor].is_valid_identifier() or left[cursor].is_valid_int() or left[cursor] == ":"):
+	while cursor >= 0 and (_identifier.identifier_part(left[cursor]) or left[cursor] == ":"):
 		prefix = left[cursor]+prefix
 		cursor -= 1
 	if context.mode == "tag" and context.closing: prefix = "/"+prefix

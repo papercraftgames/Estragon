@@ -120,3 +120,8 @@ func component_id_checks():
 	lines=authored.split("\n")
 	row=lines.size()-1
 	check(completion.call_hint(authored,"res://Probe.gogo",lexical,row,lines[row].length()).contains('{...{"id": value}}'),"CORE03 native collision immediately explains the spread escape in supported CodeEdit hint")
+	authored=HEADER+'func build_view()->Element:return <Node id="café_node" />\nfunc use_name():\n\tself.café'
+	lines=authored.split("\n")
+	row=lines.size()-1
+	options=completion.candidates(authored,"res://Probe.gogo",lexical,row,lines[row].length())
+	check(options.any(func(item):return item.insert=="café_node"),"CORE03 fully typed Unicode ID prefix uses the shared native lexer in completion")

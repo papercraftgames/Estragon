@@ -3,8 +3,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {ROOT, parseCLI, newSandbox, runCommand, ERROR, writeJSON, gitHead, gitDirty, sha256, indexProject} from './compat-kit.ts';
 import {buttonImportsPackage} from './button-imports-package.ts';
+const idsOnly=process.argv.includes('--ids-only');
 const editorOnly=process.argv.includes('--editor-only'), editor=editorOnly||process.argv.includes('--editor');
-const argv=process.argv.slice(2).filter(a=>!['--editor','--editor-only'].includes(a));
+const argv=process.argv.slice(2).filter(a=>!['--editor','--editor-only','--ids-only'].includes(a));
 const options=parseCLI(argv);
 if(process.platform!=='linux')throw Error('Approved Linux engines only');
 fs.mkdirSync(options.output,{recursive:true});
@@ -86,7 +87,7 @@ for(const selection of options.engines){
   const args=[box.binary,'--audio-driver','Dummy','--path',box.project],graphics=['--rendering-method','gl_compatibility','--rendering-driver','opengl3'];
   await run('build',[...args,'--headless','--script','res://tests/core_reactivity/build.gd'],'CORE01_BUILD_OK');
   if(!editorOnly){
-   for(const [name,marker] of [['frontend','CORE01_FRONTEND_OK'],['runtime','CORE01_RUNTIME_OK'],['integration','CORE01_INTEGRATION_OK'],['ids','CORE03_NATIVE_OK']])
+   for(const [name,marker] of [['frontend','CORE01_FRONTEND_OK'],['runtime','CORE01_RUNTIME_OK'],['integration','CORE01_INTEGRATION_OK'],['ids','CORE03_NATIVE_OK']].filter(([name])=>!idsOnly||name==='frontend'||name==='ids'))
     await run(name!,[...args,...graphics,'--script','res://tests/core_reactivity/'+name+'.gd'],marker);
   }
   if(editor){
@@ -121,7 +122,7 @@ for(const selection of options.engines){
   const classes=path.join(box.project,'.godot/global_script_class_cache.cfg');
   if(fs.existsSync(classes)&&/EstragonScrollView|scroll_view\.gd/.test(fs.readFileSync(classes,'utf8')))throw Error('Obsolete scroll class registered');
   results.immutable={status:'PASS',obsolete_component_absent:true,installed_bytes_unchanged:true};
-  writeJSON(path.join(out,'consumer.json'),{source:gitHead(),direct_yarn:true,package_unchanged:true,canonical_uids:packed.manifest.canonical_uids,tarball_sha256:packed.manifest.tarball_sha256});
+  writeJSON(path.join(out,'consumer.json'),{source:gitHead(),scope:idsOnly?'component-ids':editorOnly?'editor-only':'full',direct_yarn:true,package_unchanged:true,canonical_uids:packed.manifest.canonical_uids,tarball_sha256:packed.manifest.tarball_sha256});
  }finally{
   if(fs.existsSync(box.project)){
    for(const name of fs.readdirSync(box.project).filter(n=>n.endsWith('.png')))fs.copyFileSync(path.join(box.project,name),path.join(out,name));

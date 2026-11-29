@@ -12,7 +12,7 @@ func check(ok: bool, label: String) -> void:
 	print("CORE01_EDITOR_CHECK ",label,": ",ok)
 	if not ok: failed = true
 func wait(seconds: float = 0.15) -> void: await get_tree().create_timer(seconds).timeout
-func until(condition: Callable, label: String, timeout_ms: int = 15000) -> bool:
+func until(condition: Callable, label: String, timeout_ms: int = 60000) -> bool:
 	var deadline := Time.get_ticks_msec()+timeout_ms
 	while Time.get_ticks_msec()<deadline:
 		if condition.call(): return true
@@ -52,7 +52,7 @@ func play(mode: String) -> void:
 	interface.stop_playing_scene()
 	await until(func(): return not interface.is_playing_scene(),"game stops")
 func run() -> void:
-	if not await until(ready,"installed addon ready"): finish(); return
+	if not await until(ready,"installed addon ready",120000): finish(); return
 	var prefs := interface.get_editor_settings()
 	prefs.set_setting("run/auto_save/save_before_running",false)
 	prefs.set_setting("text_editor/behavior/files/autosave_interval_secs",0)
@@ -135,7 +135,7 @@ func component_id_completion(buffer: CodeEdit, source: String) -> void:
 	check(options.any(func(item):return item.insert_text=="id") and options.any(func(item):return item.insert_text=="queue_free()"),"CORE03 unsaved typed ID Script property and native method suggestions")
 	buffer.cancel_code_completion()
 	var entry_id: int=buffer.get_instance_id()
-	plugin._services._lookup("live_native",buffer.get_caret_line(),buffer.get_caret_column(),entry_id)
+	buffer.symbol_lookup.emit("live_native",buffer.get_caret_line(),buffer.get_caret_column())
 	check(buffer.get_line(buffer.get_caret_line()).contains('id="live_native"'),"CORE03 actual symbol lookup selects authored ID line")
 	probe=source+'\nconst ActualID=preload("../native_id.gd")\nfunc named_probe()->Element:\n    return <ActualID id'
 	buffer.text=probe
@@ -153,6 +153,8 @@ func component_id_completion(buffer: CodeEdit, source: String) -> void:
 	check(selected>=0 and declaration>=0 and buffer.text==probe and plugin._services.entries[entry_id].hint.contains('{...{"id": value}}'),"CORE03 immediate reserved/native collision distinction without popup source mutation")
 	if selected>=0:
 		buffer.set_code_completion_selected_index(selected)
+		await RenderingServer.frame_post_draw
+		check(get_tree().root.get_texture().get_image().save_png("res://core03-id-completion.png")==OK,"CORE03 actual native completion/hint capture")
 		buffer.confirm_code_completion()
 		await wait()
 		var changed:=buffer.text

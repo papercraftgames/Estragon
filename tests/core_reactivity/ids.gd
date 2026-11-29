@@ -220,3 +220,16 @@ func build_view()->Element:
 	await frames()
 	check(host.completed==2,"no-ID idle frames emit nothing")
 	host.free()
+	var owned=compile('''extends Node
+const Element=preload("res://addons/estragon/runtime/composition/element.gd")
+func build_view()->Element:return <Node id="id" />
+''',"OwnedId")
+	if owned==null: return
+	var owned_property: Dictionary={}
+	for property in owned.get_script_property_list():
+		if str(property.name)=="id": owned_property=property
+	check(not owned_property.is_empty() and not preload("res://addons/estragon/runtime/composition/native_attributes.gd").writable("Node",owned,"id",owned_property),"ordinary native attribute validation cannot overwrite hoisted storage through an id spread")
+	var writable=load("res://app/native_id.gd")
+	for property in writable.get_script_property_list():
+		if str(property.name)=="id": owned_property=property
+	check(preload("res://addons/estragon/runtime/composition/native_attributes.gd").writable("Node",writable,"id",owned_property),"authored real native id remains an ordinary writable property")

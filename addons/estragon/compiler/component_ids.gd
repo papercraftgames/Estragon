@@ -123,7 +123,7 @@ func _walk(node, module, defaults: bool) -> void:
 					_error("GGX id requires a declaring class instance; static/inner-class contexts are unsupported",attribute.span)
 					return
 				var name: String = value.value
-				if members.has(name):
+				if members.has(name) or module.project_imports.values().any(func(imported): return imported.alias==name):
 					_error("GGX id conflicts with an existing or inherited class member/declaration: "+name,attribute.span)
 					return
 				members[name] = true
