@@ -193,6 +193,9 @@ func preset_import_popup(buffer: CodeEdit, text: String, label: String, alias: S
 		if str(options[i].display_text).contains(label) and str(options[i].insert_text)==alias:selected=i
 	if selected<0:check(false,"#237 candidate survives repeat request");return before
 	buffer.set_code_completion_selected_index(selected)
+	if alias=="Box" and not FileAccess.file_exists("res://issue237-box-popup.png"):
+		await RenderingServer.frame_post_draw
+		check(interface.get_base_control().get_viewport().get_texture().get_image().save_png("res://issue237-box-popup.png")==OK,"#237 actual Box popup capture saved")
 	buffer.confirm_code_completion()
 	await wait()
 	var accepted:=buffer.text
