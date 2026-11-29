@@ -222,7 +222,7 @@ func preset_import_proof(buffer: CodeEdit, source: String) -> String:
 	await preset_import_popup(buffer,prefix+'layout const <Side><Box /></Side>\n'+body,"EstragonBox","EstragonBox",declaration.replace('const Box','const EstragonBox'))
 	await preset_import_popup(buffer,prefix+explicit+regions+'func view():\n    var PanelBox: int=0\n    return <Bo§ />',"EstragonBox","Box",declaration)
 	await preset_import_popup(buffer,prefix+'layout const <App><Top /></App>\nfunc view():\n    return <Gr§ />',"EstragonGrid","Grid",declaration.replace('const Box','const Grid').replace('box.gd','grid.gd'))
-	await preset_import_popup(buffer,prefix+'const Header=preload("Header.gd")\nlayout const <Side><Header /></Side>\nfunc view():\n    return <He§ />',"Gogo Component","HeaderComponent",'const HeaderComponent = preload("Header.gd")\n')
+	await preset_import_popup(buffer,prefix+'const ImportCard=preload("ImportCard.gd")\nlayout const <Side><ImportCard /></Side>\nfunc view():\n    return <Imp§ />',"Gogo Component","ImportCardComponent",'const ImportCardComponent = preload("ImportCard.gd")\n')
 	# Exercise the real Tools action before and after completion on the same buffer.
 	var missing:=prefix+regions+'func view():\n    return <Box />'
 	for cached in [false,true]:

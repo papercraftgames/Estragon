@@ -68,6 +68,8 @@ for(const selection of options.engines){
    if(name==='Layouts')source+='\nfunc _ready() -> void:\n    if OS.get_environment("EL02_EDITOR")=="1": _layout_probe.call_deferred()\nfunc _layout_probe() -> void:\n    var probe = preload("res://tests/layouts/game.gd").new()\n    await probe.run(self)\n';
    fs.writeFileSync(path.join(box.project,'app',name+'.gogo'),source);
   }
+  // Source-only project component: no addon-derived base or unrelated demo behavior.
+  fs.writeFileSync(path.join(box.project,'app/ImportCard.gogo'),'extends Node2D\n');
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:['app']});
   fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="EL02 layout gallery"\nrun/main_scene="res://app/Layouts.tscn"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[display]\nwindow/size/viewport_width=640\nwindow/size/viewport_height=480\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
   for(const name of ['godot_button.gd','godot_button.gd.uid'])fs.copyFileSync(path.join(ROOT,'examples',name),path.join(box.project,name));
