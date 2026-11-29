@@ -439,9 +439,25 @@ var literal="<Node></Node>"']:
 	return accepted
 
 func paired_lifecycle_proof(buffer: CodeEdit, source: String) -> CodeEdit:
+	# A stale accepted completion must not edit an inactive authored tab.
+	var inactive := 'extends Node2D\nfunc view(): return <Bo></Bo>'
+	name_selection(buffer,inactive,inactive.find('<Bo>')+3,0)
+	buffer.deselect()
+	await wait()
 	# Ordinary .gd editor receives its normal native edit, never the Gogo service.
 	interface.edit_script(load("res://godot_button.gd"))
 	await wait()
+	buffer.request_code_completion(true)
+	await wait()
+	var selected := -1
+	var offered := buffer.get_code_completion_options()
+	for index in range(offered.size()):
+		if str(offered[index].display_text).contains("EstragonBox") and offered[index].insert_text=="Box": selected=index
+	check(selected>=0,"#238 stale completion fixture has a genuine cached component candidate")
+	if selected>=0: buffer.set_code_completion_selected_index(selected)
+	buffer.get("estragon_accept").call(false)
+	check(buffer.text==inactive,"#238 inactive authenticated buffer declines stale acceptance without edits")
+	buffer.text = source
 	var native = interface.get_script_editor().get_current_editor().get_base_editor()
 	check(native is CodeEdit and not plugin._services.entries.has(native.get_instance_id()),"#238 ordinary .gd editor remains unauthenticated")
 	if native is CodeEdit:
