@@ -1,0 +1,748 @@
+{
+  "install": {
+    "status": "PASS",
+    "command": [
+      "corepack",
+      "yarn@1.22.22",
+      "add",
+      "--offline",
+      "--exact",
+      "--ignore-scripts",
+      "--non-interactive",
+      "--cache-folder",
+      "/tmp/estragon-native-oDeMGV/yarn-cache",
+      "file:/tmp/layout02b-reviewed/packed/edge-layout-dev.tgz"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 0.95,
+    "log": "install.log",
+    "diagnostics": []
+  },
+  "build": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--headless",
+      "--script",
+      "res://tests/edges/build.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 9.02,
+    "godot_pid": 12515,
+    "log": "build.log",
+    "diagnostics": []
+  },
+  "math": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--headless",
+      "--script",
+      "res://tests/edges/math.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 0.38,
+    "godot_pid": 12532,
+    "log": "math.log",
+    "diagnostics": [
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)"
+    ]
+  },
+  "frontend": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--headless",
+      "--script",
+      "res://tests/edges/frontend.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 1.23,
+    "godot_pid": 12549,
+    "log": "frontend.log",
+    "diagnostics": []
+  },
+  "geometry-math": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--headless",
+      "--script",
+      "res://tests/geometry/math.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 0.37,
+    "godot_pid": 12566,
+    "log": "geometry-math.log",
+    "diagnostics": [
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)"
+    ]
+  },
+  "geometry-frontend": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--headless",
+      "--script",
+      "res://tests/geometry/frontend.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 1.22,
+    "godot_pid": 12583,
+    "log": "geometry-frontend.log",
+    "diagnostics": []
+  },
+  "layout-math": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--headless",
+      "--script",
+      "res://tests/responsive/math.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 0.37,
+    "godot_pid": 12600,
+    "log": "layout-math.log",
+    "diagnostics": []
+  },
+  "l12-math": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--headless",
+      "--script",
+      "res://tests/lengths/proportions.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 0.38,
+    "godot_pid": 12617,
+    "log": "l12-math.log",
+    "diagnostics": [
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)"
+    ]
+  },
+  "native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/edges/native.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 2.71,
+    "godot_pid": 12634,
+    "log": "native.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)",
+      "ERROR: Estragon geometry: paired application edges require a positive axis-aligned containing basis; previous native placement retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: Estragon geometry: singular containing transform; previous native placement retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)"
+    ]
+  },
+  "game": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/edges/scene.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 2.94,
+    "godot_pid": 12675,
+    "log": "game.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "transactions": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/edges/transactions.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 2.28,
+    "godot_pid": 12716,
+    "log": "transactions.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+      "ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'left'): attribute 'left': duplicate start authority: x and left; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'top'): attribute 'top': duplicate start authority: y and top; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'width'): attribute 'width': opposing edges require auto size; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'height'): attribute 'height': opposing edges require auto size; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'right'): attribute 'right': opposing edges require the same reference space; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'right'): attribute 'right': Length requires int, float or a unit string; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'bottom'): attribute 'bottom': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'column'): attribute 'column': both coordinates authored: no Grid cell may be reserved; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'position'): attribute 'position': authored x/y own layout translation; position conflicts; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'top_level'): attribute 'top_level': authored x/y require the containing layout transform; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'stretch'): attribute 'stretch': fully positioned child has no allocation for stretch; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)"
+    ]
+  },
+  "geometry-native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/geometry/native.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 1.83,
+    "godot_pid": 12757,
+    "log": "geometry-native.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+      "ERROR: Estragon geometry: mixed application X/local Y has no unique affine solution; previous native placement retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: Estragon geometry: authored layout coordinates require an immediate 2D participant parent in an Entry",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: Estragon geometry: authored layout coordinates require an immediate 2D participant parent in an Entry",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)"
+    ]
+  },
+  "geometry-game": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/geometry/scene.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 3.41,
+    "godot_pid": 12798,
+    "log": "geometry-game.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "geometry-transactions": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/geometry/transactions.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 4.07,
+    "godot_pid": 12839,
+    "log": "geometry-transactions.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+      "ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'absolute'): attribute 'absolute': unknown, read-only or reserved native property; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'x'): attribute 'x': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'x'): attribute 'x': Length requires int, float or a unit string; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'column'): attribute 'column': both coordinates authored: no Grid cell may be reserved; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'position'): attribute 'position': authored x/y own layout translation; position conflicts; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'top_level'): attribute 'top_level': authored x/y require the containing layout transform; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'stretch'): attribute 'stretch': fully positioned child has no allocation for stretch; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'x'): attribute 'x': mixed application X/local Y has no unique affine solution; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'grow'): attribute 'grow': authored main coordinate has no flow allocation for grow; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:7:54: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:7:54: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:7:55: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Dynamic.gogo:7:60: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)",
+      "ERROR: tests/geometry/Scope.gogo:6:17 (spread key 'width'): attribute 'width': application Lengths require a containing Entry; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:1023)"
+    ]
+  },
+  "alignment-native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/alignment/runtime.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 5.66,
+    "godot_pid": 12889,
+    "log": "alignment-native.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)"
+    ]
+  },
+  "layout-native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/responsive/constraints.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 3.23,
+    "godot_pid": 12943,
+    "log": "layout-native.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)"
+    ]
+  },
+  "l12-native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/lengths/proportion_runtime.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 3.51,
+    "godot_pid": 12984,
+    "log": "l12-native.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "scroll-native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/scrollbars/placement_runtime.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 4.84,
+    "godot_pid": 13025,
+    "log": "scroll-native.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "values-native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/value/scene.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 20.7,
+    "godot_pid": 13066,
+    "log": "values-native.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "values-wheel": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/value/wheel.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 1.73,
+    "godot_pid": 13107,
+    "log": "values-wheel.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "values-geometry": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/value/geometry.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 1.4,
+    "godot_pid": 13148,
+    "log": "values-geometry.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "radio-native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/radio/scene.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 17.68,
+    "godot_pid": 13189,
+    "log": "radio-native.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "input-native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/input/scene.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 6.22,
+    "godot_pid": 13230,
+    "log": "input-native.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "checkbox-native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/checkbox/scene.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 6.33,
+    "godot_pid": 13278,
+    "log": "checkbox-native.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "focus-native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/focus/runtime.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 2.29,
+    "godot_pid": 13319,
+    "log": "focus-native.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "import": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--headless",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--editor",
+      "--audio-driver",
+      "Dummy"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 6.21,
+    "godot_pid": 13360,
+    "log": "import.log",
+    "diagnostics": [],
+    "evidence": {
+      "class_registry_sha256": "62421d3455349b9df64dd32828069ad4e69472e7d2700609ff8508e9b27089c8",
+      "class_registry_log": "import.classes.json"
+    }
+  },
+  "editor": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--editor"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 33.07,
+    "godot_pid": 13604,
+    "log": "editor.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)",
+      "ERROR: An EditorPlugin build callback failed.",
+      "   at: call_build (editor/editor_node.cpp:7679)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)",
+      "ERROR: An EditorPlugin build callback failed.",
+      "   at: call_build (editor/editor_node.cpp:7679)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)",
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)",
+      "ERROR: An EditorPlugin build callback failed.",
+      "   at: call_build (editor/editor_node.cpp:7679)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)",
+      "ERROR: An EditorPlugin build callback failed.",
+      "   at: call_build (editor/editor_node.cpp:7679)",
+      "     at: push_warning (core/variant/variant_utility.cpp:1033)",
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  },
+  "editor-restart": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-oDeMGV/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-oDeMGV/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--editor"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 20.31,
+    "godot_pid": 13963,
+    "log": "editor-restart.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+    ]
+  }
+}

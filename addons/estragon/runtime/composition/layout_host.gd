@@ -58,6 +58,10 @@ func _configure() -> void:
 		requested = target.model.requested
 		fills = target.model.fill
 	layout.model.set_geometry(target.model.position_owned if included else Vector3.ZERO,target.model.application_position if included else Vector3.ZERO)
+	layout.model.end_owned=target.model.end_owned if included else Vector3.ZERO
+	layout.model.pair_owned=target.model.pair_owned if included else Vector3.ZERO
+	layout.model.edge_start=target.model.edge_start if included else Vector3.ZERO
+	layout.model.edge_end=target.model.edge_end if included else Vector3.ZERO
 	layout.geometry_source=target.geometry_source if included else ""
 	layout.model.allocation_minimum = target.model.allocation_minimum if included else Vector3.ZERO
 	# One child, at zero local offset. Parent places the native host once;

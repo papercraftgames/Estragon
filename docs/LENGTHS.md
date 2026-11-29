@@ -245,3 +245,7 @@ native floors win, margins remain outside and descendants keep visible overflow.
 See [maxima, capacity and scrolling](UX01.md#available-capacity-and-maximum-dimensions).
 
 U03 scrollbar thickness targets share this grammar. `scrollbar_size` forbids auto; per-axis overrides allow auto to inherit it. Their `%` basis is the owner’s pre-gutter inner width/height, with actual strips capped to that axis; [scrolling contract](SCROLLING.md#u03--stable-inside-gutters-and-native-skins).
+
+### Independent 2D edge Lengths
+
+LAYOUT-02B adds `left/right/top/bottom` with the existing signed position domain and optional leading `@`; all default to auto, preserving exact authored values. Left/right dependencies use physical width; top/bottom use height. End percentages use final immediate content, or nearest Entry extent with `@`. A single edge leaves size independent. Opposing edges allocate auto size and reject explicit size, duplicate start or mixed reference authority. See [formulas, transforms, scope and examples](ABSOLUTE_POSITIONING.md#independent-edge-anchors--layout-02b). These fields do not exist on independent Entry roots, arbitrary native Controls or 3D; there is no new grammar or public mode.

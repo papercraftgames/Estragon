@@ -349,7 +349,11 @@ func _apply(desired: Element, record: Mounted) -> void:
 	var node: Node = record.node.get_ref()
 	if node.has_method("_get_layout_coordinator"):
 		var layout=node._get_layout_coordinator()
-		layout.geometry_source=desired.location("x" if desired.properties.has("x") else "y")
+		layout.geometry_source=desired.location("x")
+		for field in GeometryContract.COORDINATES:
+			if desired.properties.has(field) and GeometryContract.active(desired.properties[field]):
+				layout.geometry_source=desired.location(field)
+				break
 	var numeric := preload("../node/internal/numeric_contract.gd").marked(desired.type)
 	# Capture the real class/_init defaults before its first authored write, with
 	# no probe instances. Later first ownership preserves preexisting native state.
@@ -625,7 +629,7 @@ func _geometry_values(desired, previous) -> Dictionary:
 	var values := {}
 	var node: Node = previous.node.get_ref() if _compatible(desired,previous) else null
 	for key in GeometryContract.FIELDS:
-		var fallback = "auto" if key in ["x","y","width","height","align_self"] else 0
+		var fallback = "auto" if key in GeometryContract.COORDINATES+["width","height","align_self"] else 0
 		values[key] = node.get(key) if node!=null else fallback
 		if previous!=null and previous.properties.has(key) and not desired.properties.has(key): values[key] = fallback
 		if desired.properties.has(key) and (node==null or not previous.properties.has(key) or not is_same(previous.properties[key],desired.properties[key])): values[key] = desired.properties[key]
@@ -753,17 +757,16 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 		if GeometryContract.owned(values)!=Vector3.ZERO and parent!=null:
 			var host_error := _geometry_host_error(parent)
 			if not host_error.is_empty(): return _invalid_attribute(desired,"x","transparent host: "+host_error.error)
-		var app_axes := Vector2.ZERO
-		for index in range(2):
-			var spec := Length.parse(values[["x","y"][index]],"position")
-			if not spec.has("error") and spec.get("application",false): app_axes[index]=1
+		var app_axes := GeometryContract.application(values)
 		if app_axes!=Vector2.ZERO and not GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"):
 			var solved := preload("../node/internal/coordinator.gd").solve_application(app_linear,Vector2.ZERO,app_axes)
+			for axis in range(2):
+				if app_axes[axis]>0 and GeometryContract.paired(values,axis) and (app_linear[axis][axis]<=0.000001 or absf(app_linear[axis][1-axis])>0.000001 or absf(app_linear[1-axis][axis])>0.000001): solved={"error":"paired application edges require a positive axis-aligned containing basis"}
 			if not app_valid or solved.has("error"):
 				if layout_host.layout!=null:
 					layout_host.layout.context_owner=weakref(self)
 					layout_host.layout._last_context=layout_host.layout._context()
-				return _invalid_attribute(desired,"x" if app_axes.x>0 else "y",solved.get("error","singular application transform"))
+				return _invalid_attribute(desired,GeometryContract.field(values,0 if app_axes.x>0 else 1),solved.get("error","singular application transform"))
 		var grid_root := _geometry_grid_root(desired,values,parent)
 		if grid_root.has("error"): return _invalid_attribute(desired,"x",grid_root.error)
 	if not GeometryContract.marked(desired.type):

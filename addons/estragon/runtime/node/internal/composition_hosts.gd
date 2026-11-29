@@ -205,4 +205,6 @@ func refresh_application_positions(root: RefCounted) -> void:
 	for id in application_positions.keys():
 		var coordinator=application_positions[id].get_ref()
 		if coordinator==null or not coordinator.active: application_positions.erase(id)
-		elif coordinator.scope_root()==root: coordinator._place(coordinator.model.offset)
+		elif coordinator.scope_root()==root:
+			coordinator._refresh_edge_basis()
+			coordinator._place(coordinator.model.offset)

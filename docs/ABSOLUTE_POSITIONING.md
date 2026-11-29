@@ -46,3 +46,30 @@ GGX validates final geometry, direction, placement, sizes and native translation
 Reactive auto/local/app changes retain keyed Nodes, focus, caret and subscriptions. Native Inspector history and packed scenes distinguish numeric zero from auto and preserve exact app strings. Generated managed children have no persisted owner. Source maps and diagnostics point to authored attributes/spread keys.
 
 Open [Geometry.tscn](../examples/geometry/Geometry.tscn) for neutral overlap, partial Stack/Wrap/Grid, retained input, reactive auto reset, resized panels, scroll and mixed/application HUD examples. [Testing](TESTING.md) documents the isolated paired Linux acceptance. Text wrapping, external GogoDemo, 3D positioning redesign and publication are outside this slice.
+
+## Independent edge anchors — LAYOUT-02B
+
+`left`, `right`, `top` and `bottom` are independent 2D Length properties, defaulting to `"auto"`. Numbers (including zero), signed unit strings and `@` use the same parser and references as x/y. Each field retains its exact authored type/string; removing an owned GGX field restores auto. Edges never overwrite another authored field.
+
+```gogo
+<Button right="20px" top="12px" text={self.label} />
+<Text left="16px" bottom="16px" text={self.status} />
+<Box left="20px" right="20px" top="80px" bottom="20px" />
+<Button right="@20px" bottom="@10%" text="Help" />
+```
+
+An active left or x authors horizontal start; top or y authors vertical start. A right/bottom authors that axis even without a start. The other axis remains independent. One edge keeps ordinary intrinsic/explicit size and real eligible allocations. Both opposing edges require auto size and allocate the remaining extent before descendant percentages/dependent measurement. Width/height authored strings are never treated as resolved sizes.
+
+Let O be final immediate content origin, P final content extent, L/R start/end distances, M0/M1 outer margins, and S final constrained border-box size. Start-only position is O+L+M0. End-only position is O+P−R−M1−S. A pair allocates max(0,P−L−R−M0−M1), then applies min/max/native floors, and positions at O+L+M0. If size constraints prevent satisfying both edges, start remains fixed and the far edge honestly overflows or falls short. End-only always pins the actual constrained trailing edge. Negative ends extend beyond the container. Insets/gutters and margins count once, and local end percentages reference final immediate content, never scrollable extent, a Grid cell or a gap-reduced budget.
+
+For content350 at origin25, right20, width80 and trailing margin5, X=270; width120 moves X to230, preserving outer trailing355. With left10/right20, margins5/5 and auto width, X=40 and width310. The same formulas transpose to top/bottom. Positioned axes create no parent natural floor; zero content remains zero. Pair allocation is a descendant reference, not an intrinsic grow basis.
+
+Whole desired geometry rejects x+left or y+top even when equal; opposing edges with explicit size; opposing edges in different reference spaces; competing explicit growth/stretch allocation; fully detached Grid cell metadata; native translation/top_level conflicts; unsupported contexts. x+right and y+bottom are valid pairs. Simultaneously clearing size or changing aliases succeeds irrespective of attribute order. Clearing only one edge releases only its constraint. Native setters/Inspector use the same checks, while unattached reusable fragments preserve valid authored storage until their scope is known.
+
+Application edges use the nearest Entry's unpadded border-box. Single app ends pin logical layout corners: horizontal trailing means allocated top-right projected into app X; vertical trailing means allocated bottom-left projected into app Y. They do not pin rotated painted bounds or include the child's own scale/rotation in layout size. With containing affine A, app right constrains `(A * local_origin).x + A.x.x * actual_width = app_width − right − trailing_margin`; bottom uses A.y.y and height. The existing both/mixed-axis native solver determines translation. For app400, containing X100/scale2, child width60/right@20 gives local X80. Movement, scroll and intrinsic size changes preserve the requested edge.
+
+Paired app edges support **positive axis-aligned containing bases on each paired axis**: the app distance is divided by the corresponding native basis scale to allocate logical size. Rotated/sheared, reversed, singular or nonunique paired constraints reject and retain prior usable native geometry, then recover on valid native events. Single app end constraints support nonsingular rotated/scaled containing frames, including mixed local/auto other axes when the existing affine equation has a unique solution. Scalar width/height Lengths retain their ordinary non-inverse-scaled semantics. No AABB or general rotated constraint solver is introduced.
+
+Edges use the same retained Stack/Wrap/Grid participation, transparent Gogo forwarding, bounded borrowed projection and weak application registrations. They preserve actual clipping, GUI first refusal, z/order, focus/capture and scene ownership. Local ends scroll normally; app axes compensate without feeding scroll ranges. Independent Entry roots, plain native Nodes/Controls, physics-owned actors and 3D have no edge-anchor API; bounded Native2D wrappers retain child physics authority. Entry-root x/y remain unchanged.
+
+Open [Edges.tscn](../examples/edges/Edges.tscn) for dynamic intrinsic right/top, left/bottom, paired fill with a retained native Input, transparent bottom/right, mixed scrolling, application right/bottom, reactive resize and auto reset.

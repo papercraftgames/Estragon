@@ -1,0 +1,21 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+LAYOUT02B_FRONTEND literal contract <Box right="20px" bottom="@16px"/>: true
+LAYOUT02B_FRONTEND literal contract <Box left={0} right={0} top="10%" bottom="10%"/>: true
+LAYOUT02B_FRONTEND literal contract <Box x={0} right="20px"/>: true
+LAYOUT02B_FRONTEND literal contract <Box y={0} bottom="@20px"/>: true
+LAYOUT02B_FRONTEND literal contract <Box left="auto" right="@-1e2px"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box x={0} left={0}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box y={0} top={0}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box left={0} right={0} width="10px"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box top={0} bottom={0} height="10px"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box left="@0px" right={0}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box right="@auto"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box bottom="@@10px"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box right={true}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Spatial right={0}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Control left="20px"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Entry right={0}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box right={0} bottom={0} column={0}/>: true
+LAYOUT02B_FRONTEND_ASSERTIONS 17 failed=false
+LAYOUT02B_FRONTEND_OK

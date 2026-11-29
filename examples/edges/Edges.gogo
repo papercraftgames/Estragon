@@ -1,0 +1,42 @@
+extends Node2D
+const Element=preload("../../../addons/estragon/runtime/composition/element.gd")
+const Entry=preload("../../../addons/estragon/runtime/node/estragon_2d.gd")
+const Box=preload("../../../addons/estragon/runtime/node/box.gd")
+const Button=preload("../../../addons/estragon/runtime/node/button.gd")
+const Input=preload("../../../addons/estragon/runtime/node/input.gd")
+const Text=preload("../../../addons/estragon/runtime/node/text.gd")
+const Badge=preload("Badge.gd")
+@bindable var long_text: bool=false
+@bindable var wide: bool=false
+@bindable var anchored: bool=true
+@bindable var caption: String="Retained input"
+@bindable var invalid: Dictionary={}
+var clicks: int=0
+func rename() -> void: long_text=not long_text
+func resize_panel() -> void: wide=not wide
+func reset_edges() -> void: anchored=not anchored
+func pressed() -> void: clicks+=1
+func build_view() -> Element:
+    return <Entry name="UI" width="100%" height="100%" padding="16px" direction="column" gap="12px" background_color="#f2f3f4">
+        <Text text="Independent edge anchors" color={Color.BLACK}/>
+        <Box direction="row" gap="8px">
+            <Button name="Rename" text="Change label" pressed={rename}/>
+            <Button name="Resize" text="Resize" pressed={resize_panel}/>
+            <Button name="Reset" text="Auto / edges" pressed={reset_edges}/>
+        </Box>
+        <Box name="Panel" width={520 if self.wide else 420} height={300 if self.wide else 240} padding="20px" border_width="5px" border_color="#808890">
+            <Button name="Settings" right={20 if self.anchored else "auto"} top={12 if self.anchored else "auto"} text={"Settings and account" if self.long_text else "Settings"} pressed={pressed} {...self.invalid}/>
+            <Text name="Status" left="16px" bottom="16px" text="Local left / bottom" color={Color.BLACK}/>
+            <Box name="Fill" left="20px" right="20px" top="80px" bottom="50px" padding="8px" border_width="1px" border_color="#b0b8c0">
+                <Input name="Editor" width="100%" value={self.caption}/>
+            </Box>
+        </Box>
+        <Box name="BadgePanel" width="420px" height="100px" padding="10px" border_width="2px" border_color="#808890">
+            <Badge name="Badge" label={"Transparent longer label" if self.long_text else "Badge"}/>
+        </Box>
+        <Box name="Scroll" width="280px" height="140px" horizontal_scroll vertical_scroll clip_content border_width="2px" padding="10px" border_color="#808890">
+            <Button name="Local" right="-180px" bottom="-120px" width="100px" height="40px" text="Local end"/>
+            <Button name="Pinned" left="@80px" bottom="-120px" width="100px" height="40px" text="App / local"/>
+        </Box>
+        <Button name="Help" right="@16px" bottom="@16px" text="Application Help" pressed={pressed}/>
+    </Entry>

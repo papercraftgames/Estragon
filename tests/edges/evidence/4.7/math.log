@@ -1,0 +1,127 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+LAYOUT02B_MATH end-only final80 pins270 axis0: true
+LAYOUT02B_MATH dynamic120 pins230 axis0: true
+LAYOUT02B_MATH pair40/310 axis0: true
+LAYOUT02B_MATH pair allocation supplies descendant percent axis0: true
+LAYOUT02B_MATH minimum wins retains start axis0: true
+LAYOUT02B_MATH maximum wins retains start axis0: true
+WARNING: Estragon percentage has no definite containing content axis and resolves to zero; give the containing auto layout axis an independent extent or grow allocation; independent 2D Entries use their visible viewport
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _warn_unanchored (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:281)
+         [1] arrange (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:800)
+         [2] arrange (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:910)
+         [3] arrange (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:910)
+         [4] layout (res://tests/edges/math.gd:25)
+         [5] _initialize (res://tests/edges/math.gd:56)
+LAYOUT02B_MATH end-only pins constrained actual size axis0: true
+LAYOUT02B_MATH negative end extends axis0: true
+LAYOUT02B_MATH zero is active axis0: true
+LAYOUT02B_MATH edge ownership slots stack0: true
+LAYOUT02B_MATH edge ownership slots wrap0: true
+LAYOUT02B_MATH edge ownership slots grid0: true
+LAYOUT02B_MATH edge ownership slots none0: true
+LAYOUT02B_MATH positioned end does not create auto floor axis0: true
+LAYOUT02B_MATH end-only final80 pins270 axis1: true
+LAYOUT02B_MATH dynamic120 pins230 axis1: true
+LAYOUT02B_MATH pair40/310 axis1: true
+LAYOUT02B_MATH pair allocation supplies descendant percent axis1: true
+LAYOUT02B_MATH minimum wins retains start axis1: true
+LAYOUT02B_MATH maximum wins retains start axis1: true
+WARNING: Estragon percentage has no definite containing content axis and resolves to zero; give the containing auto layout axis an independent extent or grow allocation; independent 2D Entries use their visible viewport
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _warn_unanchored (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:281)
+         [1] arrange (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:800)
+         [2] arrange (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:910)
+         [3] arrange (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/internal/layout_core.gd:910)
+         [4] layout (res://tests/edges/math.gd:25)
+         [5] _initialize (res://tests/edges/math.gd:56)
+LAYOUT02B_MATH end-only pins constrained actual size axis1: true
+LAYOUT02B_MATH negative end extends axis1: true
+LAYOUT02B_MATH zero is active axis1: true
+LAYOUT02B_MATH edge ownership slots stack1: true
+LAYOUT02B_MATH edge ownership slots wrap1: true
+LAYOUT02B_MATH edge ownership slots grid1: true
+LAYOUT02B_MATH edge ownership slots none1: true
+LAYOUT02B_MATH positioned end does not create auto floor axis1: true
+LAYOUT02B_MATH partial Grid pair overrides only its size axis 0: true
+LAYOUT02B_MATH partial Grid pair overrides only its size axis 1: true
+LAYOUT02B_MATH fractional asymmetric insets margins and dual gutters count once: true
+LAYOUT02B_MATH pair width is authority for bounded dependent Wrap height: true
+LAYOUT02B_MATH paired main leaves real cross stretch eligible: true
+LAYOUT02B_MATH paired cross leaves real main growth eligible: true
+LAYOUT02B_MATH paired cross rejects competing cross stretch: true
+LAYOUT02B_MATH conflict { "x": 0, "left": 0 }: true
+LAYOUT02B_MATH conflict { "y": 0, "top": 0 }: true
+LAYOUT02B_MATH conflict { "left": 0, "right": 0, "width": 10 }: true
+LAYOUT02B_MATH conflict { "top": 0, "bottom": 0, "height": "20px" }: true
+LAYOUT02B_MATH conflict { "left": 0, "right": "@0px" }: true
+LAYOUT02B_MATH conflict { "top": "@0px", "bottom": 0 }: true
+LAYOUT02B_MATH sole grammar left0: true
+LAYOUT02B_MATH sole grammar left-20: true
+LAYOUT02B_MATH sole grammar leftauto: true
+LAYOUT02B_MATH sole grammar left@20px: true
+LAYOUT02B_MATH sole grammar left@-2.5in: true
+LAYOUT02B_MATH sole grammar left@1e2px: true
+LAYOUT02B_MATH sole grammar left10%: true
+LAYOUT02B_MATH sole grammar left@10vw: true
+LAYOUT02B_MATH sole grammar left@2cm: true
+LAYOUT02B_MATH sole grammar left@2mm: true
+LAYOUT02B_MATH sole grammar left@2q: true
+LAYOUT02B_MATH sole grammar left@2pt: true
+LAYOUT02B_MATH sole grammar left@2pc: true
+LAYOUT02B_MATH sole grammar left@2vh: true
+LAYOUT02B_MATH sole grammar left@2vmin: true
+LAYOUT02B_MATH sole grammar left@2vmax: true
+LAYOUT02B_MATH sole grammar right0: true
+LAYOUT02B_MATH sole grammar right-20: true
+LAYOUT02B_MATH sole grammar rightauto: true
+LAYOUT02B_MATH sole grammar right@20px: true
+LAYOUT02B_MATH sole grammar right@-2.5in: true
+LAYOUT02B_MATH sole grammar right@1e2px: true
+LAYOUT02B_MATH sole grammar right10%: true
+LAYOUT02B_MATH sole grammar right@10vw: true
+LAYOUT02B_MATH sole grammar right@2cm: true
+LAYOUT02B_MATH sole grammar right@2mm: true
+LAYOUT02B_MATH sole grammar right@2q: true
+LAYOUT02B_MATH sole grammar right@2pt: true
+LAYOUT02B_MATH sole grammar right@2pc: true
+LAYOUT02B_MATH sole grammar right@2vh: true
+LAYOUT02B_MATH sole grammar right@2vmin: true
+LAYOUT02B_MATH sole grammar right@2vmax: true
+LAYOUT02B_MATH sole grammar top0: true
+LAYOUT02B_MATH sole grammar top-20: true
+LAYOUT02B_MATH sole grammar topauto: true
+LAYOUT02B_MATH sole grammar top@20px: true
+LAYOUT02B_MATH sole grammar top@-2.5in: true
+LAYOUT02B_MATH sole grammar top@1e2px: true
+LAYOUT02B_MATH sole grammar top10%: true
+LAYOUT02B_MATH sole grammar top@10vw: true
+LAYOUT02B_MATH sole grammar top@2cm: true
+LAYOUT02B_MATH sole grammar top@2mm: true
+LAYOUT02B_MATH sole grammar top@2q: true
+LAYOUT02B_MATH sole grammar top@2pt: true
+LAYOUT02B_MATH sole grammar top@2pc: true
+LAYOUT02B_MATH sole grammar top@2vh: true
+LAYOUT02B_MATH sole grammar top@2vmin: true
+LAYOUT02B_MATH sole grammar top@2vmax: true
+LAYOUT02B_MATH sole grammar bottom0: true
+LAYOUT02B_MATH sole grammar bottom-20: true
+LAYOUT02B_MATH sole grammar bottomauto: true
+LAYOUT02B_MATH sole grammar bottom@20px: true
+LAYOUT02B_MATH sole grammar bottom@-2.5in: true
+LAYOUT02B_MATH sole grammar bottom@1e2px: true
+LAYOUT02B_MATH sole grammar bottom10%: true
+LAYOUT02B_MATH sole grammar bottom@10vw: true
+LAYOUT02B_MATH sole grammar bottom@2cm: true
+LAYOUT02B_MATH sole grammar bottom@2mm: true
+LAYOUT02B_MATH sole grammar bottom@2q: true
+LAYOUT02B_MATH sole grammar bottom@2pt: true
+LAYOUT02B_MATH sole grammar bottom@2pc: true
+LAYOUT02B_MATH sole grammar bottom@2vh: true
+LAYOUT02B_MATH sole grammar bottom@2vmin: true
+LAYOUT02B_MATH sole grammar bottom@2vmax: true
+LAYOUT02B_MATH_ASSERTIONS 105 failed=false
+LAYOUT02B_MATH_OK
