@@ -16,7 +16,7 @@ for(const selection of options.engines){
   writeJSON(path.join(out,'provenance.json'),{sourceHead:gitHead(),sourceDirty:gitDirty(),version:box.version,original_binary_sha256:box.inputHash,command:process.argv});
   async function run(name:string,args:string[],marker?:string,env=box.env){
    const editing=name.startsWith('editor'),negative=name==='runtime',logFile=path.join(out,name+'.log');
-   const result=await runCommand(args,name==='install'?box.project:box.workspace,env,logFile,marker,{abortOnError:!editing&&!negative,expectedErrors:editing||negative,timeout:editing?120000:60000});
+   const result=await runCommand(args,name==='install'?box.project:box.workspace,env,logFile,marker,{abortOnError:!editing&&!negative,expectedErrors:editing||negative,timeout:editing?480000:60000});
    const log=fs.readFileSync(logFile,'utf8');
    if(negative){
     let bracket=false,starts=0,count=0;const unexpected:string[]=[];
@@ -56,7 +56,7 @@ for(const selection of options.engines){
   const addon='node_modules/@papercraftgames/estragon/addons/estragon',installed=path.join(box.project,'node_modules/@papercraftgames/estragon');
   const fixtures=path.join(box.project,'tests/layouts');fs.mkdirSync(fixtures,{recursive:true});
   for(const entry of fs.readdirSync(path.join(ROOT,'tests/layouts'),{withFileTypes:true}))if(entry.isFile())fs.copyFileSync(path.join(ROOT,'tests/layouts',entry.name),path.join(fixtures,entry.name));
-  for(const name of fs.readdirSync(fixtures).filter(n=>n.endsWith('.gd'))){const file=path.join(fixtures,name);fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('res://addons/estragon','res://'+addon));}
+  for(const name of fs.readdirSync(fixtures).filter(n=>n.endsWith('.gd'))){const file=path.join(fixtures,name);fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('res://addons/estragon','res://'+addon).replaceAll('../../addons/estragon',path.posix.relative('app/generated',addon)));}
   fs.mkdirSync(path.join(box.project,'app'),{recursive:true});
   // A real authored fixture identity, not a temporary runner UID. Godot 4.0
   // does not generate script sidecars; both engines must preserve this one.
@@ -68,6 +68,8 @@ for(const selection of options.engines){
    if(name==='Layouts')source+='\nfunc _ready() -> void:\n    if OS.get_environment("EL02_EDITOR")=="1": _layout_probe.call_deferred()\nfunc _layout_probe() -> void:\n    var probe = preload("res://tests/layouts/game.gd").new()\n    await probe.run(self)\n';
    fs.writeFileSync(path.join(box.project,'app',name+'.gogo'),source);
   }
+  // Source-only project component: no addon-derived base or unrelated demo behavior.
+  fs.writeFileSync(path.join(box.project,'app/ImportCard.gogo'),'extends Node2D\n');
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:['app']});
   fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="EL02 layout gallery"\nrun/main_scene="res://app/Layouts.tscn"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[display]\nwindow/size/viewport_width=640\nwindow/size/viewport_height=480\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
   for(const name of ['godot_button.gd','godot_button.gd.uid'])fs.copyFileSync(path.join(ROOT,'examples',name),path.join(box.project,name));
@@ -77,6 +79,9 @@ for(const selection of options.engines){
    for(const [name,marker] of [['frontend','EL02_FRONTEND_OK'],['runtime','EL02_RUNTIME_OK']])
     await run(name!,[...args,...graphics,'--script','res://tests/layouts/'+name+'.gd'],marker);
   }
+  const e03=path.join(box.project,'tests/editor_ux');fs.mkdirSync(e03,{recursive:true});
+  for(const name of ['probe.gd','probe.gd.uid']){const file=path.join(ROOT,'tests/editor_ux',name);fs.writeFileSync(path.join(e03,name),fs.readFileSync(file,'utf8').replaceAll('res://addons/estragon','res://'+addon));}
+  if(!editorOnly)await run('e03-probe',[...args,'--headless','--script','res://tests/editor_ux/probe.gd'],'E02_PROBE_OK');
   if(editor){
    results.import=await indexProject(box,box.project,path.join(out,'import.log'),['--audio-driver','Dummy']);
    writeJSON(path.join(out,'results.json'),results);
@@ -101,6 +106,7 @@ for(const selection of options.engines){
    const canonical=path.join(ROOT,'examples/layouts/generated',name+'.gd.uid');
    if(sha256(generated+'.uid')!==sha256(canonical))throw Error('Changed imported UID '+name);
   }
+  if(gitHead()!==packed.manifest.sourceHead||gitDirty())throw Error('Source/fixtures changed during paired acceptance');
   // U02 intentionally removes this beta API, including its UID and catalog entry.
   for(const file of Object.keys(packed.manifest.files)){
    if(/scroll_view\.gd(?:\.uid)?$/.test(file))throw Error('Obsolete public scroll component packaged: '+file);

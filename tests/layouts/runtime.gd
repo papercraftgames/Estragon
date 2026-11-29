@@ -9,14 +9,21 @@ func check(value: bool,label: String):
 func frames():
 	for i in range(10): await process_frame
 func click(node):
+	# Dispatch through native Input and let GUI hover/focus settle between events.
+	var motion := InputEventMouseMotion.new()
+	motion.position = node.get_global_transform_with_canvas()*Vector2(12,12)
+	Input.parse_input_event(motion)
+	await frames()
 	var event := InputEventMouseButton.new()
-	event.position = node.get_global_transform_with_canvas()*Vector2(12,12)
+	event.position = motion.position
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.pressed = true
-	root.push_input(event,true)
+	Input.parse_input_event(event)
+	await frames()
 	event = event.duplicate()
 	event.pressed = false
-	root.push_input(event,true)
+	Input.parse_input_event(event)
+	await frames()
 func _initialize(): run.call_deferred()
 func run():
 	root.size = Vector2i(640,480)
@@ -41,8 +48,8 @@ func run():
 	check(side.get_node("Top").layout_size.x==144 and shared.get_node("Upper").layout_size.x>0,"nested original and exported Grid definitions arrange native children")
 	check(host.original_side().placement.is_empty() and host.scoped_side().properties.gap=="2px","original and scoped definitions stay independent")
 	check(action is Button and action.get_signal_connection_list("pressed").size()==1,"native Control preset retains type and signal")
-	click(action)
-	click(toggle)
+	await click(action)
+	await click(toggle)
 	await frames()
 	check(host.clicks==1 and host.selected,"native Control and controlled Toggle actual click targets")
 	host.caption = "Recomposed defaults"

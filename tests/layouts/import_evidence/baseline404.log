@@ -1,0 +1,3 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+ISSUE237_BASELINE {"column":14,"hint":"","imports":[{"alias":"Top","path":"res://addons/estragon/runtime/node/box.gd"}],"insert":"Top","kind":0,"row":6,"start":12,"text":"Box (as Top) — EstragonBox (native layout)"}

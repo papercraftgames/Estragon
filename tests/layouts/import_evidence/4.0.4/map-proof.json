@@ -1,0 +1,9 @@
+{
+  "source_sha256": "7dd010aaeeeb3d63332bb2b1d6047336eb3b34da607ff04be833a5fda0f0bdfb",
+  "generated_sha256": "2e35134951135492c9d76dcc60933ff8f636c0c0b88a358ac85d7d6f7404a0c2",
+  "map_sha256": "9fa88a0785690bd3b164ad7a294375a57de29c98b1a01edcb365f18622a3e934",
+  "uid_sha256": "a8ef640c9992d73b7101ffed4fd4f33f0cd1a845adff619d9de7c3c83eef4e9d",
+  "canonical_uid_source": "examples/layouts/generated/Layouts.gd.uid",
+  "source_content_matches": true,
+  "generated_hash_matches": true
+}

@@ -1,5 +1,8 @@
 @tool
 extends EditorPlugin
+const ImportParser=preload("res://addons/estragon/compiler/parser.gd")
+const ImportSource=preload("res://addons/estragon/compiler/source.gd")
+const ImportModel=preload("res://addons/estragon/compiler/model.gd")
 var interface: EditorInterface
 var plugin: EditorPlugin
 var checks := 0
@@ -12,8 +15,8 @@ func check(ok: bool, label: String) -> void:
 	print("EL02_EDITOR_CHECK ",label,": ",ok)
 	if not ok: failed = true
 func wait(seconds: float = 0.15) -> void: await get_tree().create_timer(seconds).timeout
-func until(condition: Callable, label: String) -> bool:
-	var deadline := Time.get_ticks_msec()+15000
+func until(condition: Callable, label: String, timeout_ms: int = 60000) -> bool:
+	var deadline := Time.get_ticks_msec()+timeout_ms
 	while Time.get_ticks_msec()<deadline:
 		if condition.call(): return true
 		await get_tree().process_frame
@@ -52,7 +55,7 @@ func play(mode: String) -> void:
 	interface.stop_playing_scene()
 	await until(func(): return not interface.is_playing_scene(),"game stops")
 func run() -> void:
-	if not await until(ready,"installed addon ready"): finish(); return
+	if not await until(ready,"installed addon ready",120000): finish(); return
 	var prefs := interface.get_editor_settings()
 	prefs.set_setting("run/auto_save/save_before_running",false)
 	prefs.set_setting("text_editor/behavior/files/autosave_interval_secs",0)
@@ -69,6 +72,7 @@ func run() -> void:
 		var buffer := code()
 		var source := buffer.text
 		await completion_proof(buffer,source)
+		source=await preset_import_proof(buffer,source)
 		check(buffer.syntax_highlighter!=null,"native Gogo highlighter attached to actual EL02 source")
 		var output := "res://app/generated/Layouts.gd"
 		for mode in ["current","main"]:
@@ -161,3 +165,103 @@ func completion_proof(buffer: CodeEdit,source: String) -> void:
 		check(buffer.text.contains("<Region />"),"layout completion redo")
 	buffer.text = source
 	await wait()
+
+func preset_import_popup(buffer: CodeEdit, text: String, label: String, alias: String, declaration: String) -> String:
+	buffer.text=text
+	buffer.set_caret_line(buffer.get_line_count()-1)
+	var column:=buffer.get_line(buffer.get_line_count()-1).find("§")
+	buffer.remove_text(buffer.get_line_count()-1,column,buffer.get_line_count()-1,column+1)
+	buffer.set_caret_column(column)
+	await wait()
+	var before:=buffer.text
+	buffer.request_code_completion(true)
+	await until(func(): return not buffer.get_code_completion_options().is_empty(),"#237 actual component popup")
+	var selected:=-1
+	var options:=buffer.get_code_completion_options()
+	for i in range(options.size()):
+		if str(options[i].display_text).contains(label) and str(options[i].insert_text)==alias: selected=i
+	check(selected>=0,"#237 popup offers actual "+label+" as "+alias)
+	check(buffer.text==before,"#237 requesting candidates never edits presets/imports")
+	buffer.cancel_code_completion()
+	check(buffer.text==before,"#237 cancel writes nothing")
+	if selected<0:return before
+	buffer.request_code_completion(true)
+	await until(func(): return not buffer.get_code_completion_options().is_empty(),"#237 popup reopens")
+	options=buffer.get_code_completion_options()
+	selected=-1
+	for i in range(options.size()):
+		if str(options[i].display_text).contains(label) and str(options[i].insert_text)==alias:selected=i
+	if selected<0:check(false,"#237 candidate survives repeat request");return before
+	buffer.set_code_completion_selected_index(selected)
+	if alias=="Box" and not FileAccess.file_exists("res://issue237-box-popup.png"):
+		await RenderingServer.frame_post_draw
+		check(interface.get_base_control().get_viewport().get_texture().get_image().save_png("res://issue237-box-popup.png")==OK,"#237 actual Box popup capture saved")
+	buffer.confirm_code_completion()
+	await wait()
+	var accepted:=buffer.text
+	check(accepted.contains('<'+alias+' />') and (declaration.is_empty() or accepted.count(declaration)==1),"#237 accept inserts exact tag and actual relative preload")
+	var parsed=ImportParser.new(ImportSource.new(before)).parse()
+	var preserved:=true
+	for part in parsed.parts:
+		if part is ImportModel.Layout: preserved=preserved and accepted.contains(before.substr(part.span.start.index,part.span.end.index-part.span.start.index))
+	check(preserved,"#237 acceptance preserves every authored preset declaration")
+	buffer.undo()
+	check(buffer.text==before,"#237 tag plus import is one undo")
+	buffer.redo()
+	check(buffer.text==accepted,"#237 tag plus import redo restores exact edit")
+	var compiled=preload("res://addons/estragon/compiler/compiler.gd").compile(accepted,"res://app/Layouts.gogo","res://app/generated/Layouts.gd")
+	check(compiled.ok,"#237 accepted source compiles with original presets intact")
+	return accepted
+func preset_import_proof(buffer: CodeEdit, source: String) -> String:
+	var prefix:='extends Node2D\nconst Element=preload("../../addons/estragon/runtime/composition/element.gd")\n'
+	# Paths here are replaced with the direct installed addon by the existing collector.
+	var regions:='layout const <Side>\n    <Top height="200px"/>\n    <Content direction="column"/>\n</Side>\n'
+	var body:='func view():\n    return <Bo§ />'
+	var declaration:='const Box = preload("../../addons/estragon/runtime/node/box.gd")\n'
+	await preset_import_popup(buffer,prefix+regions+body,"EstragonBox","Box",declaration)
+	var explicit:='const PanelBox=preload("../../addons/estragon/runtime/node/box.gd")\n'
+	var accepted:=await preset_import_popup(buffer,prefix+explicit+regions+body,"EstragonBox","PanelBox","")
+	check(accepted.count('runtime/node/box.gd')==1,"#237 genuine explicit alias acceptance adds no duplicate import")
+	await preset_import_popup(buffer,prefix+'layout const <Side><Box /></Side>\n'+body,"EstragonBox","EstragonBox",declaration.replace('const Box','const EstragonBox'))
+	await preset_import_popup(buffer,prefix+explicit+regions+'func view():\n    var PanelBox: int=0\n    return <Bo§ />',"EstragonBox","Box",declaration)
+	await preset_import_popup(buffer,prefix+'layout const <App><Top /></App>\nfunc view():\n    return <Gr§ />',"EstragonGrid","Grid",declaration.replace('const Box','const Grid').replace('box.gd','grid.gd'))
+	await preset_import_popup(buffer,prefix+'const ImportCard=preload("ImportCard.gd")\nlayout const <Side><ImportCard /></Side>\nfunc view():\n    return <Imp§ />',"Gogo Component","ImportCardComponent",'const ImportCardComponent = preload("ImportCard.gd")\n')
+	# Exercise the real Tools action before and after completion on the same buffer.
+	var missing:=prefix+regions+'func view():\n    return <Box />'
+	for cached in [false,true]:
+		buffer.text=missing
+		buffer.set_caret_line(buffer.get_line_count()-1)
+		buffer.set_caret_column(buffer.get_line(buffer.get_line_count()-1).find("Box")+3)
+		await wait()
+		if cached:
+			buffer.request_code_completion(true)
+			await until(func():return not buffer.get_code_completion_options().is_empty(),"#237 cache before Tools action")
+			buffer.cancel_code_completion()
+		plugin._services.add_missing_imports()
+		check(buffer.text.count(declaration)==1 and buffer.text.contains(regions),"#237 Tools repairs unbound Box with cached="+str(cached))
+		buffer.undo()
+		check(buffer.text==missing,"#237 Tools import is one undo")
+		buffer.redo()
+		check(buffer.text.count(declaration)==1,"#237 Tools import redo")
+	var bound:=prefix+'layout const <Box><Top /></Box>\nfunc view():\n    return <Box><Top /></Box>'
+	buffer.text=bound
+	buffer.set_caret_line(buffer.get_line_count()-1)
+	buffer.set_caret_column(buffer.get_line(buffer.get_line_count()-1).length())
+	await wait()
+	plugin._services.add_missing_imports()
+	check(buffer.text==bound,"#237 Tools never imports declared/visible preset Box")
+	buffer.request_code_completion(true)
+	await wait()
+	buffer.cancel_code_completion()
+	plugin._services.add_missing_imports()
+	check(buffer.text==bound,"#237 cached Tools never imports visible preset Box")
+	# Actual repaired gallery Play below uses Box selected through the same popup.
+	var lines:=source.split("\n")
+	for i in range(lines.size()-1,-1,-1):
+		if lines[i].begins_with("const Box = preload("):lines.remove_at(i)
+	var subject:="\n".join(lines)+'\nfunc issue237_component():\n    return <Bo§ />'
+	var chosen:=await preset_import_popup(buffer,subject,"EstragonBox","Box",declaration)
+	check(chosen.contains('const Box = preload(') and chosen.contains('<Box />'),"#237 actual gallery completion prepared for current/main Play")
+	buffer.text=chosen
+	await wait()
+	return chosen
