@@ -1,0 +1,46 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:1417) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 1.75s.
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+TEXT01_BUILD {"changed":["examples/text/generated/TextLayout.gd","examples/text/generated/TextLayout.gd.map.json"],"diagnostics":[],"isolated_preflight":{"reason":"Unavailable native path API; mandatory transactional actual-path validation used instead","status":"BLOCKED"},"ok":true,"outputs":["examples/text/generated/TextLayout.gd"],"source_diagnostics":[],"symlink_checks":{"reason":"Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced.","status":"BLOCKED"}}
+TEXT01_BUILD_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+TEXT01_FRONTEND_CHECK native text metadata/GGX compile: true
+TEXT01_FRONTEND_CHECK actual native text property types: true
+TEXT01_FRONTEND_CHECK Unicode and explicit localization preserved: true
+TEXT01_FRONTEND_CHECK native enum values preserved: true
+TEXT01_FRONTEND_CHECK inherited control text metadata: true
+TEXT01_FRONTEND_CHECK deterministic code and maps: true
+TEXT01_FRONTEND_CHECK exact authored text map: true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection autowrap_mode="bad": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection text_direction="rtl": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection font_size="large": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection horizontal_alignment="center": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection localize="no": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection wrap_text={true}: true
+TEXT01_FRONTEND_ASSERTIONS 13 ok=true
+TEXT01_FRONTEND_OK
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.
+error Command failed.
+Exit signal: SIGTERM
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types tools/check-text.ts --editor --engine 4.0.4=/evidence/engine404/Godot_v4.0.4-stable_linux.x86_64 --engine 4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64 --output /evidence/issue205-text-acceptance
+Directory: /repo
+Output:
+

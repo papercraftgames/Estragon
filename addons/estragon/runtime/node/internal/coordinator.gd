@@ -34,6 +34,7 @@ func _init(host: Node, dimension: int, mode: int = Mode.PROOF) -> void:
 	model.invalidated.connect(_invalidated)
 	model.placed.connect(_place)
 	model.arranged.connect(_arranged)
+	model.intrinsic_requested.connect(_measure_intrinsic)
 
 func parent_coordinator():
 	var host = _host.get_ref()
@@ -170,11 +171,21 @@ func _sync() -> void:
 		var parent = parent_coordinator()
 		if parent!=null: parent._sync()
 
+func _measure_intrinsic(content_width: float) -> void:
+	var host = _host.get_ref()
+	if host == null or not host.has_method("_measure_constrained_native"): return
+	var extent: Vector2 = host._measure_constrained_native(content_width)
+	model.intrinsic = Vector3(extent.x,extent.y,0)
+
 func changed() -> void:
 	var host = _host.get_ref()
 	if host == null: return
 	if host.has_method("_layout_options"):
 		var options: Dictionary = host._layout_options()
+		var dependent: bool = options.get("width_dependent",false)
+		if model.width_dependent != dependent:
+			model.width_dependent = dependent
+			model.invalidate()
 		model.set_scroll_axes(options.get("scroll_axes",Vector2.ZERO) if _dimension==2 else Vector2.ZERO)
 		model.set_strategy(options.get("strategy","stack") if _dimension==2 else "stack",options.get("align_content","start"),options.get("grid",{}))
 		model.set_policy(options.get("alignment",["start","start","start"]))

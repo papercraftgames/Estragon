@@ -1,0 +1,1348 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:1256) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 1.60s.
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+LAYOUT02B_BUILD {"changed":["examples/alignment/generated/NestedAlignment.gd","examples/alignment/generated/NestedAlignment.gd.map.json","examples/alignment/generated/AlignmentGallery.gd","examples/alignment/generated/AlignmentGallery.gd.map.json","examples/checkbox/generated/Model.gd","examples/checkbox/generated/Model.gd.map.json","examples/checkbox/generated/Checkboxes.gd","examples/checkbox/generated/Checkboxes.gd.map.json","examples/data/generated/Details.gd","examples/data/generated/Details.gd.map.json","examples/data/generated/Item.gd","examples/data/generated/Item.gd.map.json","examples/data/generated/Inventory.gd","examples/data/generated/Inventory.gd.map.json","examples/data/generated/Gallery.gd","examples/data/generated/Gallery.gd.map.json","examples/edges/generated/Badge.gd","examples/edges/generated/Badge.gd.map.json","examples/edges/generated/Edges.gd","examples/edges/generated/Edges.gd.map.json","examples/geometry/generated/Badge.gd","examples/geometry/generated/Badge.gd.map.json","examples/geometry/generated/Geometry.gd","examples/geometry/generated/Geometry.gd.map.json","examples/input/generated/Model.gd","examples/input/generated/Model.gd.map.json","examples/input/generated/Inputs.gd","examples/input/generated/Inputs.gd.map.json","examples/proportions/generated/Panel.gd","examples/proportions/generated/Panel.gd.map.json","examples/proportions/generated/Layout.gd","examples/proportions/generated/Layout.gd.map.json","examples/radio/generated/Item.gd","examples/radio/generated/Item.gd.map.json","examples/radio/generated/Model.gd","examples/radio/generated/Model.gd.map.json","examples/radio/generated/Radios.gd","examples/radio/generated/Radios.gd.map.json","examples/scrollbars/generated/ScrollPanel.gd","examples/scrollbars/generated/ScrollPanel.gd.map.json","examples/scrollbars/generated/Scrollbars.gd","examples/scrollbars/generated/Scrollbars.gd.map.json","examples/values/generated/Item.gd","examples/values/generated/Item.gd.map.json","examples/values/generated/Model.gd","examples/values/generated/Model.gd.map.json","examples/values/generated/Values.gd","examples/values/generated/Values.gd.map.json"],"diagnostics":[],"isolated_preflight":{"reason":"Unavailable native path API; mandatory transactional actual-path validation used instead","status":"BLOCKED"},"ok":true,"outputs":["examples/alignment/generated/NestedAlignment.gd","examples/alignment/generated/AlignmentGallery.gd","examples/checkbox/generated/Model.gd","examples/checkbox/generated/Checkboxes.gd","examples/data/generated/Details.gd","examples/data/generated/Item.gd","examples/data/generated/Inventory.gd","examples/data/generated/Gallery.gd","examples/edges/generated/Badge.gd","examples/edges/generated/Edges.gd","examples/geometry/generated/Badge.gd","examples/geometry/generated/Geometry.gd","examples/input/generated/Model.gd","examples/input/generated/Inputs.gd","examples/proportions/generated/Panel.gd","examples/proportions/generated/Layout.gd","examples/radio/generated/Item.gd","examples/radio/generated/Model.gd","examples/radio/generated/Radios.gd","examples/scrollbars/generated/ScrollPanel.gd","examples/scrollbars/generated/Scrollbars.gd","examples/values/generated/Item.gd","examples/values/generated/Model.gd","examples/values/generated/Values.gd"],"source_diagnostics":[],"symlink_checks":{"reason":"Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced.","status":"BLOCKED"}}
+LAYOUT02B_BUILD_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+LAYOUT02B_MATH #241 local positions supply neutral intrinsic bounds180x80: true
+LAYOUT02B_MATH #241 trailing intrinsic content includes end insets100x40: true
+LAYOUT02B_MATH #241 paired intrinsic descendants determine independent110x50: true
+LAYOUT02B_MATH #241 local containment max preserves flow stack0: true
+LAYOUT02B_MATH #241 no extra directional slot stack0: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment stack0: true
+LAYOUT02B_MATH #241 local containment max preserves flow wrap0: true
+LAYOUT02B_MATH #241 no extra directional slot wrap0: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment wrap0: true
+LAYOUT02B_MATH #241 local containment max preserves flow grid0: true
+LAYOUT02B_MATH #241 no extra directional slot grid0: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment grid0: true
+LAYOUT02B_MATH #241 local containment max preserves flow none0: true
+LAYOUT02B_MATH #241 no extra directional slot none0: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment none0: true
+LAYOUT02B_MATH #241 local containment max preserves flow stack1: true
+LAYOUT02B_MATH #241 no extra directional slot stack1: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment stack1: true
+LAYOUT02B_MATH #241 local containment max preserves flow wrap1: true
+LAYOUT02B_MATH #241 no extra directional slot wrap1: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment wrap1: true
+LAYOUT02B_MATH #241 local containment max preserves flow grid1: true
+LAYOUT02B_MATH #241 no extra directional slot grid1: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment grid1: true
+LAYOUT02B_MATH #241 local containment max preserves flow none1: true
+LAYOUT02B_MATH #241 no extra directional slot none1: true
+LAYOUT02B_MATH #241 positional app axis alone excludes containment none1: true
+LAYOUT02B_MATH #241 margins/insets once for paired content axis0: true
+LAYOUT02B_MATH #241 end edit grows parent without allocation feedback axis0: true
+LAYOUT02B_MATH #241 negative end keeps origin and preferred extent axis0: true
+LAYOUT02B_MATH #241 clear edges shrinks natural containment axis0: true
+LAYOUT02B_MATH #241 dependent offset has explicit overflow without an equation axis0: true
+LAYOUT02B_MATH #241 settled percentage bound does not remeasure or grow axis0: true
+LAYOUT02B_MATH #241 scalar app lengths with local position still contribute axis0: true
+LAYOUT02B_MATH #241 scalar app sizes alone stay in intrinsic flow axis0: true
+LAYOUT02B_MATH #241 empty pair contributes anchors without invented content axis0: true
+LAYOUT02B_MATH #241 independent child minimum contributes before pair allocation axis0: true
+LAYOUT02B_MATH #241 parent maximum wins while child minimum overflows axis0: true
+LAYOUT02B_MATH #241 larger flow keeps exact slots and gap axis0: true
+LAYOUT02B_MATH #241 extending local overlay changes size not ordinary slots axis0: true
+LAYOUT02B_MATH #241 stack track floor retains local overlay bounds axis0: true
+LAYOUT02B_MATH #241 Wrap unbreakable floor retains local containment axis0: true
+LAYOUT02B_MATH #241 margins/insets once for paired content axis1: true
+LAYOUT02B_MATH #241 end edit grows parent without allocation feedback axis1: true
+LAYOUT02B_MATH #241 negative end keeps origin and preferred extent axis1: true
+LAYOUT02B_MATH #241 clear edges shrinks natural containment axis1: true
+LAYOUT02B_MATH #241 dependent offset has explicit overflow without an equation axis1: true
+LAYOUT02B_MATH #241 settled percentage bound does not remeasure or grow axis1: true
+LAYOUT02B_MATH #241 scalar app lengths with local position still contribute axis1: true
+LAYOUT02B_MATH #241 scalar app sizes alone stay in intrinsic flow axis1: true
+LAYOUT02B_MATH #241 empty pair contributes anchors without invented content axis1: true
+LAYOUT02B_MATH #241 independent child minimum contributes before pair allocation axis1: true
+LAYOUT02B_MATH #241 parent maximum wins while child minimum overflows axis1: true
+LAYOUT02B_MATH #241 larger flow keeps exact slots and gap axis1: true
+LAYOUT02B_MATH #241 extending local overlay changes size not ordinary slots axis1: true
+LAYOUT02B_MATH #241 stack track floor retains local overlay bounds axis1: true
+LAYOUT02B_MATH #241 Wrap unbreakable floor retains local containment axis1: true
+LAYOUT02B_MATH #241 local cross bound preserves ordinary main slot axis0: true
+LAYOUT02B_MATH #241 app cross exclusion preserves main flow axis0: true
+LAYOUT02B_MATH #241 local cross bound preserves ordinary main slot axis1: true
+LAYOUT02B_MATH #241 app cross exclusion preserves main flow axis1: true
+LAYOUT02B_MATH #241 Wrap cross bound does not inflate line heights or slots: true
+LAYOUT02B_MATH #241 contained local Wrap child leaves larger flow extent unchanged: true
+LAYOUT02B_MATH #241 app Wrap cross opt-out leaves line composition unchanged: true
+LAYOUT02B_MATH #241 Grid overlay extends bounds without cells or wider tracks: true
+LAYOUT02B_MATH #241 app Grid X removes only containment X: true
+LAYOUT02B_MATH #241 explicit viewport preserves gutter geometry and local overflow: true
+LAYOUT02B_MATH #241 real parent allocation wins over independent natural containment: true
+WARNING: Estragon application percentage has no authoritative Entry axis and resolves to zero
+     at: push_warning (core/variant/variant_utility.cpp:923)
+LAYOUT02B_MATH #241 local placement cannot unlock cyclic app scalar percentages: true
+LAYOUT02B_MATH #241 positional app authority can use final auto app reference: true
+LAYOUT02B_MATH #241 retained auto edge sentinels are not negative insets: true
+LAYOUT02B_MATH #241 independently fixed track extent contains positioned child without changing track: true
+LAYOUT02B_MATH #241 independent fixed cell constrains Wrap before local bounds without changing tracks: true
+LAYOUT02B_MATH #241 overlapping children contribute maxima rather than sums: true
+LAYOUT02B_MATH #241 removing larger overlapping child shrinks both axes: true
+LAYOUT02B_MATH #241 negative leading overflow keeps origin fixed: true
+LAYOUT02B_MATH #241 dependent trailing percentages resolve once and preserve explicit overflow: true
+LAYOUT02B_MATH #241 dependent paired allocation never becomes its own intrinsic floor: true
+LAYOUT02B_MATH #241 repeated paired percentage layout remains bounded: true
+LAYOUT02B_MATH #241 transparent root forwards independent paired preference exactly once: true
+LAYOUT02B_MATH #241 transparent pair uses actual explicit parent allocation: true
+LAYOUT02B_MATH #241 transparent auto reset discards previous paired allocation floor: true
+LAYOUT02B_MATH #241 independent physical and viewport references contribute directly: true
+LAYOUT02B_MATH #241 parent maximum constrains actual size without shifting local overflow: true
+LAYOUT02B_MATH #241 constrained child natural size and parent minimum retain actual trailing edge: true
+LAYOUT02B_MATH #241 clearing parent minima restores smaller constrained intrinsic bounds: true
+LAYOUT02B_MATH end-only final80 pins270 axis0: true
+LAYOUT02B_MATH dynamic120 pins230 axis0: true
+LAYOUT02B_MATH pair40/310 axis0: true
+LAYOUT02B_MATH pair allocation supplies descendant percent axis0: true
+LAYOUT02B_MATH minimum wins retains start axis0: true
+LAYOUT02B_MATH maximum wins retains start axis0: true
+WARNING: Estragon percentage has no definite containing content axis and resolves to zero; give the containing auto layout axis an independent extent or grow allocation; independent 2D Entries use their visible viewport
+     at: push_warning (core/variant/variant_utility.cpp:923)
+LAYOUT02B_MATH end-only pins constrained actual size axis0: true
+LAYOUT02B_MATH negative end extends axis0: true
+LAYOUT02B_MATH zero is active axis0: true
+LAYOUT02B_MATH edge ownership slots stack0: true
+LAYOUT02B_MATH edge ownership slots wrap0: true
+LAYOUT02B_MATH edge ownership slots grid0: true
+LAYOUT02B_MATH edge ownership slots none0: true
+LAYOUT02B_MATH local positioned end contributes independent intrinsic floor axis0: true
+LAYOUT02B_MATH end-only final80 pins270 axis1: true
+LAYOUT02B_MATH dynamic120 pins230 axis1: true
+LAYOUT02B_MATH pair40/310 axis1: true
+LAYOUT02B_MATH pair allocation supplies descendant percent axis1: true
+LAYOUT02B_MATH minimum wins retains start axis1: true
+LAYOUT02B_MATH maximum wins retains start axis1: true
+WARNING: Estragon percentage has no definite containing content axis and resolves to zero; give the containing auto layout axis an independent extent or grow allocation; independent 2D Entries use their visible viewport
+     at: push_warning (core/variant/variant_utility.cpp:923)
+LAYOUT02B_MATH end-only pins constrained actual size axis1: true
+LAYOUT02B_MATH negative end extends axis1: true
+LAYOUT02B_MATH zero is active axis1: true
+LAYOUT02B_MATH edge ownership slots stack1: true
+LAYOUT02B_MATH edge ownership slots wrap1: true
+LAYOUT02B_MATH edge ownership slots grid1: true
+LAYOUT02B_MATH edge ownership slots none1: true
+LAYOUT02B_MATH local positioned end contributes independent intrinsic floor axis1: true
+LAYOUT02B_MATH partial Grid pair overrides only its size axis 0: true
+LAYOUT02B_MATH partial Grid pair overrides only its size axis 1: true
+LAYOUT02B_MATH fractional asymmetric insets margins and dual gutters count once: true
+LAYOUT02B_MATH pair width is authority for bounded dependent Wrap height: true
+LAYOUT02B_MATH paired main leaves real cross stretch eligible: true
+LAYOUT02B_MATH paired cross leaves real main growth eligible: true
+LAYOUT02B_MATH paired cross rejects competing cross stretch: true
+LAYOUT02B_MATH conflict { "x": 0, "left": 0 }: true
+LAYOUT02B_MATH conflict { "y": 0, "top": 0 }: true
+LAYOUT02B_MATH conflict { "left": 0, "right": 0, "width": 10 }: true
+LAYOUT02B_MATH conflict { "top": 0, "bottom": 0, "height": "20px" }: true
+LAYOUT02B_MATH conflict { "left": 0, "right": "@0px" }: true
+LAYOUT02B_MATH conflict { "top": "@0px", "bottom": 0 }: true
+LAYOUT02B_MATH sole grammar left0: true
+LAYOUT02B_MATH sole grammar left-20: true
+LAYOUT02B_MATH sole grammar leftauto: true
+LAYOUT02B_MATH sole grammar left@20px: true
+LAYOUT02B_MATH sole grammar left@-2.5in: true
+LAYOUT02B_MATH sole grammar left@1e2px: true
+LAYOUT02B_MATH sole grammar left10%: true
+LAYOUT02B_MATH sole grammar left@10vw: true
+LAYOUT02B_MATH sole grammar left@2cm: true
+LAYOUT02B_MATH sole grammar left@2mm: true
+LAYOUT02B_MATH sole grammar left@2q: true
+LAYOUT02B_MATH sole grammar left@2pt: true
+LAYOUT02B_MATH sole grammar left@2pc: true
+LAYOUT02B_MATH sole grammar left@2vh: true
+LAYOUT02B_MATH sole grammar left@2vmin: true
+LAYOUT02B_MATH sole grammar left@2vmax: true
+LAYOUT02B_MATH sole grammar right0: true
+LAYOUT02B_MATH sole grammar right-20: true
+LAYOUT02B_MATH sole grammar rightauto: true
+LAYOUT02B_MATH sole grammar right@20px: true
+LAYOUT02B_MATH sole grammar right@-2.5in: true
+LAYOUT02B_MATH sole grammar right@1e2px: true
+LAYOUT02B_MATH sole grammar right10%: true
+LAYOUT02B_MATH sole grammar right@10vw: true
+LAYOUT02B_MATH sole grammar right@2cm: true
+LAYOUT02B_MATH sole grammar right@2mm: true
+LAYOUT02B_MATH sole grammar right@2q: true
+LAYOUT02B_MATH sole grammar right@2pt: true
+LAYOUT02B_MATH sole grammar right@2pc: true
+LAYOUT02B_MATH sole grammar right@2vh: true
+LAYOUT02B_MATH sole grammar right@2vmin: true
+LAYOUT02B_MATH sole grammar right@2vmax: true
+LAYOUT02B_MATH sole grammar top0: true
+LAYOUT02B_MATH sole grammar top-20: true
+LAYOUT02B_MATH sole grammar topauto: true
+LAYOUT02B_MATH sole grammar top@20px: true
+LAYOUT02B_MATH sole grammar top@-2.5in: true
+LAYOUT02B_MATH sole grammar top@1e2px: true
+LAYOUT02B_MATH sole grammar top10%: true
+LAYOUT02B_MATH sole grammar top@10vw: true
+LAYOUT02B_MATH sole grammar top@2cm: true
+LAYOUT02B_MATH sole grammar top@2mm: true
+LAYOUT02B_MATH sole grammar top@2q: true
+LAYOUT02B_MATH sole grammar top@2pt: true
+LAYOUT02B_MATH sole grammar top@2pc: true
+LAYOUT02B_MATH sole grammar top@2vh: true
+LAYOUT02B_MATH sole grammar top@2vmin: true
+LAYOUT02B_MATH sole grammar top@2vmax: true
+LAYOUT02B_MATH sole grammar bottom0: true
+LAYOUT02B_MATH sole grammar bottom-20: true
+LAYOUT02B_MATH sole grammar bottomauto: true
+LAYOUT02B_MATH sole grammar bottom@20px: true
+LAYOUT02B_MATH sole grammar bottom@-2.5in: true
+LAYOUT02B_MATH sole grammar bottom@1e2px: true
+LAYOUT02B_MATH sole grammar bottom10%: true
+LAYOUT02B_MATH sole grammar bottom@10vw: true
+LAYOUT02B_MATH sole grammar bottom@2cm: true
+LAYOUT02B_MATH sole grammar bottom@2mm: true
+LAYOUT02B_MATH sole grammar bottom@2q: true
+LAYOUT02B_MATH sole grammar bottom@2pt: true
+LAYOUT02B_MATH sole grammar bottom@2pc: true
+LAYOUT02B_MATH sole grammar bottom@2vh: true
+LAYOUT02B_MATH sole grammar bottom@2vmin: true
+LAYOUT02B_MATH sole grammar bottom@2vmax: true
+LAYOUT02B_MATH_ASSERTIONS 191 failed=false
+LAYOUT02B_MATH_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+LAYOUT02B_FRONTEND literal contract <Box right="20px" bottom="@16px"/>: true
+LAYOUT02B_FRONTEND literal contract <Box left={0} right={0} top="10%" bottom="10%"/>: true
+LAYOUT02B_FRONTEND literal contract <Box x={0} right="20px"/>: true
+LAYOUT02B_FRONTEND literal contract <Box y={0} bottom="@20px"/>: true
+LAYOUT02B_FRONTEND literal contract <Box left="auto" right="@-1e2px"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box x={0} left={0}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box y={0} top={0}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box left={0} right={0} width="10px"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box top={0} bottom={0} height="10px"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box left="@0px" right={0}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box right="@auto"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box bottom="@@10px"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box right={true}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Spatial right={0}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Control left="20px"/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Entry right={0}/>: true
+LAYOUT02B_FRONTEND mapped conflict/context <Box right={0} bottom={0} column={0}/>: true
+LAYOUT02B_FRONTEND_ASSERTIONS 17 failed=false
+LAYOUT02B_FRONTEND_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+LAYOUT02A_MATH sole grammar @20px: true
+LAYOUT02A_MATH sole grammar @20: true
+LAYOUT02A_MATH sole grammar @50%: true
+LAYOUT02A_MATH sole grammar @-3.5cm: true
+LAYOUT02A_MATH sole grammar @2in: true
+LAYOUT02A_MATH sole grammar @12pt: true
+LAYOUT02A_MATH sole grammar @1e2px: true
+LAYOUT02A_MATH sole grammar @10vw: true
+LAYOUT02A_MATH invalid @auto: true
+LAYOUT02A_MATH invalid @@10px: true
+LAYOUT02A_MATH invalid 10@px: true
+LAYOUT02A_MATH invalid @ 10px: true
+LAYOUT02A_MATH invalid @1fr: true
+LAYOUT02A_MATH auto differs from zero: true
+LAYOUT02A_MATH app reference overrides local budget: true
+LAYOUT02A_MATH cross independent stack0: true
+LAYOUT02A_MATH main still flows stack0: true
+LAYOUT02A_MATH explicit zero stack0: true
+LAYOUT02A_MATH slot mapping stack0: true
+LAYOUT02A_MATH auto restores stack0: true
+LAYOUT02A_MATH cross independent wrap0: true
+LAYOUT02A_MATH main still flows wrap0: true
+LAYOUT02A_MATH explicit zero wrap0: true
+LAYOUT02A_MATH slot mapping wrap0: true
+LAYOUT02A_MATH auto restores wrap0: true
+LAYOUT02A_MATH cross independent grid0: true
+LAYOUT02A_MATH explicit zero grid0: true
+LAYOUT02A_MATH slot mapping grid0: true
+LAYOUT02A_MATH auto restores grid0: true
+LAYOUT02A_MATH cross independent none0: true
+LAYOUT02A_MATH explicit zero none0: true
+LAYOUT02A_MATH slot mapping none0: true
+LAYOUT02A_MATH auto restores none0: true
+LAYOUT02A_MATH cross independent stack1: true
+LAYOUT02A_MATH main still flows stack1: true
+LAYOUT02A_MATH explicit zero stack1: true
+LAYOUT02A_MATH slot mapping stack1: true
+LAYOUT02A_MATH auto restores stack1: true
+LAYOUT02A_MATH cross independent wrap1: true
+LAYOUT02A_MATH main still flows wrap1: true
+LAYOUT02A_MATH explicit zero wrap1: true
+LAYOUT02A_MATH slot mapping wrap1: true
+LAYOUT02A_MATH auto restores wrap1: true
+LAYOUT02A_MATH cross independent grid1: true
+LAYOUT02A_MATH explicit zero grid1: true
+LAYOUT02A_MATH slot mapping grid1: true
+LAYOUT02A_MATH auto restores grid1: true
+LAYOUT02A_MATH cross independent none1: true
+LAYOUT02A_MATH explicit zero none1: true
+LAYOUT02A_MATH slot mapping none1: true
+LAYOUT02A_MATH auto restores none1: true
+LAYOUT02A_MATH neutral includes local positioned natural maximum: true
+LAYOUT02A_MATH both local axes contribute containment: true
+LAYOUT02A_MATH all local positioned auto retains intrinsic bounds: true
+LAYOUT02A_MATH app distance conversion px: true
+LAYOUT02A_MATH app distance conversion in: true
+LAYOUT02A_MATH app distance conversion cm: true
+LAYOUT02A_MATH app distance conversion mm: true
+LAYOUT02A_MATH app distance conversion q: true
+LAYOUT02A_MATH app distance conversion pt: true
+LAYOUT02A_MATH app distance conversion pc: true
+LAYOUT02A_MATH app distance conversion vw: true
+LAYOUT02A_MATH app distance conversion vh: true
+LAYOUT02A_MATH app distance conversion vmin: true
+LAYOUT02A_MATH app distance conversion vmax: true
+LAYOUT02A_MATH local percent positioned axis uses final auto parent without feedback: true
+LAYOUT02A_MATH noncontributing app percentage uses final auto Entry extent: true
+LAYOUT02A_MATH partial Grid actual cell allocates auto sizes independently: true
+WARNING: Estragon application percentage has no authoritative Entry axis and resolves to zero
+     at: push_warning (core/variant/variant_utility.cpp:923)
+LAYOUT02A_MATH contributing app percentage on auto Entry is unavailable zero without feedback: true
+LAYOUT02A_MATH_ASSERTIONS 69 failed=false
+LAYOUT02A_MATH_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+LAYOUT02A_FRONTEND typed sole grammar <Box/>: true
+LAYOUT02A_FRONTEND typed sole grammar <Box direction="none" wrap gap="10px"/>: true
+LAYOUT02A_FRONTEND typed sole grammar <Box x="auto" y={0} width="@50%"/>: true
+LAYOUT02A_FRONTEND typed sole grammar <Box x="@-2.5in" y="@1e2px" padding="@10%" corner_radius="@2%"/>: true
+LAYOUT02A_FRONTEND typed sole grammar <Box x="@10vw" {...self.props}/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box absolute/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box x="@@10px"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box y="@ 10px"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box width="@auto"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box width="@1fr"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Spatial width="@50%"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Spatial x="@2px"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box x={0} position={Vector2.ZERO}/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box x={0} y={0} area="cell"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Node2D x="@20px"/>: true
+LAYOUT02A_FRONTEND_ASSERTIONS 15 failed=false
+LAYOUT02A_FRONTEND_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+L0910_MATH_CHECK 160 transposed exact slots axis0: true
+L0910_MATH_CHECK natural auto cross contains lines: true
+L0910_MATH_CHECK 230 one line: true
+L0910_MATH_CHECK oversize finite single overflowing lines: true
+L0910_MATH_CHECK unanchored one finite line: true
+L0910_MATH_CHECK empty start: true
+L0910_MATH_CHECK empty center: true
+L0910_MATH_CHECK empty end: true
+L0910_MATH_CHECK empty space-between: true
+L0910_MATH_CHECK empty space-around: true
+L0910_MATH_CHECK empty space-evenly: true
+L0910_MATH_CHECK empty stretch: true
+L0910_MATH_CHECK 160 transposed exact slots axis1: true
+L0910_MATH_CHECK natural auto cross contains lines: true
+L0910_MATH_CHECK 230 one line: true
+L0910_MATH_CHECK oversize finite single overflowing lines: true
+L0910_MATH_CHECK unanchored one finite line: true
+L0910_MATH_CHECK empty start: true
+L0910_MATH_CHECK empty center: true
+L0910_MATH_CHECK empty end: true
+L0910_MATH_CHECK empty space-between: true
+L0910_MATH_CHECK empty space-around: true
+L0910_MATH_CHECK empty space-evenly: true
+L0910_MATH_CHECK empty stretch: true
+L0910_MATH_CHECK align_content exact start: true
+L0910_MATH_CHECK single line start: true
+L0910_MATH_CHECK align_content exact center: true
+L0910_MATH_CHECK single line center: true
+L0910_MATH_CHECK align_content exact end: true
+L0910_MATH_CHECK single line end: true
+L0910_MATH_CHECK align_content exact space-between: true
+L0910_MATH_CHECK single line space-between: true
+L0910_MATH_CHECK align_content exact space-around: true
+L0910_MATH_CHECK single line space-around: true
+L0910_MATH_CHECK align_content exact space-evenly: true
+L0910_MATH_CHECK single line space-evenly: true
+L0910_MATH_CHECK align_content exact stretch: true
+L0910_MATH_CHECK single line stretch: true
+L0910_MATH_CHECK grow before per-line space-between: true
+L0910_MATH_CHECK grow before per-line space-around: true
+L0910_MATH_CHECK grow before per-line space-evenly: true
+L0910_MATH_CHECK line alignment start: true
+L0910_MATH_CHECK line alignment center: true
+L0910_MATH_CHECK line alignment end: true
+L0910_MATH_CHECK line alignment space-between: true
+L0910_MATH_CHECK line alignment space-around: true
+L0910_MATH_CHECK line alignment space-evenly: true
+L0910_MATH_CHECK line alignment stretch: true
+L0910_MATH_CHECK implicit row growth: true
+L0910_MATH_CHECK equal tracks and row-major 320: true
+L0910_MATH_CHECK equal tracks and row-major 620: true
+L0910_MATH_CHECK fixed100/1fr/2fr exact fractional tracks: true
+L0910_MATH_CHECK template canonical equivalence: true
+L0910_MATH_CHECK named spans and physical cells: true
+L0910_MATH_CHECK explicit before auto reservation: true
+L0910_MATH_CHECK invalid tracks 0: true
+L0910_MATH_CHECK invalid tracks -1: true
+L0910_MATH_CHECK invalid tracks 257: true
+L0910_MATH_CHECK invalid tracks []: true
+L0910_MATH_CHECK invalid tracks ["0fr"]: true
+L0910_MATH_CHECK invalid tracks ["-1fr"]: true
+L0910_MATH_CHECK invalid tracks ["NaNfr"]: true
+L0910_MATH_CHECK invalid tracks ["1em"]: true
+L0910_MATH_CHECK invalid tracks [-1]: true
+L0910_MATH_CHECK invalid tracks [inf]: true
+L0910_MATH_CHECK placement rejection [{ "row": -1 }]: true
+L0910_MATH_CHECK placement rejection [{ "row": 0.5 }]: true
+L0910_MATH_CHECK placement rejection [{ "row_span": 0 }]: true
+L0910_MATH_CHECK placement rejection [{ "column_span": 4 }]: true
+L0910_MATH_CHECK placement rejection [{ "area": "missing" }]: true
+L0910_MATH_CHECK placement rejection [{ "row": 0, "column": 0 }, { "row": 0, "column": 0 }]: true
+L0910_MATH_CHECK placement rejection [{ "row": 0, "area": "x" }]: true
+L0910_MATH_CHECK explicit finite rows reject overflow: true
+L0910_MATH_CHECK nonrectangle rejection: true
+L0910_MATH_CHECK template explicit ambiguity: true
+L0910_MATH_CHECK duplicate column declaration: true
+L0910_MATH_CHECK malformed named area rectangle ["a a", "a b"]: true
+L0910_MATH_CHECK malformed named area rectangle ["a", "b b"]: true
+L0910_MATH_CHECK malformed named area rectangle ["a b", "b a"]: true
+L0910_MATH_CHECK ambiguous template and explicit tracks: true
+L0910_MATH_CHECK explicit finite rows reject overflow: true
+L0910_MATH_CHECK spanning natural floor split and fractional remainder: true
+L0910_MATH_CHECK percentage parent content/fixed auto/fr ordering: true
+L0910_MATH_CHECK physical cell alignment start: true
+L0910_MATH_CHECK physical cell alignment center: true
+L0910_MATH_CHECK physical cell alignment end: true
+L0910_MATH_CHECK physical cell alignment stretch: true
+L0910_MATH_CHECK nested allocated auto width remeasures wrap height in same core: true
+L0910_MATH_CHECK nested arranged third child: true
+L0910_MATH_CHECK idle unchanged core quiet: true
+L0910_MATH_CHECK Grid percent child uses usable total300, never its own cell: true
+L0910_MATH_CHECK fraction water-fill honors authored/native floors without double shares: true
+L0910_MATH_CHECK cell physical align includes asymmetric leading/outer margins once: true
+L0910_MATH_CHECK percentage gap physical fallback X/Y: true
+L0910_MATH_CHECK cross-only containing resize invalidates shorthand gap reference: true
+L0910_MATH_ASSERTIONS 95 failed=false
+L0910_MATH_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+L12_PERCENT nonwrap 25/75 shared280 budget axis0: true
+L12_PERCENT last edge exactly300 axis0: true
+L12_PERCENT Wrap full300 basis creates second line axis0: true
+L12_PERCENT one child no phantom gap axis0: true
+L12_PERCENT zero children axis0: true
+L12_PERCENT nonwrap 25/75 shared280 budget axis1: true
+L12_PERCENT last edge exactly300 axis1: true
+L12_PERCENT Wrap full300 basis creates second line axis1: true
+L12_PERCENT one child no phantom gap axis1: true
+L12_PERCENT zero children axis1: true
+L12_PERCENT X gaps affect dimensions on X only: true
+L12_PERCENT padding border margin min/max keep width300; authored cross coordinate keeps height100: true
+L12_PERCENT fixed100 plus75% intentionally overflows330: true
+L12_PERCENT viewport gap resolved once before dimension budget: true
+L12_PERCENT percentage gap keeps its own containing600 reference: true
+L12_PERCENT fractional gap exact arithmetic: true
+L12_PERCENT later insertion updates earlier dimension budget: true
+L12_PERCENT reorder retains common budget: true
+L12_PERCENT inside border/padding once, Wrap75% of350: true
+L12_PERCENT existing Grid floors water-fill70/210: true
+L12_PERCENT spanning auto Header fills whole cell with internal gap: true
+L12_PERCENT Grid Body actual210 gives nested content160 and Wrap child120: true
+L12_PERCENT transparent host forwards both contexts exactly once: true
+L12_PERCENT explicit fixed track is not normalized to fit percent child: true
+L12_PERCENT 3D coordinator opt-out preserves prior dimensions: true
+L12_PERCENT row_gap override consistent natural and slots: true
+L12_PERCENT allocated ordinary auto Body remeasures wrapped cross height before Grid rows: true
+L12_PERCENT allocated descendant ratios do not become a second grow basis: true
+L12_PERCENT genuine descendant invalidation preserves growth basis: true
+L12_PERCENT compressed positive budget clamps to zero without shrinking the gap: true
+L12_PERCENT actual constrained parent and child floor preserve forward overflow: true
+WARNING: Estragon width=100% consumes the full definite parent dimension budget, not remaining space; siblings may overflow. Use an auto-sized Spacer with grow=1 for remaining space
+     at: push_warning (core/variant/variant_utility.cpp:923)
+L12_PERCENT over100 percent targets stay live unnormalized ratios: true
+L12_PERCENT Grid track percentages retain full content grammar and honest overflow: true
+L12_PERCENT intrinsic refresh preserves physical row_gap override: true
+L12_PERCENT same parent context reuses one cached dimension budget: true
+L12_PERCENT settled pure core does no repeat measure/arrange/resolve: true
+L12_PERCENT_ASSERTIONS 36 failed=false
+L12_PERCENT_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+LAYOUT02B_NATIVE #241 real intrinsic Button min80x30 contains trailing insets100x40: true
+LAYOUT02B_NATIVE #241 actual pointer and native focus in an auto parent: true
+LAYOUT02B_NATIVE #241 text growth updates auto parent and pins trailing edge with retained focus: true
+LAYOUT02B_NATIVE #241 intrinsic text shrink releases previous natural floor: true
+LAYOUT02B_NATIVE #241 hidden positioned child stops contributing: true
+LAYOUT02B_NATIVE #241 native margins and insets counted once: true
+LAYOUT02B_NATIVE #241 clear edge authority shrinks native parent: true
+LAYOUT02B_NATIVE #241 native local offset geometry180x80: true
+LAYOUT02B_NATIVE #241 only positional app X opts out; local Y remains: true
+LAYOUT02B_NATIVE #241 app Y opt-out transposes independently: true
+LAYOUT02B_NATIVE #241 authored parent width wins over local intrinsic bound: true
+LAYOUT02B_NATIVE #241 removal releases all local containment: true
+LAYOUT02B_NATIVE #241 native opposing anchors contain independent descendants110x50: true
+LAYOUT02B_NATIVE #241 paired descendant growth updates both auto axes: true
+LAYOUT02B_NATIVE #241 paired descendant shrink never retains stretched allocation: true
+LAYOUT02B_NATIVE #241 empty native pair retains only independent anchors: true
+LAYOUT02B_NATIVE #241 auto containment settles without repeat layout: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots stack0: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry stack0: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots wrap0: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry wrap0: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots grid0: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry grid0: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots none0: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry none0: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots stack1: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry stack1: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots wrap1: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry wrap1: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots grid1: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry grid1: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots none1: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry none1: true
+LAYOUT02B_NATIVE #241 independently referenced scalar app percentage retains local containment: true
+LAYOUT02B_NATIVE #241 scalar app dimensions alone retain ordinary native flow: true
+LAYOUT02B_NATIVE intrinsic right/bottom pins final border-box: true
+LAYOUT02B_NATIVE intrinsic text and native minimum changes pin without lag: true
+LAYOUT02B_NATIVE local opposing edges allocate both axes: true
+LAYOUT02B_NATIVE paired child padding and descendant percentages use allocated content: true
+WARNING: Estragon percentage has no definite containing content axis and resolves to zero; give the containing auto layout axis an independent extent or grow allocation; independent 2D Entries use their visible viewport
+     at: push_warning (core/variant/variant_utility.cpp:923)
+LAYOUT02B_NATIVE clear only edges restores neutral auto coordinates: true
+LAYOUT02B_NATIVE app scale2 exact local80 transposed115: true
+LAYOUT02B_NATIVE app ends pin logical corners after size and ancestor changes: true
+LAYOUT02B_NATIVE paired app size divides positive containing basis: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: Estragon geometry: paired application edges require a positive axis-aligned containing basis; previous native placement retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_NATIVE unsupported rotated app pair retains usable native geometry: true
+LAYOUT02B_NATIVE reversed app pair retains prior usable native geometry: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: Estragon geometry: singular containing transform; previous native placement retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_NATIVE singular app pair retains snapshot without repeated invalidation: true
+LAYOUT02B_NATIVE app resize during unsupported pair preserves native snapshot: true
+LAYOUT02B_NATIVE same prior valid basis recovers resized app allocation: true
+LAYOUT02B_NATIVE valid native basis automatically recovers pair allocation: true
+LAYOUT02B_NATIVE rotated single app ends use projected logical corners: true
+LAYOUT02B_NATIVE app right with local Y solves mixed affine translation: true
+LAYOUT02B_NATIVE local X with app bottom solves transposed mixed constraint: true
+LAYOUT02B_NATIVE nearest Entry unpadded app far edges: true
+LAYOUT02B_NATIVE local end scroll and app end pin cannot feed ranges: true
+LAYOUT02B_NATIVE settled edge geometry is idle: true
+LAYOUT02B_NATIVE SubViewport application end anchors are independently bounded: true
+LAYOUT02B_NATIVE bounded borrowed edge uses logical content while preserving native parent owner: true
+LAYOUT02B_NATIVE native authored edge scene saves: true
+LAYOUT02B_NATIVE roundtrip preserves explicit0/auto/exact app edge: true
+LAYOUT02B_NATIVE_ASSERTIONS 59 failed=false
+LAYOUT02B_NATIVE_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+LAYOUT02B_GAME intrinsic end-only actual local trailing edge: true
+LAYOUT02B_GAME changing intrinsic label pins same edge and Node: true
+LAYOUT02B_GAME intrinsic edge update retains native editor caret/focus: true
+LAYOUT02B_GAME opposing edges allocate descendant width and content once: true
+LAYOUT02B_GAME transparent Gogo root forwards trailing geometry once: true
+LAYOUT02B_GAME actual native hit at computed end anchor fires once: true
+LAYOUT02B_GAME reset edges returns native component to neutral flow: true
+LAYOUT02B_GAME parent two-axis resize updates end and pair allocations: true
+LAYOUT02B_GAME native capture edges-wide: true
+LAYOUT02B_GAME mixed app start/local bottom scroll remains pinned on app axis: true
+LAYOUT02B_GAME edge scroll compensation does not expand range: true
+LAYOUT02B_GAME application right/bottom follow resized Entry: true
+LAYOUT02B_GAME native app end hit follows resized final size: true
+LAYOUT02B_GAME native capture edges-resized: true
+LAYOUT02B_GAME settled edge gallery does no repeat layout: true
+LAYOUT02B_GAME managed anchored ownership stays transient: true
+LAYOUT02B_GAME #241 authored no-height width100% gallery contains local children: true
+LAYOUT02B_GAME #241 actual trailing and four-edge geometry without artificial parent height: true
+LAYOUT02B_GAME #241 real native pointer and focus in naturally sized gallery: true
+LAYOUT02B_GAME #241 removed paired content releases old allocation with focus retained: true
+LAYOUT02B_GAME #241 switching only bottom to app excludes only its natural Y contribution: true
+LAYOUT02B_GAME #241 local bottom restores auto-height contribution: true
+LAYOUT02B_GAME #241 reactive restoration retains all native identities and focus: true
+LAYOUT02B_GAME #241 restored natural gallery stays idle: true
+LAYOUT02B_GAME native capture edges-containment: true
+LAYOUT02B_GAME_ASSERTIONS 25 failed=false
+LAYOUT02B_GAME_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+LAYOUT02B_TRANSACTION actual-path typed edge host: true
+LAYOUT02B_TRANSACTION end-only removes actual Grid cell: true
+LAYOUT02B_TRANSACTION owned width omission plus pair switches atomically: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'left'): attribute 'left': duplicate start authority: x and left; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'top'): attribute 'top': duplicate start authority: y and top; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'width'): attribute 'width': opposing edges require auto size; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'height'): attribute 'height': opposing edges require auto size; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'right'): attribute 'right': opposing edges require the same reference space; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'right'): attribute 'right': Length requires int, float or a unit string; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'bottom'): attribute 'bottom': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'column'): attribute 'column': both coordinates authored: no Grid cell may be reserved; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'position'): attribute 'position': authored x/y own layout translation; position conflicts; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'top_level'): attribute 'top_level': authored x/y require the containing layout transform; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: tests/edges/Dynamic.gogo:8:188 (spread key 'stretch'): attribute 'stretch': fully positioned child has no allocation for stretch; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_TRANSACTION invalid edge transaction retains previous whole view: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION alias/local/app/auto preserves identity: true
+LAYOUT02B_TRANSACTION omission restores each owned edge and cell: true
+LAYOUT02B_TRANSACTION edge computations tear down: true
+LAYOUT02B_TRANSACTION_ASSERTIONS 22 failed=false
+LAYOUT02B_TRANSACTIONS_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+LAYOUT02A_NATIVE neutral default includes Entry: true
+LAYOUT02A_NATIVE both app axes under actual rotated/scaled native ancestors: true
+LAYOUT02A_NATIVE app extent uses Entry border box: true
+LAYOUT02A_NATIVE mixed app X/local Y solves one affine constraint: true
+LAYOUT02A_NATIVE mixed local X/app Y: true
+LAYOUT02A_NATIVE own native rotation remains owned by Godot: true
+LAYOUT02A_NATIVE event-driven ancestor move compensates without layout: true
+LAYOUT02A_NATIVE app point pinned across inherited scroll translation: true
+LAYOUT02A_NATIVE local axes scroll naturally: true
+LAYOUT02A_NATIVE app compensation cannot feed scroll range: true
+LAYOUT02A_NATIVE settled app placement is idle: true
+LAYOUT02A_NATIVE app scalar insets resolve physical axes independently: true
+LAYOUT02A_NATIVE eligible app percentage track uses Entry instead of Grid: true
+LAYOUT02A_NATIVE app scalar/track dependencies invalidate fixed-size descendants: true
+LAYOUT02A_NATIVE application dependencies propagate through fixed intermediate branches: true
+LAYOUT02A_NATIVE local final percentages include asymmetric margins/insets and app scalar gutters once: true
+LAYOUT02A_NATIVE nearest nested Entry unpadded border box is application: true
+LAYOUT02A_NATIVE nested application resizing is independent of outer Entry: true
+LAYOUT02A_NATIVE SubViewport Entry uses its own app and viewport context: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: Estragon geometry: mixed application X/local Y has no unique affine solution; previous native placement retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_NATIVE unsatisfiable mixed axes retain prior native placement: true
+LAYOUT02A_NATIVE valid native transform event automatically recovers placement: true
+LAYOUT02A_NATIVE mixed Native2D wrapper preserves physics ownership and local geometry: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: Estragon geometry: authored layout coordinates require an immediate 2D participant parent in an Entry
+   at: push_error (core/variant/variant_utility.cpp:903)
+ERROR: Estragon geometry: authored layout coordinates require an immediate 2D participant parent in an Entry
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_NATIVE native outside-tree app tracks/radii diagnose absent scope and retain authored storage: true
+LAYOUT02A_NATIVE native app-track scope repairs on attachment without reconstruction: true
+LAYOUT02A_NATIVE native authored scene packs: true
+LAYOUT02A_NATIVE storage preserves explicit zero/auto/exact app spec: true
+LAYOUT02A_NATIVE_ASSERTIONS 26 failed=false
+LAYOUT02A_NATIVE_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+LAYOUT02A_GAME neutral overlap uses content origin once: true
+LAYOUT02A_GAME transparent root forwards independent geometry once: true
+LAYOUT02A_GAME detached main coordinate takes no gap or slot: true
+LAYOUT02A_GAME auto reset preserves native identity/caret/focus: true
+LAYOUT02A_GAME restored main auto reclaims real row slot: true
+LAYOUT02A_GAME retained explicit local update: true
+LAYOUT02A_GAME cross-authored VBox item retains Y flow: true
+LAYOUT02A_GAME partial Grid reservation and parent-relative coordinate: true
+LAYOUT02A_GAME actual native pointer hits neutral positioned button once: true
+LAYOUT02A_GAME reactive both-axis resize: true
+LAYOUT02A_GAME rendered geometry-wide: true
+LAYOUT02A_GAME app-positioned axis remains clipped by actual scroll ancestor: true
+LAYOUT02A_GAME mixed application X pinned inside native scroll content: true
+LAYOUT02A_GAME app-positioned button becomes normally interactive inside clip: true
+LAYOUT02A_GAME scroll pin does not feed back into range: true
+LAYOUT02A_GAME application point follows resized Entry border box: true
+LAYOUT02A_GAME application scalar size follows same app reference: true
+LAYOUT02A_GAME rendered geometry-resized: true
+LAYOUT02A_GAME settled tree does no layout work: true
+LAYOUT02A_GAME generated ownership remains transient: true
+LAYOUT02A_GAME_ASSERTIONS 20 failed=false
+LAYOUT02A_GAME_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+LAYOUT02A_TRANSACTION native actual-path semantics: true
+LAYOUT02A_TRANSACTION partial position keeps explicit cell: true
+LAYOUT02A_TRANSACTION full detachment removes cell and uses final local size reference: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'absolute'): attribute 'absolute': unknown, read-only or reserved native property; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'x'): attribute 'x': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'x'): attribute 'x': Length requires int, float or a unit string; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'column'): attribute 'column': both coordinates authored: no Grid cell may be reserved; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'position'): attribute 'position': authored x/y own layout translation; position conflicts; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'top_level'): attribute 'top_level': authored x/y require the containing layout transform; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'stretch'): attribute 'stretch': fully positioned child has no allocation for stretch; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'x'): attribute 'x': mixed application X/local Y has no unique affine solution; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION singular mixed desired transform rejects whole view before commit: true
+LAYOUT02A_TRANSACTION repaired desired affine constraint recovers retained target: true
+LAYOUT02A_TRANSACTION omission restores authority and placement atomically: true
+LAYOUT02A_TRANSACTION zero cross and app scalar do not detach other coordinate: true
+LAYOUT02A_TRANSACTION omitted owned sizing/coordinate returns to auto: true
+LAYOUT02A_TRANSACTION atomic direction switch retains geometry row: true
+LAYOUT02A_TRANSACTION atomic direction switch retains geometry column: true
+LAYOUT02A_TRANSACTION atomic direction switch retains geometry none: true
+LAYOUT02A_TRANSACTION atomic direction switch retains geometry grid: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'grow'): attribute 'grow': authored main coordinate has no flow allocation for grow; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION grow without a real main slot rejects atomically: true
+LAYOUT02A_TRANSACTION cross authored item keeps eligible main growth: true
+LAYOUT02A_TRANSACTION actual-path retained boundary fixture: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:7:54: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION native boundary retains prior tree Node2D: true
+LAYOUT02A_TRANSACTION boundary repair retains identity Node2D: true
+LAYOUT02A_TRANSACTION actual-path retained boundary fixture: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:7:54: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION native boundary retains prior tree Node3D: true
+LAYOUT02A_TRANSACTION boundary repair retains identity Node3D: true
+LAYOUT02A_TRANSACTION actual-path retained boundary fixture: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:7:55: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION native boundary retains prior tree Control: true
+LAYOUT02A_TRANSACTION boundary repair retains identity Control: true
+LAYOUT02A_TRANSACTION actual-path retained boundary fixture: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:7:60: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION native boundary retains prior tree StaticBody2D: true
+LAYOUT02A_TRANSACTION boundary repair retains identity StaticBody2D: true
+LAYOUT02A_TRANSACTION actual-path retained boundary fixture: true
+LAYOUT02A_TRANSACTION keyed reorder plus explicit/auto retains Nodes and exact slots: true
+LAYOUT02A_TRANSACTION keyed reorder plus explicit/auto retains Nodes and exact slots: true
+LAYOUT02A_TRANSACTION keyed reorder plus explicit/auto retains Nodes and exact slots: true
+LAYOUT02A_TRANSACTION keyed reorder plus explicit/auto retains Nodes and exact slots: true
+LAYOUT02A_TRANSACTION scope probe actual-path semantics: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Scope.gogo:6:17 (spread key 'width'): attribute 'width': application Lengths require a containing Entry; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION unsupported app scalar scope rejects without mounting local fallback: true
+LAYOUT02A_TRANSACTION scope rejection repairs through existing reactive queue: true
+LAYOUT02A_TRANSACTION teardown releases all computations: true
+LAYOUT02A_TRANSACTION_ASSERTIONS 42 failed=false
+LAYOUT02A_TRANSACTIONS_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+L08_RUNTIME_CHECK border/padding/margins/uneven extents/gap with auto coordinates: true
+L08_RUNTIME_CHECK legacy center=true overrides main space-between without changing cross alignment: true
+L08_RUNTIME_CHECK auto cross stretch includes margins and preserves explicit percentage main width: true
+L08_RUNTIME_CHECK explicit percentage cross axis is never stretched: true
+L08_RUNTIME_CHECK cross floor overflows deterministically with leading margin: true
+L08_RUNTIME_CHECK explicit self override beats old stretch, auto restores it start: true
+L08_RUNTIME_CHECK explicit self override beats old stretch, auto restores it center: true
+L08_RUNTIME_CHECK explicit self override beats old stretch, auto restores it end: true
+L08_RUNTIME_CHECK explicit self override beats old stretch, auto restores it auto: true
+L08_RUNTIME_CHECK self stretch supplies existing definite percentage authority to descendants: true
+WARNING: Estragon percentage has no definite containing content axis and resolves to zero; give the containing auto layout axis an independent extent or grow allocation; independent 2D Entries use their visible viewport
+     at: push_warning (core/variant/variant_utility.cpp:923)
+L08_RUNTIME_CHECK explicit self start removes old stretch percentage authority without churn: true
+L08_RUNTIME_CHECK native Control floor/growth precedes distribution even under overflow width100: true
+L08_RUNTIME_CHECK native Control floor/growth precedes distribution even under overflow width120: true
+L08_RUNTIME_CHECK native Control floor/growth precedes distribution even under overflow width80: true
+L08_RUNTIME_CHECK ordinary native Control receives no align_self API: true
+L08_RUNTIME_CHECK 3D public component API remains unchanged: true
+L08_RUNTIME_CHECK real HBox evenly positions at (640, 480): true
+L08_RUNTIME_CHECK align_self=end overrides parent center on cross axis only: true
+L08_RUNTIME_CHECK nested Gogo root forwards explicit self/end and percentage width through transparent host: true
+L08_RUNTIME_CHECK native rendered header border remains in border-box: true
+L08_RUNTIME_CHECK real HBox evenly positions at (1000, 800): true
+L08_RUNTIME_CHECK align_self=end overrides parent center on cross axis only: true
+L08_RUNTIME_CHECK nested Gogo root forwards explicit self/end and percentage width through transparent host: true
+L08_RUNTIME_CHECK native rendered header border remains in border-box: true
+L08_RUNTIME_CHECK distributed full outer hit targets/native Control/controlled Toggle exactly once: true
+L08_RUNTIME_CHECK responsive minima update self placement with retained slots (640, 480): true
+L08_RUNTIME_CHECK responsive minima update self placement with retained slots (1000, 800): true
+L08_RUNTIME_CHECK keyed reorder and conditional removal use retained native output: true
+L08_RUNTIME_CHECK identity/owners/borrowed boundary and subscriptions persist: true
+L08_RUNTIME_CHECK omitted spread align_self clears to auto on retained child: true
+L08_RUNTIME_CHECK direction plus axis policies commit atomically on retained Box: true
+L08_RUNTIME_CHECK physical policies transpose back without replacing native nodes: true
+L08_RUNTIME_CHECK native nested override invalidates parent placement without composition: true
+L08_RUNTIME_CHECK equal native/reactive updates and idle frames have no reflow/repaint/reparse/recomposition: true
+L08_COUNTERS [8,77,{"active":true,"arrange":7,"flush":0,"measure":7},{"active":true,"arrange":7,"flush":0,"measure":7},{"active":true,"arrange":1,"flush":0,"measure":1},{"commands":11,"draw":11,"parse":1,"redraw":15},34]
+L08_RUNTIME_CHECK teardown cleans records/subscriptions and borrowed owner safely: true
+L08_RUNTIME_ASSERTIONS 35 failed=false
+L08_RUNTIME_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+LAYOUT01_NATIVE direct220 cross48 axis0: true
+LAYOUT01_NATIVE actual second line offset28 axis0: true
+LAYOUT01_NATIVE direct290 cross20 axis0: true
+LAYOUT01_NATIVE definite Grid auto cross track uses actual220 slot axis0: true
+LAYOUT01_NATIVE auto cross track does not acquire parent definite authority axis0: true
+LAYOUT01_NATIVE repeat constrained cross 20 axis0: true
+LAYOUT01_NATIVE repeat constrained cross 48 axis0: true
+LAYOUT01_NATIVE repeat constrained cross 20 axis0: true
+LAYOUT01_NATIVE repeat constrained cross 48 axis0: true
+LAYOUT01_NATIVE resize retains native children axis0: true
+LAYOUT01_NATIVE same size and idle stay quiet axis0: true
+LAYOUT01_NATIVE fixed track supplies authority inside auto parent axis0: true
+LAYOUT01_NATIVE clearing fixed constraint restores natural auto track axis0: true
+LAYOUT01_NATIVE removed authority clears cached allocation axis0: true
+LAYOUT01_NATIVE direct220 cross48 axis1: true
+LAYOUT01_NATIVE actual second line offset28 axis1: true
+LAYOUT01_NATIVE direct290 cross20 axis1: true
+LAYOUT01_NATIVE definite Grid auto cross track uses actual220 slot axis1: true
+LAYOUT01_NATIVE auto cross track does not acquire parent definite authority axis1: true
+LAYOUT01_NATIVE repeat constrained cross 20 axis1: true
+LAYOUT01_NATIVE repeat constrained cross 48 axis1: true
+LAYOUT01_NATIVE repeat constrained cross 20 axis1: true
+LAYOUT01_NATIVE repeat constrained cross 48 axis1: true
+LAYOUT01_NATIVE resize retains native children axis1: true
+LAYOUT01_NATIVE same size and idle stay quiet axis1: true
+LAYOUT01_NATIVE fixed track supplies authority inside auto parent axis1: true
+LAYOUT01_NATIVE clearing fixed constraint restores natural auto track axis1: true
+LAYOUT01_NATIVE removed authority clears cached allocation axis1: true
+LAYOUT01_NATIVE spanning fixed tracks220 determine auto row48: true
+LAYOUT01_NATIVE asymmetric inside20/24 plus outside10 counted once: true
+LAYOUT01_NATIVE actual child origin includes leading border/padding once: true
+LAYOUT01_NATIVE explicit cross maximum caps geometry without hiding natural overflow: true
+WARNING: Estragon minimum exceeds maximum; minimum/native floor wins
+     at: push_warning (core/variant/variant_utility.cpp:923)
+LAYOUT01_NATIVE authored minimum wins conflicting maximum: true
+LAYOUT01_NATIVE unbounded fr floor supplies capacity through nested VBox without percentage authority: true
+LAYOUT01_NATIVE intrinsic fr floor capacity remains separate from percentage authority: true
+LAYOUT01_NATIVE scrolling main axis remains unbounded for auto Wrap capacity: true
+LAYOUT01_NATIVE fractional free space cannot shrink dependent wrapped cross floor48 into30: true
+LAYOUT01_NATIVE immediate body210 minus padding40 and gutter12 yields158: true
+LAYOUT01_NATIVE nested percentage uses post-gutter immediate parent: true
+LAYOUT01_NATIVE gutter change refreshes allocated basis once: true
+LAYOUT01_NATIVE auto vs definite fr scroll viewport false: true
+LAYOUT01_NATIVE scroll range uses actual viewport false: true
+LAYOUT01_NATIVE auto vs definite fr scroll viewport true: true
+LAYOUT01_NATIVE scroll range uses actual viewport true: true
+LAYOUT01_NATIVE real native minimum and explicit multiline font measurement: true
+LAYOUT01_NATIVE font/native minimum event updates auto ancestor: true
+LAYOUT01_NATIVE native theme change preserves true minimum: true
+LAYOUT01_NATIVE unrelated fixed/native sibling change keeps Text measure cached: true
+LAYOUT01_NATIVE hidden participant removes its wrap line: true
+LAYOUT01_NATIVE restored participant rebuilds current wrap lines: true
+LAYOUT01_NATIVE empty Wrap has zero natural cross extent: true
+LAYOUT01_NATIVE unbreakable fixed item overflows forward without shrink: true
+LAYOUT01_NATIVE native reparent detaches old measure ownership and retains item: true
+LAYOUT01_NATIVE fractional allocated constraints and physical gaps stay unrounded: true
+LAYOUT01_NATIVE native minimum is never shrunk to fit fr budget: true
+LAYOUT01_NATIVE intentional native floor overflow has explicit 530px numeric cause: true
+LAYOUT01_NATIVE native Label minimum follows actual assigned width via public signals: true
+LAYOUT01_NATIVE native width-affected minimum remeasures without invented height-for-width API: true
+LAYOUT01_NATIVE native Control adapters clean after unmount: true
+LAYOUT01_NATIVE_CHECKS 59 failed=false
+LAYOUT01_NATIVE_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+L12_NATIVE real row 70/210 at0/90: true
+L12_NATIVE geometry never rewrites percentage targets: true
+L12_NATIVE later participating sibling changes earlier budget: true
+L12_NATIVE hidden child removes its gap from stack budget: true
+L12_NATIVE native reorder updates slots, retains Node: true
+L12_NATIVE runtime px setter applies latest retained target: true
+L12_NATIVE runtime numeric target retains type: true
+L12_NATIVE px numeric percent parse once each: true
+L12_NATIVE auto restores natural target: true
+L12_NATIVE same target and settled idle do no work: true
+L12_NATIVE layout_applied remains arrangement completion, not size-changed: true
+L12_NATIVE reentrant target change gets exactly one genuine follow-up flush: true
+L12_NATIVE native Control floor does not rebase ratio into leftover space: true
+L12_NATIVE hidden native Control is nonparticipating: true
+L12_NATIVE fr bounded viewport vs intrinsic auto row false: true
+L12_NATIVE overflow has no positive growth remainder false: true
+L12_NATIVE fr bounded viewport vs intrinsic auto row true: true
+L12_NATIVE overflow has no positive growth remainder true: true
+L12_NATIVE bounded viewport native bar/clip geometry: true
+L12_NATIVE bounded native scroll translation: true
+L12_NATIVE empty grow consumes actual viewport remainder once: true
+L12_NATIVE grow actual size is its own descendant reference inside scroll: true
+L12_NATIVE borrowed native Control keeps actual parent/owner with logical flow: true
+L12_NATIVE layout const Grid + transparent Body210 -> nested160: true
+L12_NATIVE nested Wrap uses immediate actual content: true
+L12_NATIVE visible transparent participant contributes one stack gap: true
+L12_NATIVE hidden managed root removes transparent participant gap: true
+L12_NATIVE restored managed root reattaches transparent participant: true
+L12_NATIVE unchanged GGX target preserves intervening imperative width during rerender: true
+L12_NATIVE genuinely changed GGX target60% applies once: true
+L12_NATIVE viewport invalidates contexts without GGX rerender or target writeback: true
+L12_NATIVE native identities retained across target and viewport updates: true
+L12_NATIVE settled native layout/composition/cache idle is quiet: true
+L12_NATIVE teardown releases composition and borrowed/native adapters: true
+L12_NATIVE_ASSERTIONS 34 failed=false
+L12_NATIVE_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+U04_NATIVE A content and owner unchanged: true
+U04_NATIVE A bar abuts border and spans top/bottom padding: true
+U04_NATIVE old track band is padding, never content or bar hit: true
+U04_NATIVE right edge content remains clickable before padding gap: true
+U04_NATIVE native hover in new top-padding track region: true
+U04_NATIVE native pressed skin at new coordinates: true
+U04_NATIVE native thumb drag at new border edge: true
+U04_NATIVE new border-edge track click scrolls without activating content: true
+U04_NATIVE B exact dual native clip/tracks/corner: true
+U04_NATIVE B unchanged native page/range from V: true
+U04_NATIVE horizontal track click beside bottom border: true
+U04_NATIVE neutral corner neither content nor overlapping bars: true
+U04_NATIVE horizontal-only native track spans B width: true
+U04_NATIVE disabled axes release gutters and physical chrome: true
+U04_NATIVE tracks and clip fixed at offset 0: true
+U04_NATIVE unchanged content translation and extent at 0: true
+U04_NATIVE padding band stays background at 0: true
+U04_NATIVE tracks and clip fixed at offset 235: true
+U04_NATIVE unchanged content translation and extent at 235: true
+U04_NATIVE padding band stays background at 235: true
+U04_NATIVE tracks and clip fixed at offset 470: true
+U04_NATIVE unchanged content translation and extent at 470: true
+U04_NATIVE padding band stays background at 470: true
+U04_NATIVE start/end contents align V edges; no moving inset bands added: true
+U04_NATIVE nested wheel still chooses inner viewport: true
+U04_NATIVE exhausted nested viewport bubbles outer: true
+U04_NATIVE responsive Wrap uses same reduced V while track follows border: true
+U04_NATIVE unrelated sibling remains settled: true
+U04_NATIVE padding moves content only, no track/style churn: true
+U04_NATIVE hidden no-overflow bar keeps same gutter: true
+U04_NATIVE hidden track never clicks obscured authored content: true
+U04_NATIVE zero has no physical track, wheel/programmatic scroll retained: true
+U04_NATIVE percentage basis P350 retained at border position: true
+U04_NATIVE custom texture/minimum retains identity within border strip: true
+U04_NATIVE custom expansion never paints over border or padding: true
+U04_NATIVE oversized thickness caps to P while physical chrome stays inside B: true
+U04_NATIVE native asymmetric fractional rectangles match pure snapshot: true
+U04_NATIVE unchanged targets and idle do no layout/parse/skin work: true
+U04_NATIVE native identities retained through all runtime changes: true
+U04_NATIVE tiny actual owner has no physical hit tracks or negative clip: true
+U04_NATIVE padded native scroll scene packs: true
+U04_NATIVE scene reload retains owner/offset and new border-edge track: true
+U04_NATIVE GGX thickness re-render retains border geometry, caret/focus/offset: true
+U04_NATIVE GGX unrelated re-render retains native chrome and inputs: true
+U04_NATIVE_ASSERTIONS 44 ok=true
+U04_NATIVE_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+UI05_SELECT initial String projection has no fabricated change: true
+UI05_SELECT nonvisual option records have no measured rows: true
+UI05_SELECT clear stays empty without forced first selection: true
+UI05_SELECT actual native keyboard opens owned popup: true
+UI05_SELECT popup keyboard selects String identity once: true
+UI05_SELECT keyed reorder retains trigger and String authority: true
+UI05_SELECT label projection never edits value: true
+UI05_SELECT hidden selected ID stays pending: true
+UI05_SELECT eligible restored ID restores label: true
+UI05_SELECT disabled selected ID stays pending: true
+UI05_SELECT read-only retains native focus and prevents popup edits: true
+UI05_SELECT disabled refuses focus and popup: true
+UI05_SELECT actual native pointer opens popup: true
+UI05_SELECT actual native popup item pointer maps index to String ID: true
+UI05_SELECT Escape closes native popup and returns eligible focus: true
+UI05_SELECT membership change closes old popup indices safely: true
+UI05_SELECT same-valued source replacement closes popup and retains trigger: true
+UI05_SELECT replacement disconnects old String source writer: true
+UI05_SELECT unknown String remains pending without fabricated selection: true
+UI05_SELECT native popup opens from nested padded scroll trigger: true
+UI05_SELECT fully clipped Select cannot focus or open popup: true
+UI05_SELECT nested percent/gutter trigger width 220: true
+UI05_SELECT nested percent/gutter trigger width 290: true
+UI05_SELECT zero Options projects neutral placeholder and never selects first: true
+UI05_SELECT empty list retains authored pending String: true
+UI05_SELECT option registration follows logical children under native content adoption: true
+UI05_SELECT native Select and authored nonvisual Option pack: true
+UI05_SELECT native scene reopen retains IDs/label/selection with one new private trigger: true
+UI05_NUMERIC actual horizontal/vertical Range and SpinBox delegates: true
+UI05_NUMERIC initial exact float/int projection: true
+UI05_NUMERIC native endpoints occupy host content rect on both physical axes: true
+UI05_NUMERIC programmatic float setter snaps once and synchronizes exact model/peers: true
+UI05_NUMERIC same canonical value is quiet: true
+UI05_NUMERIC model projection notifies once without source feedback: true
+UI05_NUMERIC horizontal native keyboard edits float model: true
+UI05_NUMERIC vertical native keyboard edits same float model: true
+UI05_NUMERIC vertical native Home chooses minimum: true
+UI05_NUMERIC vertical native End chooses maximum: true
+UI05_NUMERIC horizontal track pointer edits real native Range: true
+UI05_NUMERIC vertical track pointer edits opposite physical axis: true
+UI05_NUMERIC horizontal native drag/capture synchronizes peer: true
+UI05_NUMERIC partial minus stays native text without publishing invalid model: true
+UI05_NUMERIC unrelated Gogo render retains partial edit/caret/native focus: true
+UI05_NUMERIC Escape reverts partial edit and releases focus: true
+UI05_NUMERIC native SpinBox Enter applies valid decimal transaction: true
+UI05_NUMERIC IntegerInput publishes exact int from native editing: true
+UI05_NUMERIC integer programmatic notification/equality uses same binding: true
+UI05_NUMERIC read-only native editor permits focus/selection but no edits: true
+UI05_NUMERIC disabled numeric editor refuses focus/edits: true
+UI05_NUMERIC read-only Slider does not commit pointer or key changes: true
+UI05_NUMERIC runtime orientation retains host, replaces only private endpoint and transfers focus: true
+UI05_NUMERIC numeric reentrant model repair wins without projection echo: true
+UI05_NUMERIC numeric local snapshot has no implicit writer: true
+UI05_NUMERIC snapshot reprojects canonical model on relevant render: true
+UI05_NUMERIC actual native SpinBox increment button publishes one integer step: true
+UI05_NUMERIC float source replacement disconnects stale model: true
+UI05_NUMERIC int source replacement disconnects stale model: true
+UI05_NUMERIC fully clipped Slider is ineligible: true
+UI05_NUMERIC scroll reveal enables actual Slider native keyboard: true
+UI05_NUMERIC clipped movement releases stale native Slider focus: true
+UI05_NUMERIC value gallery packs authored host without private delegates: true
+UI05_NUMERIC pack/reopen reconstructs one native endpoint and authored default: true
+UI05_NUMERIC equal writes/idle perform no render or layout work: true
+UI05_NUMERIC coherent native min-offset range/value transaction notifies once: true
+UI05_NUMERIC min equals max is one immobile actual value: true
+UI05_NUMERIC native scene restores complete typed range atomically res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/number_input.gd 200: true
+UI05_NUMERIC native scene restores complete typed range atomically res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/number_input.gd -300: true
+UI05_NUMERIC native scene restores complete typed range atomically res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/integer_input.gd 200: true
+UI05_NUMERIC native scene restores complete typed range atomically res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/integer_input.gd -300: true
+UI05_NUMERIC native scene restores complete typed range atomically res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/slider.gd 200: true
+UI05_NUMERIC native scene restores complete typed range atomically res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/slider.gd -300: true
+UI05_NUMERIC canonical midpoint rounding matches actual native Range including negative ties: true
+UI05_NUMERIC finite decimal/small/large/continuous range { "min_value": 0, "max_value": 1, "step": 0.05, "value": 0.3 }: true
+UI05_NUMERIC finite decimal/small/large/continuous range { "min_value": -8, "max_value": -5.5, "step": 0.25, "value": -6.25 }: true
+UI05_NUMERIC finite decimal/small/large/continuous range { "min_value": 0, "max_value": 0.00000001, "step": 0.0000000001, "value": 0.0000000003 }: true
+UI05_NUMERIC finite decimal/small/large/continuous range { "min_value": 100000000000000, "max_value": 1000000000000000, "step": 1, "value": 100000000000000 }: true
+UI05_NUMERIC finite decimal/small/large/continuous range { "min_value": 0, "max_value": 1, "step": 0, "value": 0.333 }: true
+UI05_NUMERIC actual horizontal thumb pixels follow normalized float value: true
+UI05_NUMERIC actual vertical thumb pixels follow reversed physical axis: true
+UI05_GAME_RESULT {"checks":79,"ok":true}
+UI05_GRAPHICS_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+UI05_WHEEL editable native Slider receives one real wheel edit before ancestor scroll: true
+UI05_WHEEL read-only native Slider yields wheel to parent without numeric edit: true
+UI05_WHEEL wheel ownership uses existing weak lifetime registry and releases on unmount: true
+UI05_WHEEL_ASSERTIONS 3 ok=true
+UI05_WHEEL_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+UI05_GEOMETRY long selected label clips inside stable native trigger allocation: true
+UI05_GEOMETRY label replacement does not change natural trigger geometry: true
+UI05_GEOMETRY undersized content hides native minimum instead of overflowing hit rect res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/number_input.gd: true
+UI05_GEOMETRY resized styled content restores exact native geometry res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/number_input.gd: true
+UI05_GEOMETRY undersized content hides native minimum instead of overflowing hit rect res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/integer_input.gd: true
+UI05_GEOMETRY resized styled content restores exact native geometry res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/integer_input.gd: true
+UI05_GEOMETRY undersized content hides native minimum instead of overflowing hit rect res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/slider.gd: true
+UI05_GEOMETRY resized styled content restores exact native geometry res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/slider.gd: true
+UI05_GEOMETRY_ASSERTIONS 8 ok=true
+UI05_GEOMETRY_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+UI04_GAME_CHECK baseline: independent Toggle booleans permit two selected options: true
+UI04_GAME_CHECK row has exactly one initial model-derived selection; column defaults vertical: true
+UI04_GAME_CHECK empty group selects nothing with first eligible Tab stop: true
+UI04_GAME_CHECK native Box row geometry and native border-box endpoint: true
+UI04_GAME_CHECK pointer selects once and writes one model transition: true
+UI04_GAME_CHECK same selected click has no extra change; real focus owner follows pointer: true
+UI04_GAME_CHECK independent programmatic group write synchronously notifies source: true
+UI04_GAME_CHECK model projection emits once without source feedback: true
+UI04_GAME_CHECK equal group assignment is quiet: true
+UI04_GAME_CHECK Tab enters selected eligible option as one logical stop: true
+UI04_GAME_CHECK Tab leaves whole row for first vertical option: true
+UI04_GAME_CHECK Shift Tab returns once to selected row option: true
+UI04_GAME_CHECK row Right selects and moves native focus: true
+UI04_GAME_CHECK row wraps and skips authored disabled option: true
+UI04_GAME_CHECK row Left wraps to last eligible: true
+UI04_GAME_CHECK Home chooses first eligible: true
+UI04_GAME_CHECK End chooses last eligible: true
+UI04_GAME_CHECK column Down selects second native endpoint: true
+UI04_GAME_CHECK column arrows wrap and skip disabled: true
+UI04_GAME_CHECK accept on selected option emits no extra choice: true
+UI04_GAME_CHECK consumed Radio arrow press/release never reaches game unhandled keys: true
+UI04_GAME_CHECK effective group disable blocks pointer/focus and preserves authored flags/value: true
+UI04_GAME_CHECK reenable restores selected visual and authored disabled option: true
+UI04_GAME_CHECK hide retains pending value and falls focus to next eligible: true
+UI04_GAME_CHECK show restores selection without mutating model: true
+UI04_GAME_CHECK keyed collection reorder retains native identity/focus and logical order: true
+UI04_GAME_CHECK arrow follows reordered logical order: true
+UI04_GAME_CHECK remove selected option retains valid pending model String: true
+UI04_GAME_CHECK restored identifier restores selected visual on new native option: true
+UI04_GAME_CHECK local snapshot is one-way despite group String signal: true
+UI04_GAME_CHECK next relevant render projects snapshot model authority: true
+UI04_GAME_CHECK reentrant model repair restores mounted group through existing projection guard: true
+UI04_GAME_CHECK source replacement disconnects old String writer: true
+UI04_GAME_CHECK mismatched release cancels hold without selection: true
+UI04_GAME_CHECK overlapping native Control wins GUI pointer precedence: true
+UI04_GAME_CHECK foreign LineEdit arrows remain native and do not select Radio: true
+UI04_GAME_CHECK Estragon Input arrows remain native: true
+UI04_GAME_CHECK shared Tab leaves native Godot Button for native LineEdit: true
+UI04_GAME_CHECK shared Shift Tab preserves foreign native Controls: true
+UI04_GAME_CHECK fully clipped option has no focus or selected display: true
+UI04_GAME_CHECK scroll reveal restores pending selection and native focus: true
+UI04_GAME_CHECK scrolling focused option out of clip releases stale focus and retains selection String: true
+UI04_GAME_CHECK revealing again restores selected state through shared geometry refresh: true
+UI04_GAME_CHECK individual disable retains value and falls focus forward: true
+UI04_GAME_CHECK fallback option remains one logical Tab stop even without eligible selected option: true
+UI04_GAME_CHECK restoration does not steal unrelated Input focus: true
+UI04_GAME_CHECK deferred fallback never steals a valid native focus chosen by another control: true
+UI04_GAME_CHECK group disable cancels native pointer capture immediately: true
+UI04_GAME_CHECK focus-none option remains a pointer-selectable native Button: true
+UI04_GAME_CHECK selected click-only option falls back to first Tab-eligible option without changing selection: true
+UI04_GAME_CHECK click-only selection still leaves the group in one Tab step: true
+UI04_GAME_CHECK alternate viewport keeps percent/Grid/wrapped native geometry: true
+UI04_GAME_CHECK resized wrapped option remains clickable: true
+UI04_GAME_CHECK actual selected indicator center is rendered: true
+UI04_GAME_CHECK actual unselected indicator center remains hollow: true
+UI04_GAME_CHECK both physical direction groups are visible within Grid tracks: true
+UI04_GAME_CHECK neutral default selected indicator: true
+UI04_GAME_CHECK idle and repeated equal writes cause no Gogo render or layout work: true
+UI04_GAME_CHECK nested independent Entry deduplicates shared key routing; non-Radio children are ignored: true
+UI04_GAME_CHECK reparent joins nearest new group without stale selection callbacks: true
+UI04_GAME_CHECK orphan Radio has no independent model or activation: true
+UI04_GAME_CHECK Gogo host packs with transient output excluded: true
+UI04_GAME_CHECK pack/reopen reconstructs one selection and endpoints from authored defaults: true
+UI04_GAME_CHECK conditional unmount frees options and group: true
+UI04_GAME_CHECK remount projects current model with one option set: true
+UI04_GAME_RESULT {"checks":65,"ok":true}
+UI04_GRAPHICS_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+UI03_GAME_CHECK one private native LineEdit, not an authored wrapper or layout child: true
+UI03_GAME_CHECK native editing hit/focus rect exactly occupies the arranged border-box: true
+UI03_GAME_CHECK initial projection and named handlers do not execute during render: true
+UI03_GAME_CHECK explicit GGX Input background updates getter/cache: true
+UI03_GAME_CHECK unchanged GGX preserves an independent Input background override: true
+UI03_GAME_CHECK owned background removal restores neutral class default: true
+UI03_GAME_CHECK unstyled GGX Input and explicitly imported Button share neutral defaults: true
+UI03_GAME_CHECK rendered unfocused GGX Input/Button surfaces match383838: true
+UI03_GAME_CHECK actual pointer focuses the native editing endpoint: true
+UI03_GAME_CHECK Input padding belongs to its native hit target: true
+UI03_GAME_CHECK native keyboard select-all: true
+UI03_GAME_CHECK native editing owns text key delivery before game fallback: true
+UI03_GAME_CHECK real Unicode typing edits one source and notifies once per native edit: true
+UI03_GAME_CHECK native backspace: true
+UI03_GAME_CHECK native Home/Delete navigation: true
+UI03_GAME_CHECK native shift navigation selects Unicode text: true
+UI03_GAME_CHECK backspace deletes the native selection: true
+UI03_GAME_CHECK native copy uses platform clipboard: true
+UI03_GAME_CHECK native cut edits exactly once: true
+UI03_GAME_CHECK native paste edits exactly once: true
+UI03_GAME_CHECK native mouse drag selects text: true
+UI03_GAME_CHECK parent recompute retains native identity, caret and selection: true
+UI03_GAME_CHECK native Enter submits once without a value write: true
+UI03_GAME_CHECK Escape emits cancel once and releases focus without implicit rollback: true
+UI03_GAME_CHECK independent Input value assignment writes source synchronously: true
+UI03_GAME_CHECK independent write coalesces to one view commit: true
+UI03_GAME_CHECK model projection notifies native value without reciprocal source write: true
+UI03_GAME_CHECK same String value is quiet: true
+UI03_GAME_CHECK snapshot/computed controls stay one-way: true
+UI03_GAME_CHECK relevant render restores one-way model projection: true
+UI03_GAME_CHECK typed direct parameter String path is two-way: true
+UI03_GAME_CHECK read-only retains native focus, selection and copy: true
+UI03_GAME_CHECK read-only rejects keyboard edits: true
+UI03_GAME_CHECK disabled cannot focus or edit: true
+UI03_GAME_CHECK hidden Input loses native focus: true
+UI03_GAME_CHECK disabled source-bound Input refuses explicit focus: true
+UI03_GAME_CHECK reentrant model restore wins without feedback: true
+UI03_GAME_CHECK replaced-path edit callback inert before deferred commit: true
+UI03_GAME_CHECK replacement retains Input/editor and exactly one mounted binding: true
+UI03_GAME_CHECK replacement releases former model and parameter linkage: true
+UI03_GAME_CHECK captured disconnected edit cannot update replacement: true
+UI03_GAME_CHECK keyed conditional move retains Input, native caret/selection and focus: true
+UI03_GAME_CHECK shared Tab follows keyed Input order to read-only native endpoint: true
+UI03_GAME_CHECK shared Tab skips disabled Input: true
+UI03_GAME_CHECK natural sizes and exact native border-box geometry in nested Box/Grid: true
+UI03_GAME_CHECK native ancestor clip excludes outside Input hit area: true
+UI03_GAME_CHECK visible clipped Input remains natively editable: true
+UI03_GAME_CHECK delegate has no layout adapter or scene owner: true
+UI03_NATIVE_TEXT backend=X11 ime_capability=true actual_os_composition=UNTESTED
+UI03_GAME_CHECK null conditional unmount releases Input and native editor: true
+UI03_GAME_CHECK repair mounts one clean String binding: true
+UI03_GAME_CHECK unmount disconnects stale edits: true
+UI03_GAME_CHECK zero idle composition work: true
+UI03_GAME {"cancels":1,"checks":52,"ok":true,"submits":1}
+UI03_SCENE_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+UI02_GAME_CHECK handler references are not invoked during render; initial Bool projection: true
+UI02_GAME_CHECK pointer edit updates one model synchronously and projects peers once: true
+UI02_GAME_CHECK Checkbox shares native pointer focus and exact hit rectangle: true
+UI02_GAME_CHECK independent native control assignment notifies and writes source synchronously: true
+UI02_GAME_CHECK independent write schedules one coalesced view: true
+UI02_GAME_CHECK reconciliation notifies value observers without reciprocal source writes: true
+UI02_GAME_CHECK same-value control assignment is quiet: true
+UI02_GAME_CHECK snapshot and computed controls are one-way: true
+UI02_GAME_CHECK one-way values project from current snapshot on relevant rerender: true
+UI02_GAME_CHECK direct typed parameter property path is implicitly two-way: true
+UI02_GAME_CHECK keyboard press/repeat do not activate before completed release: true
+UI02_GAME_CHECK completed focused keyboard activation exactly once: true
+UI02_GAME_CHECK cancel consumes held key without activation: true
+UI02_GAME_CHECK disabled Checkbox cannot activate or retain focus: true
+UI02_GAME_CHECK hidden Checkbox cannot activate or focus; exposed siblings retain pointer routing: true
+UI02_GAME_CHECK reentrant source restore wins without binding feedback loop: true
+UI02_GAME_CHECK stale bound self-path callback inert before replacement commit: true
+UI02_GAME_CHECK replacement retains native Checkbox and one binding plus observer: true
+UI02_GAME_CHECK replacement releases previous model and parameter-path linkage: true
+UI02_GAME_CHECK captured disconnected callback stays inert after replacement: true
+UI02_GAME_CHECK keyed reorder retains Checkbox identity and focus: true
+UI02_GAME_CHECK natural square/label dimensions participate in Box/Grid/Wrap: true
+UI02_GAME_CHECK label styling remains local, with no inherited automatic style: true
+UI02_GAME_CHECK null source condition unmounts bound inputs cleanly: true
+UI02_GAME_CHECK repair creates one clean implicit binding: true
+UI02_GAME_CHECK unmount disconnects old control callbacks: true
+UI02_GAME_CHECK zero idle composition work: true
+UI02_GAME {"checks":27,"ok":true,"presses":2}
+UI02_SCENE_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+UI01_RUNTIME one mixed eligible traversal across Node2D/native GUI roots, disabled skipped: true
+UI01_RUNTIME native focus endpoint is not acquired or positioned by the layout adapter: true
+UI01_RUNTIME actual pointer focuses native endpoint and emits exactly once: true
+UI01_RUNTIME Tab from custom Button to Toggle: true
+UI01_RUNTIME accept repeat stays held without duplicate user edits: true
+UI01_RUNTIME accept release activates exactly once: true
+UI01_RUNTIME Escape cancels held activation: true
+UI01_RUNTIME Tab skips disabled and focus loss cancels held key: true
+UI01_RUNTIME native GUI owns native button keyboard activation without duplicates: true
+UI01_RUNTIME Tab reaches real native text endpoint: true
+UI01_RUNTIME native delegate receives Unicode through actual viewport GUI input: true
+UI01_RUNTIME native delegate owns select-all shortcut: true
+UI01_RUNTIME native clipboard paste replaces native selection: true
+UI01_RUNTIME native editing and activation key presses do not also reach raw game key handlers: true
+UI01_RUNTIME mixed traversal wraps: true
+UI01_RUNTIME Shift-Tab reverses across native roots: true
+UI01_RUNTIME authored native focus_next path wins over traversal order: true
+UI01_RUNTIME click-only mode accepts focus but skips Tab: true
+UI01_RUNTIME focus-none mode still accepts pointer activation without taking focus: true
+UI01_RUNTIME disabling focused custom target immediately releases native focus: true
+UI01_RUNTIME hidden target releases and skips traversal: true
+UI01_RUNTIME native reorder is live traversal order, retained focused identity: true
+UI01_RUNTIME unmount drops focus and native endpoint without stale registration: true
+UI01_RUNTIME reentry creates exactly one live focus endpoint: true
+UI01_RUNTIME native Control GUI click wins overlapping custom picker: true
+UI01_RUNTIME GUI-consumed release cancels custom capture without stale click: true
+UI01_RUNTIME Window focus loss cancels pointer capture: true
+UI01_RUNTIME Window focus loss cancels keyboard hold: true
+UI01_RUNTIME raw custom key prototype appends Unicode but provides no native clipboard/selection/IME contract: true
+UI01_RUNTIME partly clipped focus rectangle equals native layout hit rectangle: true
+UI01_RUNTIME scroll hides fully clipped target while retaining visible focus: true
+UI01_RUNTIME fully clipped target refuses explicit focus: true
+UI01_RUNTIME scrolling focused rectangle fully out of clip releases focus eventfully: true
+UI01_RUNTIME overlapping Estragon Entries share one winning pointer capture: true
+UI01_RUNTIME inherited native Z selects one custom target across Entries: true
+UI01_RUNTIME native CanvasLayer ordering takes priority over custom Z: true
+UI01_RUNTIME one Tab crosses Entry scopes and skips fully clipped sibling: true
+UI01_RUNTIME SubViewport uses native GUI focus and a separate traversal scope: true
+UI01_RUNTIME idle frames perform no focus refresh work: true
+UI01_RUNTIME native authored mixed controls pack: true
+UI01_RUNTIME pack reload reconstructs one runtime-only focus endpoint: true
+UI01_RUNTIME all entries unmount releases shared weak registry and tree subscriptions: true
+UI01_RUNTIME_ASSERTIONS 42 failed=false
+UI01_RUNTIME_OK
+file:///repo/tools/check-edges.ts:88
+  if(gitHead()!==packed.manifest.sourceHead||gitDirty())throw Error("Source or fixtures changed during acceptance; discard this run");
+                                                              ^
+
+Error: Source or fixtures changed during acceptance; discard this run
+    at file:///repo/tools/check-edges.ts:88:63
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.22.2
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.
+error Command failed.
+Exit code: 1
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types tools/check-edges.ts --engine 4.0.4=/evidence/engine404/Godot_v4.0.4-stable_linux.x86_64 --engine 4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64 --output /evidence/issue205-layout-regression
+Directory: /repo
+Output:
+

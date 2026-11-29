@@ -1,0 +1,33 @@
+extends Node2D
+const Element = preload("../../../addons/estragon/runtime/composition/element.gd")
+const Entry = preload("../../../addons/estragon/runtime/node/estragon_2d.gd")
+const VBox = preload("../../../addons/estragon/runtime/node/vbox.gd")
+const Grid = preload("../../../addons/estragon/runtime/node/grid.gd")
+const Text = preload("../../../addons/estragon/runtime/node/text.gd")
+const Button = preload("../../../addons/estragon/runtime/node/button.gd")
+const Checkbox = preload("../../../addons/estragon/runtime/node/checkbox.gd")
+const Input = preload("../../../addons/estragon/runtime/node/input.gd")
+@bindable var scale_size: int = 20
+@bindable var revision: int = 0
+@bindable var value: String = "Ada — مرحبا"
+var activations: int = 0
+func activate() -> void:
+    activations += 1
+func build_view() -> Element:
+    return <Entry name="UI" width="100%" height="100%" direction="column" padding="18px" gap="10px" background_color="#202020">
+        <Text name="Title" text="Native text • forms and languages" font_size={26} />
+        <Text name="Intro" width="100%" autowrap_mode={3} font_size={self.scale_size} color={Color("#dce8ef")}>Long field descriptions wrap to the available width. Resize this window: the next form control follows the measured text, while native Nodes keep their identity.</Text>
+        <Input name="Input" value={self.value} width="100%" />
+        <Grid name="Languages" columns={["1fr","1fr"]} width="100%" column_gap="16px">
+            <Text name="RTL" text="مرحبا بالعالم — نموذج عربي 123" text_direction={2} language="ar" horizontal_alignment={2} autowrap_mode={3} font_size={self.scale_size} color={Color("#9cdbff")} />
+            <Text name="Unicode" text="Café • Ελληνικά • Кириллица • שלום • 日本語" autowrap_mode={3} font_size={self.scale_size} />
+        </Grid>
+        <VBox name="Scroll" width="100%" height="100px" vertical_scroll padding="8px" border_width="1px" border_color="#777777">
+            <Text name="Multiline" width="100%" autowrap_mode={3} font_size={self.scale_size} text={"A long multiline section within a scrolling viewport. Text measures against the real content width, including the reserved scrollbar gutter.\n\nAn explicit blank line separates this second paragraph. More content demonstrates actual overflow and native scrolling."} />
+        </VBox>
+        <Checkbox name="Consent" width="100%" autowrap_mode={3} text="I can read this wrapped label and reach the form using the keyboard." />
+        <Button name="Submit" width="100%" autowrap_mode={3} horizontal_alignment={1} text="Submit this form — keyboard and pointer" pressed={self.activate} />
+        <Button name="Disabled" text="Unavailable action" disabled />
+        <Label name="Native" text="Godot Label: native shaping / native accessibility API" />
+        <Text name="Revision" text={str(self.revision)} font_size={14} />
+    </Entry>

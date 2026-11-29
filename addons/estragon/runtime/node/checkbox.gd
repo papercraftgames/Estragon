@@ -7,12 +7,16 @@ func _init() -> void:
 	background_color = "transparent"
 func _square_size() -> float:
 	return maxf(16.0,float(font_size))
+func _label_inset() -> float:
+	return _square_size()+8.0 if not text.is_empty() else 0.0
+func _label_min_height() -> float:
+	return _square_size()
 func _measure_native() -> Vector2:
 	var label := _measure_label() if not text.is_empty() else Vector2.ZERO
 	return Vector2(_square_size()+(8.0+label.x if not text.is_empty() else 0.0),maxf(_square_size(),label.y))
 func get_label_origin() -> Vector2:
 	var content := get_content_rect()
-	return content.position+Vector2(_square_size()+8.0,maxf(0.0,(content.size.y-_measure_label().y)*0.5))
+	return content.position+Vector2(_square_size()+8.0,maxf(0.0,(content.size.y-_draw_label_size().y)*0.5))
 func get_background_color() -> Color:
 	# Checkbox is distinct from Toggle's checked full-surface fill/underline.
 	if disabled: return _visual_style.colors.disabled_background_color

@@ -1,0 +1,180 @@
+{
+  "install": {
+    "status": "PASS",
+    "command": [
+      "corepack",
+      "yarn@1.22.22",
+      "add",
+      "--offline",
+      "--exact",
+      "--ignore-scripts",
+      "--non-interactive",
+      "--cache-folder",
+      "/tmp/estragon-native-vSXala/yarn-cache",
+      "file:/evidence/issue205-final-text/packed/native-text-dev.tgz"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 1.22,
+    "log": "install.log",
+    "diagnostics": []
+  },
+  "build": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-vSXala/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-vSXala/project",
+      "--headless",
+      "--script",
+      "res://tests/text/build.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 10.43,
+    "godot_pid": 1647,
+    "log": "build.log",
+    "diagnostics": []
+  },
+  "frontend": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-vSXala/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-vSXala/project",
+      "--headless",
+      "--script",
+      "res://tests/text/frontend.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 7.13,
+    "godot_pid": 1729,
+    "log": "frontend.log",
+    "diagnostics": []
+  },
+  "native": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-vSXala/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-vSXala/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/text/runtime.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 9.1,
+    "godot_pid": 1786,
+    "log": "native.log",
+    "diagnostics": []
+  },
+  "graphics": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-vSXala/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-vSXala/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/text/scene.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 6.3,
+    "godot_pid": 1904,
+    "log": "graphics.log",
+    "diagnostics": []
+  },
+  "import": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-vSXala/godot",
+      "--headless",
+      "--path",
+      "/tmp/estragon-native-vSXala/project",
+      "--editor",
+      "--audio-driver",
+      "Dummy"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 10.19,
+    "godot_pid": 2012,
+    "log": "import.log",
+    "diagnostics": [
+      "     at: cursor_set_custom_image (servers/display_server.cpp:480)",
+      "     at: _editor_init (modules/gltf/register_types.cpp:70)"
+    ],
+    "evidence": {
+      "class_registry_sha256": "62421d3455349b9df64dd32828069ad4e69472e7d2700609ff8508e9b27089c8",
+      "class_registry_log": "import.classes.json"
+    }
+  },
+  "editor": {
+    "status": "FAIL",
+    "command": [
+      "/tmp/estragon-native-vSXala/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-vSXala/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--editor"
+    ],
+    "exit_code": null,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 85.5,
+    "godot_pid": 2507,
+    "log": "editor.log",
+    "diagnostics": [
+      "     at: _editor_init (modules/gltf/register_types.cpp:70)",
+      "ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd'.",
+      "   at: get_file_as_bytes (core/io/file_access.cpp:698)",
+      "ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd.map.json'.",
+      "   at: get_file_as_bytes (core/io/file_access.cpp:698)",
+      "ERROR: Attempt to open script 'res://examples/radio/generated/Radios.gd' resulted in error 'File not found'.",
+      "   at: load_source_code (modules/gdscript/gdscript.cpp:1045)",
+      "     at: push_warning (core/variant/variant_utility.cpp:923)",
+      "ERROR: An EditorPlugin build callback failed.",
+      "   at: call_build (editor/editor_node.cpp:6553)",
+      "ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd'.",
+      "   at: get_file_as_bytes (core/io/file_access.cpp:698)",
+      "ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd.map.json'.",
+      "   at: get_file_as_bytes (core/io/file_access.cpp:698)",
+      "     at: push_warning (core/variant/variant_utility.cpp:923)",
+      "ERROR: An EditorPlugin build callback failed.",
+      "   at: call_build (editor/editor_node.cpp:6553)",
+      "ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd'.",
+      "   at: get_file_as_bytes (core/io/file_access.cpp:698)",
+      "ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd.map.json'.",
+      "   at: get_file_as_bytes (core/io/file_access.cpp:698)"
+    ],
+    "reason": "{\"unexpected\":[\"ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd'.\",\"ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd.map.json'.\",\"ERROR: Attempt to open script 'res://examples/radio/generated/Radios.gd' resulted in error 'File not found'.\",\"ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd'.\",\"ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd.map.json'.\",\"ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd'.\",\"ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd.map.json'.\"],\"expected\":2}"
+  }
+}
