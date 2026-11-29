@@ -93,7 +93,11 @@ func _error(message: String, span) -> void:
 static func valid_name(name: String) -> bool:
 	for kind in range(TYPE_MAX):
 		if name==preload("validator.gd")._native_type({"type":kind}): return false
-	return name.is_valid_identifier() and not ClassDB.class_exists(name) and not name.begins_with("_GOGO_") and not name in Lexer.KEYWORDS and not name in ["namespace","trait","yield","PI","TAU","INF","NAN","PackedVector4Array"]
+	var lexer := Lexer.new(preload("source.gd").new(name))
+	if name.is_empty() or not lexer.identifier_start(name[0]): return false
+	for character in name:
+		if not lexer.identifier_part(character): return false
+	return not ClassDB.class_exists(name) and not name.begins_with("_GOGO_") and not name in Lexer.KEYWORDS and not name in ["namespace","trait","yield","PI","TAU","INF","NAN","PackedVector4Array"]
 func _walk(node, module, defaults: bool) -> void:
 	if node is Model.GdExpression:
 		for part in node.parts: _walk(part,module,defaults)
