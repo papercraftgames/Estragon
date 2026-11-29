@@ -19,7 +19,11 @@ func compile(text: String, name: String):
 	script.source_code=compiled.code
 	check(script.reload()==OK,"native typed semantics "+name)
 	if not script.can_instantiate(): return null
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(script.resource_path.get_base_dir()))
 	var file=FileAccess.open(script.resource_path,FileAccess.WRITE)
+	if file==null:
+		check(false,"isolated fixture output is writable")
+		return null
 	file.store_string(compiled.code)
 	file.close()
 	return script
