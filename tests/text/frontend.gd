@@ -30,5 +30,6 @@ func _initialize():
     for attribute in ['autowrap_mode="bad"','text_direction="rtl"','font_size="large"','horizontal_alignment="center"','localize="no"','wrap_text={true}']:
         var bad=Compiler.compile(header+'func view(): return <Text '+attribute+' />\n',"tests/text/Bad.gogo","res://tests/text/generated/Bad.gd")
         check(not bad.ok and not bad.diagnostics.is_empty() and bad.diagnostics[0].span.start.line==6,"authored type/unknown property rejection "+attribute)
-    if ok: print("TEXT01_FRONTEND_OK ",checks)
+    print("TEXT01_FRONTEND_ASSERTIONS ",checks," ok=",ok)
+    if ok: print("TEXT01_FRONTEND_OK")
     quit(0 if ok else 1)
