@@ -1,0 +1,52 @@
+yarn node v1.22.22
+RESUME retained PASS build
+RESUME retained PASS math
+RESUME retained PASS frontend
+RESUME retained PASS geometry-math
+RESUME retained PASS geometry-frontend
+RESUME retained PASS layout-math
+RESUME retained PASS l12-math
+RESUME retained PASS native
+RESUME retained PASS game
+RESUME retained PASS transactions
+RESUME retained PASS geometry-native
+RESUME retained PASS geometry-game
+RESUME retained PASS geometry-transactions
+RESUME retained PASS alignment-native
+RESUME retained PASS layout-native
+RESUME retained PASS l12-native
+RESUME retained PASS scroll-native
+RESUME retained PASS values-native
+RESUME retained PASS values-wheel
+RESUME retained PASS values-geometry
+RESUME retained PASS radio-native
+RESUME retained PASS input-native
+RESUME retained PASS checkbox-native
+RESUME retained PASS focus-native
+RESUME retained PASS editor
+RESUME retained PASS editor-restart
+node:fs:3210
+  binding.copyFile(
+          ^
+
+Error: ENOENT: no such file or directory, copyfile '/evidence/engine47/Godot_v4.7-stable_linux.x86_64' -> '/tmp/estragon-native-PzLiwo/godot'
+    at Module.copyFileSync (node:fs:3210:11)
+    at copyFile (file:///repo/tools/compat-kit.ts:76:6)
+    at newSandbox (file:///repo/tools/compat-kit.ts:112:5)
+    at file:///evidence/issue241-resume.ts:16:341 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'copyfile',
+  path: '/evidence/engine47/Godot_v4.7-stable_linux.x86_64',
+  dest: '/tmp/estragon-native-PzLiwo/godot'
+}
+
+Node.js v24.22.2
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.
+error Command failed.
+Exit code: 1
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types /evidence/issue241-resume.ts --editor --engine 4.0.4=/evidence/engine404/Godot_v4.0.4-stable_linux.x86_64 --engine 4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64 --output /tmp/issue241-resume-invocation
+Directory: /repo
+Output:
+

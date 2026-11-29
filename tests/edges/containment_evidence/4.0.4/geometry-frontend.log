@@ -1,0 +1,19 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+LAYOUT02A_FRONTEND typed sole grammar <Box/>: true
+LAYOUT02A_FRONTEND typed sole grammar <Box direction="none" wrap gap="10px"/>: true
+LAYOUT02A_FRONTEND typed sole grammar <Box x="auto" y={0} width="@50%"/>: true
+LAYOUT02A_FRONTEND typed sole grammar <Box x="@-2.5in" y="@1e2px" padding="@10%" corner_radius="@2%"/>: true
+LAYOUT02A_FRONTEND typed sole grammar <Box x="@10vw" {...self.props}/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box absolute/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box x="@@10px"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box y="@ 10px"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box width="@auto"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box width="@1fr"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Spatial width="@50%"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Spatial x="@2px"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box x={0} position={Vector2.ZERO}/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Box x={0} y={0} area="cell"/>: true
+LAYOUT02A_FRONTEND mapped unsupported <Node2D x="@20px"/>: true
+LAYOUT02A_FRONTEND_ASSERTIONS 15 failed=false
+LAYOUT02A_FRONTEND_OK

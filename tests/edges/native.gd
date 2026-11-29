@@ -14,6 +14,7 @@ func check(ok:bool,label:String):
     print("LAYOUT02B_NATIVE ",label,": ",ok)
 func _initialize():run.call_deferred()
 func run():
+    await containment_native()
     var entry=Entry.new()
     entry.width=400
     entry.height=400
@@ -219,3 +220,145 @@ func run():
     print("LAYOUT02B_NATIVE_ASSERTIONS ",checks," failed=",failed)
     if not failed:print("LAYOUT02B_NATIVE_OK")
     quit(1 if failed else 0)
+
+func containment_native():
+    var entry=Entry.new()
+    entry.width=800
+    entry.height=600
+    root.add_child(entry)
+    var parent=Box.new()
+    entry.add_child(parent)
+    var button=UiButton.new()
+    button.padding=0
+    button.font_size=12
+    button.text="Auto"
+    button.min_width=80
+    button.min_height=30
+    button.right=20
+    button.bottom=10
+    parent.add_child(button)
+    await frames()
+    check(parent.layout_size==Vector2(100,40) and button.layout_size==Vector2(80,30) and button.position==Vector2.ZERO,"#241 real intrinsic Button min80x30 contains trailing insets100x40")
+    var identity=button.get_instance_id()
+    var events=[0]
+    button.pressed.connect(func():events[0]+=1)
+    for down in [true,false]:
+        var event=InputEventMouseButton.new()
+        event.position=button.get_global_transform_with_canvas()*Vector2(20,15)
+        event.button_index=MOUSE_BUTTON_LEFT
+        event.pressed=down
+        Input.parse_input_event(event)
+        await frames()
+    check(events[0]==1 and button.has_focus(),"#241 actual pointer and native focus in an auto parent")
+    button.text="Native intrinsic content grows beyond the minimum"
+    await frames()
+    check(button.layout_size.x>80 and near(parent.layout_size.x,button.layout_size.x+20) and near(button.position.x,0) and button.get_instance_id()==identity and button.has_focus(),"#241 text growth updates auto parent and pins trailing edge with retained focus")
+    button.text="Auto"
+    await frames()
+    check(parent.layout_size==Vector2(100,40),"#241 intrinsic text shrink releases previous natural floor")
+    button.visible=false
+    await frames()
+    check(parent.layout_size==Vector2.ZERO,"#241 hidden positioned child stops contributing")
+    button.visible=true
+    await frames()
+    button.margin=3
+    parent.padding=5
+    parent.border_width=2
+    await frames()
+    check(parent.layout_size==Vector2(120,60) and button.position==Vector2(10,10),"#241 native margins and insets counted once")
+    button.right="auto"
+    button.bottom="auto"
+    await frames()
+    check(parent.layout_size==Vector2(100,50) and button.position==Vector2(10,10),"#241 clear edge authority shrinks native parent")
+    parent.padding=0
+    parent.border_width=0
+    button.margin=0
+    button.x=100
+    button.y=50
+    await frames()
+    check(parent.layout_size==Vector2(180,80) and button.position==Vector2(100,50),"#241 native local offset geometry180x80")
+    button.x="@100px"
+    await frames()
+    check(parent.layout_size==Vector2(0,80) and near(button.global_position.x,100),"#241 only positional app X opts out; local Y remains")
+    button.x=100
+    button.y="@50px"
+    await frames()
+    check(parent.layout_size==Vector2(180,0),"#241 app Y opt-out transposes independently")
+    button.y=50
+    parent.width=150
+    await frames()
+    check(parent.layout_size==Vector2(150,80) and button.position==Vector2(100,50),"#241 authored parent width wins over local intrinsic bound")
+    parent.width="auto"
+    parent.remove_child(button)
+    button.free()
+    await frames()
+    check(parent.layout_size==Vector2.ZERO,"#241 removal releases all local containment")
+    var paired=Box.new()
+    paired.left=10
+    paired.right=20
+    paired.top=5
+    paired.bottom=15
+    var leaf=Rect.new()
+    leaf.width=80
+    leaf.height=30
+    paired.add_child(leaf)
+    parent.add_child(paired)
+    await frames()
+    check(parent.layout_size==Vector2(110,50) and paired.layout_size==Vector2(80,30) and paired.position==Vector2(10,5),"#241 native opposing anchors contain independent descendants110x50")
+    leaf.width=140
+    leaf.height=60
+    await frames()
+    check(parent.layout_size==Vector2(170,80) and paired.layout_size==Vector2(140,60),"#241 paired descendant growth updates both auto axes")
+    leaf.width=40
+    leaf.height=10
+    await frames()
+    check(parent.layout_size==Vector2(70,30) and paired.layout_size==Vector2(40,10),"#241 paired descendant shrink never retains stretched allocation")
+    leaf.queue_free()
+    await frames()
+    check(parent.layout_size==Vector2(30,20) and paired.layout_size==Vector2.ZERO,"#241 empty native pair retains only independent anchors")
+    var counts=[entry.layout.flush_count,parent.layout.model.measure_count,paired.layout.model.measure_count]
+    await frames()
+    check(counts==[entry.layout.flush_count,parent.layout.model.measure_count,paired.layout.model.measure_count],"#241 auto containment settles without repeat layout")
+    for axis in range(2):
+        for strategy in ["stack","wrap","grid","none"]:
+            var group=preload("res://addons/estragon/runtime/node/grid.gd").new() if strategy=="grid" else Box.new()
+            if strategy=="grid":
+                group.columns=1
+                group.horizontal_align="start"
+                group.vertical_align="start"
+            elif strategy!="none":
+                group.direction="row" if axis==0 else "column"
+                group.wrap=strategy=="wrap"
+            entry.add_child(group)
+            var first=Rect.new()
+            first.width=80 if axis==0 else 30
+            first.height=30 if axis==0 else 80
+            var overlay=Rect.new()
+            overlay.width=40 if axis==0 else 20
+            overlay.height=20 if axis==0 else 40
+            overlay.set(["x","y"][axis],200)
+            group.add_child(first)
+            group.add_child(overlay)
+            await frames()
+            var expected=Vector2(240,50 if strategy=="grid" else 30) if axis==0 else Vector2(30,240)
+            check(group.layout_size==expected and group.layout.model.flow_indices==([0,1] if strategy in ["none","grid"] else [0]),"#241 actual native local containment without phantom slots "+strategy+str(axis))
+            overlay.set(["x","y"][axis],"@200px")
+            await frames()
+            expected[axis]=80
+            check(group.layout_size==expected and first.position==Vector2.ZERO,"#241 native app-axis switch preserves other geometry "+strategy+str(axis))
+            group.free()
+            await frames()
+    var scalar=Box.new()
+    var scalar_child=Rect.new()
+    scalar_child.x=10
+    scalar_child.width="@10%"
+    scalar_child.height=30
+    scalar.add_child(scalar_child)
+    entry.add_child(scalar)
+    await frames()
+    check(scalar.layout_size==Vector2(90,30) and scalar_child.layout_size==Vector2(80,30),"#241 independently referenced scalar app percentage retains local containment")
+    scalar_child.x="auto"
+    await frames()
+    check(scalar.layout_size==Vector2(80,30),"#241 scalar app dimensions alone retain ordinary native flow")
+    entry.free()
+    await frames()

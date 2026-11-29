@@ -99,7 +99,7 @@ reference semantics; no viewport plane or Z extent is inferred for3D. Explicit
 
 2D child x/y default to auto and independently select layout or authored local/application coordinates. Explicit local coordinates replace the slot coordinate from final parent content plus leading margin. Width/height remain independent; no Bool mode or offset alias remains. See [independent geometry](ABSOLUTE_POSITIONING.md). Independent Entry root x/y retain native-position delta authority; 3D x/y/z keep the existing additive spatial offsets.
 
-A single optional leading `@` is stored as a separate parsed reference bit for eligible 2D scalar Lengths and Grid tracks. App percentages use the nearest Entry border-box; fixed/reference/viewport conversions stay the same. No @auto, @@, internal spaces, @fr, arbitrary native-property or 3D support. Contributing percentages on an auto app axis resolve to unavailable-reference zero with a diagnostic; positioned noncontributing axes can use final measured app extent.
+A single optional leading `@` is stored as a separate parsed reference bit for eligible 2D scalar Lengths and Grid tracks. App percentages use the nearest Entry border-box; fixed/reference/viewport conversions stay the same. No @auto, @@, internal spaces, @fr, arbitrary native-property or 3D support. Contributing percentages on an auto app axis resolve to unavailable-reference zero with a diagnostic; application-positioned noncontributing axes can use final measured app extent. Local positioning and scalar @ lengths alone do not opt out of intrinsic sizing or unlock a cyclic app reference.
 
 ## Remaining space
 
@@ -249,3 +249,5 @@ U03 scrollbar thickness targets share this grammar. `scrollbar_size` forbids aut
 ### Independent 2D edge Lengths
 
 LAYOUT-02B adds `left/right/top/bottom` with the existing signed position domain and optional leading `@`; all default to auto, preserving exact authored values. Left/right dependencies use physical width; top/bottom use height. End percentages use final immediate content, or nearest Entry extent with `@`. A single edge leaves size independent. Opposing edges allocate auto size and reject explicit size, duplicate start or mixed reference authority. See [formulas, transforms, scope and examples](ABSOLUTE_POSITIONING.md#independent-edge-anchors--layout-02b). These fields do not exist on independent Entry roots, arbitrary native Controls or 3D; there is no new grammar or public mode.
+
+LAYOUT-02C [#241](ABSOLUTE_POSITIONING.md#intrinsic-containment-of-local-geometry--layout-02c-241) separates flow slots from intrinsic containment: independently measurable local x/y/edge bounds contribute by maximum in every 2D policy; positional @ alone excludes its own axis. Dependent final references never become a new intrinsic floor.

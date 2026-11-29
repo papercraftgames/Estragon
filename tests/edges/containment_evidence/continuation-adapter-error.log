@@ -1,0 +1,87 @@
+yarn node v1.22.22
+RESUME retained PASS build
+RESUME retained PASS math
+RESUME retained PASS frontend
+RESUME retained PASS geometry-math
+RESUME retained PASS geometry-frontend
+RESUME retained PASS layout-math
+RESUME retained PASS l12-math
+RESUME retained PASS native
+RESUME retained PASS game
+RESUME retained PASS transactions
+RESUME retained PASS geometry-native
+RESUME retained PASS geometry-game
+RESUME retained PASS geometry-transactions
+RESUME retained PASS alignment-native
+RESUME retained PASS layout-native
+RESUME retained PASS l12-native
+RESUME retained PASS scroll-native
+RESUME retained PASS values-native
+RESUME retained PASS values-wheel
+RESUME retained PASS values-geometry
+RESUME retained PASS radio-native
+RESUME retained PASS input-native
+RESUME retained PASS checkbox-native
+RESUME retained PASS focus-native
+RESUME retained PASS editor
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+LAYOUT02B_EDITOR_CHECK editor fragment preserves independent geometry before Entry exists: true
+LAYOUT02B_EDITOR_CHECK editor native fragment packs and reopens authored authority/exact app lengths: true
+LAYOUT02B_EDITOR_CHECK native Inspector history records authority clear: true
+LAYOUT02B_EDITOR_CHECK native Inspector undo restores explicit numeric zero: true
+LAYOUT02B_EDITOR_CHECK native Inspector redo restores auto: true
+LAYOUT02B_EDITOR_CHECK real native authored LAYOUT02B scene imports: true
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+LAYOUT02B_GAME intrinsic end-only actual local trailing edge: true
+LAYOUT02B_GAME changing intrinsic label pins same edge and Node: true
+LAYOUT02B_GAME intrinsic edge update retains native editor caret/focus: true
+LAYOUT02B_GAME opposing edges allocate descendant width and content once: true
+LAYOUT02B_GAME transparent Gogo root forwards trailing geometry once: true
+LAYOUT02B_GAME actual native hit at computed end anchor fires once: true
+LAYOUT02B_GAME reset edges returns native component to neutral flow: true
+LAYOUT02B_GAME parent two-axis resize updates end and pair allocations: true
+LAYOUT02B_GAME native capture edges-wide: true
+LAYOUT02B_GAME mixed app start/local bottom scroll remains pinned on app axis: true
+LAYOUT02B_GAME edge scroll compensation does not expand range: true
+LAYOUT02B_GAME application right/bottom follow resized Entry: true
+LAYOUT02B_GAME native app end hit follows resized final size: true
+LAYOUT02B_GAME native capture edges-resized: true
+LAYOUT02B_GAME settled edge gallery does no repeat layout: true
+LAYOUT02B_GAME managed anchored ownership stays transient: true
+LAYOUT02B_GAME #241 authored no-height width100% gallery contains local children: true
+LAYOUT02B_GAME #241 actual trailing and four-edge geometry without artificial parent height: true
+LAYOUT02B_GAME #241 real native pointer and focus in naturally sized gallery: true
+LAYOUT02B_GAME #241 removed paired content releases old allocation with focus retained: true
+LAYOUT02B_GAME #241 switching only bottom to app excludes only its natural Y contribution: true
+LAYOUT02B_GAME #241 local bottom restores auto-height contribution: true
+LAYOUT02B_GAME #241 reactive restoration retains all native identities and focus: true
+LAYOUT02B_GAME #241 restored natural gallery stays idle: true
+LAYOUT02B_GAME native capture edges-containment: true
+Running: /tmp/estragon-native-WCecAV/godot --path /tmp/estragon-native-WCecAV/project --remote-debug tcp://127.0.0.1:6007 --editor-pid 101 --position 220,12 res://examples/edges/Edges.tscn --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3
+LAYOUT02B_EDITOR_CHECK main actual independent geometry/input/focus game at two sizes: true
+LAYOUT02B_EDITOR_CHECK native editor scene has no transient managed output persisted: true
+LAYOUT02B_EDITOR_ASSERTIONS 8 failed=false
+LAYOUT02B_EDITOR_OK
+file:///evidence/issue241-resume.ts:99
+  for(const [file,hash]of Object.entries(packed.manifest.files))if(sha256(path.join(installed,file))!==hash)throw Error('Installed bytes/UID changed: '+file);
+                                                                                    ^
+
+ReferenceError: installed is not defined
+    at file:///evidence/issue241-resume.ts:99:85
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.22.2
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.
+error Command failed.
+Exit code: 1
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types /evidence/issue241-resume.ts --editor --engine 4.0.4=/evidence/engine404/Godot_v4.0.4-stable_linux.x86_64 --engine 4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64 --output /tmp/issue241-resume-invocation
+Directory: /repo
+Output:
+

@@ -1,0 +1,74 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+LAYOUT02B_NATIVE #241 real intrinsic Button min80x30 contains trailing insets100x40: true
+LAYOUT02B_NATIVE #241 actual pointer and native focus in an auto parent: true
+LAYOUT02B_NATIVE #241 text growth updates auto parent and pins trailing edge with retained focus: true
+LAYOUT02B_NATIVE #241 intrinsic text shrink releases previous natural floor: true
+LAYOUT02B_NATIVE #241 hidden positioned child stops contributing: true
+LAYOUT02B_NATIVE #241 native margins and insets counted once: true
+LAYOUT02B_NATIVE #241 clear edge authority shrinks native parent: true
+LAYOUT02B_NATIVE #241 native local offset geometry180x80: true
+LAYOUT02B_NATIVE #241 only positional app X opts out; local Y remains: true
+LAYOUT02B_NATIVE #241 app Y opt-out transposes independently: true
+LAYOUT02B_NATIVE #241 authored parent width wins over local intrinsic bound: true
+LAYOUT02B_NATIVE #241 removal releases all local containment: true
+LAYOUT02B_NATIVE #241 native opposing anchors contain independent descendants110x50: true
+LAYOUT02B_NATIVE #241 paired descendant growth updates both auto axes: true
+LAYOUT02B_NATIVE #241 paired descendant shrink never retains stretched allocation: true
+LAYOUT02B_NATIVE #241 empty native pair retains only independent anchors: true
+LAYOUT02B_NATIVE #241 auto containment settles without repeat layout: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots stack0: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry stack0: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots wrap0: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry wrap0: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots grid0: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry grid0: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots none0: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry none0: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots stack1: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry stack1: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots wrap1: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry wrap1: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots grid1: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry grid1: true
+LAYOUT02B_NATIVE #241 actual native local containment without phantom slots none1: true
+LAYOUT02B_NATIVE #241 native app-axis switch preserves other geometry none1: true
+LAYOUT02B_NATIVE #241 independently referenced scalar app percentage retains local containment: true
+LAYOUT02B_NATIVE #241 scalar app dimensions alone retain ordinary native flow: true
+LAYOUT02B_NATIVE intrinsic right/bottom pins final border-box: true
+LAYOUT02B_NATIVE intrinsic text and native minimum changes pin without lag: true
+LAYOUT02B_NATIVE local opposing edges allocate both axes: true
+LAYOUT02B_NATIVE paired child padding and descendant percentages use allocated content: true
+WARNING: Estragon percentage has no definite containing content axis and resolves to zero; give the containing auto layout axis an independent extent or grow allocation; independent 2D Entries use their visible viewport
+     at: push_warning (core/variant/variant_utility.cpp:923)
+LAYOUT02B_NATIVE clear only edges restores neutral auto coordinates: true
+LAYOUT02B_NATIVE app scale2 exact local80 transposed115: true
+LAYOUT02B_NATIVE app ends pin logical corners after size and ancestor changes: true
+LAYOUT02B_NATIVE paired app size divides positive containing basis: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: Estragon geometry: paired application edges require a positive axis-aligned containing basis; previous native placement retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_NATIVE unsupported rotated app pair retains usable native geometry: true
+LAYOUT02B_NATIVE reversed app pair retains prior usable native geometry: true
+LAYOUT02B_EXPECTED_BEGIN
+ERROR: Estragon geometry: singular containing transform; previous native placement retained
+   at: push_error (core/variant/variant_utility.cpp:903)
+LAYOUT02B_EXPECTED_END
+LAYOUT02B_NATIVE singular app pair retains snapshot without repeated invalidation: true
+LAYOUT02B_NATIVE app resize during unsupported pair preserves native snapshot: true
+LAYOUT02B_NATIVE same prior valid basis recovers resized app allocation: true
+LAYOUT02B_NATIVE valid native basis automatically recovers pair allocation: true
+LAYOUT02B_NATIVE rotated single app ends use projected logical corners: true
+LAYOUT02B_NATIVE app right with local Y solves mixed affine translation: true
+LAYOUT02B_NATIVE local X with app bottom solves transposed mixed constraint: true
+LAYOUT02B_NATIVE nearest Entry unpadded app far edges: true
+LAYOUT02B_NATIVE local end scroll and app end pin cannot feed ranges: true
+LAYOUT02B_NATIVE settled edge geometry is idle: true
+LAYOUT02B_NATIVE SubViewport application end anchors are independently bounded: true
+LAYOUT02B_NATIVE bounded borrowed edge uses logical content while preserving native parent owner: true
+LAYOUT02B_NATIVE native authored edge scene saves: true
+LAYOUT02B_NATIVE roundtrip preserves explicit0/auto/exact app edge: true
+LAYOUT02B_NATIVE_ASSERTIONS 59 failed=false
+LAYOUT02B_NATIVE_OK
