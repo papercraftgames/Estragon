@@ -90,6 +90,7 @@ var application_tracks := false
 var flow_indices: Array = []
 var flow_slots: Dictionary = {}
 
+var _local_bounds := Vector3.ZERO # independent positioned containment, before final references
 var natural_extent := Vector3.ZERO
 var measured := Vector3.ZERO
 # -1 is an unavailable/cyclic reference axis, distinct from an arranged zero.
@@ -145,7 +146,7 @@ func _prepare_child(child, basis: Vector3, budget: Vector3, final_content: Vecto
 		if child.positioned(index):
 			reference[index] = final_content[index] if final_content[index]>=0 else basis[index]
 			dimensions[index] = reference[index]
-			detached[index] = 1
+			if child.application_position[index]>0: detached[index] = 1
 		if detached[index]>0 and application_final[index]>=0: app[index] = application_final[index]
 	child.set_application(app,application_final,detached)
 	child.prepare(reference,viewport_size,dimensions)
@@ -163,7 +164,7 @@ func prepare_edges(content: Vector3) -> void:
 		if pair_owned[index]==0: continue
 		var reference: float=application_reference[index] if application_position[index]>0 else content[index]
 		var divisor: float=application_basis[index] if application_position[index]>0 else 1.0
-		if divisor<=0: continue # Native adapter retains prior usable geometry.
+		if reference<0 or divisor<=0: continue # No parent-derived intrinsic allocation.
 		next[index]=maxf(0,(maxf(0,reference)-edge_start[index]-edge_end[index]-leading(margin)[index]-trailing(margin)[index])/divisor)
 	if next==edge_extent: return
 	edge_extent=next
@@ -313,7 +314,7 @@ func prepare(reference: Vector3, viewport: Vector2, dimensions: Variant = null) 
 	_length_context = context
 	if dimension_budget_enabled: measurement_allocation = Vector3(-1,-1,-1)
 	resolution_count += 1
-	var before := [requested,gap,physical_gaps,padding,border,margin,length_offset,authored_minimum,authored_maximum]
+	var before := [requested,gap,physical_gaps,padding,border,margin,length_offset,edge_start,edge_end,authored_minimum,authored_maximum]
 	if not length_specs.is_empty():
 		for index in range(3):
 			requested[index] = _length(["width","height","depth"][index],index,requested[index])
@@ -333,7 +334,7 @@ func prepare(reference: Vector3, viewport: Vector2, dimensions: Variant = null) 
 		padding = _edges("padding")
 		border = _edges("border")
 		margin = _edges("margin")
-	if before!=[requested,gap,physical_gaps,padding,border,margin,length_offset,authored_minimum,authored_maximum]:
+	if before!=[requested,gap,physical_gaps,padding,border,margin,length_offset,edge_start,edge_end,authored_minimum,authored_maximum]:
 		_measure_dirty = true
 		_arrange_dirty = true
 
@@ -449,6 +450,7 @@ func track_contribution() -> Vector3:
 	if strategy=="wrap" and scroll_axes[axis]==0 and requested[axis]<0:
 		result[axis] = intrinsic[axis]
 		for child in _flow_children(): result[axis] = maxf(result[axis],maxf(child.measured[axis],child.minimum()[axis])+child.outer_extent()[axis])
+		result[axis] = maxf(result[axis],_local_bounds[axis])
 		result[axis] += leading(padding+border)[axis]+trailing(padding+border)[axis]
 	elif strategy=="stack" and not flow_indices.is_empty():
 		var natural := Vector3.ZERO
@@ -460,7 +462,7 @@ func track_contribution() -> Vector3:
 				else: natural[index] = maxf(natural[index],contribution[index])
 		natural[axis] += _main_gap()*maxi(0,flow_indices.size()-1)
 		for index in range(3):
-			if requested[index]<0 and (index>1 or scroll_axes[index]==0): result[index] = maxf(intrinsic[index],natural[index])+leading(padding+border)[index]+trailing(padding+border)[index]
+			if requested[index]<0 and (index>1 or scroll_axes[index]==0): result[index] = maxf(_local_bounds[index],maxf(intrinsic[index],natural[index]))+leading(padding+border)[index]+trailing(padding+border)[index]
 	return constrain(result)
 
 func _flow_children() -> Array:
@@ -706,6 +708,7 @@ func measure() -> Vector3:
 	if not _measure_dirty: return measured
 	measure_count += 1
 	if Profile.is_enabled(): Profile.add("layout_measures")
+	var independent_allocations := {}
 	if not transparent:
 		var basis := _content_basis()
 		var budget := dimension_budget(basis)
@@ -725,7 +728,16 @@ func measure() -> Vector3:
 			if allocations.size()==flow_indices.size():
 				for slot_index in range(flow_indices.size()):
 					var index: int = flow_indices[slot_index]
-					children[index].measure_allocated(allocations[slot_index].extent,_authority(children[index],items[slot_index],basis,index))
+					var authority := _authority(children[index],items[slot_index],basis,index)
+					children[index].measure_allocated(allocations[slot_index].extent,authority)
+					if strategy=="grid" and children[index].position_owned!=Vector3.ZERO:
+						# Independent cells constrain preference without changing tracks.
+						var fixed := Vector3(-1,-1,-1)
+						var extent: Vector3 = children[index].constrain(allocations[slot_index].extent)
+						for cross in range(2):
+							if authority[cross]>0 and children[index].pair_owned[cross]==0: fixed[cross] = extent[cross]
+						independent_allocations[index] = fixed
+	if not transparent: _measure_local_bounds(independent_allocations)
 	var natural := _natural_size()
 	if not transparent:
 		var provisional := natural
@@ -753,6 +765,34 @@ func measure() -> Vector3:
 	_measure_dirty = false
 	return measured
 
+# A paired/stretch allocation never becomes its own intrinsic floor. Transparent
+# hosts expose their root's preference, rather than its forwarded allocated size.
+func _natural_preference() -> Vector3:
+	if transparent and children.size()==1: return children[0]._natural_preference()
+	var result := measured
+	for index in range(3):
+		if edge_extent[index]>=0 and requested[index]<0: result[index] = natural_extent[index]
+	return constrain(result)
+
+func _measure_local_bounds(independent_allocations: Dictionary) -> void:
+	_local_bounds = Vector3.ZERO
+	if not dimension_budget_enabled: return
+	for child_index in range(children.size()):
+		var child = children[child_index]
+		if not (child.positioned(0) and child.application_position.x==0 or child.positioned(1) and child.application_position.y==0): continue
+		var preferred: Vector3 = child._natural_preference()
+		var fixed: Vector3 = independent_allocations.get(child_index,Vector3(-1,-1,-1))
+		for index in range(2):
+			if fixed[index]>=0: preferred[index] = fixed[index]
+		preferred += child.outer_extent()
+		for index in range(2):
+			if not child.positioned(index) or child.application_position[index]>0: continue
+			# Values here have only independent references. Freeze before the
+			# final-content pass resolves local percentages and paired allocations.
+			var start: float = child.edge_start[index] if child.end_owned[index]==0 or child.pair_owned[index]>0 else 0.0
+			var end: float = child.edge_end[index] if child.end_owned[index]>0 else 0.0
+			_local_bounds[index] = maxf(_local_bounds[index],maxf(0,start+preferred[index]+end))
+
 func _natural_size() -> Vector3:
 	var natural := Vector3.ZERO
 	for child in children:
@@ -774,7 +814,7 @@ func _natural_size() -> Vector3:
 			if participates(child): continue
 			for index in range(2):
 				if not child.positioned(index): natural[index] = maxf(natural[index],child.measured[index]+child.outer_extent()[index])
-	for index in range(3): natural[index] = maxf(natural[index],intrinsic[index])
+	for index in range(3): natural[index] = maxf(natural[index],maxf(intrinsic[index],_local_bounds[index] if not transparent else 0))
 	if not transparent: natural += leading(padding+border)+trailing(padding+border)
 	return natural
 

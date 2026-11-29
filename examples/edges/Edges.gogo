@@ -2,6 +2,7 @@ extends Node2D
 const Element=preload("../../../addons/estragon/runtime/composition/element.gd")
 const Entry=preload("../../../addons/estragon/runtime/node/estragon_2d.gd")
 const Box=preload("../../../addons/estragon/runtime/node/box.gd")
+const Rect=preload("../../../addons/estragon/runtime/node/rect.gd")
 const Button=preload("../../../addons/estragon/runtime/node/button.gd")
 const Input=preload("../../../addons/estragon/runtime/node/input.gd")
 const Text=preload("../../../addons/estragon/runtime/node/text.gd")
@@ -11,6 +12,8 @@ const Badge=preload("Badge.gd")
 @bindable var anchored: bool=true
 @bindable var caption: String="Retained input"
 @bindable var invalid: Dictionary={}
+@bindable var natural_content: bool=true
+@bindable var natural_app: bool=false
 var clicks: int=0
 func rename() -> void: long_text=not long_text
 func resize_panel() -> void: wide=not wide
@@ -37,6 +40,13 @@ func build_view() -> Element:
         <Box name="Scroll" width="280px" height="140px" horizontal_scroll vertical_scroll clip_content border_width="2px" padding="10px" border_color="#808890">
             <Button name="Local" right="-180px" bottom="-120px" width="100px" height="40px" text="Local end"/>
             <Button name="Pinned" left="@80px" bottom="-120px" width="100px" height="40px" text="App / local"/>
+        </Box>
+        <!-- No height: local trailing and paired content determine this Box naturally. -->
+        <Box name="Natural" width="100%" background_color="#d5e8e2">
+            <Button name="NaturalButton" right="20px" bottom={"@16px" if self.natural_app else "10px"} min_width="80px" min_height="30px" padding="0px" font_size={12} text="Auto" pressed={pressed}/>
+            <Box name="NaturalFill" left="10px" right="20px" top="5px" bottom="15px">
+                {<Rect name="NaturalContent" width="80px" height="30px" background_color="#32866b"/> if self.natural_content else null}
+            </Box>
         </Box>
         <Button name="Help" right="@16px" bottom="@16px" text="Application Help" pressed={pressed}/>
     </Entry>

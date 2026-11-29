@@ -67,4 +67,28 @@ func run(host)->Dictionary:
     await frames(host)
     check(counters==[host.get_node("UI").layout.flush_count,panel.layout.model.measure_count,panel.layout.model.arrange_count],"settled edge gallery does no repeat layout")
     check(settings.owner==null and badge.owner==null,"managed anchored ownership stays transient")
+    var natural=host.get_node("UI/Natural")
+    var natural_button=natural.get_node("NaturalButton")
+    var natural_fill=natural.get_node("NaturalFill")
+    var identities=[natural.get_instance_id(),natural_button.get_instance_id(),natural_fill.get_instance_id()]
+    check(natural.width=="100%" and natural.height=="auto" and natural.layout_size==Vector2(host.get_node("UI").layout_size.x-32,50),"#241 authored no-height width100% gallery contains local children")
+    check(natural_button.layout_size==Vector2(80,30) and natural_button.position==Vector2(natural.layout_size.x-100,10) and natural_fill.position==Vector2(10,5) and natural_fill.layout_size.y==30,"#241 actual trailing and four-edge geometry without artificial parent height")
+    await click(natural_button)
+    check(host.clicks==3 and natural_button.has_focus(),"#241 real native pointer and focus in naturally sized gallery")
+    host.natural_content=false
+    await frames(host)
+    check(natural.layout_size.y==40 and natural_fill.layout_size.y==20 and natural_button.has_focus(),"#241 removed paired content releases old allocation with focus retained")
+    host.natural_app=true
+    await frames(host)
+    check(natural.layout_size.y==20 and absf(natural_button.global_position.y+30-884)<0.02,"#241 switching only bottom to app excludes only its natural Y contribution")
+    host.natural_app=false
+    await frames(host)
+    check(natural.layout_size.y==40 and natural_button.position.y==0,"#241 local bottom restores auto-height contribution")
+    host.natural_content=true
+    await frames(host)
+    check(natural.layout_size.y==50 and natural_fill.layout_size.y==30 and natural_button.has_focus() and identities==[natural.get_instance_id(),natural_button.get_instance_id(),natural_fill.get_instance_id()],"#241 reactive restoration retains all native identities and focus")
+    var quiet=[natural.layout.model.measure_count,natural.layout.model.arrange_count,host.get_node("UI").layout.flush_count]
+    await frames(host)
+    check(quiet==[natural.layout.model.measure_count,natural.layout.model.arrange_count,host.get_node("UI").layout.flush_count],"#241 restored natural gallery stays idle")
+    await capture(host,"edges-containment")
     return {"ok":ok,"checks":checks}
