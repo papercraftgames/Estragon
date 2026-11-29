@@ -193,6 +193,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_f2fec2704cfba1c7 = {"caption": TYPE_STRING,"tint": TYPE_STRING,"mode": TYPE_STRING,"side_mode": TYPE_STRING,"selected": TYPE_BOOL,"options": TYPE_DICTIONARY,"show_extra": TYPE_BOOL,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_f2fec2704cfba1c7 = {
 "ordinary": ["clicked"],
 "reactive": ["original_side", "scoped_side", "build_view"]

@@ -209,3 +209,7 @@ UI-03 extends the same implicit value path contract to the typed String [Input](
 ## Typed data and observable collections (CORE-02)
 
 Class-level `@bindable` plain-data models support typed Dictionary hydration and generated recursive `to_data()`. Optional `ArrayCollection[Item]` fields hydrate plain Arrays, observe typed items/deep children, and expose ordered mutation/traversal. Ordinary Arrays/Dictionaries keep native in-place semantics. See [the complete typed-data contract](TYPED_DATA.md) and `examples/data`; the live #200 PR determines merge status.
+
+## CORE-03 — named native components
+
+Literal GGX IDs declare typed instance members, published from actual retained Nodes after successful own reconciliation. Positional/key identity is independent; repeated declarations select the last current normalized occurrence. Every effective Gogo view provides the native zero-argument `render_complete` signal. Native id properties use ordinary spreads. See [the exact declaration, ownership, lifecycle, collision and editor contract](COMPONENT_IDS.md) and [runnable gallery](../examples/core_reactivity/Named.tscn). Live issue #243 and its sole PR record review/verification status; owner merge only.

@@ -114,6 +114,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_1500f4f8194550e7 = {"long_text": TYPE_BOOL,"wide": TYPE_BOOL,"anchored": TYPE_BOOL,"caption": TYPE_STRING,"invalid": TYPE_DICTIONARY,"natural_content": TYPE_BOOL,"natural_app": TYPE_BOOL,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_1500f4f8194550e7 = {
 "ordinary": ["rename", "resize_panel", "reset_edges", "pressed"],
 "reactive": ["build_view"]

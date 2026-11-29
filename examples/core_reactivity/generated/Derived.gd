@@ -31,6 +31,10 @@ func build_view() -> ViewElement:
         ((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/core_reactivity/Derived.gogo:901", badge, [], func(): badge()) as ViewElement))
     )
 
+const _GOGO_DATA_TYPES_ef9ffda749d2bdcd = {"tick": TYPE_INT,}
+
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_ef9ffda749d2bdcd = {
 "ordinary": ["badge"],
 "reactive": ["build_view"]

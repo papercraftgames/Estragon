@@ -4,6 +4,8 @@ const Profile = preload("profile.tres")
 const Binding = preload("binding.gd")
 ## Desired values only. No native Node is allocated during description creation.
 # Internal normalized weak reference, only populated by child normalization.
+var component_id := ""
+var declaration_owner: WeakRef
 var borrowed: WeakRef
 var type: Variant
 var properties: Dictionary
@@ -66,7 +68,7 @@ func expand(attributes: Array) -> void:
 			origins[name] = str(entry[2])+" (spread key '"+name+"')"
 			spread_properties[name] = true
 	for name in values:
-		if signals.has(name): handlers[name] = values[name]
+		if signals.has(name) and name!="id": handlers[name] = values[name]
 		else: properties[name] = values[name]
 
 func _init(native_type: Variant = null, props: Dictionary = {}, events: Dictionary = {}, descendants: Array = [], location: String = "", identity_key: Variant = null, has_key: bool = false) -> void:

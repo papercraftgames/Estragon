@@ -8,6 +8,8 @@ func build_view() -> Element:
     calls += 1
     return _GogoFactories_0._gogo_build_0()
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_7b29b57962a30c95 = {
 "ordinary": [],
 "reactive": ["build_view"]

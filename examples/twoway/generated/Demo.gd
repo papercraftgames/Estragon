@@ -119,6 +119,8 @@ func to_data():
 
 const _GOGO_DATA_TYPES_a30126229e4b83ef = {"model": Model,"enabled": TYPE_BOOL,"show_row": TYPE_BOOL,"reverse": TYPE_BOOL,"revision": TYPE_INT,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_a30126229e4b83ef = {
 "ordinary": ["replace_model", "toggle_rows", "reverse_rows", "_ready", "_proof"],
 "reactive": ["build_view"]

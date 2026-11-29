@@ -86,6 +86,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_e8f89f7cbee09682 = {"floating": TYPE_BOOL,"wide": TYPE_BOOL,"offset": TYPE_FLOAT,"caption": TYPE_STRING,"overrides": TYPE_DICTIONARY,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_e8f89f7cbee09682 = {
 "ordinary": ["toggle_mode", "move_badge", "resize_panel"],
 "reactive": ["build_view"]

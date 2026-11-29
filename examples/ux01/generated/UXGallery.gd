@@ -92,6 +92,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_8649457af7ae8c14 = {"username": TYPE_STRING,"enabled": TYPE_BOOL,"order": TYPE_ARRAY,"extra": TYPE_DICTIONARY,"show_overflow": TYPE_BOOL,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_8649457af7ae8c14 = {
 "ordinary": ["pressed"],
 "reactive": ["row", "build_view"]

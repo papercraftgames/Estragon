@@ -218,6 +218,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_b94a7b53a36fbd28 = {"items": TYPE_ARRAY,"plain_values": TYPE_ARRAY,"tick": TYPE_INT,"show": TYPE_BOOL,"show_pair": TYPE_BOOL,"invalid": TYPE_BOOL,"choose": TYPE_BOOL,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_b94a7b53a36fbd28 = {
 "ordinary": ["pressed", "zero", "manual", "wrapper", "observed_argument", "array_label"],
 "reactive": ["badge", "nested", "branch", "row", "mutating", "disposable_view", "lambda_container", "keyed_group", "controlled", "build_view"]

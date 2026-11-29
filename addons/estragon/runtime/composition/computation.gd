@@ -12,6 +12,7 @@ const Binding = preload("binding.gd")
 const Element = preload("element.gd")
 const Hosts = preload("../node/internal/composition_hosts.tres")
 class Mounted extends RefCounted:
+	var component_id := ""
 	var node: WeakRef
 	var id: int
 	var borrowed: WeakRef
@@ -26,6 +27,9 @@ class Mounted extends RefCounted:
 	var handlers: Dictionary = {}
 	var bindings: Dictionary = {}
 	var children: Array = []
+var _id_contract := {}
+var _id_slots := {} # selected native Nodes remain weak in framework records
+var _id_callbacks := {}
 var render_cache = preload("render_cache.gd").new()
 var cache_observers: Dictionary = {}
 var notification_callbacks: Dictionary = {}
@@ -83,6 +87,7 @@ func depth() -> int:
 	return result
 func suspend() -> void:
 	active = false
+	_clear_ids()
 	render_cache = preload("render_cache.gd").new()
 	cache_observers.clear()
 	committed_reads.clear()
@@ -139,6 +144,12 @@ func _flush() -> void:
 	_borrow_seen.clear()
 	_observes_children = false
 	validation_error = ""
+	_id_contract.clear()
+	var script: Script = owner.get_script()
+	while script!=null:
+		for name in script.get_script_constant_map():
+			if str(name).begins_with("_GOGO_COMPONENT_IDS_"): _id_contract.merge(script.get_script_constant_map()[name],false)
+		script = script.get_base_script()
 	desired = _normalize(desired)
 	_rendering = false
 	if not desired is Element or not _valid(desired,mounted) or not _preflight(desired,mounted,owner) or not _rescue_clear(desired,mounted,owner):
@@ -163,6 +174,9 @@ func _flush() -> void:
 	_projection_tree(mounted,projected,ordering)
 	Hosts.replace_projection(self,projected,ordering)
 	layout_host.update(mounted.node.get_ref() if mounted != null else null)
+	_publish_ids()
+	# Keep the existing invalidation guard active while handlers change state.
+	if owner.has_signal("render_complete"): owner.emit_signal("render_complete")
 	_rendering = false
 	runs += 1
 	if Profile.is_enabled(): Profile.elapsed("computation",started)
@@ -185,6 +199,8 @@ func _normalize(value, ancestors: Array = [], level: int = 0):
 	next.append(value)
 	if Profile.is_enabled(): Profile.add("normalized_elements")
 	var result := Element.new(value.type,value.properties.duplicate(),value.handlers,[],value.source,value.key,value.keyed)
+	result.component_id = value.component_id
+	result.declaration_owner = value.declaration_owner
 	result.placement = value.placement.duplicate(true)
 	result.origins = value.origins.duplicate()
 	result.spread_properties = value.spread_properties.duplicate()
@@ -244,6 +260,23 @@ func _matches(desired: Array, previous: Array) -> Array:
 func _valid(desired: Element, previous: Mounted) -> bool:
 	if Profile.is_enabled(): Profile.add("validations")
 	if desired.borrowed != null: return desired.borrowed.get_ref() != null
+	if not desired.type is String and not desired.type is Script: return false
+	if not desired.component_id.is_empty():
+		if desired.declaration_owner==null or desired.declaration_owner.get_ref()!=host.get_ref():
+			validation_error = desired.source+": GGX id belongs to a different declaring component; foreign-owner ID descriptions cannot be mounted here; previous tree retained"
+			return false
+		var expected = _id_contract.get(desired.component_id)
+		var compatible := false
+		if expected is String:
+			compatible = ClassDB.is_parent_class(desired.type if desired.type is String else desired.type.get_instance_base_type(),expected)
+		elif expected is Script:
+			var actual = desired.type if desired.type is Script else null
+			while actual!=null:
+				if actual==expected: compatible = true
+				actual = actual.get_base_script()
+		if not compatible:
+			validation_error = desired.source+": GGX id has no compatible typed declaring member; previous tree retained"
+			return false
 	if desired.type == null: return false
 	if desired.type is String:
 		if not ClassDB.class_exists(desired.type) or not ClassDB.is_parent_class(desired.type,"Node") or not ClassDB.can_instantiate(desired.type): return false
@@ -346,6 +379,7 @@ func _mount(desired: Element, parent: Node, owner: Node) -> Mounted:
 	for child in desired.children: record.children.append(_mount(child,node,owner) if child != null else null)
 	return record
 func _apply(desired: Element, record: Mounted) -> void:
+	record.component_id = desired.component_id
 	var node: Node = record.node.get_ref()
 	if node.has_method("_get_layout_coordinator"):
 		var layout=node._get_layout_coordinator()
@@ -968,6 +1002,7 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 					if str(existing.name)==name and not known.has(existing): return false
 	return true
 func _free_managed(record: Mounted, rescue: Node = null) -> void:
+	_departing_id(record.id)
 	if record.borrowed != null: return
 	for child in record.children:
 		if child != null: _free_managed(child,rescue)
@@ -1162,3 +1197,35 @@ func _numeric_config(desired, previous) -> Dictionary:
 		if desired.properties.has(field): values[field] = desired.properties[field]
 		if desired.bindings.has(field): values[field] = desired.bindings[field].value
 	return contract.configuration(values,contract.integer(desired.type),desired.properties.has("value") or desired.bindings.has("value"))
+
+# Authored normalized preorder, independent of creation time/native names/order.
+func _select_ids(record, selected: Dictionary, excluding: int = 0) -> void:
+	if record==null or record.borrowed!=null: return
+	var node = record.node.get_ref()
+	if node==null or not node.is_inside_tree() or record.id==excluding: return
+	if not record.component_id.is_empty(): selected[record.component_id] = node
+	for child in record.children: _select_ids(child,selected,excluding)
+func _publish_ids(excluding: int = 0) -> void:
+	var selected := {}
+	if active and not disposed: _select_ids(mounted,selected,excluding)
+	var owner = host.get_ref()
+	for name in _id_slots.keys():
+		var old = _id_slots[name].get_ref()
+		if selected.has(name) and old==selected[name]: continue
+		if old!=null and old.is_connected("tree_exiting",_id_callbacks[name]): old.disconnect("tree_exiting",_id_callbacks[name])
+		_id_slots.erase(name)
+		_id_callbacks.erase(name)
+		if owner!=null: owner.set(name,null)
+	for name in selected:
+		if _id_slots.has(name): continue
+		var node: Node = selected[name]
+		if owner!=null: owner.set(name,node)
+		_id_slots[name] = weakref(node)
+		var callback := Callable(self,"_departing_id").bind(node.get_instance_id())
+		_id_callbacks[name] = callback
+		node.connect("tree_exiting",callback)
+func _departing_id(id: int) -> void:
+	# Clear a departing winner before free; repair an earlier live occurrence.
+	_publish_ids(id)
+func _clear_ids() -> void:
+	_publish_ids()

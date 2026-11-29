@@ -28,6 +28,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_948001d21efcee9c = {"floating": TYPE_BOOL,"offset": TYPE_FLOAT,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_948001d21efcee9c = {
 "ordinary": [],
 "reactive": ["build_view"]

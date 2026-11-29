@@ -18,6 +18,7 @@ func native(result) -> bool:
 	script.source_code=result.code
 	return script.reload()==OK
 func _initialize():
+	component_id_checks()
 	var body := '@bindable var caption: String="Flynn"\nfunc label(value: String)->String:return value.to_upper()\nfunc badge()->Element:\n\tvar local := label(self.caption)\n\treturn <Text text={local} />\nfunc build_view()->Element:return <Box>{badge()}{badge()}</Box>\n'
 	var result = compile(body)
 	check(result.ok and native(result),"native typed calls, inferred locals and GGX helper lowering")
@@ -55,3 +56,49 @@ func _initialize():
 	print("CORE01_FRONTEND_ASSERTIONS ",checks," failures=",failures)
 	if failures==0: print("CORE01_FRONTEND_OK")
 	quit(0 if failures==0 else 1)
+
+func component_id_checks():
+	var result = compile('func unused()->Element:return <Node id="future_node" />\nfunc build_view()->Element:\n\tvar local=func(): return <Node2D id="nested_node" />\n\treturn <Box id="body_node">{local()}</Box>\nfunc forward()->Node:return self.future_node\n')
+	check(result.ok and native(result),"CORE03 forward native/Script typed IDs across unused helpers and closures")
+	if result.ok:
+		check(result.code.contains('var future_node: Node = null') and result.code.contains('var nested_node: Node2D = null') and result.code.contains('var body_node: Box = null'),"CORE03 hoisted useful nullable native and Script types")
+		check(result.code.contains('signal render_complete') and result.code.contains('.declaration_owner = weakref(') and not result.code.contains('"id":'),"CORE03 reserved ID is provenance, never a native property")
+		var index: int = result.code.find('var future_node:')
+		var at=preload("res://addons/estragon/compiler/source.gd").new(result.code).position(index)
+		var mapped=result.source_map.original_position(at.line,at.column)
+		check(mapped!=null and mapped.line==HEADER.count("\n")+1,"CORE03 hoisted declaration maps to authored ID")
+	result = compile('func build_view()->Element:return <Node />\n')
+	check(result.ok and native(result) and result.code.contains('signal render_complete'),"CORE03 no-ID composition has native completion signal")
+	for markup in ['<Node id />','<Node id={"valid"} />','<Node id={42} />','<Node id="" />','<Node id="two words" />','<Node id="if" />','<Node id="int" />','<Node id="name" />','<Node id="render_complete" />','<Node id="same" id="other" />','<Node><Node id="same" /><Node id="same" /></Node>']:
+		result = compile('func build_view()->Element:return '+markup+'\n')
+		check(not result.ok and not result.diagnostics.is_empty() and result.diagnostics[0].span.start.line==HEADER.count("\n")+1,"CORE03 authored invalid/duplicate/reserved declaration "+markup)
+	for declaration in ['var taken: Node','const taken=42','func taken():pass','signal taken','const taken=preload("res://addons/estragon/runtime/node/box.gd")']:
+		result = compile(declaration+'\nfunc build_view()->Element:return <Node id="taken" />\n')
+		check(not result.ok and result.diagnostics[0].message.contains('conflict'),"CORE03 class declaration conflict "+declaration)
+	result = compile('static func make()->Element:return <Node id="static_node" />\nfunc build_view()->Element:return <Node />\n')
+	check(not result.ok and result.diagnostics[0].message.contains('instance'),"CORE03 static owner is diagnosed before native emission")
+	result = compile('signal render_complete\nfunc build_view()->Element:return <Node />\n')
+	check(not result.ok and result.diagnostics[0].message.contains('render_complete'),"CORE03 generated native signal collision diagnosed")
+	result = compile('func make()->Element:return <Node id="_under_score" />\nfunc build_view()->Element:\n\tvar values: Array=[1,2]\n\treturn <Node>{values.map(func(_n): return make())}</Node>\n')
+	for diagnostic in result.diagnostics: print(diagnostic.format())
+	check(result.ok and native(result),"CORE03 repeated same declaration site and underscore ID compile")
+	result = compile('const Actual=preload("res://app/native_id.gd")\nfunc build_view()->Element:return <Actual {...{"id":"native-before"}} id="native_node" />\n')
+	check(result.ok and native(result) and result.code.contains('var native_node: Actual = null') and result.code.contains('.expand('),"CORE03 independent typed native property spread and explicit declaration")
+	result = compile('const Actual=preload("res://app/native_id.gd")\nfunc build_view()->Element:return <Actual id={"native value"} />\n')
+	check(not result.ok and result.diagnostics[0].message.contains('{...{"id": value}}'),"CORE03 native id collision gives concrete spread escape")
+	result = Compiler.compile('extends RefCounted\n@bindable var value: String="ok"\n',"res://Data.gogo","res://generated/Data.gd")
+	check(result.ok and native(result),"CORE03 declaration pass preserves code-only bindable data")
+	var completion=load("res://addons/estragon/editor/completion.gd").new()
+	var lexical=preload("res://addons/estragon/editor/lexical_context.gd").new()
+	var authored=HEADER+'const Actual=preload("res://app/native_id.gd")\nfunc build_view()->Element:return <Actual id="live_node" />\nfunc imperative():\n\tself.live_node.\n'
+	var lines=authored.split("\n")
+	var row=lines.size()-2
+	var options=completion.candidates(authored,"res://Probe.gogo",lexical,row,lines[row].length())
+	check(options.any(func(item): return item.insert=="id") and options.any(func(item): return item.insert=="queue_free()"),"CORE03 live source-only typed Script ID property/native method completion before build")
+	var location=completion.definition_location(authored,"res://Probe.gogo","live_node",row)
+	check(not location.is_empty() and location.row==HEADER.count("\n")+1,"CORE03 symbol lookup targets authored ID declaration")
+	authored=HEADER+'const Actual=preload("res://app/native_id.gd")\nfunc build_view()->Element:return <Actual id'
+	lines=authored.split("\n")
+	row=lines.size()-1
+	options=completion.candidates(authored,"res://Probe.gogo",lexical,row,lines[row].length())
+	check(options.any(func(item): return item.text.contains("Declare component variable")) and options.any(func(item): return item.text.contains("native property via spread") and item.insert=='{...{"id": ""}}' and item.select_start>=0),"CORE03 reserved ID/native spread completion immediately distinguished")

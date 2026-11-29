@@ -21,6 +21,7 @@ class Argument extends RefCounted:
 
 class Factory extends RefCounted:
 	var name: String
+	var has_ids := false
 	var root: Model.Component
 	var arguments: Array[Argument] = []
 
@@ -35,6 +36,7 @@ var _sequence: int = 0
 var _variable: int = 0
 var _factory_class: String
 var _element_class: String
+var _id_owner := "_gogo_id_owner"
 
 func _init(module: Model.Module, file: Source) -> void:
 	# Paths are relative to the actual generated file, derived from installed Resources.
@@ -51,6 +53,7 @@ func _init(module: Model.Module, file: Source) -> void:
 		_factory_class = "_GogoFactories_%d" % index
 		if not _module.identifiers.has(_factory_class): break
 		index += 1
+	while _module.identifiers.has(_id_owner): _id_owner += "_"
 	_element_class = "_GogoElement_0"
 	while _module.identifiers.has(_element_class): _element_class += "_"
 
@@ -67,6 +70,14 @@ func emit() -> MappedWriter:
 	if not _module.data_types.is_empty():
 		_writer.append("\nconst _GOGO_DATA_TYPES_"+_file.name.sha256_text().substr(0,16)+" = {")
 		for name in _module.data_types: _writer.append(_string(name)+": "+_module.data_types[name]+",")
+		_writer.append("}\n")
+	if _module.completion_signal: _writer.append("\nsignal render_complete\n")
+	for declaration in _module.component_ids:
+		_writer.append("\nvar "+declaration.name+": "+declaration.type+" = null\n",declaration.span)
+	if not _module.component_ids.is_empty():
+		_writer.append("\nconst _GOGO_COMPONENT_IDS_"+_file.name.sha256_text().substr(0,16)+" = {")
+		for declaration in _module.component_ids:
+			_writer.append(_string(declaration.name)+": "+(_string(declaration.type) if ClassDB.class_exists(declaration.type) else declaration.type)+",",declaration.span)
 		_writer.append("}\n")
 	var metadata := "_GOGO_RENDER_FUNCTIONS_"+_file.name.sha256_text().substr(0,16)
 	while _module.identifiers.has(metadata): metadata += "_"
@@ -93,7 +104,7 @@ func emit() -> MappedWriter:
 		_writer.append("\nfunc "+method.name+"(): return ",method.binding.span)
 		_default_groups(method.binding)
 		_writer.append("\n",method.binding.span)
-	if _module.composition or _module.data_shape and not _module.data_notification:
+	if _module.composition and not _module.inherited_composition or _module.data_shape and not _module.data_notification:
 		_writer.append("\nfunc _notification(_gogo_what: int) -> void:\n")
 		if _module.composition: _writer.append(_module.indentation+"preload("+_resource(State)+").lifecycle(self, _gogo_what)\n")
 		if _module.data_shape: _writer.append(_module.indentation+"if _gogo_what==NOTIFICATION_PREDELETE: preload("+_resource(Data)+").prune()\n")
@@ -146,6 +157,7 @@ func _collect(node: Model.Component, factory: Factory) -> void:
 		node.preset_expression = expression
 		_argument(expression,"Variant",factory)
 	for attribute in node.attributes:
+		if attribute.kind=="component-id": factory.has_ids = true
 		if attribute.value is Model.GdExpression:
 			_argument(attribute.value, attribute.type_name, factory)
 			factory.arguments.back().spread = attribute.kind=="spread"
@@ -229,9 +241,10 @@ func _call(node: Model.Component) -> void:
 	while end < _file.text.length() and _file.text[end] in [" ", "\t"]: end += 1
 	var base := _file.text.substr(start, end - start)
 	_writer.append(_factory_class + "." + factory.name + "(", node.span)
+	if factory.has_ids: _writer.append("self",node.span)
 	for index in range(factory.arguments.size()):
 		var argument := factory.arguments[index]
-		if index > 0: _writer.append("," if multiline else ", ", node.span)
+		if index > 0 or factory.has_ids: _writer.append("," if multiline else ", ", node.span)
 		if multiline: _writer.append("\n" + base + _module.indentation, argument.expression.span)
 		_writer.append("(", argument.expression.span)
 		if argument.spread: _writer.append("preload("+_resource(Element)+").snapshot(",argument.expression.span)
@@ -246,9 +259,10 @@ func _call(node: Model.Component) -> void:
 func _factory(factory: Factory) -> void:
 	_writer.append("\n\n" + _module.indentation + "static func " + factory.name + "(", factory.root.span)
 	var multiline := factory.arguments.size() > 3
+	if factory.has_ids: _writer.append(_id_owner+": Object",factory.root.span)
 	for index in range(factory.arguments.size()):
 		var argument := factory.arguments[index]
-		if index > 0: _writer.append("," if multiline else ", ", argument.expression.span)
+		if index > 0 or factory.has_ids: _writer.append("," if multiline else ", ", argument.expression.span)
 		_writer.append(("\n" + _module.indentation.repeat(2) if multiline else "") + argument.name + ": " + argument.type_name, argument.expression.span)
 	_writer.append(("\n" + _module.indentation if multiline else "") + ") -> " + _element_class + ":\n", factory.root.span)
 	_variable = 0
@@ -269,6 +283,7 @@ func _description(node: Model.Component, indentation: String) -> String:
 	var expanded := node.attributes.any(func(item): return item.kind=="spread")
 	var ordered := PackedStringArray()
 	for attribute in node.attributes:
+		if attribute.kind=="component-id": continue
 		var value: String = _arguments[attribute.value].name if attribute.value is Model.GdExpression else literal(attribute.value)
 		if attribute.kind == "key":
 			key = value
@@ -286,6 +301,9 @@ func _description(node: Model.Component, indentation: String) -> String:
 	if node.preset!=null: native_type = "preload("+_resource(Preset)+").type_of("+_arguments[node.preset_expression].name+")"
 	_line("var %s := %s.new(%s, {%s}, {%s}, [%s], %s, %s, %s)" % [variable,_element_class,native_type,", ".join(props),", ".join(events),", ".join(children),_string("%s:%d:%d" % [_file.name,node.span.start.line,node.span.start.column]),key,keyed],node.span,indentation)
 	for attribute in node.attributes:
+		if attribute.kind=="component-id":
+			_line(variable+".component_id = "+literal(attribute.value),attribute.span,indentation)
+			_line(variable+".declaration_owner = weakref("+_id_owner+")",attribute.span,indentation)
 		if attribute.kind=="placement" and not expanded: _line(variable+".origins["+_string(attribute.name)+"] = "+_string("%s:%d:%d" % [_file.name,attribute.name_span.start.line,attribute.name_span.start.column]),attribute.name_span,indentation)
 		if attribute.kind=="binding": _line(variable+".origins[\"value\"] = "+_string("%s:%d:%d" % [_file.name,attribute.name_span.start.line,attribute.name_span.start.column]),attribute.name_span,indentation)
 

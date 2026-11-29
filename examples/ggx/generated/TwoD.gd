@@ -30,6 +30,8 @@ func _exit_tree() -> void:
     if palette.changed.is_connected(on_palette_changed): palette.changed.disconnect(on_palette_changed)
 
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_9882e93059eddbb2 = {
 "ordinary": ["_enter_tree", "_exit_tree"],
 "reactive": ["build_view"]

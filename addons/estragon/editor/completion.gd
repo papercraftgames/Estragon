@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 ## Lexical declarations + public ClassDB metadata. No authored Script loads/new().
+const ComponentIDs = preload("../compiler/component_ids.gd")
 const Parser = preload("../compiler/parser.gd")
 const Model = preload("../compiler/model.gd")
 const Layouts = preload("../compiler/layouts.gd")
@@ -146,6 +147,19 @@ func _declarations(text: String, source: String) -> Dictionary:
 			if not scoped.has(scope): scoped[scope] = {}
 			if not scoped[scope].has(name): scoped[scope][name] = {"type":_declared_type(tokens,index+1),"owner":scope,"row":tokens[index].row,"block":blocks.get(tokens[index].row,[]),"kind":CodeEdit.KIND_VARIABLE}
 			if not symbols.has(name): symbols[name] = scoped[scope][name]
+	if source.ends_with(".gogo"):
+		if project_index==null: project_index = ProjectSources.new()
+		project_index.overrides = sources.duplicate()
+		var named := ComponentIDs.source_index(text,source,project_index)
+		if not scoped.has(""): scoped[""] = {}
+		for declaration in named.ids:
+			var info := {"type":declaration.type,"owner":"","row":declaration.row,"column":declaration.column,"source":source,"block":[],"writable":false,"kind":CodeEdit.KIND_MEMBER,"component_id":true}
+			symbols[declaration.name] = info
+			scoped[""][declaration.name] = info
+		if named["signal"]:
+			var info := {"type":"Signal","owner":"","row":0,"block":[],"kind":CodeEdit.KIND_SIGNAL,"args":[],"hint":"render_complete() — own native composition committed; IDs are current"}
+			symbols.render_complete = info
+			scoped[""].render_complete = info
 	return {"symbols":symbols,"scoped":scoped,"blocks":blocks,"aliases":aliases,"base":base,"owners":owners,"required_initializer":required_initializer}
 func _index(text: String, source: String) -> void:
 	if text == _text and source == _path: return
@@ -474,6 +488,7 @@ func import_plan(text: String, source: String, requests: Array = [], caret_row: 
 	return Imports.plan(text,source,requests,imports.symbols,imports.aliases,_tokens(text))
 func definition(text: String, source: String, symbol: String) -> String:
 	_index(text,source)
+	if _symbols.get(symbol,{}).get("component_id",false): return source
 	var target: String = _aliases.get(symbol,_project_path(symbol))
 	for item in _project_items():
 		if item.path == target: return item.source
@@ -543,7 +558,12 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 				for name in ["area","row","column","row_span","column_span"]: offered[name] = {"kind":CodeEdit.KIND_MEMBER,"origin":"Grid child placement"}
 			for name in members:
 				if members[name].kind in [CodeEdit.KIND_MEMBER,CodeEdit.KIND_SIGNAL] and members[name].get("writable",true) and name not in ["owner","script"]: offered[name] = members[name]
-			if _node_type(context.tag,_aliases): offered.key = {"kind":CodeEdit.KIND_MEMBER}
+			if _node_type(context.tag,_aliases):
+				offered.key = {"kind":CodeEdit.KIND_MEMBER}
+				offered.id = {"kind":CodeEdit.KIND_MEMBER,"origin":"Declare component variable","hint":'id="name" declares a typed component member. A real native id property uses {...{"id": value}}.'}
+				if members.has("id") and members.id.kind==CodeEdit.KIND_MEMBER and members.id.get("writable",true):
+					var value := '""' if members.id.get("type","") in ["String","StringName"] else ("0" if members.id.get("type","") in ["int","float"] else ("false" if members.id.get("type","")=="bool" else "null"))
+					offered["id (native property via spread)"] = {"kind":CodeEdit.KIND_MEMBER,"insert":'{...{"id": '+value+'}}',"hint":'Native id property — spread only; explicit id="name" always declares a component variable.',"select_start":10,"select_length":value.length()}
 	elif context.mode == "body": return []
 	elif member_cursor >= 0 and left[member_cursor] == ".":
 		var tokens := _chain_tokens(lexical,row,member_cursor)
@@ -557,8 +577,7 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 			if not type_name.is_empty(): offered[type_name] = {"kind":CodeEdit.KIND_CLASS}
 		offered.Variant = {"kind":CodeEdit.KIND_CLASS}
 		for entry in ProjectSettings.get_global_class_list(): offered[entry["class"]] = {"kind":CodeEdit.KIND_CLASS}
-		for field in _symbols:
-			if _symbols[field].owner.is_empty() or _symbols[field].owner == _owners.get(row,""): offered[field] = _symbols[field]
+		offered.merge(_scope_members(row),true)
 		offered.merge(_members(_base,_aliases),false)
 		offered.merge(_catalog_options(prefix,false,row))
 		if cursor >= 0 and left[cursor] == "@":
@@ -575,7 +594,7 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 			var display: String = str(name) if item.has("import") else (str(name)+" — "+str(item.origin) if item.has("origin") else str(name))
 			if context.mode == "tag" and item.kind == CodeEdit.KIND_MEMBER and not str(item.get("type","")).is_empty(): display += " — "+str(item.type)
 			if context.mode == "tag" and not item.has("import") and ClassDB.class_exists(insert): display += " — Godot "+ClassDB.get_parent_class(insert)
-			result.append({"text":display,"insert":insert,"kind":item.kind,"row":row,"start":cursor if context.mode == "tag" and context.closing else cursor+1,"column":column,"hint":item.get("hint",""),"imports":[item["import"]] if item.has("import") else []})
+			result.append({"text":display,"insert":insert,"kind":item.kind,"row":row,"start":cursor if context.mode == "tag" and context.closing else cursor+1,"column":column,"hint":item.get("hint",""),"imports":[item["import"]] if item.has("import") else [],"select_start":item.get("select_start",-1),"select_length":item.get("select_length",0)})
 	result.sort_custom(func(a,b): return a.text < b.text)
 	return result
 
@@ -616,3 +635,9 @@ func _layout_aliases(text: String, source: String, row: int, existing: Dictionar
 			result[name] = binding.symbol
 			_layout_names[name] = true
 	return result
+
+func definition_location(text: String, source: String, symbol: String, row: int) -> Dictionary:
+	_index(text,source)
+	var info: Dictionary = _scope_members(row,true).get(symbol,{})
+	if not info.get("component_id",false): return {}
+	return {"source":info.source,"row":info.row,"column":info.column}

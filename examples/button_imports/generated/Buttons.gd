@@ -67,6 +67,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_e0c0f9f327123430 = {"checked": TYPE_BOOL,"props": TYPE_DICTIONARY,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_e0c0f9f327123430 = {
 "ordinary": ["pressed", "native_pressed", "typed", "constructors", "member_and_string"],
 "reactive": ["build_view"]

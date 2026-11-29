@@ -15,6 +15,8 @@ func build_view() -> Element:
 		(true)
 	)
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_d37637af2bdd87dc = {
 "ordinary": [],
 "reactive": ["build_view"]

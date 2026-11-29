@@ -89,6 +89,8 @@ func replace_items() -> void:
 
 const _GOGO_DATA_TYPES_1d7df5c96fc828ad = {"inventory": Inventory,"show_rows": TYPE_BOOL,"pulse": TYPE_INT,"raw": TYPE_ARRAY,"raw_data": TYPE_DICTIONARY,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_1d7df5c96fc828ad = {
 "ordinary": ["summary", "use_item", "replace_inventory", "replace_items"],
 "reactive": ["row", "build_view"]

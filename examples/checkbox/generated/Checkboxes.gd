@@ -9,7 +9,7 @@ const Checkbox = preload("../../../addons/estragon/runtime/node/checkbox.gd")
 const Toggle = preload("../../../addons/estragon/runtime/node/toggle.gd")
 const Model = preload("Model.gd")
 signal model_changed(previous: Model, value: Model)
-var model: Model = Model.new():
+var model: Model = preload("../../../addons/estragon/runtime/data/state.tres").value(Model.new(), Model, null, "examples/checkbox/Checkboxes.gogo:11:15"):
     set(_gogo_incoming_model):
         if is_same(model, _gogo_incoming_model): return
         var _gogo_previous_model: Model = model
@@ -85,6 +85,10 @@ func build_view() -> Element:
         (2),
         (true)
     )
+
+const _GOGO_DATA_TYPES_770127f043a1791d = {"model": Model,"show": TYPE_BOOL,"reverse": TYPE_BOOL,"revision": TYPE_INT,"props": TYPE_DICTIONARY,}
+
+signal render_complete
 
 const _GOGO_RENDER_FUNCTIONS_770127f043a1791d = {
 "ordinary": ["pressed"],

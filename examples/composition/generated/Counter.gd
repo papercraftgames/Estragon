@@ -69,6 +69,8 @@ func write_proof() -> void:
 
 const _GOGO_DATA_TYPES_70451cf5811f7ff4 = {"count": TYPE_INT,"unused": TYPE_INT,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_70451cf5811f7ff4 = {
 "ordinary": ["heading", "increment", "reset_count", "_ready", "write_proof"],
 "reactive": ["build_view"]

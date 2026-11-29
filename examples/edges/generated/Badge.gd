@@ -17,6 +17,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_13a4a7a451b9f757 = {"label": TYPE_STRING,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_13a4a7a451b9f757 = {
 "ordinary": [],
 "reactive": ["build_view"]

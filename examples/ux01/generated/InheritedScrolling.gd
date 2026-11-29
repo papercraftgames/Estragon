@@ -85,6 +85,10 @@ func build_view() -> Element:
 		(["head head","left right"])
 	)
 
+const _GOGO_DATA_TYPES_07d309160f1f0f63 = {"enabled": TYPE_BOOL,"font_size": TYPE_INT,"order": TYPE_ARRAY,"props": TYPE_DICTIONARY,}
+
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_07d309160f1f0f63 = {
 "ordinary": ["pressed"],
 "reactive": ["card", "build_view"]

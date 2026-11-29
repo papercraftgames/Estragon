@@ -120,6 +120,10 @@ func _component(node: Model.Component) -> void:
 			_error("Duplicate Node property or signal " + name, attribute.name_span)
 			return
 		seen[name] = true
+		if name=="id":
+			attribute.kind = "component-id"
+			attribute.type_name = "String"
+			continue
 		if attribute.kind=="boolean-shorthand":
 			if name=="key" or signals.has(name) or not properties.has(name) or properties[name].type!=TYPE_BOOL or not NativeAttributes.writable(resolved.native,resolved.script,name,properties[name]):
 				_error("Valueless attribute requires a writable native Bool property: "+name,attribute.name_span)
@@ -398,7 +402,7 @@ func _child_result(tokens: Array, span) -> void:
 			return
 	_error("GGX children require Element, null, nested Arrays or borrowed scene children; scalars/newly constructed Nodes reject",tokens[0].span if not tokens.is_empty() else span)
 
-func _native_type(property: Dictionary) -> String:
+static func _native_type(property: Dictionary) -> String:
 	if property.type == TYPE_OBJECT:
 		var native: String = str(property.get("class_name", ""))
 		return native if not native.is_empty() else "Object"

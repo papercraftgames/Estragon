@@ -10,6 +10,7 @@ const Resolver = preload("native/resolver.gd")
 const Definition = preload("../runtime/node/internal/grid_definition.gd")
 const Grid = preload("../runtime/node/grid.gd")
 const Box = preload("../runtime/node/box.gd")
+var source_only := false
 var visiting: Dictionary = {}
 var file
 var module
@@ -23,6 +24,7 @@ func apply(value) -> void:
 	# Qualified instance exports can be used by modules without declarations too.
 	if not module.parts.any(func(part): return part is Model.Layout) and not _has_qualified(module.parts): return
 	resolver = Resolver.new(file)
+	resolver.source_only = source_only
 	resolver.scan(module)
 	if not file.diagnostics.is_empty(): return
 	_index()

@@ -69,6 +69,7 @@ func run() -> void:
 		var buffer := code()
 		var source := buffer.text
 		await completion_proof(buffer,source)
+		await component_id_completion(buffer,source)
 		check(buffer.syntax_highlighter!=null,"native Gogo highlighter attached to actual CORE01 source")
 		var output := "res://app/generated/Core.gd"
 		for mode in ["current","main"]:
@@ -119,4 +120,57 @@ func completion_proof(buffer: CodeEdit,source: String) -> void:
 	buffer.redo()
 	check(buffer.text.contains("# CORE01 source undo proof"),"native source edit redo")
 	buffer.text = source
+	await wait()
+
+func component_id_completion(buffer: CodeEdit, source: String) -> void:
+	var probe := source+'\nconst ActualID=preload("../native_id.gd")\nfunc named_probe()->Element:\n    return <ActualID id="live_native" />\nfunc named_use():\n    self.live_native.\n'
+	buffer.text=probe
+	buffer.set_caret_line(buffer.get_line_count()-2)
+	buffer.set_caret_column(buffer.get_line(buffer.get_caret_line()).length())
+	await wait()
+	buffer.request_code_completion(true)
+	await until(func():return not buffer.get_code_completion_options().is_empty(),"CORE03 actual typed ID popup")
+	var options:=buffer.get_code_completion_options()
+	check(options.any(func(item):return item.insert_text=="id") and options.any(func(item):return item.insert_text=="queue_free()"),"CORE03 unsaved typed ID Script property and native method suggestions")
+	buffer.cancel_code_completion()
+	var entry_id: int=buffer.get_instance_id()
+	plugin._services._lookup("live_native",buffer.get_caret_line(),buffer.get_caret_column(),entry_id)
+	check(buffer.get_line(buffer.get_caret_line()).contains('id="live_native"'),"CORE03 actual symbol lookup selects authored ID line")
+	probe=source+'\nconst ActualID=preload("../native_id.gd")\nfunc named_probe()->Element:\n    return <ActualID id'
+	buffer.text=probe
+	buffer.set_caret_line(buffer.get_line_count()-1)
+	buffer.set_caret_column(buffer.get_line(buffer.get_caret_line()).length())
+	await wait()
+	buffer.request_code_completion(true)
+	await until(func():return not buffer.get_code_completion_options().is_empty(),"CORE03 actual native collision popup")
+	options=buffer.get_code_completion_options()
+	var selected:=-1
+	var declaration:=-1
+	for i in range(options.size()):
+		if str(options[i].display_text).contains("native property via spread"): selected=i
+		if str(options[i].display_text).contains("Declare component variable"): declaration=i
+	check(selected>=0 and declaration>=0 and buffer.text==probe,"CORE03 immediate reserved/native collision distinction without popup source mutation")
+	if selected>=0:
+		buffer.set_code_completion_selected_index(selected)
+		buffer.confirm_code_completion()
+		await wait()
+		var changed:=buffer.text
+		check(changed.ends_with('<ActualID {...{"id": ""}}') and buffer.has_selection() and buffer.get_selected_text()=='""',"CORE03 selected native spread inserts editable value with native caret selection")
+		buffer.undo()
+		check(buffer.text==probe,"CORE03 native spread insertion is one undo")
+		buffer.redo()
+		check(buffer.text==changed,"CORE03 native spread insertion redo")
+	buffer.text=source+'\nfunc named_signal():\n    render_co'
+	buffer.set_caret_line(buffer.get_line_count()-1)
+	buffer.set_caret_column(buffer.get_line(buffer.get_caret_line()).length())
+	await wait()
+	buffer.request_code_completion(true)
+	await until(func():return not buffer.get_code_completion_options().is_empty(),"CORE03 signal popup")
+	check(buffer.get_code_completion_options().any(func(item):return item.insert_text=="render_complete"),"CORE03 generated signal is a live source member before save")
+	buffer.cancel_code_completion()
+	buffer.text=source+'\nfunc duplicate_id()->Element:return <Node id="duplicate_member" /><Node id="duplicate_member" />\n'
+	await wait(0.4)
+	var records: Array=plugin._services.entries[entry_id].records
+	check(records.any(func(item):return item.message.contains("conflict") or item.message.contains("GGX")),"CORE03 malformed/conflicting live declarations give authored diagnostics")
+	buffer.text=source
 	await wait()

@@ -23,6 +23,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_2fb3a1be98b94ed2 = {"item": Item,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_2fb3a1be98b94ed2 = {
 "ordinary": ["activate"],
 "reactive": ["build_view"]

@@ -31,6 +31,10 @@ func build_view() -> Element:
         (self.toggle_width)
     )
 
+const _GOGO_DATA_TYPES_ec997c96cc1ee973 = {"width_percent": TYPE_FLOAT,}
+
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_ec997c96cc1ee973 = {
 "ordinary": ["toggle_width"],
 "reactive": ["build_view"]

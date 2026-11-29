@@ -28,6 +28,8 @@ func build_view() -> Element:
 		(1)
 	)
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_bc83f472415825bf = {
 "ordinary": ["_ready", "resized"],
 "reactive": ["build_view"]

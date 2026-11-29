@@ -89,6 +89,8 @@ func build_view() -> Element:
 
 const _GOGO_DATA_TYPES_e9a4beacb98128bb = {"model": Model,"revision": TYPE_INT,"reverse": TYPE_BOOL,"show": TYPE_BOOL,"props": TYPE_DICTIONARY,}
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_e9a4beacb98128bb = {
 "ordinary": ["submitted", "cancelled"],
 "reactive": ["parameter", "build_view"]
