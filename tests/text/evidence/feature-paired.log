@@ -1,0 +1,702 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:3575) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 0.93s.
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+TEXT01_BUILD {"changed":["examples/text/generated/TextLayout.gd","examples/text/generated/TextLayout.gd.map.json"],"diagnostics":[],"isolated_preflight":{"reason":"Unavailable native path API; mandatory transactional actual-path validation used instead","status":"BLOCKED"},"ok":true,"outputs":["examples/text/generated/TextLayout.gd"],"source_diagnostics":[],"symlink_checks":{"reason":"Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced.","status":"BLOCKED"}}
+TEXT01_BUILD_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+TEXT01_FRONTEND_CHECK native text metadata/GGX compile: true
+TEXT01_FRONTEND_CHECK actual native text property types: true
+TEXT01_FRONTEND_CHECK Unicode and explicit localization preserved: true
+TEXT01_FRONTEND_CHECK native enum values preserved: true
+TEXT01_FRONTEND_CHECK inherited control text metadata: true
+TEXT01_FRONTEND_CHECK deterministic code and maps: true
+TEXT01_FRONTEND_CHECK exact authored text map: true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection autowrap_mode="bad": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection text_direction="rtl": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection font_size="large": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection horizontal_alignment="center": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection localize="no": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection wrap_text={true}: true
+TEXT01_FRONTEND_ASSERTIONS 13 ok=true
+TEXT01_FRONTEND_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":196,"height":196,"lines":7,"width":240}
+TEXT01_NATIVE_CHECK wrapped native paragraph height with Label comparison at240: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":448,"height":448,"lines":16,"width":120}
+TEXT01_NATIVE_CHECK width-driven natural height and Label parity at120: true
+TEXT01_NATIVE_CHECK widening restores height: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":248,"height":224,"lines":8,"width":216}
+TEXT01_NATIVE_CHECK border and padding subtracted exactly once: true
+TEXT01_NATIVE_CHECK off preserves natural single line despite fixed width: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":108,"height":84,"lines":3,"width":216}
+TEXT01_NATIVE_CHECK explicit empty and trailing lines follow native Label: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":155,"height":155,"lines":6,"width":95}
+TEXT01_NATIVE_CHECK native arbitrary/word/smart break parity mode1: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":99,"height":99,"lines":4,"width":95}
+TEXT01_NATIVE_CHECK native arbitrary/word/smart break parity mode2: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":183,"height":183,"lines":7,"width":95}
+TEXT01_NATIVE_CHECK native arbitrary/word/smart break parity mode3: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":56,"height":56,"lines":2,"width":180}
+TEXT01_NATIVE_CHECK Unicode/bidi native Label parity مرحبا بالعالم — نموذج عربي 123: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":28,"height":28,"lines":1,"width":180}
+TEXT01_NATIVE_CHECK Unicode/bidi native Label parity שלום עולם — 123: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":71,"height":71,"lines":3,"width":180}
+TEXT01_NATIVE_CHECK Unicode/bidi native Label parity Café Ελληνικά Кириллица 日本語 👩‍💻: true
+TEXT01_NATIVE_CHECK load exact supplied font bytes without import mutation: true
+TEXT01_NATIVE_CHECK load pinned collector fallback font: true
+TEXT01_NATIVE_CHECK fixture really needs fallback for Hebrew glyph: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":48,"height":48,"lines":2,"width":220}
+TEXT01_NATIVE_CHECK explicit FontVariation fallback native parity: true
+TEXT01_NATIVE_CHECK mutable Font resource invalidates native paragraph: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":136,"height":136,"lines":3,"width":220}
+TEXT01_NATIVE_CHECK 2x logical font-size simulation remeasures and matches Label: true
+TEXT01_NATIVE_CHECK local color redraw does not reshape/reflow: true
+TEXT01_NATIVE_CHECK locale notification translates and remeasures key: true
+TEXT01_NATIVE_CHECK explicit literal localization boundary: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":168,"height":168,"lines":6,"width":280}
+TEXT01_NATIVE_CHECK allocated column width-dependent measurement: true
+TEXT01_NATIVE_CHECK auto column contains wrapped height: true
+TEXT01_NATIVE_CHECK zero idle shaping/measurement column: true
+TEXT01_NATIVE_CHECK resize retains native text column: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":168,"height":168,"lines":6,"width":280}
+TEXT01_NATIVE_CHECK shrink restores allocated height column: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":364,"height":364,"lines":13,"width":134}
+TEXT01_NATIVE_CHECK allocated grid width-dependent measurement: true
+TEXT01_NATIVE_CHECK auto grid contains wrapped height: true
+TEXT01_NATIVE_CHECK zero idle shaping/measurement grid: true
+TEXT01_NATIVE_CHECK resize retains native text grid: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":364,"height":364,"lines":13,"width":134}
+TEXT01_NATIVE_CHECK shrink restores allocated height grid: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":168,"height":168,"lines":6,"width":280}
+TEXT01_NATIVE_CHECK allocated wrap width-dependent measurement: true
+TEXT01_NATIVE_CHECK auto wrap contains wrapped height: true
+TEXT01_NATIVE_CHECK zero idle shaping/measurement wrap: true
+TEXT01_NATIVE_CHECK resize retains native text wrap: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":168,"height":168,"lines":6,"width":280}
+TEXT01_NATIVE_CHECK shrink restores allocated height wrap: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":336,"height":336,"lines":12,"width":150}
+TEXT01_NATIVE_CHECK max_width wraps auto text: true
+TEXT01_NATIVE_CHECK zero width stays finite and does not paint: true
+TEXT01_NATIVE_CHECK unwrapped overflow remains explicit: true
+TEXT01_NATIVE_CHECK empty Text retains one intrinsic font line: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":352,"height":336,"lines":12,"width":152}
+TEXT01_NATIVE_CHECK inherited label wraps within padding/indicator <GDScript#-9223372012645251981>: true
+TEXT01_NATIVE_CHECK indicator/content origin preserved: true
+TEXT01_NATIVE_CHECK empty wrapped control preserves native indicator footprint: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":464,"height":448,"lines":16,"width":124}
+TEXT01_NATIVE_CHECK inherited label wraps within padding/indicator <GDScript#-9223372012360039307>: true
+TEXT01_NATIVE_CHECK indicator/content origin preserved: true
+TEXT01_NATIVE_CHECK empty wrapped control preserves native indicator footprint: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":464,"height":448,"lines":16,"width":124}
+TEXT01_NATIVE_CHECK inherited label wraps within padding/indicator <GDScript#-9223372012024494984>: true
+TEXT01_NATIVE_CHECK indicator/content origin preserved: true
+TEXT01_NATIVE_CHECK empty wrapped control preserves native indicator footprint: true
+TEXT01_NATIVE_CHECK scroll gutter participates in wrapped content width/overflow: true
+TEXT01_NATIVE_CHECK existing scroll service retained: true
+TEXT01_NATIVE_CHECK detached change refreshes on reentry: true
+TEXT01_NATIVE_CHECK row percentage gives a finite label width without overlapping sibling: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":224,"height":224,"lines":8,"width":224}
+TEXT01_NATIVE_CHECK nested auto wrapper forwards finite content capacity: true
+TEXT01_NATIVE_CHECK nested natural height includes wrapped content and insets: true
+TEXT01_NATIVE_CHECK native text packs: true
+TEXT01_NATIVE_CHECK native reload rebuilds paragraph from authored fields: true
+TEXT01_NATIVE_CHECK font subscription disconnected on native removal: true
+TEXT01_NATIVE_CHECK one font subscription restored on reentry: true
+TEXT01_CAPABILITIES {"accessibility_api":false,"display":"X11","os_ime":true,"physical_dpi":"UNTESTED","screen_reader":"UNTESTED","text_server":"ICU / HarfBuzz / Graphite (Built-in)"}
+TEXT01_NATIVE_ASSERTIONS 82 ok=true
+TEXT01_NATIVE_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":false,"native_label":"Label","screen_reader":"UNTESTED"}
+TEXT01_GRAPHICS_RESULT {"checks":19,"ok":true}
+TEXT01_GRAPHICS_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+TEXT01_EDITOR_CHECK real native authored TEXT01 scene imports: true
+TEXT01_EDITOR_CHECK native authored buffer edit: true
+TEXT01_EDITOR_CHECK native source edit undo preserves call-site source: true
+TEXT01_EDITOR_CHECK native source edit redo: true
+TEXT01_EDITOR_CHECK native Gogo highlighter attached to actual TEXT01 source: true
+TEXT01_EDITOR_CHECK current rollback observes actual compiled text output and cache: true
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:15: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+TEXT01_EDITOR_CHECK current invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK current invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:56: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+TEXT01_EDITOR_CHECK current invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK current invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":false,"native_label":"Label","screen_reader":"UNTESTED"}
+Running: /tmp/estragon-native-rFpt1b/godot --path /tmp/estragon-native-rFpt1b/project --remote-debug tcp://127.0.0.1:6007 --editor-pid 4109 --position 260,132 res://examples/text/TextLayout.tscn --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3
+TEXT01_EDITOR_CHECK current actual native text/form/language/scale game: true
+TEXT01_EDITOR_CHECK current repair saves latest authored Gogo before actual Play: true
+TEXT01_EDITOR_CHECK main rollback observes actual compiled text output and cache: true
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:15: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+TEXT01_EDITOR_CHECK main invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK main invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:56: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+TEXT01_EDITOR_CHECK main invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK main invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":false,"native_label":"Label","screen_reader":"UNTESTED"}
+Running: /tmp/estragon-native-rFpt1b/godot --path /tmp/estragon-native-rFpt1b/project --remote-debug tcp://127.0.0.1:6007 --editor-pid 4109 --position 260,132 res://examples/text/TextLayout.tscn --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3
+TEXT01_EDITOR_CHECK main actual native text/form/language/scale game: true
+TEXT01_EDITOR_CHECK main repair saves latest authored Gogo before actual Play: true
+TEXT01_EDITOR_CHECK native editor scene has no transient managed output persisted: true
+TEXT01_EDITOR_ASSERTIONS 20 failed=false
+TEXT01_EDITOR_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+TEXT01_EDITOR_CHECK real native authored TEXT01 scene imports: true
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":false,"native_label":"Label","screen_reader":"UNTESTED"}
+Running: /tmp/estragon-native-rFpt1b/godot --path /tmp/estragon-native-rFpt1b/project --remote-debug tcp://127.0.0.1:6007 --editor-pid 4592 --position 260,132 res://examples/text/TextLayout.tscn --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3
+TEXT01_EDITOR_CHECK main actual native text/form/language/scale game: true
+TEXT01_EDITOR_CHECK native editor scene has no transient managed output persisted: true
+TEXT01_EDITOR_ASSERTIONS 3 failed=false
+TEXT01_EDITOR_OK
+yarn add v1.22.22
+info No lockfile found.
+(node:5162) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 0.77s.
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+TEXT01_BUILD {"changed":["examples/text/generated/TextLayout.gd","examples/text/generated/TextLayout.gd.map.json"],"diagnostics":[],"isolated_preflight":{"reason":"","status":"PASS"},"ok":true,"outputs":["examples/text/generated/TextLayout.gd"],"source_diagnostics":[],"symlink_checks":{"reason":"Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced.","status":"PASS"}}
+TEXT01_BUILD_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+TEXT01_FRONTEND_CHECK native text metadata/GGX compile: true
+TEXT01_FRONTEND_CHECK actual native text property types: true
+TEXT01_FRONTEND_CHECK Unicode and explicit localization preserved: true
+TEXT01_FRONTEND_CHECK native enum values preserved: true
+TEXT01_FRONTEND_CHECK inherited control text metadata: true
+TEXT01_FRONTEND_CHECK deterministic code and maps: true
+TEXT01_FRONTEND_CHECK exact authored text map: true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection autowrap_mode="bad": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection text_direction="rtl": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection font_size="large": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection horizontal_alignment="center": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection localize="no": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection wrap_text={true}: true
+TEXT01_FRONTEND_ASSERTIONS 13 ok=true
+TEXT01_FRONTEND_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":196.0,"height":196.0,"lines":7,"width":240.0}
+TEXT01_NATIVE_CHECK wrapped native paragraph height with Label comparison at240: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":448.0,"height":448.0,"lines":16,"width":120.0}
+TEXT01_NATIVE_CHECK width-driven natural height and Label parity at120: true
+TEXT01_NATIVE_CHECK widening restores height: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":248.0,"height":224.0,"lines":8,"width":216.0}
+TEXT01_NATIVE_CHECK border and padding subtracted exactly once: true
+TEXT01_NATIVE_CHECK off preserves natural single line despite fixed width: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":108.0,"height":112.0,"lines":4,"width":216.0}
+TEXT01_NATIVE_CHECK explicit empty and trailing lines follow native Label: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":155.0,"height":168.0,"lines":6,"width":95.0}
+TEXT01_NATIVE_CHECK native arbitrary/word/smart break parity mode1: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":99.0,"height":112.0,"lines":4,"width":95.0}
+TEXT01_NATIVE_CHECK native arbitrary/word/smart break parity mode2: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":183.0,"height":196.0,"lines":7,"width":95.0}
+TEXT01_NATIVE_CHECK native arbitrary/word/smart break parity mode3: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":56.0,"height":56.0,"lines":2,"width":180.0}
+TEXT01_NATIVE_CHECK Unicode/bidi native Label parity مرحبا بالعالم — نموذج عربي 123: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":28.0,"height":28.0,"lines":1,"width":180.0}
+TEXT01_NATIVE_CHECK Unicode/bidi native Label parity שלום עולם — 123: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":71.0,"height":84.0,"lines":3,"width":180.0}
+TEXT01_NATIVE_CHECK Unicode/bidi native Label parity Café Ελληνικά Кириллица 日本語 👩‍💻: true
+TEXT01_NATIVE_CHECK load exact supplied font bytes without import mutation: true
+TEXT01_NATIVE_CHECK load pinned collector fallback font: true
+TEXT01_NATIVE_CHECK fixture really needs fallback for Hebrew glyph: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":48.0,"height":48.0,"lines":2,"width":220.0}
+TEXT01_NATIVE_CHECK explicit FontVariation fallback native parity: true
+TEXT01_NATIVE_CHECK mutable Font resource invalidates native paragraph: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":136.0,"height":144.0,"lines":3,"width":220.0}
+TEXT01_NATIVE_CHECK 2x logical font-size simulation remeasures and matches Label: true
+TEXT01_NATIVE_CHECK local color redraw does not reshape/reflow: true
+TEXT01_NATIVE_CHECK locale notification translates and remeasures key: true
+TEXT01_NATIVE_CHECK explicit literal localization boundary: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":168.0,"height":168.0,"lines":6,"width":280.0}
+TEXT01_NATIVE_CHECK allocated column width-dependent measurement: true
+TEXT01_NATIVE_CHECK auto column contains wrapped height: true
+TEXT01_NATIVE_CHECK zero idle shaping/measurement column: true
+TEXT01_NATIVE_CHECK resize retains native text column: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":168.0,"height":168.0,"lines":6,"width":280.0}
+TEXT01_NATIVE_CHECK shrink restores allocated height column: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":364.0,"height":364.0,"lines":13,"width":134.0}
+TEXT01_NATIVE_CHECK allocated grid width-dependent measurement: true
+TEXT01_NATIVE_CHECK auto grid contains wrapped height: true
+TEXT01_NATIVE_CHECK zero idle shaping/measurement grid: true
+TEXT01_NATIVE_CHECK resize retains native text grid: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":364.0,"height":364.0,"lines":13,"width":134.0}
+TEXT01_NATIVE_CHECK shrink restores allocated height grid: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":168.0,"height":168.0,"lines":6,"width":280.0}
+TEXT01_NATIVE_CHECK allocated wrap width-dependent measurement: true
+TEXT01_NATIVE_CHECK auto wrap contains wrapped height: true
+TEXT01_NATIVE_CHECK zero idle shaping/measurement wrap: true
+TEXT01_NATIVE_CHECK resize retains native text wrap: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":168.0,"height":168.0,"lines":6,"width":280.0}
+TEXT01_NATIVE_CHECK shrink restores allocated height wrap: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":336.0,"height":336.0,"lines":12,"width":150.0}
+TEXT01_NATIVE_CHECK max_width wraps auto text: true
+TEXT01_NATIVE_CHECK zero width stays finite and does not paint: true
+TEXT01_NATIVE_CHECK unwrapped overflow remains explicit: true
+TEXT01_NATIVE_CHECK empty Text retains one intrinsic font line: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":352.0,"height":336.0,"lines":12,"width":152.0}
+TEXT01_NATIVE_CHECK inherited label wraps within padding/indicator (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/button.gd):<GDScript#-9223372008534833717>: true
+TEXT01_NATIVE_CHECK indicator/content origin preserved: true
+TEXT01_NATIVE_CHECK empty wrapped control preserves native indicator footprint: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":464.0,"height":448.0,"lines":16,"width":124.0}
+TEXT01_NATIVE_CHECK inherited label wraps within padding/indicator (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/checkbox.gd):<GDScript#-9223372008249621043>: true
+TEXT01_NATIVE_CHECK indicator/content origin preserved: true
+TEXT01_NATIVE_CHECK empty wrapped control preserves native indicator footprint: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":464.0,"height":448.0,"lines":16,"width":124.0}
+TEXT01_NATIVE_CHECK inherited label wraps within padding/indicator (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/radio.gd):<GDScript#-9223372007880522288>: true
+TEXT01_NATIVE_CHECK indicator/content origin preserved: true
+TEXT01_NATIVE_CHECK empty wrapped control preserves native indicator footprint: true
+TEXT01_NATIVE_CHECK scroll gutter participates in wrapped content width/overflow: true
+TEXT01_NATIVE_CHECK existing scroll service retained: true
+TEXT01_NATIVE_CHECK detached change refreshes on reentry: true
+TEXT01_NATIVE_CHECK row percentage gives a finite label width without overlapping sibling: true
+TEXT01_NATIVE_CHECK actual Label metrics match native engine line policy: true
+TEXT01_LABEL {"estragon":224.0,"height":224.0,"lines":8,"width":224.0}
+TEXT01_NATIVE_CHECK nested auto wrapper forwards finite content capacity: true
+TEXT01_NATIVE_CHECK nested natural height includes wrapped content and insets: true
+TEXT01_NATIVE_CHECK native text packs: true
+TEXT01_NATIVE_CHECK native reload rebuilds paragraph from authored fields: true
+TEXT01_NATIVE_CHECK font subscription disconnected on native removal: true
+TEXT01_NATIVE_CHECK one font subscription restored on reentry: true
+TEXT01_CAPABILITIES {"accessibility_api":true,"display":"X11","os_ime":true,"physical_dpi":"UNTESTED","screen_reader":"UNTESTED","text_server":"ICU / HarfBuzz / Graphite (Built-in)"}
+TEXT01_NATIVE_ASSERTIONS 82 ok=true
+TEXT01_NATIVE_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":true,"native_label":"Label","screen_reader":"UNTESTED"}
+TEXT01_GRAPHICS_RESULT {"checks":19,"ok":true}
+TEXT01_GRAPHICS_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+TEXT01_EDITOR_CHECK real native authored TEXT01 scene imports: true
+TEXT01_EDITOR_CHECK native authored buffer edit: true
+TEXT01_EDITOR_CHECK native source edit undo preserves call-site source: true
+TEXT01_EDITOR_CHECK native source edit redo: true
+TEXT01_EDITOR_CHECK native Gogo highlighter attached to actual TEXT01 source: true
+TEXT01_EDITOR_CHECK current rollback observes actual compiled text output and cache: true
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:9: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/text/editor.gd:87)
+         [5] completion_proof (res://tests/text/editor.gd:123)
+         [6] wait (res://tests/text/editor.gd:14)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/text/editor.gd:87)
+       [1] completion_proof (res://tests/text/editor.gd:123)
+       [2] wait (res://tests/text/editor.gd:14)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:9: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+TEXT01_EDITOR_CHECK current invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK current invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:50: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/text/editor.gd:87)
+         [5] wait (res://tests/text/editor.gd:14)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/text/editor.gd:87)
+       [1] wait (res://tests/text/editor.gd:14)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:50: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+TEXT01_EDITOR_CHECK current invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK current invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":true,"native_label":"Label","screen_reader":"UNTESTED"}
+TEXT01_EDITOR_CHECK current actual native text/form/language/scale game: true
+TEXT01_EDITOR_CHECK current repair saves latest authored Gogo before actual Play: true
+TEXT01_EDITOR_CHECK main rollback observes actual compiled text output and cache: true
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:9: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/text/editor.gd:86)
+         [5] play (res://tests/text/editor.gd:53)
+         [6] until (res://tests/text/editor.gd:18)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/text/editor.gd:86)
+       [1] play (res://tests/text/editor.gd:53)
+       [2] until (res://tests/text/editor.gd:18)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:9: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+TEXT01_EDITOR_CHECK main invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK main invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:50: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/text/editor.gd:86)
+         [5] wait (res://tests/text/editor.gd:14)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/text/editor.gd:86)
+       [1] wait (res://tests/text/editor.gd:14)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:50: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+TEXT01_EDITOR_CHECK main invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK main invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":true,"native_label":"Label","screen_reader":"UNTESTED"}
+TEXT01_EDITOR_CHECK main actual native text/form/language/scale game: true
+TEXT01_EDITOR_CHECK main repair saves latest authored Gogo before actual Play: true
+TEXT01_EDITOR_CHECK native editor scene has no transient managed output persisted: true
+TEXT01_EDITOR_ASSERTIONS 20 failed=false
+TEXT01_EDITOR_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+TEXT01_EDITOR_CHECK real native authored TEXT01 scene imports: true
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":true,"native_label":"Label","screen_reader":"UNTESTED"}
+TEXT01_EDITOR_CHECK main actual native text/form/language/scale game: true
+TEXT01_EDITOR_CHECK native editor scene has no transient managed output persisted: true
+TEXT01_EDITOR_ASSERTIONS 3 failed=false
+TEXT01_EDITOR_OK
+TEXT01_ACCEPTANCE_OK
+Done in 247.27s.

@@ -1,0 +1,17 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+TEXT01_FRONTEND_CHECK native text metadata/GGX compile: true
+TEXT01_FRONTEND_CHECK actual native text property types: true
+TEXT01_FRONTEND_CHECK Unicode and explicit localization preserved: true
+TEXT01_FRONTEND_CHECK native enum values preserved: true
+TEXT01_FRONTEND_CHECK inherited control text metadata: true
+TEXT01_FRONTEND_CHECK deterministic code and maps: true
+TEXT01_FRONTEND_CHECK exact authored text map: true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection autowrap_mode="bad": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection text_direction="rtl": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection font_size="large": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection horizontal_alignment="center": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection localize="no": true
+TEXT01_FRONTEND_CHECK authored type/unknown property rejection wrap_text={true}: true
+TEXT01_FRONTEND_ASSERTIONS 13 ok=true
+TEXT01_FRONTEND_OK

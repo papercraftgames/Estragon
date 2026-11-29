@@ -1,0 +1,103 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+TEXT01_EDITOR_CHECK real native authored TEXT01 scene imports: true
+TEXT01_EDITOR_CHECK native authored buffer edit: true
+TEXT01_EDITOR_CHECK native source edit undo preserves call-site source: true
+TEXT01_EDITOR_CHECK native source edit redo: true
+TEXT01_EDITOR_CHECK native Gogo highlighter attached to actual TEXT01 source: true
+TEXT01_EDITOR_CHECK current rollback observes actual compiled text output and cache: true
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:15: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+TEXT01_EDITOR_CHECK current invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK current invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:56: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+TEXT01_EDITOR_CHECK current invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK current invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":false,"native_label":"Label","screen_reader":"UNTESTED"}
+Running: /tmp/estragon-native-rFpt1b/godot --path /tmp/estragon-native-rFpt1b/project --remote-debug tcp://127.0.0.1:6007 --editor-pid 4109 --position 260,132 res://examples/text/TextLayout.tscn --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3
+TEXT01_EDITOR_CHECK current actual native text/form/language/scale game: true
+TEXT01_EDITOR_CHECK current repair saves latest authored Gogo before actual Play: true
+TEXT01_EDITOR_CHECK main rollback observes actual compiled text output and cache: true
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:15: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+TEXT01_EDITOR_CHECK main invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK main invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:56: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+TEXT01_EDITOR_CHECK main invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK main invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":false,"native_label":"Label","screen_reader":"UNTESTED"}
+Running: /tmp/estragon-native-rFpt1b/godot --path /tmp/estragon-native-rFpt1b/project --remote-debug tcp://127.0.0.1:6007 --editor-pid 4109 --position 260,132 res://examples/text/TextLayout.tscn --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3
+TEXT01_EDITOR_CHECK main actual native text/form/language/scale game: true
+TEXT01_EDITOR_CHECK main repair saves latest authored Gogo before actual Play: true
+TEXT01_EDITOR_CHECK native editor scene has no transient managed output persisted: true
+TEXT01_EDITOR_ASSERTIONS 20 failed=false
+TEXT01_EDITOR_OK

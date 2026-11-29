@@ -1,0 +1,177 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+TEXT01_EDITOR_CHECK real native authored TEXT01 scene imports: true
+TEXT01_EDITOR_CHECK native authored buffer edit: true
+TEXT01_EDITOR_CHECK native source edit undo preserves call-site source: true
+TEXT01_EDITOR_CHECK native source edit redo: true
+TEXT01_EDITOR_CHECK native Gogo highlighter attached to actual TEXT01 source: true
+TEXT01_EDITOR_CHECK current rollback observes actual compiled text output and cache: true
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:9: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/text/editor.gd:87)
+         [5] completion_proof (res://tests/text/editor.gd:123)
+         [6] wait (res://tests/text/editor.gd:14)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/text/editor.gd:87)
+       [1] completion_proof (res://tests/text/editor.gd:123)
+       [2] wait (res://tests/text/editor.gd:14)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:9: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+TEXT01_EDITOR_CHECK current invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK current invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:50: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/text/editor.gd:87)
+         [5] wait (res://tests/text/editor.gd:14)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/text/editor.gd:87)
+       [1] wait (res://tests/text/editor.gd:14)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:50: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+TEXT01_EDITOR_CHECK current invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK current invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":true,"native_label":"Label","screen_reader":"UNTESTED"}
+TEXT01_EDITOR_CHECK current actual native text/form/language/scale game: true
+TEXT01_EDITOR_CHECK current repair saves latest authored Gogo before actual Play: true
+TEXT01_EDITOR_CHECK main rollback observes actual compiled text output and cache: true
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:9: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/text/editor.gd:86)
+         [5] play (res://tests/text/editor.gd:53)
+         [6] until (res://tests/text/editor.gd:18)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/text/editor.gd:86)
+       [1] play (res://tests/text/editor.gd:53)
+       [2] until (res://tests/text/editor.gd:18)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:9: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+TEXT01_EDITOR_CHECK main invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK main invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:50: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/text/editor.gd:86)
+         [5] wait (res://tests/text/editor.gd:14)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/text/editor.gd:86)
+       [1] wait (res://tests/text/editor.gd:14)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:50: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+TEXT01_EDITOR_CHECK main invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+TEXT01_EDITOR_CHECK main invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true
+TEXT01_ACCESSIBILITY {"custom_endpoint":"Control","custom_semantic_role":"not implemented","native_api":true,"native_label":"Label","screen_reader":"UNTESTED"}
+TEXT01_EDITOR_CHECK main actual native text/form/language/scale game: true
+TEXT01_EDITOR_CHECK main repair saves latest authored Gogo before actual Play: true
+TEXT01_EDITOR_CHECK native editor scene has no transient managed output persisted: true
+TEXT01_EDITOR_ASSERTIONS 20 failed=false
+TEXT01_EDITOR_OK

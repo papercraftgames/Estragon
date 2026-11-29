@@ -1,0 +1,64 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+TEXT01_EDITOR_CHECK real native authored TEXT01 scene imports: false
+TEXT01_EDITOR_CHECK native authored buffer edit: true
+TEXT01_EDITOR_CHECK native source edit undo preserves call-site source: true
+TEXT01_EDITOR_CHECK native source edit redo: true
+TEXT01_EDITOR_CHECK native Gogo highlighter attached to actual TEXT01 source: true
+ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd'.
+   at: get_file_as_bytes (core/io/file_access.cpp:698)
+ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd.map.json'.
+   at: get_file_as_bytes (core/io/file_access.cpp:698)
+ERROR: Attempt to open script 'res://examples/radio/generated/Radios.gd' resulted in error 'File not found'.
+   at: load_source_code (modules/gdscript/gdscript.cpp:1045)
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:15: Unknown, read-only or reserved Node property/signal bad_text_property
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+TEXT01_EDITOR_CHECK current invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd'.
+   at: get_file_as_bytes (core/io/file_access.cpp:698)
+ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd.map.json'.
+   at: get_file_as_bytes (core/io/file_access.cpp:698)
+TEXT01_EDITOR_CHECK current invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+TEXT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+examples/text/TextLayout.gogo:19:56: Typed Node values require {GDScript expressions}; only strings may be quoted
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+TEXT01_EDITOR_CHECK current invalid unsaved TEXT01 blocks stale Play with authored diagnostic: true
+ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd'.
+   at: get_file_as_bytes (core/io/file_access.cpp:698)
+ERROR: Can't open file from path 'res://examples/radio/generated/Radios.gd.map.json'.
+   at: get_file_as_bytes (core/io/file_access.cpp:698)
+TEXT01_EDITOR_CHECK current invalid text retains code/map/UID/timestamp/cached Script: true
+TEXT01_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+TEXT01_GAME_CHECK compiled long form label actually wraps: true
+TEXT01_GAME_CHECK next form input follows measured label: true
+TEXT01_GAME_CHECK native RTL shaping language and alignment: true
+TEXT01_GAME_CHECK multiline content overflows actual scrolling viewport: true
+TEXT01_GAME_CHECK native resize recomputes height before next control: true
+TEXT01_GAME_CHECK resize retains native Node and editing endpoint identity: true
+TEXT01_GAME_CHECK shared native keyboard route starts at text entry: true
+TEXT01_GAME_CHECK Tab reaches readable checkbox label: true
+TEXT01_GAME_CHECK Tab reaches wrapped submit label and actual native focus: true
+TEXT01_GAME_CHECK keyboard activation routes once through wrapped Button: true
+TEXT01_GAME_CHECK disabled labelled action excluded from focus: true
+TEXT01_GAME_CHECK unrelated Gogo rerender preserves labels and native focus: true
+TEXT01_GAME_CHECK idle has no shaping/reflow/measure churn: true
+TEXT01_GAME_CHECK visible focus ring uses actual native endpoint border box: true
+TEXT01_GAME_CHECK 2x font scale simulation reflows real form: true
+TEXT01_GAME_CHECK native 1.5 content scaling preserves width-dependent form flow: true
+TEXT01_GAME_CHECK authored Gogo host packs without managed text output: true
+TEXT01_GAME_CHECK no shaped caches or private GUI delegates serialized: true
+TEXT01_GAME_CHECK packed host reconstitutes native paragraphs: true

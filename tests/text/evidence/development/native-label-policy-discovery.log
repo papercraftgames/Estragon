@@ -1,0 +1,82 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+TEXT01_LABEL {"estragon":196.0,"height":196.0,"lines":7,"width":240.0}
+TEXT01_NATIVE_CHECK wrapped native Label parity at240: true
+TEXT01_LABEL {"estragon":448.0,"height":448.0,"lines":16,"width":120.0}
+TEXT01_NATIVE_CHECK width-driven natural height and Label parity at120: true
+TEXT01_NATIVE_CHECK widening restores height: true
+TEXT01_LABEL {"estragon":248.0,"height":224.0,"lines":8,"width":216.0}
+TEXT01_NATIVE_CHECK border and padding subtracted exactly once: true
+TEXT01_NATIVE_CHECK off preserves natural single line despite fixed width: true
+TEXT01_LABEL {"estragon":108.0,"height":112.0,"lines":4,"width":216.0}
+TEXT01_NATIVE_CHECK explicit empty and trailing lines follow native Label: false
+TEXT01_LABEL {"estragon":155.0,"height":168.0,"lines":6,"width":95.0}
+TEXT01_NATIVE_CHECK native arbitrary/word/smart break parity mode1: false
+TEXT01_LABEL {"estragon":99.0,"height":112.0,"lines":4,"width":95.0}
+TEXT01_NATIVE_CHECK native arbitrary/word/smart break parity mode2: false
+TEXT01_LABEL {"estragon":183.0,"height":196.0,"lines":7,"width":95.0}
+TEXT01_NATIVE_CHECK native arbitrary/word/smart break parity mode3: false
+TEXT01_LABEL {"estragon":56.0,"height":56.0,"lines":2,"width":180.0}
+TEXT01_NATIVE_CHECK Unicode/bidi native Label parity مرحبا بالعالم — نموذج عربي 123: true
+TEXT01_LABEL {"estragon":28.0,"height":28.0,"lines":1,"width":180.0}
+TEXT01_NATIVE_CHECK Unicode/bidi native Label parity שלום עולם — 123: true
+TEXT01_LABEL {"estragon":71.0,"height":84.0,"lines":3,"width":180.0}
+TEXT01_NATIVE_CHECK Unicode/bidi native Label parity Café Ελληνικά Кириллица 日本語 👩‍💻: false
+TEXT01_NATIVE_CHECK load exact supplied font bytes without import mutation: true
+TEXT01_NATIVE_CHECK load pinned collector fallback font: true
+TEXT01_NATIVE_CHECK fixture really needs fallback for Hebrew glyph: true
+TEXT01_LABEL {"estragon":48.0,"height":48.0,"lines":2,"width":220.0}
+TEXT01_NATIVE_CHECK explicit FontVariation fallback native parity: true
+TEXT01_NATIVE_CHECK mutable Font resource invalidates native paragraph: true
+TEXT01_LABEL {"estragon":136.0,"height":144.0,"lines":3,"width":220.0}
+TEXT01_NATIVE_CHECK 2x logical font-size simulation remeasures and matches Label: false
+TEXT01_NATIVE_CHECK local color redraw does not reshape/reflow: true
+TEXT01_NATIVE_CHECK locale notification translates and remeasures key: true
+TEXT01_NATIVE_CHECK explicit literal localization boundary: true
+TEXT01_LABEL {"estragon":168.0,"height":168.0,"lines":6,"width":280.0}
+TEXT01_NATIVE_CHECK allocated column width-dependent measurement: true
+TEXT01_NATIVE_CHECK auto column contains wrapped height: true
+TEXT01_NATIVE_CHECK zero idle shaping/measurement column: true
+TEXT01_NATIVE_CHECK resize retains native text column: true
+TEXT01_LABEL {"estragon":168.0,"height":168.0,"lines":6,"width":280.0}
+TEXT01_NATIVE_CHECK shrink restores allocated height column: true
+TEXT01_LABEL {"estragon":364.0,"height":364.0,"lines":13,"width":134.0}
+TEXT01_NATIVE_CHECK allocated grid width-dependent measurement: true
+TEXT01_NATIVE_CHECK auto grid contains wrapped height: true
+TEXT01_NATIVE_CHECK zero idle shaping/measurement grid: true
+TEXT01_NATIVE_CHECK resize retains native text grid: true
+TEXT01_LABEL {"estragon":364.0,"height":364.0,"lines":13,"width":134.0}
+TEXT01_NATIVE_CHECK shrink restores allocated height grid: true
+TEXT01_LABEL {"estragon":168.0,"height":168.0,"lines":6,"width":280.0}
+TEXT01_NATIVE_CHECK allocated wrap width-dependent measurement: true
+TEXT01_NATIVE_CHECK auto wrap contains wrapped height: true
+TEXT01_NATIVE_CHECK zero idle shaping/measurement wrap: true
+TEXT01_NATIVE_CHECK resize retains native text wrap: true
+TEXT01_LABEL {"estragon":168.0,"height":168.0,"lines":6,"width":280.0}
+TEXT01_NATIVE_CHECK shrink restores allocated height wrap: true
+TEXT01_LABEL {"estragon":336.0,"height":336.0,"lines":12,"width":150.0}
+TEXT01_NATIVE_CHECK max_width wraps auto text: true
+TEXT01_NATIVE_CHECK zero width stays finite and does not paint: true
+TEXT01_NATIVE_CHECK unwrapped overflow remains explicit: true
+TEXT01_LABEL {"estragon":352.0,"height":336.0,"lines":12,"width":152.0}
+TEXT01_NATIVE_CHECK inherited label wraps within padding/indicator (res://addons/estragon/runtime/node/button.gd):<GDScript#-9223372009088481847>: true
+TEXT01_NATIVE_CHECK indicator/content origin preserved: true
+TEXT01_LABEL {"estragon":464.0,"height":448.0,"lines":16,"width":124.0}
+TEXT01_NATIVE_CHECK inherited label wraps within padding/indicator (res://addons/estragon/runtime/node/checkbox.gd):<GDScript#-9223372008803269173>: true
+TEXT01_NATIVE_CHECK indicator/content origin preserved: true
+TEXT01_LABEL {"estragon":464.0,"height":448.0,"lines":16,"width":124.0}
+TEXT01_NATIVE_CHECK inherited label wraps within padding/indicator (res://addons/estragon/runtime/node/radio.gd):<GDScript#-9223372008434170418>: true
+TEXT01_NATIVE_CHECK indicator/content origin preserved: true
+TEXT01_NATIVE_CHECK scroll gutter participates in wrapped content width/overflow: true
+TEXT01_NATIVE_CHECK existing scroll service retained: true
+TEXT01_NATIVE_CHECK detached change refreshes on reentry: true
+TEXT01_NATIVE_CHECK row percentage gives a finite label width without overlapping sibling: true
+TEXT01_LABEL {"estragon":224.0,"height":224.0,"lines":8,"width":224.0}
+TEXT01_NATIVE_CHECK nested auto wrapper forwards finite content capacity: true
+TEXT01_NATIVE_CHECK nested natural height includes wrapped content and insets: true
+TEXT01_NATIVE_CHECK native text packs: true
+TEXT01_NATIVE_CHECK native reload rebuilds paragraph from authored fields: true
+TEXT01_NATIVE_CHECK font subscription disconnected on native removal: true
+TEXT01_NATIVE_CHECK one font subscription restored on reentry: true
+TEXT01_CAPABILITIES {"accessibility_api":true,"display":"headless","os_ime":false,"physical_dpi":"UNTESTED","screen_reader":"UNTESTED","text_server":"ICU / HarfBuzz / Graphite (Built-in)"}
+TEXT01_NATIVE_ASSERTIONS 55 ok=false
