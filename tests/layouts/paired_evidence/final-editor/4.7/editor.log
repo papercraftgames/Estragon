@@ -1,0 +1,420 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EL02_EDITOR_CHECK Inspector sees real Grid mode: true
+EL02_EDITOR_CHECK native Grid Inspector mode edit/undo/redo retains topology: true
+EL02_EDITOR_CHECK native inspected Grid saves: true
+EL02_EDITOR_CHECK Grid mode and topology survive scene reload: true
+EL02_EDITOR_CHECK real native authored EL02 scene imports: true
+EL02_EDITOR_CHECK popup offers lexical layout Region: true
+EL02_EDITOR_CHECK native completion inserts layout binding: true
+EL02_EDITOR_CHECK layout completion is one undo: true
+EL02_EDITOR_CHECK layout completion redo: true
+EL02_EDITOR_CHECK #237 popup offers actual EstragonBox as Box: true
+EL02_EDITOR_CHECK #237 requesting candidates never edits presets/imports: true
+EL02_EDITOR_CHECK #237 cancel writes nothing: true
+EL02_EDITOR_CHECK #237 actual Box popup capture saved: true
+EL02_EDITOR_CHECK #237 accept inserts exact tag and actual relative preload: true
+EL02_EDITOR_CHECK #237 acceptance preserves every authored preset declaration: true
+EL02_EDITOR_CHECK #237 tag plus import is one undo: true
+EL02_EDITOR_CHECK #237 tag plus import redo restores exact edit: true
+EL02_EDITOR_CHECK #237 accepted source compiles with original presets intact: true
+EL02_EDITOR_CHECK #237 popup offers actual EstragonBox as PanelBox: true
+EL02_EDITOR_CHECK #237 requesting candidates never edits presets/imports: true
+EL02_EDITOR_CHECK #237 cancel writes nothing: true
+EL02_EDITOR_CHECK #237 accept inserts exact tag and actual relative preload: true
+EL02_EDITOR_CHECK #237 acceptance preserves every authored preset declaration: true
+EL02_EDITOR_CHECK #237 tag plus import is one undo: true
+EL02_EDITOR_CHECK #237 tag plus import redo restores exact edit: true
+EL02_EDITOR_CHECK #237 accepted source compiles with original presets intact: true
+EL02_EDITOR_CHECK #237 genuine explicit alias acceptance adds no duplicate import: true
+EL02_EDITOR_CHECK #237 popup offers actual EstragonBox as EstragonBox: true
+EL02_EDITOR_CHECK #237 requesting candidates never edits presets/imports: true
+EL02_EDITOR_CHECK #237 cancel writes nothing: true
+EL02_EDITOR_CHECK #237 accept inserts exact tag and actual relative preload: true
+EL02_EDITOR_CHECK #237 acceptance preserves every authored preset declaration: true
+EL02_EDITOR_CHECK #237 tag plus import is one undo: true
+EL02_EDITOR_CHECK #237 tag plus import redo restores exact edit: true
+EL02_EDITOR_CHECK #237 accepted source compiles with original presets intact: true
+EL02_EDITOR_CHECK #237 popup offers actual EstragonBox as Box: true
+EL02_EDITOR_CHECK #237 requesting candidates never edits presets/imports: true
+EL02_EDITOR_CHECK #237 cancel writes nothing: true
+EL02_EDITOR_CHECK #237 accept inserts exact tag and actual relative preload: true
+EL02_EDITOR_CHECK #237 acceptance preserves every authored preset declaration: true
+EL02_EDITOR_CHECK #237 tag plus import is one undo: true
+EL02_EDITOR_CHECK #237 tag plus import redo restores exact edit: true
+EL02_EDITOR_CHECK #237 accepted source compiles with original presets intact: true
+EL02_EDITOR_CHECK #237 popup offers actual EstragonGrid as Grid: true
+EL02_EDITOR_CHECK #237 requesting candidates never edits presets/imports: true
+EL02_EDITOR_CHECK #237 cancel writes nothing: true
+EL02_EDITOR_CHECK #237 accept inserts exact tag and actual relative preload: true
+EL02_EDITOR_CHECK #237 acceptance preserves every authored preset declaration: true
+EL02_EDITOR_CHECK #237 tag plus import is one undo: true
+EL02_EDITOR_CHECK #237 tag plus import redo restores exact edit: true
+EL02_EDITOR_CHECK #237 accepted source compiles with original presets intact: true
+EL02_EDITOR_CHECK #237 popup offers actual Gogo Component as ImportCardComponent: true
+EL02_EDITOR_CHECK #237 requesting candidates never edits presets/imports: true
+EL02_EDITOR_CHECK #237 cancel writes nothing: true
+EL02_EDITOR_CHECK #237 accept inserts exact tag and actual relative preload: true
+EL02_EDITOR_CHECK #237 acceptance preserves every authored preset declaration: true
+EL02_EDITOR_CHECK #237 tag plus import is one undo: true
+EL02_EDITOR_CHECK #237 tag plus import redo restores exact edit: true
+EL02_EDITOR_CHECK #237 accepted source compiles with original presets intact: true
+EL02_EDITOR_CHECK #237 Tools repairs unbound Box with cached=false: true
+EL02_EDITOR_CHECK #237 Tools import is one undo: true
+EL02_EDITOR_CHECK #237 Tools import redo: true
+EL02_EDITOR_CHECK #237 Tools repairs unbound Box with cached=true: true
+EL02_EDITOR_CHECK #237 Tools import is one undo: true
+EL02_EDITOR_CHECK #237 Tools import redo: true
+EL02_EDITOR_CHECK #237 Tools never imports declared/visible preset Box: true
+EL02_EDITOR_CHECK #237 cached Tools never imports visible preset Box: true
+EL02_EDITOR_CHECK #237 popup offers actual EstragonBox as Box: true
+EL02_EDITOR_CHECK #237 requesting candidates never edits presets/imports: true
+EL02_EDITOR_CHECK #237 cancel writes nothing: true
+EL02_EDITOR_CHECK #237 accept inserts exact tag and actual relative preload: true
+EL02_EDITOR_CHECK #237 acceptance preserves every authored preset declaration: true
+EL02_EDITOR_CHECK #237 tag plus import is one undo: true
+EL02_EDITOR_CHECK #237 tag plus import redo restores exact edit: true
+EL02_EDITOR_CHECK #237 accepted source compiles with original presets intact: true
+EL02_EDITOR_CHECK #237 actual gallery completion prepared for current/main Play: true
+EL02_EDITOR_CHECK #238 native continuous typing mirrors only structural partner, closing=false: true
+EL02_EDITOR_CHECK #238 earlier partner preserves active caret: true
+EL02_EDITOR_CHECK #238 one native undo restores both names for continuous typing: true
+EL02_EDITOR_CHECK #238 native redo restores only paired rename: true
+EL02_EDITOR_CHECK #238 native continuous typing mirrors only structural partner, closing=true: true
+EL02_EDITOR_CHECK #238 earlier partner preserves active caret: true
+EL02_EDITOR_CHECK #238 one native undo restores both names for continuous typing: true
+EL02_EDITOR_CHECK #238 native redo restores only paired rename: true
+EL02_EDITOR_CHECK #238 single-name paste is paired: true
+EL02_EDITOR_CHECK #238 paste plus partner is one undo: true
+EL02_EDITOR_CHECK #238 empty active name never empties partner: true
+EL02_EDITOR_CHECK #238 original pair survives deleted whole closing name: true
+EL02_EDITOR_CHECK #238 delete whole name then type replacement is one rename undo: true
+EL02_EDITOR_CHECK #238 native context-menu paste synchronizes only the matched name: true
+EL02_EDITOR_CHECK #238 native context-menu paste and partner undo together: true
+EL02_EDITOR_CHECK #238 invalid/self-closing/literal source receives native edit only: true
+EL02_EDITOR_CHECK #238 invalid/self-closing/literal source receives native edit only: true
+EL02_EDITOR_CHECK #238 invalid/self-closing/literal source receives native edit only: true
+EL02_EDITOR_CHECK #238 programmatic text replacement does not synchronize: true
+EL02_EDITOR_CHECK #238 native exact paired edits in nested/layout/attribute/multiline markup: true
+EL02_EDITOR_CHECK #238 structural edit undo preserves all untouched bytes: true
+EL02_EDITOR_CHECK #238 native exact paired edits in nested/layout/attribute/multiline markup: true
+EL02_EDITOR_CHECK #238 structural edit undo preserves all untouched bytes: true
+EL02_EDITOR_CHECK #238 native exact paired edits in nested/layout/attribute/multiline markup: true
+EL02_EDITOR_CHECK #238 structural edit undo preserves all untouched bytes: true
+EL02_EDITOR_CHECK #238 native exact paired edits in nested/layout/attribute/multiline markup: true
+EL02_EDITOR_CHECK #238 structural edit undo preserves all untouched bytes: true
+EL02_EDITOR_CHECK #238 native backspace mirrors a single closing-name character: true
+EL02_EDITOR_CHECK #238 single deletion undo restores exact original pair: true
+EL02_EDITOR_CHECK #238 native forward delete mirrors opening-name character: true
+EL02_EDITOR_CHECK #238 multiple native carets do not mirror an ambiguous edit: true
+EL02_EDITOR_CHECK #238 paired popup uses actual #237 import alias without edits: true
+EL02_EDITOR_CHECK #238 canceled paired completion never changes either name: true
+EL02_EDITOR_CHECK #238 completion imports final alias and synchronizes paired name atomically: true
+EL02_EDITOR_CHECK #238 one native completion undo restores both names and import: true
+EL02_EDITOR_CHECK #238 completion redo restores exact paired alias and import: true
+EL02_EDITOR_CHECK #238 paired accepted source compiles: true
+EL02_EDITOR_CHECK #238 paired popup uses actual #237 import alias without edits: true
+EL02_EDITOR_CHECK #238 canceled paired completion never changes either name: true
+EL02_EDITOR_CHECK #238 completion imports final alias and synchronizes paired name atomically: true
+EL02_EDITOR_CHECK #238 one native completion undo restores both names and import: true
+EL02_EDITOR_CHECK #238 completion redo restores exact paired alias and import: true
+EL02_EDITOR_CHECK #238 paired accepted source compiles: true
+EL02_EDITOR_CHECK #238 paired popup uses actual #237 import alias without edits: true
+EL02_EDITOR_CHECK #238 canceled paired completion never changes either name: true
+EL02_EDITOR_CHECK #238 completion imports final alias and synchronizes paired name atomically: true
+EL02_EDITOR_CHECK #238 one native completion undo restores both names and import: true
+EL02_EDITOR_CHECK #238 completion redo restores exact paired alias and import: true
+EL02_EDITOR_CHECK #238 paired accepted source compiles: true
+EL02_EDITOR_CHECK #238 paired popup uses actual #237 import alias without edits: true
+EL02_EDITOR_CHECK #238 canceled paired completion never changes either name: true
+EL02_EDITOR_CHECK #238 completion imports final alias and synchronizes paired name atomically: true
+EL02_EDITOR_CHECK #238 one native completion undo restores both names and import: true
+EL02_EDITOR_CHECK #238 completion redo restores exact paired alias and import: true
+EL02_EDITOR_CHECK #238 paired accepted source compiles: true
+EL02_EDITOR_CHECK #238 native paired rename retained in actual current/main Play source: true
+EL02_EDITOR_CHECK #238 actual paired-name editor capture saved: true
+EL02_EDITOR_CHECK #238 stale completion fixture has a genuine cached component candidate: true
+EL02_EDITOR_CHECK #238 inactive authenticated buffer declines stale acceptance without edits: true
+EL02_EDITOR_CHECK #238 ordinary .gd editor remains unauthenticated: true
+EL02_EDITOR_CHECK #238 native .gd edits never mirror markup-like strings: true
+EL02_EDITOR_CHECK #238 disable clears pairing state and owned input/menu/completion callbacks: true
+EL02_EDITOR_CHECK #238 disabled addon never synchronizes edits: true
+EL02_EDITOR_CHECK #238 reenable installs one authenticated editor bridge: true
+EL02_EDITOR_CHECK #238 synchronization works after addon reenable: true
+EL02_EDITOR_CHECK native Gogo highlighter attached to actual EL02 source: true
+EL02_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:31:14: layout matrix: area 'Body' must form one rectangle
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/layouts/editor.gd:94)
+         [5] paired_lifecycle_proof (res://tests/layouts/editor.gd:504)
+         [6] wait (res://tests/layouts/editor.gd:17)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/layouts/editor.gd:94)
+       [1] paired_lifecycle_proof (res://tests/layouts/editor.gd:504)
+       [2] wait (res://tests/layouts/editor.gd:17)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:31:14: layout matrix: area 'Body' must form one rectangle
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+EL02_EDITOR_CHECK current invalid unsaved EL02 blocks stale Play with authored diagnostic: true
+EL02_EDITOR_CHECK current invalid EL02 retains code/map/UID/timestamp/cached Script: true
+EL02_EXPECTED_PLAY_REJECTION_END
+EL02_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:34:8: Conflicting repeated layout default width
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/layouts/editor.gd:94)
+         [5] wait (res://tests/layouts/editor.gd:17)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/layouts/editor.gd:94)
+       [1] wait (res://tests/layouts/editor.gd:17)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:34:8: Conflicting repeated layout default width
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+EL02_EDITOR_CHECK current invalid unsaved EL02 blocks stale Play with authored diagnostic: true
+EL02_EDITOR_CHECK current invalid EL02 retains code/map/UID/timestamp/cached Script: true
+EL02_EXPECTED_PLAY_REJECTION_END
+EL02_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:86:13: Cannot assign to layout const App
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/layouts/editor.gd:94)
+         [5] wait (res://tests/layouts/editor.gd:17)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/layouts/editor.gd:94)
+       [1] wait (res://tests/layouts/editor.gd:17)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:86:13: Cannot assign to layout const App
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+EL02_EDITOR_CHECK current invalid unsaved EL02 blocks stale Play with authored diagnostic: true
+EL02_EDITOR_CHECK current invalid EL02 retains code/map/UID/timestamp/cached Script: true
+EL02_EXPECTED_PLAY_REJECTION_END
+EL02_EXPECTED_PLAY_REJECTION_BEGIN
+SCRIPT ERROR: Parse Error: Cannot return value of type "int" because the function return type is "Node2D".
+          at: GDScript::reload (res://app/generated/Layouts.gd:205)
+          GDScript backtrace (most recent call first):
+              [0] reload_script (res://node_modules/@papercraftgames/estragon/addons/estragon/compiler/script_validation.gd:61)
+              [1] validate (res://node_modules/@papercraftgames/estragon/addons/estragon/compiler/script_validation.gd:49)
+              [2] _run (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/build_service.gd:137)
+              [3] run_build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/build_service.gd:20)
+              [4] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:211)
+              [5] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+              [6] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+              [7] run (res://tests/layouts/editor.gd:94)
+              [8] wait (res://tests/layouts/editor.gd:17)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:86:1: Parse Error: Cannot return value of type "int" because the function return type is "Node2D".
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/layouts/editor.gd:94)
+         [5] wait (res://tests/layouts/editor.gd:17)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/layouts/editor.gd:94)
+       [1] wait (res://tests/layouts/editor.gd:17)
+SCRIPT ERROR: Parse Error: Cannot return value of type "int" because the function return type is "Node2D".
+          at: GDScript::reload (res://app/generated/Layouts.gd:205)
+          GDScript backtrace (most recent call first):
+              [0] reload_script (res://node_modules/@papercraftgames/estragon/addons/estragon/compiler/script_validation.gd:61)
+              [1] validate (res://node_modules/@papercraftgames/estragon/addons/estragon/compiler/script_validation.gd:49)
+              [2] _run (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/build_service.gd:137)
+              [3] run_build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/build_service.gd:20)
+              [4] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:211)
+              [5] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:86:1: Parse Error: Cannot return value of type "int" because the function return type is "Node2D".
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+EL02_EDITOR_CHECK current invalid unsaved EL02 blocks stale Play with authored diagnostic: true
+EL02_EDITOR_CHECK current invalid EL02 retains code/map/UID/timestamp/cached Script: true
+EL02_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EL02_GAME {"clicks":2,"identity":true,"ok":true,"selected":false}
+EL02_EDITOR_CHECK current actual rendered layout game and native input at two sizes: true
+EL02_EDITOR_CHECK current repair saves latest authored Gogo before actual Play: true
+EL02_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:31:14: layout matrix: area 'Body' must form one rectangle
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/layouts/editor.gd:93)
+         [5] play (res://tests/layouts/editor.gd:56)
+         [6] until (res://tests/layouts/editor.gd:21)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/layouts/editor.gd:93)
+       [1] play (res://tests/layouts/editor.gd:56)
+       [2] until (res://tests/layouts/editor.gd:21)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:31:14: layout matrix: area 'Body' must form one rectangle
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+EL02_EDITOR_CHECK main invalid unsaved EL02 blocks stale Play with authored diagnostic: true
+EL02_EDITOR_CHECK main invalid EL02 retains code/map/UID/timestamp/cached Script: true
+EL02_EXPECTED_PLAY_REJECTION_END
+EL02_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:34:8: Conflicting repeated layout default width
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/layouts/editor.gd:93)
+         [5] wait (res://tests/layouts/editor.gd:17)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/layouts/editor.gd:93)
+       [1] wait (res://tests/layouts/editor.gd:17)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:34:8: Conflicting repeated layout default width
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+EL02_EDITOR_CHECK main invalid unsaved EL02 blocks stale Play with authored diagnostic: true
+EL02_EDITOR_CHECK main invalid EL02 retains code/map/UID/timestamp/cached Script: true
+EL02_EXPECTED_PLAY_REJECTION_END
+EL02_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:86:13: Cannot assign to layout const App
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/layouts/editor.gd:93)
+         [5] wait (res://tests/layouts/editor.gd:17)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/layouts/editor.gd:93)
+       [1] wait (res://tests/layouts/editor.gd:17)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:86:13: Cannot assign to layout const App
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+EL02_EDITOR_CHECK main invalid unsaved EL02 blocks stale Play with authored diagnostic: true
+EL02_EDITOR_CHECK main invalid EL02 retains code/map/UID/timestamp/cached Script: true
+EL02_EXPECTED_PLAY_REJECTION_END
+EL02_EXPECTED_PLAY_REJECTION_BEGIN
+SCRIPT ERROR: Parse Error: Cannot return value of type "int" because the function return type is "Node2D".
+          at: GDScript::reload (res://app/generated/Layouts.gd:205)
+          GDScript backtrace (most recent call first):
+              [0] reload_script (res://node_modules/@papercraftgames/estragon/addons/estragon/compiler/script_validation.gd:61)
+              [1] validate (res://node_modules/@papercraftgames/estragon/addons/estragon/compiler/script_validation.gd:49)
+              [2] _run (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/build_service.gd:137)
+              [3] run_build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/build_service.gd:20)
+              [4] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:211)
+              [5] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+              [6] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+              [7] run (res://tests/layouts/editor.gd:93)
+              [8] wait (res://tests/layouts/editor.gd:17)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:86:1: Parse Error: Cannot return value of type "int" because the function return type is "Node2D".
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:198)
+         [3] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:177)
+         [4] run (res://tests/layouts/editor.gd:93)
+         [5] wait (res://tests/layouts/editor.gd:17)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/layouts/editor.gd:93)
+       [1] wait (res://tests/layouts/editor.gd:17)
+SCRIPT ERROR: Parse Error: Cannot return value of type "int" because the function return type is "Node2D".
+          at: GDScript::reload (res://app/generated/Layouts.gd:205)
+          GDScript backtrace (most recent call first):
+              [0] reload_script (res://node_modules/@papercraftgames/estragon/addons/estragon/compiler/script_validation.gd:61)
+              [1] validate (res://node_modules/@papercraftgames/estragon/addons/estragon/compiler/script_validation.gd:49)
+              [2] _run (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/build_service.gd:137)
+              [3] run_build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/build_service.gd:20)
+              [4] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:211)
+              [5] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:86:1: Parse Error: Cannot return value of type "int" because the function return type is "Node2D".
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:248)
+         [1] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:213)
+         [2] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:173)
+EL02_EDITOR_CHECK main invalid unsaved EL02 blocks stale Play with authored diagnostic: true
+EL02_EDITOR_CHECK main invalid EL02 retains code/map/UID/timestamp/cached Script: true
+EL02_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EL02_GAME {"clicks":2,"identity":true,"ok":true,"selected":false}
+EL02_EDITOR_CHECK main actual rendered layout game and native input at two sizes: true
+EL02_EDITOR_CHECK main repair saves latest authored Gogo before actual Play: true
+EL02_EDITOR_CHECK native editor scene has no transient managed output persisted: true
+EL02_EDITOR_ASSERTIONS 163 failed=false
+EL02_EDITOR_OK
