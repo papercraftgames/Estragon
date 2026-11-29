@@ -1,0 +1,43 @@
+$ bun run typecheck && bun run test
+$ tsc --noEmit
+$ node --experimental-strip-types --test tests/compatibility/*.test.ts
+✔ routine PR and main always stay tiny, docs skip native, unknown paths cannot select exhaustive suites (11.179116ms)
+✔ cache hits require exact regular-file checksum and version, corruption never reaches execution (3.168687ms)
+✔ telemetry preserves failures, stage/editor timing and distinguishes actual direct PIDs from banners (122.811935ms)
+✔ routine PR/main checks stay bounded; release publishing has no test dependencies (0.796088ms)
+✔ optimized editor harnesses retain both Play entrypoints, negative observation, rollback/unsavable/recovery scenarios (1.06567ms)
+✔ proof-file existence precedes complete JSON; editor harnesses wait for and cache validated snapshots (1.926118ms)
+✔ routine budget measures end-to-end required checks, separates queue and rejects missing/failed checks (2.312676ms)
+✔ focused editor UX stays opt-in and cannot expand routine or publication certification (0.499964ms)
+NPM_REGISTRY_IDENTITY_CONFIRMED_NATIVE_SMOKE_PENDING
+NPM_REGISTRY_IDENTITY_CONFIRMED_NATIVE_SMOKE_PENDING
+✔ only matching published main-source prerelease authorizes publishing; dispatch is preview (1.715772ms)
+✔ only two completed successful current-run certification jobs authorize preparation (0.647734ms)
+✔ release artifact and registry checks reject altered tar, context, integrity, latest tag or missing provenance (3.417068ms)
+✔ publication is OIDC only, missing package fails and an existing exact version only verifies (5.238144ms)
+✔ release workflow only packages the reviewed tag and publishes through OIDC (0.707948ms)
+✔ registry verification prints the exact native package success marker as one line (0.348073ms)
+✔ registry consumer downloads original tar and rejects changed bytes or unrelated/missing signed provenance (39.169111ms)
+✔ addon-only npm artifact is reproducible, private-tooling separated and rooted for Godot (3168.118464ms)
+✔ pre-publication preparation rejects routine main or stale/mismatched run identities (0.949605ms)
+✔ Git metadata is development-only; release numbers exist only in events or test fixtures (169.770413ms)
+✔ P02 production dependencies and emitted injections have no fixed installation root (23.281125ms)
+✔ native addon requirements replace obsolete legacy and standalone gates (7.073861ms)
+✔ logs fail closed for errors, missing markers and timeouts (0.444447ms)
+✔ engine budget rejects additional or unsupported versions (0.474617ms)
+✔ fast-release policy is deliberately narrower, never an alias for full certification (0.29945ms)
+✔ matching native evidence passes; dirty, missing, mismatched or forged evidence rejects (84.372144ms)
+✔ single native architecture, canonical UIDs/references and authored maps stay consistent (89.919891ms)
+✔ sample native pack format explicitly avoids the 4.0 conversion leak (0.222027ms)
+✔ release evidence rejects incomplete or failed direct-install layout subruns (70.128398ms)
+✔ fast-release evidence accepts one direct consumer only, rejects wrong layouts and failed execution (18.526772ms)
+✔ strict tag version is independent of Git development metadata and preview is not authorization (2.594533ms)
+✔ actual tag-versioned packs reproduce, source stays untouched, verifier rejects overlay/file/tar mutations (6134.470422ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6395.610961
