@@ -325,6 +325,15 @@ func view(): return <Node><Node /></Node>
 	check(buffer.text==simple.replace('<Node>','<Node2D>').replace('</Node>','</Node2D>'),"#238 original pair survives deleted whole closing name")
 	await rename_key(KEY_Z,0,true)
 	check(buffer.text==simple,"#238 delete whole name then type replacement is one rename undo")
+	# Native context menu retains its own paste operation inside one transaction.
+	name_selection(buffer,simple,simple.find('<Node>')+1,4)
+	await wait()
+	DisplayServer.clipboard_set('Node2D')
+	buffer.get_menu().id_pressed.emit(TextEdit.MENU_PASTE)
+	await wait()
+	check(buffer.text==simple.replace('<Node>','<Node2D>').replace('</Node>','</Node2D>'),"#238 native context-menu paste synchronizes only the matched name")
+	buffer.undo()
+	check(buffer.text==simple,"#238 native context-menu paste and partner undo together")
 	# A preexisting mismatch, self-closing tag and GDScript string have no partner.
 	for specimen in ['extends Node2D
 func view(): return <Node></Node2D>','extends Node2D
@@ -449,10 +458,10 @@ func paired_lifecycle_proof(buffer: CodeEdit, source: String) -> CodeEdit:
 	buffer.text = source
 	await wait()
 	var services = plugin._services
-	var menu_callbacks := buffer.get_menu().window_input.get_connections().size()
+	var native_menu := buffer.get_menu()
 	var addon: String = plugin.get_script().resource_path.get_base_dir()+"/plugin.cfg"
 	interface.set_plugin_enabled(addon,false)
-	check(services.entries.is_empty() and buffer.get_script()==null and buffer.get_menu().window_input.get_connections().size()<menu_callbacks,"#238 disable clears pairing state and owned input/menu/completion callbacks")
+	check(not is_instance_valid(services) and buffer.get_script()==null and native_menu.id_pressed.get_connections().any(func(connection):return connection.callable.get_object()==buffer),"#238 disable clears pairing state and owned input/menu/completion callbacks")
 	var disabled := 'extends Node2D\nfunc view(): return <Node></Node>'
 	name_selection(buffer,disabled,disabled.find('<Node>')+1,4)
 	await wait()
