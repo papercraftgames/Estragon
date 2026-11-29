@@ -563,7 +563,7 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 				offered.id = {"kind":CodeEdit.KIND_MEMBER,"origin":"Declare component variable","hint":'id="name" declares a typed component member. A real native id property uses {...{"id": value}}.'}
 				if members.has("id") and members.id.kind==CodeEdit.KIND_MEMBER and members.id.get("writable",true):
 					var value := '""' if members.id.get("type","") in ["String","StringName"] else ("0" if members.id.get("type","") in ["int","float"] else ("false" if members.id.get("type","")=="bool" else "null"))
-					offered["id (native property via spread)"] = {"kind":CodeEdit.KIND_MEMBER,"insert":'{...{"id": '+value+'}}',"hint":'Native id property — spread only; explicit id="name" always declares a component variable.',"select_start":10,"select_length":value.length()}
+					offered["id (native property via spread)"] = {"kind":CodeEdit.KIND_MEMBER,"insert":'{...{"id": '+value+'}}',"hint":'Native id property — spread only; explicit id="name" always declares a component variable.',"select_start":11,"select_length":value.length()}
 	elif context.mode == "body": return []
 	elif member_cursor >= 0 and left[member_cursor] == ".":
 		var tokens := _chain_tokens(lexical,row,member_cursor)

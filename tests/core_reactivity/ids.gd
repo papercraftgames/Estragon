@@ -19,7 +19,9 @@ func compile(text: String, name: String):
 	script.source_code=compiled.code
 	check(script.reload()==OK,"native typed semantics "+name)
 	if not script.can_instantiate(): return null
-	ResourceSaver.save(script,script.resource_path)
+	var file=FileAccess.open(script.resource_path,FileAccess.WRITE)
+	file.store_string(compiled.code)
+	file.close()
 	return script
 func _initialize(): run.call_deferred()
 func run():
