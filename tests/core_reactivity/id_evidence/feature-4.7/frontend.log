@@ -1,0 +1,75 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+CORE01_FRONTEND CORE03 forward native/Script typed IDs across unused helpers and closures: true
+CORE01_FRONTEND CORE03 hoisted useful nullable native and Script types: true
+CORE01_FRONTEND CORE03 reserved ID is provenance, never a native property: true
+CORE01_FRONTEND CORE03 hoisted declaration maps to authored ID: true
+CORE01_FRONTEND CORE03 no-ID composition has native completion signal: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id={"valid"} />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id={42} />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="two words" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="if" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="int" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="name" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="render_complete" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node id="same" id="other" />: true
+CORE01_FRONTEND CORE03 authored invalid/duplicate/reserved declaration <Node><Node id="same" /><Node id="same" /></Node>: true
+CORE01_FRONTEND CORE03 class declaration conflict var taken: Node: true
+CORE01_FRONTEND CORE03 class declaration conflict const taken=42: true
+CORE01_FRONTEND CORE03 class declaration conflict func taken():pass: true
+CORE01_FRONTEND CORE03 class declaration conflict signal taken: true
+CORE01_FRONTEND CORE03 class declaration conflict const taken=preload("res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/box.gd"): true
+CORE01_FRONTEND CORE03 static owner is diagnosed before native emission: true
+CORE01_FRONTEND CORE03 generated native signal collision diagnosed: true
+CORE01_FRONTEND CORE03 repeated same declaration site and underscore ID compile: true
+CORE01_FRONTEND CORE03 independent typed native property spread and explicit declaration: true
+CORE01_FRONTEND CORE03 native id collision gives concrete spread escape: true
+CORE01_FRONTEND CORE03 declaration pass preserves code-only bindable data: true
+CORE01_FRONTEND CORE03 live source-only typed Script ID property/native method completion before build: true
+CORE01_FRONTEND CORE03 symbol lookup targets authored ID declaration: true
+CORE01_FRONTEND CORE03 reserved ID/native spread completion immediately distinguished: true
+CORE01_FRONTEND CORE03 supported native Unicode identifier grammar: true
+CORE01_FRONTEND CORE03 preset IDs retain actual resolved Script types: true
+CORE01_FRONTEND CORE03 project Gogo ID uses hygienic actual typed component import: true
+CORE01_FRONTEND CORE03 static/generated/native declaration conflict or unsupported inner scope: true
+CORE01_FRONTEND CORE03 static/generated/native declaration conflict or unsupported inner scope: true
+CORE01_FRONTEND CORE03 static/generated/native declaration conflict or unsupported inner scope: true
+CORE01_FRONTEND CORE03 static/generated/native declaration conflict or unsupported inner scope: true
+CORE01_FRONTEND CORE03 class-level preset cannot be overwritten by ID: true
+CORE01_FRONTEND CORE03 inherited native integer constants cannot be shadowed by IDs: true
+CORE01_FRONTEND CORE03 native collision immediately explains the spread escape in supported CodeEdit hint: true
+CORE01_FRONTEND CORE03 fully typed Unicode ID prefix uses the shared native lexer in completion: true
+CORE01_FRONTEND native typed calls, inferred locals and GGX helper lowering: true
+CORE01_FRONTEND actual authored GGX classifies reactive functions; ordinary function stays opaque: true
+CORE01_FRONTEND distinct sourced invocation sites and preserved return inference: true
+CORE01_FRONTEND deterministic sourced call lowering: true
+CORE01_FRONTEND generated call maps to authored call expression: true
+CORE01_FRONTEND imported ordinary .gd call retains native inferred return type: true
+CORE01_FRONTEND ordinary imported map method is memoized; native traversal spelling is not a global exemption: true
+CORE01_FRONTEND ordinary loops, void native calls and keyed descriptions compile: true
+CORE01_FRONTEND native calls can contain GGX expression arguments: true
+CORE01_FRONTEND static GGX helper classification uses authored body: true
+CORE01_FRONTEND manual Element construction is an ordinary function: true
+CORE01_FRONTEND handler references are not invocations: true
+CORE01_FRONTEND strings and comments do not acquire calls: true
+CORE01_EXPECTED_SEMANTIC_BEGIN
+SCRIPT ERROR: Parse Error: Cannot pass a value of type "int" as "String".
+          at: GDScript::reload (res://generated/Probe42.gd:6)
+          GDScript backtrace (most recent call first):
+              [0] native (res://tests/core_reactivity/frontend.gd:19)
+              [1] _initialize (res://tests/core_reactivity/frontend.gd:52)
+SCRIPT ERROR: Parse Error: Invalid argument for "helper()" function: argument 1 should be "String" but is "int".
+          at: GDScript::reload (res://generated/Probe42.gd:6)
+          GDScript backtrace (most recent call first):
+              [0] native (res://tests/core_reactivity/frontend.gd:19)
+              [1] _initialize (res://tests/core_reactivity/frontend.gd:52)
+CORE01_FRONTEND native proof preserves invalid argument rejection: true
+CORE01_EXPECTED_SEMANTIC_END
+CORE01_FRONTEND hygienic render metadata collision rejects: true
+CORE01_FRONTEND_ASSERTIONS 56 failures=0
+CORE01_FRONTEND_OK

@@ -1,0 +1,16 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+CORE03_GAME_INITIAL {"commits":1,"focus":false,"input":true,"last":"Item 3"}
+CORE03_GAME_CHECK initial completion/native initialization/last item: true
+CORE03_GAME_CHECK keyed reorder retains native members: true
+CORE03_GAME_CHECK imperative last item focus: true
+CORE03_GAME_CHECK imperative input focus: true
+CORE03_GAME_CHECK native edit projects through two-way value: true
+CORE03_GAME_CHECK empty list clears ID: true
+CORE03_GAME_CHECK list restoration republishes last item: true
+CORE03_GAME_CHECK conditional removal clears ID: true
+CORE03_GAME_CHECK conditional restoration and idle: true
+CORE03_GAME native ID focus/keyed reorder/clear/conditional/two-way/idle: true
+CORE01_GAME {"edits":2,"identity":true,"named_components":true,"observed":true,"ok":true,"static":true,"value":2}
+CORE03_EXACT_GAME {"edits":2,"identity":true,"named_components":true,"observed":true,"ok":true,"static":true,"value":2}

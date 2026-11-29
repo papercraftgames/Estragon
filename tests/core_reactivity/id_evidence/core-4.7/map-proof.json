@@ -1,0 +1,9 @@
+{
+  "source_sha256": "e6732e1db582b6873d585c9620e4e0d3fda0fe7f4c06111cbe538f481184adb8",
+  "generated_sha256": "48d38a779eaa249038debb815b334b84922206de12a621da06d08585c04cd298",
+  "map_sha256": "6f4da56bd4ece4742d0fc3f8d675857d3806e78f13b32e9aad9f46aa6786a5c5",
+  "uid_sha256": "6172eb8f07f931ef710f17fdd510d8a1c007a5f1c538eb9f3b1ae7cea4850810",
+  "canonical_uid_source": "examples/core_reactivity/generated/Core.gd.uid",
+  "source_content_matches": true,
+  "generated_hash_matches": true
+}

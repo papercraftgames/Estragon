@@ -1,0 +1,147 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+LAYOUT02A_TRANSACTION native actual-path semantics: true
+LAYOUT02A_TRANSACTION partial position keeps explicit cell: true
+LAYOUT02A_TRANSACTION full detachment removes cell and uses final local size reference: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'absolute'): attribute 'absolute': unknown, read-only or reserved native property; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'x'): attribute 'x': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'x'): attribute 'x': Length requires int, float or a unit string; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'column'): attribute 'column': both coordinates authored: no Grid cell may be reserved; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'position'): attribute 'position': authored x/y own layout translation; position conflicts; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'top_level'): attribute 'top_level': authored x/y require the containing layout transform; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'stretch'): attribute 'stretch': fully positioned child has no allocation for stretch; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION invalid final geometry preserves whole prior view: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'x'): attribute 'x': mixed application X/local Y has no unique affine solution; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION singular mixed desired transform rejects whole view before commit: true
+LAYOUT02A_TRANSACTION repaired desired affine constraint recovers retained target: true
+LAYOUT02A_TRANSACTION omission restores authority and placement atomically: true
+LAYOUT02A_TRANSACTION zero cross and app scalar do not detach other coordinate: true
+LAYOUT02A_TRANSACTION omitted owned sizing/coordinate returns to auto: true
+LAYOUT02A_TRANSACTION atomic direction switch retains geometry row: true
+LAYOUT02A_TRANSACTION atomic direction switch retains geometry column: true
+LAYOUT02A_TRANSACTION atomic direction switch retains geometry none: true
+LAYOUT02A_TRANSACTION atomic direction switch retains geometry grid: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:10:237 (spread key 'grow'): attribute 'grow': authored main coordinate has no flow allocation for grow; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION grow without a real main slot rejects atomically: true
+LAYOUT02A_TRANSACTION cross authored item keeps eligible main growth: true
+LAYOUT02A_TRANSACTION actual-path retained boundary fixture: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:7:54: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION native boundary retains prior tree Node2D: true
+LAYOUT02A_TRANSACTION boundary repair retains identity Node2D: true
+LAYOUT02A_TRANSACTION actual-path retained boundary fixture: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:7:54: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION native boundary retains prior tree Node3D: true
+LAYOUT02A_TRANSACTION boundary repair retains identity Node3D: true
+LAYOUT02A_TRANSACTION actual-path retained boundary fixture: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:7:55: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION native boundary retains prior tree Control: true
+LAYOUT02A_TRANSACTION boundary repair retains identity Control: true
+LAYOUT02A_TRANSACTION actual-path retained boundary fixture: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Dynamic.gogo:7:60: attribute 'x': authored geometry requires an immediate participating 2D parent in an Entry; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION native boundary retains prior tree StaticBody2D: true
+LAYOUT02A_TRANSACTION boundary repair retains identity StaticBody2D: true
+LAYOUT02A_TRANSACTION actual-path retained boundary fixture: true
+LAYOUT02A_TRANSACTION keyed reorder plus explicit/auto retains Nodes and exact slots: true
+LAYOUT02A_TRANSACTION keyed reorder plus explicit/auto retains Nodes and exact slots: true
+LAYOUT02A_TRANSACTION keyed reorder plus explicit/auto retains Nodes and exact slots: true
+LAYOUT02A_TRANSACTION keyed reorder plus explicit/auto retains Nodes and exact slots: true
+LAYOUT02A_TRANSACTION scope probe actual-path semantics: true
+LAYOUT02A_EXPECTED_BEGIN
+ERROR: tests/geometry/Scope.gogo:6:17 (spread key 'width'): attribute 'width': application Lengths require a containing Entry; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _flush (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/computation.gd:159)
+       [1] drain (res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/state.gd:38)
+LAYOUT02A_EXPECTED_END
+LAYOUT02A_TRANSACTION unsupported app scalar scope rejects without mounting local fallback: true
+LAYOUT02A_TRANSACTION scope rejection repairs through existing reactive queue: true
+LAYOUT02A_TRANSACTION teardown releases all computations: true
+LAYOUT02A_TRANSACTION_ASSERTIONS 42 failed=false
+LAYOUT02A_TRANSACTIONS_OK

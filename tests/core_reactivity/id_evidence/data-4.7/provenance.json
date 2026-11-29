@@ -1,0 +1,17 @@
+{
+  "sourceHead": "c4fd448f695f6d045bf9838e1fb174712218d2de",
+  "sourceDirty": false,
+  "version": "4.7.stable.official.5b4e0cb0f",
+  "binary_sha256": "f85bbc6b15e22416c7d797cd60b63286dd67b9cb13498847056c18520ae55a75",
+  "command": [
+    "/usr/local/bin/node",
+    "/repo/tools/check-data.ts",
+    "--engine",
+    "4.0.4=/evidence/engine404/Godot_v4.0.4-stable_linux.x86_64",
+    "--engine",
+    "4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64",
+    "--output",
+    "/tmp/issue243-data-regression"
+  ],
+  "tarball_sha256": "5f2d962d9f9afc5da2a02e4a4d80ec9fb429bffafef9ded2cbefe4676f0a2015"
+}
