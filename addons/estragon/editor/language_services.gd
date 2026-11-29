@@ -9,6 +9,7 @@ const FormatEdit = preload("format_edit.gd")
 var last_format: Dictionary = {}
 const Context = preload("lexical_context.gd")
 const Acceptance = preload("completion_edit.gd")
+const TagEdit = preload("tag_edit.gd")
 const Catalog = preload("components.gd")
 const Completion = preload("completion.gd")
 const Source = preload("../compiler/source.gd")
@@ -37,7 +38,7 @@ func attach(editor: ScriptEditorBase, code: CodeEdit, path: String) -> void:
 		if entries[id].path == path: return
 		_detach(id)
 	if not path.ends_with(".gogo"): return
-	entries[id] = {"code":weakref(code),"editor":weakref(editor),"path":path,"model":Completion.new(),"lexical":Context.new(),"records":[],"pending":true,"marked":[],"line_count":code.get_line_count(),"mutating":false,"snapshot":-1,"script":code.get_script(),"lookup_enabled":code.symbol_lookup_on_click,"lookup":_lookup.bind(id),"caret":_hint.bind(id),"enabled":code.code_completion_enabled,"prefixes":code.code_completion_prefixes,"request":_complete.bind(id),"edit":_changed.bind(id),"gutter":_gutter_clicked.bind(id),"theme":_theme_changed.bind(id),"closing":_closed.bind(id)}
+	entries[id] = {"code":weakref(code),"editor":weakref(editor),"path":path,"model":Completion.new(),"lexical":Context.new(),"records":[],"pending":true,"marked":[],"line_count":code.get_line_count(),"mutating":false,"snapshot":-1,"tags":TagEdit.new(),"tag_group":false,"tag_action":"","tag_caret":Vector2i(-1,-1),"script":code.get_script(),"lookup_enabled":code.symbol_lookup_on_click,"lookup":_lookup.bind(id),"caret":_hint.bind(id),"enabled":code.code_completion_enabled,"prefixes":code.code_completion_prefixes,"request":_complete.bind(id),"edit":_changed.bind(id),"gutter":_gutter_clicked.bind(id),"theme":_theme_changed.bind(id),"closing":_closed.bind(id)}
 	if code.get_script() == null:
 		code.set_script(Acceptance)
 		code.set("estragon_accept",_accept.bind(id))
@@ -66,7 +67,9 @@ func _gutter_index(code: CodeEdit) -> int:
 		if code.get_gutter_name(index) == GUTTER: return index
 	return -1
 func _detach(id: int) -> void:
+	_flush_tag(id)
 	var entry: Dictionary = entries[id]
+	entry.tags.clear()
 	var code = entry.code.get_ref()
 	if code != null:
 		for pair in [["code_completion_requested","request"],["text_changed","edit"],["text_set","edit"],["gutter_clicked","gutter"],["theme_changed","theme"],["tree_exiting","closing"],["symbol_lookup","lookup"],["caret_changed","caret"]]:
@@ -97,6 +100,10 @@ func _theme_changed(id: int) -> void:
 func _changed(id: int, request_completion: bool = true) -> void:
 	if not _active or not entries.has(id) or entries[id].mutating: return
 	var entry: Dictionary = entries[id]
+	var buffer = entry.code.get_ref()
+	if buffer!=null and buffer.text!=entry.tags.snapshot:
+		_flush_tag(id)
+		entry.tags.clear()
 	entry.pending = true
 	source_edited.emit(entry.path)
 	entry.records = []
@@ -169,6 +176,17 @@ func _accept(replace: bool, id: int) -> void:
 	if option.get("path",false) and insert[-1] in ['"',"'"] and end < line.length() and line[end] == insert[-1]: end += 1
 	var requests: Array = option.get("imports",[])
 	var plan: Dictionary = entry.model.import_plan(code.text,entry.path,requests,row) if not requests.is_empty() else {"row":0,"text":""}
+	_flush_tag(id)
+	var name_from := TagEdit.offset(code,row,start)
+	var name_to := TagEdit.offset(code,row,end)
+	if code.has_selection():
+		name_from = TagEdit.offset(code,code.get_selection_from_line(),code.get_selection_from_column())
+		name_to = TagEdit.offset(code,code.get_selection_to_line(),code.get_selection_to_column())
+	var paired_insert := insert
+	if insert.begins_with("/") and name_from<name_to and code.text[name_from]=="/":
+		name_from += 1
+		paired_insert = insert.substr(1)
+	var paired: Dictionary = entry.tags.plan(code.text,name_from,name_to,paired_insert)
 	code.cancel_code_completion()
 	entry.mutating = true
 	code.begin_complex_operation()
@@ -179,8 +197,10 @@ func _accept(replace: bool, id: int) -> void:
 		code.set_caret_line(row)
 		code.set_caret_column(start)
 		code.insert_text_at_caret(insert)
+	if not paired.is_empty(): entry.tags.mirror(code,paired)
 	_apply_imports(code,plan)
 	code.end_complex_operation()
+	entry.tags.clear()
 	entry.mutating = false
 	_changed(id,false)
 	if insert.ends_with("/"): code.request_code_completion(false)
@@ -202,6 +222,7 @@ func _hint(id: int) -> void:
 	var entry: Dictionary = entries[id]
 	var code = entry.code.get_ref()
 	if code == null: return
+	if entry.tag_group and entry.tag_caret!=Vector2i(code.get_caret_line(),code.get_caret_column()): _flush_tag(id)
 	entry.hint = entry.model.call_hint(code.text,entry.path,entry.lexical,code.get_caret_line(),code.get_caret_column())
 	code.set_code_hint(entry.hint)
 func _lookup(symbol: String, _row: int, _column: int, id: int) -> void:
@@ -215,6 +236,7 @@ func _analyze() -> void:
 	if not _active: return
 	var records: Array = []
 	for id in entries.keys():
+		_flush_tag(id)
 		var entry: Dictionary = entries[id]
 		var code = entry.code.get_ref()
 		if code == null: entries.erase(id); continue
@@ -301,6 +323,7 @@ func _format_entry() -> Dictionary:
 		if current==entry.editor.get_ref() and code!=null and current.get_base_editor()==code and code.is_visible_in_tree() and code.editable: return {"id":id,"entry":entry,"code":code}
 	return {}
 func _input(event: InputEvent) -> void:
+	if _tag_input(event): return
 	if not event is InputEventKey or not event.pressed or event.echo or event.keycode!=KEY_I: return
 	if event.alt_pressed or event.shift_pressed or not (event.ctrl_pressed or event.meta_pressed): return
 	var current := _format_entry()
@@ -313,6 +336,8 @@ func format_current() -> void:
 		last_format = {"ok":false,"changed":false,"diagnostics":[],"message":"Open an authored Gogo tab to format its indentation."}
 		format_finished.emit(last_format)
 		return
+	_flush_tag(current.id)
+	current.entry.tags.clear()
 	var code: CodeEdit = current.code
 	var report := Formatter.new().format_source(code.text,current.entry.path,code.indent_use_spaces,code.indent_size)
 	var changed: bool = report.ok and not report.edits.is_empty()
@@ -329,3 +354,106 @@ func format_current() -> void:
 	report.message = "Formatted Gogo indentation." if changed else "Gogo indentation is already formatted." if report.ok else "Cannot format Gogo safely; source unchanged."
 	last_format = report
 	format_finished.emit(report)
+
+func _flush_tag(id: int) -> void:
+	if not entries.has(id) or not entries[id].tag_group: return
+	var entry: Dictionary = entries[id]
+	entry.tag_group = false
+	var code = entry.code.get_ref()
+	if code!=null: code.end_complex_operation()
+func _tag_input(event: InputEvent) -> bool:
+	var current := _format_entry()
+	if current.is_empty():
+		for id in entries: _flush_tag(id)
+		return false
+	var code: CodeEdit = current.code
+	var entry: Dictionary = current.entry
+	var menu := code.get_menu()
+	# Native context-menu paste/cut executes after _input. Surround that native
+	# operation, then compare its exact name-span delta before mirroring.
+	if menu.visible and menu.get_focused_item()>=0 and ((event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_LEFT) or (event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER,KEY_KP_ENTER])):
+		var action := menu.get_item_id(menu.get_focused_item())
+		if action in [TextEdit.MENU_PASTE,TextEdit.MENU_CUT]: _native_name_edit(current)
+		else: _flush_tag(current.id)
+		return false
+	if not code.has_focus() or code.get_caret_count()!=1 or code.get_script()!=Acceptance:
+		_flush_tag(current.id)
+		entry.tags.clear()
+		return false
+	if not event is InputEventKey or not event.pressed: return false
+	var inserted := ""
+	var action := "typing"
+	var from := TagEdit.offset(code,code.get_caret_line(),code.get_caret_column())
+	var to := from
+	if code.has_selection():
+		from = TagEdit.offset(code,code.get_selection_from_line(),code.get_selection_from_column())
+		to = TagEdit.offset(code,code.get_selection_to_line(),code.get_selection_to_column())
+	var modified: bool = event.ctrl_pressed or event.meta_pressed or event.alt_pressed
+	if event.is_action_pressed("ui_paste"):
+		inserted = DisplayServer.clipboard_get()
+		action = "paste"
+	elif event.is_action_pressed("ui_cut") and code.has_selection():
+		action = "cut"
+	elif not modified and event.keycode==KEY_BACKSPACE:
+		action = "backspace"
+		if from==to: from -= 1
+	elif not modified and event.keycode==KEY_DELETE:
+		action = "delete"
+		if from==to: to += 1
+	elif not modified and event.unicode>=32:
+		inserted = String.chr(event.unicode)
+	else:
+		_flush_tag(current.id)
+		return false
+	if from<0 or to>code.text.length(): return false
+	var edit: Dictionary = entry.tags.plan(code.text,from,to,inserted)
+	if edit.is_empty():
+		_flush_tag(current.id)
+		return false
+	if action=="cut": DisplayServer.clipboard_set(code.get_selected_text())
+	# A native action may own a pending group from ordinary typing outside GGX.
+	if not entry.tag_group or entry.tag_action!=action:
+		_flush_tag(current.id)
+		code.start_action(TextEdit.ACTION_NONE)
+		code.begin_complex_operation()
+		entry.tag_group = true
+		entry.tag_action = action
+	get_viewport().set_input_as_handled()
+	code.cancel_code_completion()
+	entry.mutating = true
+	TagEdit.replace(code,from,to,inserted)
+	entry.tags.mirror(code,edit)
+	entry.tag_caret = Vector2i(code.get_caret_line(),code.get_caret_column())
+	entry.mutating = false
+	_changed(current.id,false)
+	if action in ["paste","cut"]: _flush_tag(current.id)
+	return true
+func _native_name_edit(current: Dictionary) -> void:
+	var code: CodeEdit = current.code
+	if code.get_caret_count()!=1: return
+	var from := TagEdit.offset(code,code.get_caret_line(),code.get_caret_column())
+	var to := from
+	if code.has_selection():
+		from = TagEdit.offset(code,code.get_selection_from_line(),code.get_selection_from_column())
+		to = TagEdit.offset(code,code.get_selection_to_line(),code.get_selection_to_column())
+	if current.entry.tags.target(code.text,from,to).is_empty(): return
+	_flush_tag(current.id)
+	var before := code.text
+	current.entry.mutating = true
+	code.begin_complex_operation()
+	_finish_native_name.call_deferred(current.id,before)
+func _finish_native_name(id: int, before: String) -> void:
+	if not entries.has(id): return
+	var entry: Dictionary = entries[id]
+	var code = entry.code.get_ref()
+	if code==null: return
+	var after: String = code.text
+	var from := 0
+	while from<mini(before.length(),after.length()) and before[from]==after[from]: from += 1
+	var suffix := 0
+	while suffix<mini(before.length(),after.length())-from and before[-1-suffix]==after[-1-suffix]: suffix += 1
+	var edit: Dictionary = entry.tags.plan(before,from,before.length()-suffix,after.substr(from,after.length()-suffix-from))
+	if not edit.is_empty(): entry.tags.mirror(code,edit)
+	code.end_complex_operation()
+	entry.mutating = false
+	_changed(id,false)
