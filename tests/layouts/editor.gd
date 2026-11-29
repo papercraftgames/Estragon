@@ -74,6 +74,7 @@ func run() -> void:
 		await completion_proof(buffer,source)
 		source=await preset_import_proof(buffer,source)
 		source=await paired_name_proof(buffer,source)
+		buffer=await paired_lifecycle_proof(buffer,source)
 		check(buffer.syntax_highlighter!=null,"native Gogo highlighter attached to actual EL02 source")
 		var output := "res://app/generated/Layouts.gd"
 		for mode in ["current","main"]:
@@ -322,6 +323,8 @@ func view(): return <Node><Node /></Node>
 	check(buffer.text==simple.replace('</Node>','</>'),"#238 empty active name never empties partner")
 	for character in 'Node2D': await rename_key(0,character.unicode_at(0))
 	check(buffer.text==simple.replace('<Node>','<Node2D>').replace('</Node>','</Node2D>'),"#238 original pair survives deleted whole closing name")
+	await rename_key(KEY_Z,0,true)
+	check(buffer.text==simple,"#238 delete whole name then type replacement is one rename undo")
 	# A preexisting mismatch, self-closing tag and GDScript string have no partner.
 	for specimen in ['extends Node2D
 func view(): return <Node></Node2D>','extends Node2D
@@ -337,11 +340,57 @@ var literal="<Node></Node>"']:
 	buffer.text = simple.replace('</Node>','</Node2D>')
 	await wait()
 	check(buffer.text==simple.replace('</Node>','</Node2D>'),"#238 programmatic text replacement does not synchronize")
-	for collision in [false,true]:
+	# Real native edits at structurally distinct nested/layout/expression pairs.
+	for specimen in [
+		'extends Node2D\nfunc view(): return <Node><Node><Node /></Node></Node>',
+		'extends Node2D\nlayout const <Root><Node></Node><Other /></Root>',
+		'extends Node2D\nfunc view(): return <Node data={<Node></Node>}><Other /></Node>',
+		'extends Node2D\nfunc view(): return <Node\n name="unchanged"\n><Other /></Node>']:
+		var start: int = specimen.find('<Node>')+1
+		if specimen.contains('<Node><Node>'): start = specimen.find('<Node>',start+4)+1
+		if start==0: start = specimen.find('<Node\n')+1
+		name_selection(buffer,specimen,start,4)
+		await wait()
+		DisplayServer.clipboard_set('Node2D')
+		await rename_key(KEY_V,0,true)
+		var expected: String = specimen.left(start)+'Node2D'+specimen.substr(start+4)
+		# The next closer is the selected inner pair in the first three cases;
+		# the multiline fourth has a self-closing child and its own final closer.
+		var close: int = expected.find('</Node>',start)
+		expected = expected.left(close)+'</Node2D>'+expected.substr(close+7)
+		check(buffer.text==expected,"#238 native exact paired edits in nested/layout/attribute/multiline markup")
+		await rename_key(KEY_Z,0,true)
+		check(buffer.text==specimen,"#238 structural edit undo preserves all untouched bytes")
+	# Individual deletes mirror in both directions; delimiters terminate tracking.
+	var deleting := 'extends Node2D\nfunc view(): return <Node2D></Node2D>'
+	name_selection(buffer,deleting,deleting.rfind('</Node2D>')+8,0)
+	buffer.deselect()
+	await wait()
+	await rename_key(KEY_BACKSPACE)
+	check(buffer.text==deleting.replace('Node2D','Node2'),"#238 native backspace mirrors a single closing-name character")
+	await rename_key(KEY_Z,0,true)
+	check(buffer.text==deleting,"#238 single deletion undo restores exact original pair")
+	name_selection(buffer,deleting,deleting.find('<Node2D>')+1,0)
+	buffer.deselect()
+	await wait()
+	await rename_key(KEY_DELETE)
+	check(buffer.text==deleting.replace('Node2D','ode2D'),"#238 native forward delete mirrors opening-name character")
+	# Decline ambiguous multi-caret edits; normal native editing still works.
+	var multiple := 'extends Node2D\nfunc view(): return <Node></Node>\n# marker'
+	name_selection(buffer,multiple,multiple.find('<Node>')+5,0)
+	buffer.deselect()
+	buffer.add_caret(2,8)
+	await wait()
+	await rename_key(0,88)
+	check(buffer.text==multiple.replace('<Node>','<NodeX>')+'X',"#238 multiple native carets do not mirror an ambiguous edit")
+	buffer.remove_secondary_carets()
+	for variant in range(4):
+		var collision: bool = variant%2==1
+		var closing: bool = variant>=2
 		var prefix := 'extends Node2D\nconst Element=preload("../../addons/estragon/runtime/composition/element.gd")\n'
 		var regions := 'layout const <Side><Box /></Side>\n' if collision else 'layout const <Side><Top /><Content /></Side>\n'
 		var before := prefix+regions+'func view(): return <Bo><Node /></Bo>'
-		name_selection(buffer,before,before.find('<Bo>')+3,0)
+		name_selection(buffer,before,before.rfind('</Bo>')+4 if closing else before.find('<Bo>')+3,0)
 		buffer.deselect()
 		await wait()
 		buffer.request_code_completion(true)
@@ -350,7 +399,7 @@ var literal="<Node></Node>"']:
 		var options := buffer.get_code_completion_options()
 		var selected := -1
 		for option in range(options.size()):
-			if str(options[option].display_text).contains('EstragonBox') and options[option].insert_text==alias:selected=option
+			if str(options[option].display_text).contains('EstragonBox') and options[option].insert_text==('/'+alias if closing else alias):selected=option
 		check(selected>=0 and buffer.text==before,"#238 paired popup uses actual #237 import alias without edits")
 		buffer.cancel_code_completion()
 		check(buffer.text==before,"#238 canceled paired completion never changes either name")
@@ -377,3 +426,52 @@ var literal="<Node></Node>"']:
 	var accepted := buffer.text
 	check(accepted==subject.replace('<Node><Node /></Node>','<Node2D><Node /></Node2D>'),"#238 native paired rename retained in actual current/main Play source")
 	return accepted
+
+func paired_lifecycle_proof(buffer: CodeEdit, source: String) -> CodeEdit:
+	# Ordinary .gd editor receives its normal native edit, never the Gogo service.
+	interface.edit_script(load("res://godot_button.gd"))
+	await wait()
+	var native = interface.get_script_editor().get_current_editor().get_base_editor()
+	check(native is CodeEdit and not plugin._services.entries.has(native.get_instance_id()),"#238 ordinary .gd editor remains unauthenticated")
+	if native is CodeEdit:
+		var original: String = native.text
+		var text := 'extends Node2D\nvar literal="<Node></Node>"'
+		name_selection(native,text,text.find('<Node>')+1,4)
+		await wait()
+		DisplayServer.clipboard_set('Node2D')
+		await rename_key(KEY_V,0,true)
+		check(native.text==text.replace('<Node>','<Node2D>'),"#238 native .gd edits never mirror markup-like strings")
+		native.text = original
+		native.tag_saved_version()
+	await plugin._navigation.open("res://app/Layouts.gogo")
+	await until(func(): return code()!=null,"#238 return to authenticated Gogo buffer")
+	buffer = code()
+	buffer.text = source
+	await wait()
+	var services = plugin._services
+	var menu_callbacks := buffer.get_menu().window_input.get_connections().size()
+	var addon: String = plugin.get_script().resource_path.get_base_dir()+"/plugin.cfg"
+	interface.set_plugin_enabled(addon,false)
+	check(services.entries.is_empty() and buffer.get_script()==null and buffer.get_menu().window_input.get_connections().size()<menu_callbacks,"#238 disable clears pairing state and owned input/menu/completion callbacks")
+	var disabled := 'extends Node2D\nfunc view(): return <Node></Node>'
+	name_selection(buffer,disabled,disabled.find('<Node>')+1,4)
+	await wait()
+	DisplayServer.clipboard_set('Node2D')
+	await rename_key(KEY_V,0,true)
+	check(buffer.text==disabled.replace('<Node>','<Node2D>'),"#238 disabled addon never synchronizes edits")
+	buffer.text = source
+	interface.set_plugin_enabled(addon,true)
+	plugin = null
+	await until(ready,"#238 addon reenabled")
+	await plugin._navigation.open("res://app/Layouts.gogo")
+	await until(func():return code()!=null,"#238 reenabled buffer reauthenticated")
+	buffer = code()
+	check(buffer.get_script()==preload("res://addons/estragon/editor/completion_edit.gd") and plugin._services.entries.has(buffer.get_instance_id()),"#238 reenable installs one authenticated editor bridge")
+	name_selection(buffer,disabled,disabled.rfind('</Node>')+2,4)
+	await wait()
+	DisplayServer.clipboard_set('Node2D')
+	await rename_key(KEY_V,0,true)
+	check(buffer.text==disabled.replace('Node>','Node2D>'),"#238 synchronization works after addon reenable")
+	buffer.text = source
+	await wait()
+	return buffer

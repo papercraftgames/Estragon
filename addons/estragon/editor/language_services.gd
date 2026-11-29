@@ -38,7 +38,7 @@ func attach(editor: ScriptEditorBase, code: CodeEdit, path: String) -> void:
 		if entries[id].path == path: return
 		_detach(id)
 	if not path.ends_with(".gogo"): return
-	entries[id] = {"code":weakref(code),"editor":weakref(editor),"path":path,"model":Completion.new(),"lexical":Context.new(),"records":[],"pending":true,"marked":[],"line_count":code.get_line_count(),"mutating":false,"snapshot":-1,"tags":TagEdit.new(),"tag_group":false,"tag_action":"","tag_caret":Vector2i(-1,-1),"script":code.get_script(),"lookup_enabled":code.symbol_lookup_on_click,"lookup":_lookup.bind(id),"caret":_hint.bind(id),"enabled":code.code_completion_enabled,"prefixes":code.code_completion_prefixes,"request":_complete.bind(id),"edit":_changed.bind(id),"gutter":_gutter_clicked.bind(id),"theme":_theme_changed.bind(id),"closing":_closed.bind(id)}
+	entries[id] = {"code":weakref(code),"editor":weakref(editor),"path":path,"model":Completion.new(),"lexical":Context.new(),"records":[],"pending":true,"marked":[],"line_count":code.get_line_count(),"mutating":false,"snapshot":-1,"tags":TagEdit.new(),"tag_group":false,"tag_action":"","tag_caret":Vector2i(-1,-1),"script":code.get_script(),"lookup_enabled":code.symbol_lookup_on_click,"lookup":_lookup.bind(id),"caret":_hint.bind(id),"enabled":code.code_completion_enabled,"prefixes":code.code_completion_prefixes,"request":_complete.bind(id),"edit":_changed.bind(id),"gutter":_gutter_clicked.bind(id),"theme":_theme_changed.bind(id),"closing":_closed.bind(id),"menu_input":_tag_menu_input.bind(id),"menu_open":_flush_tag.bind(id)}
 	if code.get_script() == null:
 		code.set_script(Acceptance)
 		code.set("estragon_accept",_accept.bind(id))
@@ -53,6 +53,8 @@ func attach(editor: ScriptEditorBase, code: CodeEdit, path: String) -> void:
 	code.gutter_clicked.connect(entries[id].gutter)
 	code.theme_changed.connect(entries[id].theme)
 	code.tree_exiting.connect(entries[id].closing)
+	code.get_menu().window_input.connect(entries[id].menu_input)
+	code.get_menu().about_to_popup.connect(entries[id].menu_open)
 	# Native Text storage compares a removed gutter index to line count.
 	# Index zero is valid even for empty/single-line tabs (4.0/4.7 bridge).
 	code.add_gutter(0)
@@ -74,6 +76,9 @@ func _detach(id: int) -> void:
 	if code != null:
 		for pair in [["code_completion_requested","request"],["text_changed","edit"],["text_set","edit"],["gutter_clicked","gutter"],["theme_changed","theme"],["tree_exiting","closing"],["symbol_lookup","lookup"],["caret_changed","caret"]]:
 			if code.is_connected(pair[0],entry[pair[1]]): code.disconnect(pair[0],entry[pair[1]])
+		var menu: PopupMenu = code.get_menu()
+		if menu.window_input.is_connected(entry.menu_input): menu.window_input.disconnect(entry.menu_input)
+		if menu.about_to_popup.is_connected(entry.menu_open): menu.about_to_popup.disconnect(entry.menu_open)
 		code.set_code_hint("")
 		code.symbol_lookup_on_click = entry.lookup_enabled
 		code.cancel_code_completion()
@@ -368,14 +373,7 @@ func _tag_input(event: InputEvent) -> bool:
 		return false
 	var code: CodeEdit = current.code
 	var entry: Dictionary = current.entry
-	var menu := code.get_menu()
-	# Native context-menu paste/cut executes after _input. Surround that native
-	# operation, then compare its exact name-span delta before mirroring.
-	if menu.visible and menu.get_focused_item()>=0 and ((event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_LEFT) or (event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER,KEY_KP_ENTER])):
-		var action := menu.get_item_id(menu.get_focused_item())
-		if action in [TextEdit.MENU_PASTE,TextEdit.MENU_CUT]: _native_name_edit(current)
-		else: _flush_tag(current.id)
-		return false
+	if code.get_script()!=Acceptance or entry.mutating: return false
 	if not code.has_focus() or code.get_caret_count()!=1 or code.get_script()!=Acceptance:
 		_flush_tag(current.id)
 		entry.tags.clear()
@@ -402,6 +400,7 @@ func _tag_input(event: InputEvent) -> bool:
 		if from==to: to += 1
 	elif not modified and event.unicode>=32:
 		inserted = String.chr(event.unicode)
+		if from==to and code.is_overtype_mode_enabled() and code.get_caret_column()<code.get_line(code.get_caret_line()).length(): to += 1
 	else:
 		_flush_tag(current.id)
 		return false
@@ -412,12 +411,13 @@ func _tag_input(event: InputEvent) -> bool:
 		return false
 	if action=="cut": DisplayServer.clipboard_set(code.get_selected_text())
 	# A native action may own a pending group from ordinary typing outside GGX.
-	if not entry.tag_group or entry.tag_action!=action:
+	var empty_intermediate: bool = not entry.tags.pair.is_empty() and entry.tags.pair.active.x==entry.tags.pair.active.y
+	if not entry.tag_group or entry.tag_action!=action and not empty_intermediate:
 		_flush_tag(current.id)
 		code.start_action(TextEdit.ACTION_NONE)
 		code.begin_complex_operation()
 		entry.tag_group = true
-		entry.tag_action = action
+	entry.tag_action = action
 	get_viewport().set_input_as_handled()
 	code.cancel_code_completion()
 	entry.mutating = true
@@ -440,13 +440,16 @@ func _native_name_edit(current: Dictionary) -> void:
 	_flush_tag(current.id)
 	var before := code.text
 	current.entry.mutating = true
+	current.entry.tag_group = true
+	current.entry.tag_action = "context"
+	code.start_action(TextEdit.ACTION_NONE)
 	code.begin_complex_operation()
 	_finish_native_name.call_deferred(current.id,before)
 func _finish_native_name(id: int, before: String) -> void:
 	if not entries.has(id): return
 	var entry: Dictionary = entries[id]
 	var code = entry.code.get_ref()
-	if code==null: return
+	if code==null or not entry.tag_group or entry.tag_action!="context": return
 	var after: String = code.text
 	var from := 0
 	while from<mini(before.length(),after.length()) and before[from]==after[from]: from += 1
@@ -454,6 +457,22 @@ func _finish_native_name(id: int, before: String) -> void:
 	while suffix<mini(before.length(),after.length())-from and before[-1-suffix]==after[-1-suffix]: suffix += 1
 	var edit: Dictionary = entry.tags.plan(before,from,before.length()-suffix,after.substr(from,after.length()-suffix-from))
 	if not edit.is_empty(): entry.tags.mirror(code,edit)
-	code.end_complex_operation()
+	_flush_tag(id)
 	entry.mutating = false
 	_changed(id,false)
+
+func _tag_menu_input(event: InputEvent, id: int) -> void:
+	var current := _format_entry()
+	if current.is_empty() or current.id!=id or current.entry.mutating: return
+	var code: CodeEdit = current.code
+	if code.get_script()!=Acceptance or code.get_caret_count()!=1: return
+	var menu := code.get_menu()
+	if not menu.visible or menu.get_focused_item()<0: return
+	var activate: bool = event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER,KEY_KP_ENTER]
+	if event is InputEventMouseButton:
+		activate = not event.pressed and event.button_index==MOUSE_BUTTON_LEFT and Rect2(Vector2.ZERO,Vector2(menu.size)).has_point(event.position)
+	if not activate: return
+	var action := menu.get_item_id(menu.get_focused_item())
+	if action==TextEdit.MENU_CUT and code.has_selection(): _native_name_edit(current)
+	elif action==TextEdit.MENU_PASTE and not DisplayServer.clipboard_get().is_empty(): _native_name_edit(current)
+	else: _flush_tag(id)

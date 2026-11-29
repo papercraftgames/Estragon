@@ -506,6 +506,16 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 	if context.mode == "tag":
 		if context.closing:
 			if not context.tags.is_empty(): offered["/"+context.tags[-1]] = {"kind":CodeEdit.KIND_CLASS}
+			# A paired closing-name edit has the same deliberate component choices
+			# as an opening name. Missing/mismatched closers keep normal assistance.
+			var position: int = Source.new(text,source).line_start(row+1)+column
+			if lexical.paired_names(text).any(func(pair):return position>=pair.second.x and position<=pair.second.y):
+				var choices := _catalog_options(prefix.trim_prefix("/"),true,row)
+				choices.merge(_project_options(prefix.trim_prefix("/"),row))
+				for label in choices:
+					var item: Dictionary = choices[label].duplicate()
+					item.insert = "/"+item.insert
+					offered["/"+label] = item
 		elif context.name_pending or not left.substr(maxi(0,left.rfind("<"))+1).contains(" ") and not left.substr(maxi(0,left.rfind("<"))+1).contains("\t"):
 			for name in _classes:
 				if ClassDB.is_parent_class(name,"Node") and ClassDB.can_instantiate(name): offered[name] = {"kind":CodeEdit.KIND_CLASS}
