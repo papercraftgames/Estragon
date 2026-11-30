@@ -72,10 +72,12 @@ func run():
         store("unchanged-notification-burst",[])
         if OS.get_environment("EDIT_PERF_ASSERT")=="1":check(snapshot().counts.get("plugin.build",0)==0 and snapshot().counts.get("services.invalidate",0)==0,"unchanged notification burst keeps caches and skips build")
     if enabled and OS.get_environment("EDIT_PERF_ASSERT")=="1":await external_proof()
-    # Native idle mode may stop drawing an unchanged disabled editor.
-    code().queue_redraw()
-    await RenderingServer.frame_post_draw
-    check(get_tree().root.get_texture().get_image().save_png("res://edit-perf-editor.png")==OK,"rendered native editor focus proof")
+    # Enabled native captures accompany the focus/change acceptance. The
+    # disabled native idle renderer may draw no frame after settling.
+    if enabled:
+        code().queue_redraw()
+        await RenderingServer.frame_post_draw
+        check(get_tree().root.get_texture().get_image().save_png("res://edit-perf-editor.png")==OK,"rendered native editor focus proof")
     data.filesystem_events=filesystem_events
     data.focus_events=focus_events
     finish()
