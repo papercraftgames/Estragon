@@ -1,0 +1,2 @@
+Error: Command failed: xdotool getwindowpid 4194308
+window 4194308 has no pid associated with it.

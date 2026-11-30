@@ -1,0 +1,236 @@
+{
+  "res://app/Counter.gogo/focus-0": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.filesystem_changed": 1,
+      "plugin.schedule": 2,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 2
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4556113,
+        "p95_us": 4556113,
+        "max_us": 4556113
+      }
+    }
+  },
+  "res://app/Counter.gogo/focus-1": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.filesystem_changed": 1,
+      "plugin.schedule": 2,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 2
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4726091,
+        "p95_us": 4726091,
+        "max_us": 4726091
+      }
+    }
+  },
+  "res://app/Counter.gogo/focus-2": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4956668,
+        "p95_us": 4956668,
+        "max_us": 4956668
+      }
+    }
+  },
+  "res://app/Large.gogo/focus-0": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4424459,
+        "p95_us": 4424459,
+        "max_us": 4424459
+      }
+    }
+  },
+  "res://app/Large.gogo/focus-1": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4445551,
+        "p95_us": 4445551,
+        "max_us": 4445551
+      }
+    }
+  },
+  "res://app/Large.gogo/focus-2": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4581369,
+        "p95_us": 4581369,
+        "max_us": 4581369
+      }
+    }
+  },
+  "res://app/ordinary.gd/focus-0": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4386684,
+        "p95_us": 4386684,
+        "max_us": 4386684
+      }
+    }
+  },
+  "res://app/ordinary.gd/focus-1": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4593664,
+        "p95_us": 4593664,
+        "max_us": 4593664
+      }
+    }
+  },
+  "res://app/ordinary.gd/focus-2": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4620736,
+        "p95_us": 4620736,
+        "max_us": 4620736
+      }
+    }
+  },
+  "unchanged-notification-burst": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "generated.prepare": 13,
+      "plugin.build": 1,
+      "plugin.filesystem_changed": 12,
+      "plugin.save_external_data": 12,
+      "plugin.schedule": 36,
+      "plugin.sources_changed.false": 12,
+      "services.invalidate": 24
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4586480,
+        "p95_us": 4586480,
+        "max_us": 4586480
+      }
+    }
+  }
+}

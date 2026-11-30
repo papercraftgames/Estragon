@@ -173,3 +173,5 @@ Literal GGX IDs declare typed instance members, published from actual retained N
 ## EDIT-PERF — revision-aware interactive work
 
 Caret/selection/scroll changes reuse lexical state; semantic declarations/Script reads/layout results are cached within an exact source/dependency revision. Warm tab switches do not schedule builds. Actual edits coalesce on the existing timer; hidden syntax work waits for activation, while explicit completion and save/Play use current source. See [work policy, profiling and measured limitations](EDITOR_PERFORMANCE.md). These caches never authorize stale Play or replace native transaction validation.
+
+Background filesystem checks now compare saved source/dependency/configuration and compiler-expected artifact content before invalidating or building. Unchanged application focus return preserves caches; explicit save/Play always validates. See [EDIT-PERF-02](EDITOR_PERFORMANCE.md#edit-perf-02--background-content-checks) for static-dependency scope, transaction and diagnostic rules, real focus proof and platform limits.

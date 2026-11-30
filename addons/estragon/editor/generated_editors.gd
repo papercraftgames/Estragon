@@ -157,6 +157,7 @@ func _replace(entry: Dictionary, text: String) -> void:
 	entry.baseline = text
 	mutating = false
 func prepare() -> bool:
+	if preload("profile.tres").is_enabled(): preload("profile.tres").add("generated.prepare")
 	problem = ""
 	for editor in interface.get_script_editor().get_open_script_editors():
 		var code = editor.get_base_editor()

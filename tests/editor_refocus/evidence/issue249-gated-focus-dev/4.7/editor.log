@@ -1,0 +1,9 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/focus-0 {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":227,"background.unchanged":1,"plugin.filesystem_changed":1,"plugin.schedule":2,"plugin.sources_changed.false":1},"max_us":{"background.check":14180},"sample_limit":4096,"timings_us":{"background.check":[14180]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK external X11 focus controller: false

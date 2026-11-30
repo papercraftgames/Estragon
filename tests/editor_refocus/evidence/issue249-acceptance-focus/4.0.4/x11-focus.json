@@ -1,0 +1,50 @@
+[
+  {
+    "cycle": 1,
+    "path": "res://app/Counter.gogo",
+    "pid": 4752,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "out_wall_us": 1796067566623000,
+    "in_wall_us": 1796067566939000,
+    "controller_ms": 434.25424300000304,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 2,
+    "path": "res://app/Counter.gogo",
+    "pid": 4752,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "out_wall_us": 1796067568391000,
+    "in_wall_us": 1796067568709000,
+    "controller_ms": 432.33914999998524,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 3,
+    "path": "res://app/Counter.gogo",
+    "pid": 4752,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "4194307",
+    "actualIn": "4194307",
+    "out_wall_us": 1796067570158000,
+    "in_wall_us": 1796067570476000,
+    "controller_ms": 432.78919300000416
+  }
+]

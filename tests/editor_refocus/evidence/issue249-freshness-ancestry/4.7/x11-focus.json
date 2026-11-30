@@ -1,0 +1,146 @@
+[
+  {
+    "cycle": 1,
+    "path": "res://app/Counter.gogo",
+    "pid": 1005,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 434.6091110000052,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 2,
+    "path": "res://app/Counter.gogo",
+    "pid": 1005,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 431.54686299999594,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 3,
+    "path": "res://app/Counter.gogo",
+    "pid": 1005,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 445.3976939999993,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 4,
+    "path": "res://app/Large.gogo",
+    "pid": 1005,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 433.08952999999747,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 5,
+    "path": "res://app/Large.gogo",
+    "pid": 1005,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 429.8063159999947,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 6,
+    "path": "res://app/Large.gogo",
+    "pid": 1005,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 432.77286900000036,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 7,
+    "path": "res://app/ordinary.gd",
+    "pid": 1005,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 434.1737890000004,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 8,
+    "path": "res://app/ordinary.gd",
+    "pid": 1005,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 435.5907509999961,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 9,
+    "path": "res://app/ordinary.gd",
+    "pid": 1005,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 435.10994799999753,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  }
+]

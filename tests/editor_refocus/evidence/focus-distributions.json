@@ -1,0 +1,341 @@
+{
+  "Counter.gogo": {
+    "before": {
+      "timings": {
+        "plugin.build": {
+          "count": 3,
+          "median_us": 4483042,
+          "p95_us": 4554039,
+          "max_us": 4554039
+        },
+        "background.check": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        }
+      },
+      "focused_frame": {
+        "count": 521,
+        "median_us": 6988,
+        "p95_us": 8302,
+        "max_us": 4561773
+      },
+      "counts": {
+        "generated.prepare": 3,
+        "plugin.build": 3,
+        "plugin.filesystem_changed": 2,
+        "plugin.schedule": 6,
+        "plugin.sources_changed.false": 4,
+        "services.invalidate": 6
+      }
+    },
+    "after47": {
+      "timings": {
+        "plugin.build": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        },
+        "background.check": {
+          "count": 3,
+          "median_us": 15060,
+          "p95_us": 15826,
+          "max_us": 15826
+        }
+      },
+      "focused_frame": {
+        "count": 579,
+        "median_us": 6982,
+        "p95_us": 8245,
+        "max_us": 60706
+      },
+      "counts": {
+        "background.check": 3,
+        "background.hash": 717,
+        "background.unchanged": 3,
+        "plugin.filesystem_changed": 2,
+        "plugin.schedule": 6,
+        "plugin.sources_changed.false": 4
+      }
+    },
+    "after404": {
+      "timings": {
+        "plugin.build": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        },
+        "background.check": {
+          "count": 3,
+          "median_us": 15306,
+          "p95_us": 19867,
+          "max_us": 19867
+        }
+      },
+      "focused_frame": {
+        "count": 554,
+        "median_us": 6985,
+        "p95_us": 7453,
+        "max_us": 107918
+      },
+      "counts": {
+        "background.check": 3,
+        "background.hash": 717,
+        "background.unchanged": 3,
+        "plugin.filesystem_changed": 2,
+        "plugin.schedule": 6,
+        "plugin.sources_changed.false": 4
+      }
+    },
+    "disabled": {
+      "timings": {
+        "plugin.build": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        },
+        "background.check": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        }
+      },
+      "focused_frame": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": {}
+    }
+  },
+  "Large.gogo": {
+    "before": {
+      "timings": {
+        "plugin.build": {
+          "count": 3,
+          "median_us": 4308307,
+          "p95_us": 4561904,
+          "max_us": 4561904
+        },
+        "background.check": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        }
+      },
+      "focused_frame": {
+        "count": 500,
+        "median_us": 6902,
+        "p95_us": 8673,
+        "max_us": 4569014
+      },
+      "counts": {
+        "generated.prepare": 3,
+        "plugin.build": 3,
+        "plugin.schedule": 3,
+        "plugin.sources_changed.false": 3,
+        "services.invalidate": 3
+      }
+    },
+    "after47": {
+      "timings": {
+        "plugin.build": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        },
+        "background.check": {
+          "count": 3,
+          "median_us": 14337,
+          "p95_us": 15578,
+          "max_us": 15578
+        }
+      },
+      "focused_frame": {
+        "count": 558,
+        "median_us": 6971,
+        "p95_us": 8310,
+        "max_us": 63444
+      },
+      "counts": {
+        "background.check": 3,
+        "background.hash": 717,
+        "background.unchanged": 3,
+        "plugin.schedule": 3,
+        "plugin.sources_changed.false": 3
+      }
+    },
+    "after404": {
+      "timings": {
+        "plugin.build": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        },
+        "background.check": {
+          "count": 3,
+          "median_us": 14272,
+          "p95_us": 14741,
+          "max_us": 14741
+        }
+      },
+      "focused_frame": {
+        "count": 548,
+        "median_us": 6989,
+        "p95_us": 7483,
+        "max_us": 107353
+      },
+      "counts": {
+        "background.check": 3,
+        "background.hash": 717,
+        "background.unchanged": 3,
+        "plugin.schedule": 3,
+        "plugin.sources_changed.false": 3
+      }
+    },
+    "disabled": {
+      "timings": {
+        "plugin.build": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        },
+        "background.check": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        }
+      },
+      "focused_frame": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": {}
+    }
+  },
+  "ordinary.gd": {
+    "before": {
+      "timings": {
+        "plugin.build": {
+          "count": 3,
+          "median_us": 4483546,
+          "p95_us": 4499001,
+          "max_us": 4499001
+        },
+        "background.check": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        }
+      },
+      "focused_frame": {
+        "count": 501,
+        "median_us": 6884,
+        "p95_us": 8554,
+        "max_us": 4506398
+      },
+      "counts": {
+        "generated.prepare": 3,
+        "plugin.build": 3,
+        "plugin.schedule": 3,
+        "plugin.sources_changed.false": 3,
+        "services.invalidate": 3
+      }
+    },
+    "after47": {
+      "timings": {
+        "plugin.build": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        },
+        "background.check": {
+          "count": 3,
+          "median_us": 14018,
+          "p95_us": 16245,
+          "max_us": 16245
+        }
+      },
+      "focused_frame": {
+        "count": 562,
+        "median_us": 6926,
+        "p95_us": 8398,
+        "max_us": 58862
+      },
+      "counts": {
+        "background.check": 3,
+        "background.hash": 717,
+        "background.unchanged": 3,
+        "plugin.schedule": 3,
+        "plugin.sources_changed.false": 3
+      }
+    },
+    "after404": {
+      "timings": {
+        "plugin.build": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        },
+        "background.check": {
+          "count": 3,
+          "median_us": 14322,
+          "p95_us": 14490,
+          "max_us": 14490
+        }
+      },
+      "focused_frame": {
+        "count": 540,
+        "median_us": 6979,
+        "p95_us": 7406,
+        "max_us": 84132
+      },
+      "counts": {
+        "background.check": 3,
+        "background.hash": 717,
+        "background.unchanged": 3,
+        "plugin.schedule": 3,
+        "plugin.sources_changed.false": 3
+      }
+    },
+    "disabled": {
+      "timings": {
+        "plugin.build": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        },
+        "background.check": {
+          "count": 0,
+          "median_us": 0,
+          "p95_us": 0,
+          "max_us": 0
+        }
+      },
+      "focused_frame": {
+        "count": 633,
+        "median_us": 6992,
+        "p95_us": 7894,
+        "max_us": 92536
+      },
+      "counts": {}
+    }
+  }
+}

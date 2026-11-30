@@ -1,0 +1,11 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-0 {"build_count":0,"interaction_us":[],"profile":{"counts":{},"max_us":{},"timings_us":{}}}
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-1 {"build_count":0,"interaction_us":[],"profile":{"counts":{},"max_us":{},"timings_us":{}}}
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-2 {"build_count":0,"interaction_us":[],"profile":{"counts":{},"max_us":{},"timings_us":{}}}

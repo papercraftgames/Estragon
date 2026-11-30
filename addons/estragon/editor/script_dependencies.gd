@@ -5,7 +5,7 @@ extends RefCounted
 const Lexer = preload("../compiler/lexer.gd")
 const Source = preload("../compiler/source.gd")
 
-static func paths(code: String, output: String, locations: Dictionary = {}) -> PackedStringArray:
+static func paths(code: String, output: String, locations: Dictionary = {}, retain_uids: bool = false) -> PackedStringArray:
 	var file := Source.new(code)
 	var lexer := Lexer.new(file)
 	var tokens: Array = []
@@ -37,6 +37,9 @@ static func paths(code: String, output: String, locations: Dictionary = {}) -> P
 			if literal.reload() != OK: continue
 			var path: String = literal.call("value")
 			if path.begins_with("uid://"):
+				if retain_uids:
+					result.append(path)
+					continue
 				var uid := ResourceUID.text_to_id(path)
 				if not ResourceUID.has_id(uid): continue
 				path = ResourceUID.get_id_path(uid)

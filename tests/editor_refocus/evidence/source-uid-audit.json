@@ -1,0 +1,11 @@
+{
+  "tracked_scripts": 464,
+  "unique_paired_uids": 464,
+  "missing": [],
+  "duplicates": [],
+  "matching_addon_files": 224,
+  "accepted_source": "2911b45d88d8c1e3adfdde87529e84087282ac0e",
+  "review_source": "e765a9824a3b8c8148a450f7a11e971207dcfc40",
+  "policy_tests": 30,
+  "manual_interactive_smoke": "UNTESTED"
+}

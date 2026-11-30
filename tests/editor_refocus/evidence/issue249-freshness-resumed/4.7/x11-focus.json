@@ -1,0 +1,12 @@
+[
+  {
+    "cycle": 1,
+    "path": "res://app/Counter.gogo",
+    "pid": 364,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194308",
+    "controller_ms": 437.4203789999956
+  }
+]

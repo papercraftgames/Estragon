@@ -1,0 +1,50 @@
+{
+  "res://app/ordinary.gd/focus-0": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 223,
+      "median_us": 6979,
+      "p95_us": 7211,
+      "max_us": 92536
+    },
+    "counts": {},
+    "timings": {}
+  },
+  "res://app/ordinary.gd/focus-1": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 206,
+      "median_us": 7026,
+      "p95_us": 7874,
+      "max_us": 89907
+    },
+    "counts": {},
+    "timings": {}
+  },
+  "res://app/ordinary.gd/focus-2": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 204,
+      "median_us": 7022,
+      "p95_us": 8164,
+      "max_us": 89588
+    },
+    "counts": {},
+    "timings": {}
+  }
+}

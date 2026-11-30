@@ -5,6 +5,7 @@ const Profile = preload("profile.tres")
 
 const BufferGuard = preload("buffer_guard.gd")
 const BuildService = preload("build_service.gd")
+var _background=preload("background_changes.gd").new()
 const HighlighterAssociation = preload("highlighter_association.gd")
 const Highlighter = preload("highlighter.gd")
 const Services = preload("language_services.gd")
@@ -124,6 +125,7 @@ func _apply_extension_setting() -> bool:
 
 
 func _schedule() -> void:
+	if Profile.is_enabled(): Profile.add("plugin.schedule")
 	if _active and not _building and not _play_save_failed:
 		_timer.start()
 
@@ -140,7 +142,7 @@ func _refresh_generated_editors() -> void:
 	_generated_editors.refresh()
 
 func _filesystem_changed() -> void:
-	if _services != null: _services.invalidate()
+	if Profile.is_enabled(): Profile.add("plugin.filesystem_changed")
 	_schedule()
 
 
@@ -149,7 +151,7 @@ func _scene_context_changed(_root: Node) -> void:
 
 
 func _sources_changed(_changed: bool) -> void:
-	_services.invalidate()
+	if Profile.is_enabled(): Profile.add("plugin.sources_changed."+str(_changed))
 	_schedule()
 
 
@@ -160,7 +162,7 @@ func _resource_saved(resource: Resource) -> void:
 
 
 func _save_external_data() -> void:
-	if _active and _generated_editors != null: _generated_editors.prepare()
+	if Profile.is_enabled(): Profile.add("plugin.save_external_data")
 	_schedule()
 
 
@@ -170,6 +172,13 @@ func _compile_saved() -> void:
 			_schedule()
 			return
 		_timer.stop()
+		if _rescan_pending:
+			_flush_rescan()
+			_schedule()
+			return
+		var changes: Dictionary = _background.poll()
+		if not changes.changed: return
+		_services.invalidate_paths(changes.inputs,changes.inventory)
 		_compile()
 
 
@@ -214,23 +223,32 @@ func _compile_profiled() -> bool:
 	if not _generated_editors.prepare(): return _generated_failure()
 	_building = true
 	build_count += 1
-	last_report = BuildService.run_build()
+	var before: Dictionary = _background.begin()
+	last_report = BuildService.run_build("res://",_background.retired(before))
+	_background.accept(before,last_report)
+	var refresh_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	_scene_components.refresh(last_report)
+	if Profile.is_enabled(): Profile.elapsed("plugin.scene_refresh",refresh_start)
 	_show_report()
-	if last_report.ok: _refresh_generated_editors()
+	if last_report.ok:
+		refresh_start = Time.get_ticks_usec() if Profile.is_enabled() else 0
+		_refresh_generated_editors()
+		if Profile.is_enabled(): Profile.elapsed("plugin.generated_refresh",refresh_start)
 	for entry in _services.entries.values():
 		var code = entry.code.get_ref()
 		if code != null and code.get_version() != code.get_saved_version(): _scene_components.suspend_source(entry.path)
 	# Refresh paths without reimporting authored source. The child game's fresh
 	# process reads these exact bytes; editor resources are synchronized as well.
-	var filesystem := _interface.get_resource_filesystem()
 	_rescan_pending = _rescan_pending or not last_report.get("changed", []).is_empty()
-	if _rescan_pending and not _filesystem_busy():
-		_rescan_pending = false
-		if Profile.is_enabled(): Profile.add("plugin.filesystem_scan")
-		filesystem.scan()
+	_flush_rescan()
 	_building = false
 	return last_report.ok
+
+func _flush_rescan() -> void:
+	if not _rescan_pending or _filesystem_busy(): return
+	_rescan_pending = false
+	if Profile.is_enabled(): Profile.add("plugin.filesystem_scan")
+	_interface.get_resource_filesystem().scan()
 
 
 func _typing_report(records: Array, phase: String) -> void:
