@@ -8,9 +8,13 @@ var checks:=0
 var failed:=false
 var data: Dictionary={}
 var navigation
+var identity=preload("res://addons/estragon/editor/highlighter_association.gd").new()
 func _enter_tree():
     interface=get_editor_interface()
     navigation=Navigation.new(interface)
+    identity._scripts=interface.get_script_editor()
+    var version=Engine.get_version_info()
+    identity._tested_adapter=version.major==4 and version.minor<=7
     run.call_deferred()
 func check(test: bool,label: String):
     checks+=1
@@ -35,11 +39,15 @@ func code() -> CodeEdit:
     var editor=interface.get_script_editor().get_current_editor()
     return editor.get_base_editor() as CodeEdit if editor!=null else null
 func open(path: String) -> CodeEdit:
-    if path.ends_with(".gd"): interface.edit_script(load(path))
-    else: await navigation.open(path)
-    await until(func(): return code()!=null,"native source editor opens")
-    await wait(0.5)
-    return code()
+    for attempt in range(3):
+        if path.ends_with(".gd"): interface.edit_script(load(path))
+        else: await navigation.open(path)
+        await wait(0.5)
+        var buffer=code()
+        var editor=interface.get_script_editor().get_current_editor()
+        if buffer!=null and identity._path(editor,buffer,false)==path: return buffer
+    check(false,"native source editor opens exact authenticated path "+path)
+    return null
 func snapshot() -> Dictionary:
     return Profile.snapshot() if plugin!=null else {"counts":{},"timings_us":{},"max_us":{}}
 func reset(): Profile.reset()
@@ -228,6 +236,7 @@ func revision_proof():
     dependency.store_string('extends RefCounted\nvar saved_field: String = "saved"\n')
     dependency.close()
     interface.get_resource_filesystem().scan()
+    await get_tree().process_frame
     await until(func():return not interface.get_resource_filesystem().is_scanning(),"new dependency inventory")
     var dep=await open("res://app/Dep.gogo")
     var dep_source=dep.text
