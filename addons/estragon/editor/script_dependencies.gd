@@ -32,6 +32,13 @@ static func _references(code: String, cache: Dictionary) -> Array:
 		if tokens[next].kind == "identifier" and token.text == "extends":
 			result.append({"class_name":tokens[next].text})
 		elif tokens[next].kind == "string":
+			# Only one lexer-proven literal is evaluated, never an authored
+			# expression, component or application. This handles Godot escapes,
+			# Unicode, raw and multiline strings without a second string grammar.
+			var literal := GDScript.new()
+			literal.source_code = "@tool\nextends RefCounted\nstatic func value() -> String:\n\treturn " + ("r" if raw else "") + tokens[next].text + "\n"
+			if literal.reload() != OK: continue
+			var path: String = literal.call("value")
 			result.append({"path":path,"point":tokens[next].span.start})
 	if cache.size()>=128: cache.clear()
 	cache[code] = result
