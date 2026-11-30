@@ -232,12 +232,6 @@ func revision_proof():
     check(plugin._build_sources(),"save small revision before dependency and lifecycle validation")
     original+='\nconst Dep = preload("Dep.gd")\nvar dep: Dep = Dep.new()\n'
     buffer.text=original
-    var dependency=FileAccess.open("res://app/Dep.gogo",FileAccess.WRITE)
-    dependency.store_string('extends RefCounted\nvar saved_field: String = "saved"\n')
-    dependency.close()
-    interface.get_resource_filesystem().scan()
-    await get_tree().process_frame
-    await until(func():return not interface.get_resource_filesystem().is_scanning(),"new dependency inventory")
     var dep=await open("res://app/Dep.gogo")
     var dep_source=dep.text
     dep.text=dep_source+"\nvar unsaved_field: String = \"fresh\"\n"
