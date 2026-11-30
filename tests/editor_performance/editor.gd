@@ -176,7 +176,7 @@ func run():
 func finish():
     Profile.set_enabled(false)
     data.ok=not failed
-    data.checks=checks
+    data.check_count=checks
     var file=FileAccess.open("res://edit-perf.json",FileAccess.WRITE)
     file.store_string(JSON.stringify(data))
     file.close()
@@ -216,6 +216,12 @@ func revision_proof():
     check(plugin._services.entries[id].records.is_empty() and snapshot().counts.get("completion.syntax_revision",0)==1,"superseded analysis never publishes old diagnostics")
     buffer.text=original
     await wait(0.9)
+    # Keep dependency/lifetime validation independent of cold compilation of
+    # the large interaction fixture. Real tag keys and diagnostic revisions
+    # above still use its exact measured source.
+    original="extends Node2D\nvar lifecycle_value: int = 245\n"
+    buffer.text=original
+    check(plugin._build_sources(),"save small revision before dependency and lifecycle validation")
     original+='\nconst Dep = preload("Dep.gd")\nvar dep: Dep = Dep.new()\n'
     buffer.text=original
     var dependency=FileAccess.open("res://app/Dep.gogo",FileAccess.WRITE)
