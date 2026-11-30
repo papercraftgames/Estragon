@@ -43,6 +43,9 @@ func reset(): Profile.reset()
 func store(key: String,samples: Array):
     data[key]={"interaction_us":samples.duplicate(),"profile":snapshot(),"build_count":plugin.build_count if plugin!=null else 0}
     print("EDIT_PERF_PHASE ",key," ",JSON.stringify(data[key]))
+    var checkpoint=FileAccess.open("res://edit-perf.json",FileAccess.WRITE)
+    checkpoint.store_string(JSON.stringify(data))
+    checkpoint.close()
 func event(code: CodeEdit,kind: String,index: int,row: int):
     if kind=="click":
         var rect=code.get_rect_at_line_column(row,mini(14,code.get_line(row).length()))
@@ -62,6 +65,7 @@ func event(code: CodeEdit,kind: String,index: int,row: int):
     elif kind=="scroll": code.scroll_vertical=float(row+index%4)
 func benchmark(buffer: CodeEdit,key: String):
     buffer.grab_focus()
+    if plugin==null: buffer.symbol_lookup_on_click=false
     var rows: Array=[]
     for row in range(buffer.get_line_count()):
         if buffer.get_line(row).contains("<Text"): rows.append(row)

@@ -134,7 +134,6 @@ func _script_changed(script: Script) -> void:
 	var editor := scripts.get_current_editor()
 	if editor == null: return
 	_generated_editors.prepare()
-	_schedule()
 
 
 func _refresh_generated_editors() -> void:

@@ -36,10 +36,12 @@ func attach(editor: ScriptEditorBase, code: CodeEdit, path: String) -> void:
 	if not _active: return
 	var id := code.get_instance_id()
 	if entries.has(id):
-		if entries[id].path == path: return
+		if entries[id].path == path:
+			if entries[id].pending and code.is_visible_in_tree(): _timer.start()
+			return
 		_detach(id)
 	if not path.ends_with(".gogo"): return
-	entries[id] = {"code":weakref(code),"editor":weakref(editor),"path":path,"model":Completion.new(),"lexical":Context.new(),"records":[],"pending":true,"marked":[],"line_count":code.get_line_count(),"mutating":false,"snapshot":-1,"tags":TagEdit.new(),"tag_group":false,"tag_action":"","tag_caret":Vector2i(-1,-1),"script":code.get_script(),"lookup_enabled":code.symbol_lookup_on_click,"lookup":_lookup.bind(id),"caret":_hint.bind(id),"enabled":code.code_completion_enabled,"prefixes":code.code_completion_prefixes,"request":_complete.bind(id),"edit":_changed.bind(id),"gutter":_gutter_clicked.bind(id),"theme":_theme_changed.bind(id),"closing":_closed.bind(id),"menu":_tag_menu_option.bind(id),"native_menu":{}}
+	entries[id] = {"code":weakref(code),"editor":weakref(editor),"path":path,"model":Completion.new(),"lexical":Context.new(),"records":[],"pending":true,"marked":[],"line_count":code.get_line_count(),"mutating":false,"snapshot":-1,"revision":code.get_version(),"source_text":code.text,"hint_pending":false,"completion_pending":false,"tags":TagEdit.new(),"tag_group":false,"tag_action":"","tag_caret":Vector2i(-1,-1),"script":code.get_script(),"lookup_enabled":code.symbol_lookup_on_click,"lookup":_lookup.bind(id),"caret":_hint.bind(id),"enabled":code.code_completion_enabled,"prefixes":code.code_completion_prefixes,"request":_complete.bind(id),"edit":_changed.bind(id),"gutter":_gutter_clicked.bind(id),"theme":_theme_changed.bind(id),"closing":_closed.bind(id),"menu":_tag_menu_option.bind(id),"native_menu":{}}
 	if code.get_script() == null:
 		code.set_script(Acceptance)
 		code.set("estragon_accept",_accept.bind(id))
@@ -111,11 +113,19 @@ func _theme_changed(id: int) -> void:
 	var code = entries[id].code.get_ref()
 	if code != null and code.syntax_highlighter != null: code.syntax_highlighter.update_cache()
 	_mark(entries[id])
+func _sync_sources(entry: Dictionary) -> void:
+	entry.model.sources = {}
+	for other in entries.values(): entry.model.sources[other.path] = other.source_text
 func _changed(id: int, request_completion: bool = true) -> void:
 	if not _active or not entries.has(id) or entries[id].mutating: return
 	var entry: Dictionary = entries[id]
 	var buffer = entry.code.get_ref()
-	if buffer!=null and buffer.text!=entry.tags.snapshot:
+	if buffer==null: return
+	var text: String = buffer.text
+	if entry.revision==buffer.get_version() and entry.source_text==text: return
+	entry.revision = buffer.get_version()
+	entry.source_text = text
+	if text!=entry.tags.snapshot:
 		_flush_tag(id)
 		entry.tags.clear()
 	if Profile.is_enabled(): Profile.add("services.text_event")
@@ -126,11 +136,14 @@ func _changed(id: int, request_completion: bool = true) -> void:
 	var code = entry.code.get_ref()
 	if code != null and code.syntax_highlighter != null: code.syntax_highlighter.clear_highlighting_cache()
 	_timer.start()
-	if request_completion: _auto_complete.call_deferred(id)
+	if request_completion and not entry.completion_pending:
+		entry.completion_pending = true
+		_auto_complete.call_deferred(id)
 func _auto_complete(id: int) -> void:
 	if not _active or not entries.has(id): return
+	entries[id].completion_pending = false
 	var code = entries[id].code.get_ref()
-	if code == null or not code.has_focus(): return
+	if code == null or not code.has_focus() or not code.is_visible_in_tree(): return
 	var left: String = code.get_line(code.get_caret_line()).left(code.get_caret_column())
 	if not left.is_empty() and (left[-1] in [".","<","/","@","{","("] or left.length() >= 2 and left[-1].is_valid_identifier()): code.request_code_completion(false)
 func _complete(id: int) -> void:
@@ -148,17 +161,15 @@ func _complete_profiled(id: int) -> void:
 	entry.model.metadata = {}
 	for script in interface.get_script_editor().get_open_scripts(): entry.model.metadata[script.resource_path] = script
 	for item in Catalog.ITEMS: entry.model.metadata[Catalog.path(item)] = item.script
-	entry.model.sources = {}
-	for other in entries.values():
-		var buffer = other.code.get_ref()
-		if buffer != null: entry.model.sources[other.path] = buffer.text
+	_sync_sources(entry)
 	var options: Array = entry.model.candidates(code.text,entry.path,entry.lexical,code.get_caret_line(),code.get_caret_column())
 	entry.snapshot = code.get_version()
 	for option in options:
 		if code.get_script() != Acceptance and not option.get("imports",[]).is_empty(): continue
 		code.add_code_completion_option(option.kind,option.text,option.get("insert",option.text),code.get_theme_color("font_color"),null,option)
 	code.update_code_completion_options(true)
-	_hint(id)
+	entry.hint = entry.model.call_hint(code.text,entry.path,entry.lexical,code.get_caret_line(),code.get_caret_column())
+	code.set_code_hint(entry.hint)
 func _apply_imports(code: CodeEdit, plan: Dictionary) -> void:
 	if plan.text.is_empty(): return
 	var row := code.get_caret_line()
@@ -254,7 +265,11 @@ func _hint_profiled(id: int) -> void:
 	if not _active or not entries.has(id) or entries[id].mutating: return
 	var entry: Dictionary = entries[id]
 	var code = entry.code.get_ref()
-	if code == null: return
+	if code == null or not code.is_visible_in_tree(): return
+	if entry.pending:
+		entry.hint_pending = true
+		return
+	_sync_sources(entry)
 	if entry.tag_group and entry.tag_caret!=Vector2i(code.get_caret_line(),code.get_caret_column()): _flush_tag(id)
 	entry.hint = entry.model.call_hint(code.text,entry.path,entry.lexical,code.get_caret_line(),code.get_caret_column())
 	code.set_code_hint(entry.hint)
@@ -289,8 +304,9 @@ func _analyze_profiled() -> void:
 		var entry: Dictionary = entries[id]
 		var code = entry.code.get_ref()
 		if code == null: entries.erase(id); continue
-		if entry.pending:
+		if entry.pending and code.is_visible_in_tree():
 			entry.pending = false
+			_sync_sources(entry)
 			var source := Source.new(code.text,entry.path)
 			var module = Parser.new(source).parse()
 			if module != null: Bindable.new(source).apply(module)
@@ -301,6 +317,10 @@ func _analyze_profiled() -> void:
 			for diagnostic in source.diagnostics:
 				entry.records.append({"source":entry.path,"line":diagnostic.span.start.line,"column":diagnostic.span.start.column,"end_line":diagnostic.span.end.line,"end_column":diagnostic.span.end.column,"message":diagnostic.message})
 			_mark(entry)
+			if entry.hint_pending:
+				entry.hint_pending = false
+				_hint(id)
+			# One active document per timer turn; hidden work waits for activation.
 		records.append_array(entry.records)
 	diagnostics_changed.emit(records,"Typing feedback — syntax and component declarations; save/Play validates native semantics")
 func report_build(report: Dictionary) -> void:

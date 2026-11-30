@@ -21,6 +21,11 @@ var sources: Dictionary = {}
 var metadata: Dictionary = {}
 var metadata_reads := 0
 var _script_cache: Dictionary = {}
+var _disk_texts: Dictionary = {}
+var _member_cache: Dictionary = {}
+var _node_cache: Dictionary = {}
+var _source_context: Dictionary = {}
+var _layout_cache: Dictionary = {}
 var _classes: PackedStringArray = []
 var _text := ""
 var _path := ""
@@ -45,6 +50,11 @@ func invalidate() -> void:
 	_text = ""
 	_native_cache.clear()
 	_script_cache.clear()
+	_disk_texts.clear()
+	_member_cache.clear()
+	_node_cache.clear()
+	_source_context.clear()
+	_layout_cache.clear()
 	metadata.clear()
 func _tokens(text: String) -> Array:
 	var context := Context.new()
@@ -174,7 +184,15 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 			scoped[""].render_complete = info
 	return {"symbols":symbols,"scoped":scoped,"blocks":blocks,"aliases":aliases,"base":base,"owners":owners,"required_initializer":required_initializer}
 func _index(text: String, source: String) -> void:
-	if text == _text and source == _path: return
+	if text == _text and source == _path and _source_context==sources: return
+	_member_cache.clear()
+	_node_cache.clear()
+	_layout_cache.clear()
+	if _source_context!=sources:
+		_script_cache.clear()
+		_disk_texts.clear()
+		if project_index!=null: project_index.texts.clear()
+	_source_context = sources.duplicate()
 	_text = text
 	_path = source
 	if Profile.is_enabled(): Profile.add("completion.index_miss")
@@ -187,8 +205,10 @@ func _index(text: String, source: String) -> void:
 	_plain_aliases = _aliases.duplicate()
 	_base = declarations.base
 func _script(path: String) -> Dictionary:
-	var text: String = sources[path] if sources.has(path) else FileAccess.get_file_as_string(path)
-	if Profile.is_enabled() and not sources.has(path): Profile.add("completion.script_read")
+	if not sources.has(path) and not _disk_texts.has(path):
+		_disk_texts[path] = FileAccess.get_file_as_string(path)
+		if Profile.is_enabled(): Profile.add("completion.script_read")
+	var text: String = sources[path] if sources.has(path) else _disk_texts[path]
 	if not _script_cache.has(path) or _script_cache[path].text != text:
 		_script_cache[path] = {"text":text,"declarations":_declarations(text,path)}
 	return _script_cache[path].declarations
@@ -300,10 +320,10 @@ func _callable_attribute(lexical: RefCounted, context: Dictionary, row: int, col
 		return member.get("kind",-1)==CodeEdit.KIND_SIGNAL or member.get("type","")=="Callable"
 	return false
 func call_hint(text: String, source: String, lexical: RefCounted, row: int, column: int) -> String:
-	_index(text,source)
 	lexical.update(text)
 	var state: Dictionary = lexical.context(row,column)
-	if state.mode=="tag" and not state.name_pending and _node_type(state.tag,_aliases):
+	if state.mode=="tag" and not state.name_pending and state.tokens.any(func(token): return token.kind=="property" and token.text=="id"):
+		_index(text,source)
 		var member: Dictionary = _members(state.tag,_aliases).get("id",{})
 		if member.get("kind",-1)==CodeEdit.KIND_MEMBER and member.get("writable",true):
 			return 'id="name" declares a typed component variable. Native id property: {...{"id": value}}'
@@ -315,10 +335,17 @@ func call_hint(text: String, source: String, lexical: RefCounted, row: int, colu
 		if tokens[index].text==")": depth += 1
 		if tokens[index].text!="(": continue
 		if depth>0: depth -= 1; continue
+		_index(text,source)
 		var callable := _chain(tokens,index-1,row)
 		return str(callable.value.get("hint","")) if not callable.is_empty() and callable.value.get("kind",-1)==CodeEdit.KIND_FUNCTION else ""
 	return ""
 func _members(type: String, aliases: Dictionary, visited: Array = []) -> Dictionary:
+	var key: String = aliases.get(type,type)
+	if visited.is_empty() and _member_cache.has(key): return _member_cache[key]
+	var result := _members_uncached(type,aliases,visited)
+	if visited.is_empty(): _member_cache[key] = result
+	return result
+func _members_uncached(type: String, aliases: Dictionary, visited: Array = []) -> Dictionary:
 	var name: String = aliases.get(type,type)
 	if name == type and not ClassDB.class_exists(type):
 		var project_path := _project_path(type)
@@ -362,6 +389,12 @@ func _members(type: String, aliases: Dictionary, visited: Array = []) -> Diction
 		result[field].aliases = declarations.aliases
 	return result
 func _node_type(type: String, aliases: Dictionary, visited: Array = []) -> bool:
+	var key: String = aliases.get(type,type)
+	if visited.is_empty() and _node_cache.has(key): return _node_cache[key]
+	var result := _node_type_uncached(type,aliases,visited)
+	if visited.is_empty(): _node_cache[key] = result
+	return result
+func _node_type_uncached(type: String, aliases: Dictionary, visited: Array = []) -> bool:
 	var name: String = aliases.get(type,type)
 	if name == type and not ClassDB.class_exists(type):
 		var project_path := _project_path(type)
@@ -625,12 +658,22 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 	return result
 
 func _layout_aliases(text: String, source: String, row: int, existing: Dictionary) -> Dictionary:
-	if not Profile.is_enabled(): return _layout_aliases_profiled(text,source,row,existing)
+	if not Profile.is_enabled(): return _layout_aliases_cached(text,source,row,existing)
 	var start := Time.get_ticks_usec()
-	var result: Dictionary = _layout_aliases_profiled(text,source,row,existing)
+	var result: Dictionary = _layout_aliases_cached(text,source,row,existing)
 	Profile.elapsed("completion.layouts",start)
 	return result
+func _layout_aliases_cached(text: String, source: String, row: int, existing: Dictionary) -> Dictionary:
+	if _layout_cache.has(row):
+		_layout_names = _layout_cache[row].names.duplicate()
+		_layout_spans = _layout_cache[row].spans
+		return _layout_cache[row].aliases.duplicate()
+	var result := _layout_aliases_profiled(text,source,row,existing)
+	if _layout_cache.size()>=64: _layout_cache.clear()
+	_layout_cache[row] = {"aliases":result.duplicate(),"names":_layout_names.duplicate(),"spans":_layout_spans.duplicate()}
+	return result
 func _layout_aliases_profiled(text: String, source: String, row: int, existing: Dictionary) -> Dictionary:
+	if Profile.is_enabled(): Profile.add("completion.layout_parse")
 	# Completion is tolerant and source-only. Use completed declarations before
 	# the edited line; incomplete markup must never execute/load authored code.
 	var file := Source.new(text,source)
