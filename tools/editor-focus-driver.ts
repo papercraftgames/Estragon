@@ -29,11 +29,13 @@ export async function driveFocus(project:string,out:string,signal:AbortSignal){
      const editor=x(['search','--onlyvisible','--pid',String(current.pid)]).split('\n')[0]!;
      const control=x(['search','--name','EstragonFocusControl']).split('\n')[0]!;
      const start=performance.now();
+     const out_wall_us=Date.now()*1000;
      x(['windowfocus','--sync',control]);await wait(300);
      const actualOut=x(['getwindowfocus']);
+     const in_wall_us=Date.now()*1000;
      x(['windowfocus','--sync',editor]);await wait(100);
      const actualIn=x(['getwindowfocus']);
-     trace.push({...current,editor,control,actualOut,actualIn,controller_ms:performance.now()-start});
+     trace.push({...current,editor,control,actualOut,actualIn,out_wall_us,in_wall_us,controller_ms:performance.now()-start});
      fs.writeFileSync(path.join(out,'x11-focus.json'),JSON.stringify(trace,null,2));
      const outAncestors=ancestry(actualOut,control),inAncestors=ancestry(actualIn,editor);
      Object.assign(trace.at(-1) as object,{outAncestors,inAncestors});

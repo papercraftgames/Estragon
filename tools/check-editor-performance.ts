@@ -48,7 +48,7 @@ for(const selection of options.engines){
   fs.writeFileSync(path.join(box.project,'app/ordinary.gd'),'extends Node2D\n'+large.split('\n').map(line=>'# '+line).join('\n'));
   fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="EDIT-PERF isolated editor"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:['app']});
-  writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv,baseline,disabled,driver_source:gitHead(),reference_package:reference??null,fixtures:{counter_sha256:sha256(path.join(box.project,'app/Counter.gogo')),large_sha256:sha256(path.join(box.project,'app/Large.gogo')),large_bytes:Buffer.byteLength(large),large_lines:large.split('\n').length}});
+  writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv,baseline,disabled,focus,driver_source:gitHead(),reference_package:reference??null,fixtures:{counter_sha256:sha256(path.join(box.project,'app/Counter.gogo')),large_sha256:sha256(path.join(box.project,'app/Large.gogo')),large_bytes:Buffer.byteLength(large),large_lines:large.split('\n').length}});
   results.import=await indexProject(box,box.project,path.join(out,'import.log'),['--audio-driver','Dummy']);writeJSON(path.join(out,'results.json'),results);if(results.import.status!=='PASS')throw Error('Import failed');
   fs.appendFileSync(path.join(box.project,'project.godot'),'\n[editor_plugins]\nenabled=PackedStringArray('+(disabled?'':'"res://'+addon+'/editor/plugin.cfg", ')+ '"res://tests/'+(focus?'editor_refocus':'editor_performance')+'/plugin.cfg")\n');
   box.env.EDIT_PERF_ASSERT=baseline?'0':'1';box.env.EDIT_PERF_DISABLED=disabled?'1':'0';box.env.EDIT_PERF_KEYS_ONLY=keysOnly?'1':'0';
@@ -65,8 +65,8 @@ for(const selection of options.engines){
   for(const [file,hash]of Object.entries(packed.manifest.files))if(sha256(path.join(box.project,'node_modules/@papercraftgames/estragon',file))!==hash)throw Error('Installed byte changed '+file);
   const interactions=JSON.parse(fs.readFileSync(path.join(out,'interactions.json'),'utf8'));const latency:Record<string,unknown>={};
   function summary(samples:number[]){samples.sort((a,b)=>a-b);return {count:samples.length,median_us:samples[Math.floor(samples.length/2)]??0,p95_us:samples[Math.min(samples.length-1,Math.floor(samples.length*.95))]??0,max_us:samples.at(-1)??0};}
-  for(const [key,value]of Object.entries(interactions) as [string,any][]){if(!value.profile)continue;latency[key]={interaction:summary(value.interaction_us),counts:value.profile.counts,timings:Object.fromEntries(Object.entries(value.profile.timings_us).map(([k,v])=>[k,summary(v as number[])]))};}
-  writeJSON(path.join(out,'latency.json'),latency);writeJSON(path.join(out,'summary.json'),{status:'PASS',baseline,disabled,scope:keysOnly?'native-keys-only':'full-interactions',source:packed.manifest.sourceHead,checks:results,installed_bytes_unchanged:true,macos:'UNTESTED'});
+  for(const [key,value]of Object.entries(interactions) as [string,any][]){if(!value.profile)continue;latency[key]={interaction:summary(value.interaction_us),...(value.focused_frame_us?{focused_frame:summary(value.focused_frame_us)}:{}),counts:value.profile.counts,timings:Object.fromEntries(Object.entries(value.profile.timings_us).map(([k,v])=>[k,summary(v as number[])]))};}
+  writeJSON(path.join(out,'latency.json'),latency);writeJSON(path.join(out,'summary.json'),{status:'PASS',baseline,disabled,scope:focus?'actual-x11-refocus-and-external-changes':keysOnly?'native-keys-only':'full-interactions',source:packed.manifest.sourceHead,checks:results,installed_bytes_unchanged:true,macos:'UNTESTED'});
  }finally{box.dispose();}
 }
 console.log('EDIT_PERF_ACCEPTANCE_OK');
