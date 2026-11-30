@@ -1,13 +1,15 @@
 /** EDIT-PERF real stock editor before/after interactions. Never routine CI. */
 import fs from 'node:fs';
 import path from 'node:path';
+import {driveFocus} from './editor-focus-driver.ts';
 import {ROOT,parseCLI,newSandbox,runCommand,writeJSON,sha256,indexProject,gitHead,gitDirty} from './compat-kit.ts';
 import {buttonImportsPackage} from './button-imports-package.ts';
+const focus=process.argv.includes('--focus');
 const baseline=process.argv.includes('--baseline'),disabled=process.argv.includes('--disabled'),keysOnly=process.argv.includes('--keys-only');
 const referenceIndex=process.argv.indexOf('--reference-package');
 const reference=referenceIndex<0?null:process.argv[referenceIndex+1];
 if(referenceIndex>=0&&(!baseline||!reference||!path.isAbsolute(reference)))throw Error('Absolute reference package manifest requires --baseline');
-const options=parseCLI(process.argv.slice(2).filter((arg,index)=>!['--baseline','--disabled','--keys-only'].includes(arg)&&index+2!==referenceIndex&&index+2!==referenceIndex+1));
+const options=parseCLI(process.argv.slice(2).filter((arg,index)=>!['--baseline','--disabled','--keys-only','--focus'].includes(arg)&&index+2!==referenceIndex&&index+2!==referenceIndex+1));
 if(process.platform!=='linux')throw Error('Approved Linux engines only');
 fs.mkdirSync(options.output,{recursive:true});
 const packed=reference?{manifest:JSON.parse(fs.readFileSync(reference,'utf8')),tarball:path.join(path.dirname(reference),'editor-performance-dev.tgz')}:buttonImportsPackage(path.join(options.output,'packed'),'editor-performance');
@@ -28,6 +30,10 @@ for(const selection of options.engines){
   const addon='node_modules/@papercraftgames/estragon/addons/estragon';
   fs.mkdirSync(path.join(box.project,'tests/editor_performance'),{recursive:true});
   for(const name of ['editor.gd','editor.gd.uid','plugin.cfg'])fs.writeFileSync(path.join(box.project,'tests/editor_performance',name),fs.readFileSync(path.join(ROOT,'tests/editor_performance',name),'utf8').replaceAll('res://addons/estragon','res://'+addon));
+  if(focus){
+   fs.mkdirSync(path.join(box.project,'tests/editor_refocus'),{recursive:true});
+   for(const name of ['editor.gd','editor.gd.uid','plugin.cfg'])fs.writeFileSync(path.join(box.project,'tests/editor_refocus',name),fs.readFileSync(path.join(ROOT,'tests/editor_refocus',name),'utf8').replaceAll('res://addons/estragon','res://'+addon));
+  }
   fs.mkdirSync(path.join(box.project,'app'),{recursive:true});
   let counter=fs.readFileSync(path.join(ROOT,'examples/counter/Counter.gogo'),'utf8').replaceAll('../../../addons/estragon','../../'+addon);
   fs.writeFileSync(path.join(box.project,'app/Counter.gogo'),counter);
@@ -39,9 +45,15 @@ for(const selection of options.engines){
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:['app']});
   writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv,baseline,disabled,driver_source:gitHead(),reference_package:reference??null,fixtures:{counter_sha256:sha256(path.join(box.project,'app/Counter.gogo')),large_sha256:sha256(path.join(box.project,'app/Large.gogo')),large_bytes:Buffer.byteLength(large),large_lines:large.split('\n').length}});
   results.import=await indexProject(box,box.project,path.join(out,'import.log'),['--audio-driver','Dummy']);writeJSON(path.join(out,'results.json'),results);if(results.import.status!=='PASS')throw Error('Import failed');
-  fs.appendFileSync(path.join(box.project,'project.godot'),'\n[editor_plugins]\nenabled=PackedStringArray('+(disabled?'':'"res://'+addon+'/editor/plugin.cfg", ')+ '"res://tests/editor_performance/plugin.cfg")\n');
+  fs.appendFileSync(path.join(box.project,'project.godot'),'\n[editor_plugins]\nenabled=PackedStringArray('+(disabled?'':'"res://'+addon+'/editor/plugin.cfg", ')+ '"res://tests/'+(focus?'editor_refocus':'editor_performance')+'/plugin.cfg")\n');
   box.env.EDIT_PERF_ASSERT=baseline?'0':'1';box.env.EDIT_PERF_DISABLED=disabled?'1':'0';box.env.EDIT_PERF_KEYS_ONLY=keysOnly?'1':'0';
+  const abortFocus=new AbortController();
+  const controller=focus?driveFocus(box.project,out,abortFocus.signal):null;
+  if(controller)void controller.catch(()=>{});
+  try{
   await run('editor',[box.binary,'--audio-driver','Dummy','--path',box.project,'--rendering-method','gl_compatibility','--rendering-driver','opengl3','--editor'],'EDIT_PERF_EDITOR_OK');
+  if(controller)await controller;
+  }finally{abortFocus.abort();}
   fs.copyFileSync(path.join(box.project,'edit-perf.json'),path.join(out,'interactions.json'));
   if(fs.existsSync(path.join(box.project,'edit-perf-editor.png')))fs.copyFileSync(path.join(box.project,'edit-perf-editor.png'),path.join(out,'editor.png'));
   if(!reference&&(gitHead()!==packed.manifest.sourceHead||gitDirty()))throw Error('Source changed during acceptance');

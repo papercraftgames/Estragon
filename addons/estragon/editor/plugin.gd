@@ -124,6 +124,7 @@ func _apply_extension_setting() -> bool:
 
 
 func _schedule() -> void:
+	if Profile.is_enabled(): Profile.add("plugin.schedule")
 	if _active and not _building and not _play_save_failed:
 		_timer.start()
 
@@ -140,6 +141,7 @@ func _refresh_generated_editors() -> void:
 	_generated_editors.refresh()
 
 func _filesystem_changed() -> void:
+	if Profile.is_enabled(): Profile.add("plugin.filesystem_changed")
 	if _services != null: _services.invalidate()
 	_schedule()
 
@@ -149,6 +151,7 @@ func _scene_context_changed(_root: Node) -> void:
 
 
 func _sources_changed(_changed: bool) -> void:
+	if Profile.is_enabled(): Profile.add("plugin.sources_changed."+str(_changed))
 	_services.invalidate()
 	_schedule()
 
@@ -160,6 +163,7 @@ func _resource_saved(resource: Resource) -> void:
 
 
 func _save_external_data() -> void:
+	if Profile.is_enabled(): Profile.add("plugin.save_external_data")
 	if _active and _generated_editors != null: _generated_editors.prepare()
 	_schedule()
 

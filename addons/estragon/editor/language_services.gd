@@ -107,6 +107,7 @@ func stop() -> void:
 	if _timer != null: _timer.stop()
 	for id in entries.keys(): _detach(id)
 func invalidate() -> void:
+	if Profile.is_enabled(): Profile.add("services.invalidate")
 	for entry in entries.values(): entry.model.invalidate()
 func _theme_changed(id: int) -> void:
 	if not entries.has(id): return
