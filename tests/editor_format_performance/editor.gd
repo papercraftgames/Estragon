@@ -79,7 +79,8 @@ func run():
     prefs.set_setting("run/auto_save/save_before_running",false)
     data.environment={"engine":Engine.get_version_info(),"os":OS.get_name(),"cpu":OS.get_processor_name(),"renderer":RenderingServer.get_video_adapter_name(),"focus":"actual managed X11 application activation","macos":"UNTESTED"}
     Profile.set_enabled(true)
-    for path in ["res://app/Counter.gogo","res://app/Large.gogo"]:
+    var documents=[] if OS.get_environment("EDIT_FORMAT_SAVED_ONLY")=="1" else ["res://app/Counter.gogo","res://app/Large.gogo"]
+    for path in documents:
         var buffer=await open(path)
         if buffer==null:finish();return
         buffer.indent_use_spaces=true;buffer.indent_size=4
