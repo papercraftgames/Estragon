@@ -47,7 +47,7 @@ func event(code: CodeEdit,kind: String,index: int,row: int):
     if kind=="click":
         var rect=code.get_rect_at_line_column(row,mini(14,code.get_line(row).length()))
         if rect.position.x<0: return
-        var point=code.get_global_transform_with_canvas()*(rect.position+Vector2(3,rect.size.y*0.5))
+        var point=code.get_global_transform_with_canvas()*(Vector2(rect.position)+Vector2(3,rect.size.y*0.5))
         for down in [true,false]:
             var mouse=InputEventMouseButton.new()
             mouse.position=point; mouse.button_index=MOUSE_BUTTON_LEFT; mouse.pressed=down
