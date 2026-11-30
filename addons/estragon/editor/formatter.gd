@@ -2,6 +2,7 @@
 extends RefCounted
 ## Leading indentation only. Native parser islands own markup/expression bounds;
 ## original GDScript suite relationships and every physical row are retained.
+const Profile = preload("profile.tres")
 const Source = preload("../compiler/source.gd")
 const Parser = preload("../compiler/parser.gd")
 const Lexer = preload("../compiler/lexer.gd")
@@ -15,6 +16,12 @@ var size := 4
 var unit := "\t"
 
 func format_source(text: String, path: String = "<Gogo>", spaces: bool = false, indent_size: int = 4) -> Dictionary:
+	if not Profile.is_enabled(): return _format_source(text,path,spaces,indent_size)
+	var start := Time.get_ticks_usec()
+	var result := _format_source(text,path,spaces,indent_size)
+	Profile.elapsed("format.structure",start)
+	return result
+func _format_source(text: String, path: String, spaces: bool, indent_size: int) -> Dictionary:
 	file = Source.new(text,path)
 	lines = text.split("\n")
 	targets.clear()
@@ -23,7 +30,9 @@ func format_source(text: String, path: String = "<Gogo>", spaces: bool = false, 
 	size = maxi(1,indent_size)
 	unit = " ".repeat(size) if spaces else "\t"
 	var parser := Parser.new(file)
+	var parse_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	var module = parser.parse()
+	if Profile.is_enabled(): Profile.elapsed("format.parse",parse_start)
 	if module!=null:
 		for token in parser.lexer.tokens:
 			if token.kind=="markup-comment": comments.append(token.span)
@@ -55,6 +64,7 @@ func _width(row: int) -> int:
 	for character in _prefix(row): width = (width/size+1)*size if character=="\t" else width+1
 	return width
 func _at(offset: int, level: int) -> void:
+	if Profile.is_enabled(): Profile.add("format.position")
 	var row: int = file.position(offset).line-1
 	var prefix: String = file.text.substr(file.line_start(row+1),offset-file.line_start(row+1))
 	if prefix.strip_edges().is_empty(): targets[row] = maxi(0,level)
@@ -70,6 +80,7 @@ func _tokens(parts: Array) -> Array:
 			var cursor: int = part.span.start.index
 			while cursor<part.span.end.index and file.diagnostics.is_empty():
 				var token = lexer.next_token(cursor)
+				if Profile.is_enabled(): Profile.add("format.relex_token")
 				if token==null: break
 				result.append({"kind":token.kind,"text":token.text,"span":token.span})
 				cursor = token.span.end.index

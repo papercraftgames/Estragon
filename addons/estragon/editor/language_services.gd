@@ -146,6 +146,7 @@ func _changed(id: int, request_completion: bool = true) -> void:
 		entry.tags.clear()
 	if Profile.is_enabled(): Profile.add("services.text_event")
 	entry.pending = true
+	if Profile.is_enabled(): Profile.add("services.source_edited")
 	source_edited.emit(entry.path)
 	entry.records = []
 	_mark(entry)
@@ -429,6 +430,12 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	format_current()
 func format_current() -> void:
+	if not Profile.is_enabled(): _format_current()
+	else:
+		var start := Time.get_ticks_usec()
+		_format_current()
+		Profile.elapsed("format.action",start)
+func _format_current() -> void:
 	var current := _format_entry()
 	if current.is_empty():
 		last_format = {"ok":false,"changed":false,"diagnostics":[],"message":"Open an authored Gogo tab to format its indentation."}
