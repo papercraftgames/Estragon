@@ -46,7 +46,8 @@ func run():
     await settle()
     data.environment={"engine":Engine.get_version_info(),"os":OS.get_name(),"cpu":OS.get_processor_name(),"renderer":RenderingServer.get_video_adapter_name(),"actual_focus":"X11 EWMH activation between Godot and separate xmessage process under Openbox","macos":"UNTESTED"}
     Profile.set_enabled(true)
-    for path in ["res://app/Counter.gogo","res://app/Large.gogo","res://app/ordinary.gd"]:
+    var documents=["res://app/ordinary.gd"] if OS.get_environment("EDIT_FOCUS_GD_ONLY")=="1" else ["res://app/Counter.gogo","res://app/Large.gogo","res://app/ordinary.gd"]
+    for path in documents:
         var buffer=await open(path)
         if buffer==null:finish();return
         await settle()
