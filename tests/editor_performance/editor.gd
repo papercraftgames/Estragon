@@ -65,7 +65,6 @@ func event(code: CodeEdit,kind: String,index: int,row: int):
     elif kind=="scroll": code.scroll_vertical=float(row+index%4)
 func benchmark(buffer: CodeEdit,key: String):
     buffer.grab_focus()
-    if plugin==null: buffer.symbol_lookup_on_click=false
     var rows: Array=[]
     for row in range(buffer.get_line_count()):
         if buffer.get_line(row).contains("<Text"): rows.append(row)
@@ -73,6 +72,9 @@ func benchmark(buffer: CodeEdit,key: String):
     buffer.scroll_vertical=rows[0]
     await wait()
     for kind in ["click","caret","selection","scroll"]:
+        if plugin==null and kind=="click":
+            data[key+"/click"]={"status":"BLOCKED","reason":"native addon-disabled synthetic click crashes pinned4.7; separate raw failures retained"}
+            continue
         reset()
         var samples: Array=[]
         var builds=plugin.build_count if plugin!=null else 0
@@ -133,6 +135,9 @@ func run():
             buffer.cancel_code_completion()
             await get_tree().process_frame
         store("completion",samples)
+        if OS.get_environment("EDIT_PERF_ASSERT")=="1":
+            check(snapshot().counts.get("completion.syntax_revision",0)==0,"completion reuses typing analysis for unchanged revision")
+            check(snapshot().counts.get("completion.layout_parse",0)==0,"ordinary GGX without layout declarations never runs layout parser")
         reset()
         var original=buffer.text
         buffer.set_caret_line(buffer.get_line_count()-1)
@@ -140,6 +145,7 @@ func run():
         for index in range(5): buffer.insert_text_at_caret("# edit "+str(index)+"\n")
         await wait(0.8)
         store("typing",[])
+        if OS.get_environment("EDIT_PERF_ASSERT")=="1": check(snapshot().counts.get("completion.syntax_revision",0)==1,"burst edits coalesce to one exact syntax revision")
         check(buffer.text.begins_with(original),"rapid edits preserve unsaved source")
         buffer.text=original
         await wait(0.8)
@@ -149,6 +155,7 @@ func run():
         await wait(0.7)
         store("tabs",[])
         if OS.get_environment("EDIT_PERF_ASSERT")=="1": check(plugin.build_count==builds,"warm tab changes do not recompile project")
+    if enabled and OS.get_environment("EDIT_PERF_ASSERT")=="1": await revision_proof()
     Profile.set_enabled(false)
     finish()
 func finish():
@@ -160,3 +167,82 @@ func finish():
     file.close()
     if not failed: print("EDIT_PERF_EDITOR_OK")
     get_tree().quit(1 if failed else 0)
+
+func revision_proof():
+    var buffer=await open("res://app/Large.gogo")
+    var original=buffer.text
+    var id=buffer.get_instance_id()
+    buffer.text=original+"\nfunc broken( ->\n"
+    await wait(0.9)
+    check(not plugin._services.entries[id].records.is_empty(),"actual invalid edit publishes authored syntax diagnostics")
+    buffer.text=original
+    await wait(0.9)
+    check(plugin._services.entries[id].records.is_empty(),"repair clears prior revision diagnostics")
+    reset()
+    buffer.text=original+"\nfunc broken( ->\n"
+    buffer.text=original+"\n# final valid revision\n"
+    await wait(0.9)
+    check(plugin._services.entries[id].records.is_empty() and snapshot().counts.get("completion.syntax_revision",0)==1,"superseded analysis never publishes old diagnostics")
+    buffer.text=original
+    await wait(0.9)
+    original+='\nconst Dep = preload("Dep.gd")\nvar dep: Dep = Dep.new()\n'
+    buffer.text=original
+    var dependency=FileAccess.open("res://app/Dep.gogo",FileAccess.WRITE)
+    dependency.store_string('extends RefCounted\nvar saved_field: String = "saved"\n')
+    dependency.close()
+    interface.get_resource_filesystem().scan()
+    await until(func():return not interface.get_resource_filesystem().is_scanning(),"new dependency inventory")
+    var dep=await open("res://app/Dep.gogo")
+    var dep_source=dep.text
+    dep.text=dep_source+"\nvar unsaved_field: String = \"fresh\"\n"
+    await get_tree().process_frame
+    buffer=await open("res://app/Large.gogo")
+    buffer.text=original+"\nfunc dependency_probe():\n    self.dep.\n"
+    buffer.set_caret_line(buffer.get_line_count()-2)
+    buffer.set_caret_column(buffer.get_line(buffer.get_caret_line()).length())
+    buffer.request_code_completion(true)
+    check(buffer.get_code_completion_options().any(func(item):return item.insert_text=="unsaved_field"),"completion observes unsaved dependency field without saving or loading authored Script")
+    buffer.cancel_code_completion()
+    buffer.text=original
+    dep.text=dep_source
+    await wait(0.9)
+    buffer.text=original+"\nfunc hidden_broken( ->\n"
+    await get_tree().process_frame
+    await open("res://app/Counter.gogo")
+    reset()
+    await wait(0.8)
+    check(plugin._services.entries[id].pending and snapshot().counts.get("completion.syntax_revision",0)==0,"hidden changed document keeps work pending without whole-document analysis")
+    buffer.text=original
+    await open("res://app/Large.gogo")
+    await wait(0.9)
+    check(not plugin._services.entries[id].pending and plugin._services.entries[id].records.is_empty(),"activation analyzes only latest hidden revision")
+    var addon: String=plugin.get_script().resource_path.get_base_dir()+"/plugin.cfg"
+    var handlers=buffer.caret_changed.get_connections().size()
+    var timer=weakref(plugin._services._timer)
+    interface.set_plugin_enabled(addon,false)
+    await wait()
+    check(buffer.caret_changed.get_connections().size()<handlers and (timer.get_ref()==null or timer.get_ref().is_stopped()),"disable removes owned callbacks and stops pending timers")
+    plugin=null
+    interface.set_plugin_enabled(addon,true)
+    await until(ready,"re-enabled addon")
+    buffer=await open("res://app/Large.gogo")
+    await wait(0.9)
+    check(buffer.caret_changed.get_connections().size()==handlers and plugin._services.entries.has(buffer.get_instance_id()),"reenable restores one service callback set and fresh caches")
+    buffer.text=original+"\n# explicit save proof\n"
+    await get_tree().process_frame
+    check(plugin._build_sources(),"explicit save/build still validates native actual paths synchronously")
+    check(FileAccess.get_file_as_string("res://app/Large.gogo")==buffer.text,"explicit build saves latest unsaved authored source")
+    id=buffer.get_instance_id()
+    buffer.grab_focus()
+    for down in [true,false]:
+        var close=InputEventKey.new()
+        close.keycode=KEY_W; close.ctrl_pressed=true; close.pressed=down
+        Input.parse_input_event(close)
+        await wait()
+    await wait(0.3)
+    check(not plugin._services.entries.has(id),"native close removes document subscriptions/cache entry")
+    buffer=await open("res://app/Large.gogo")
+    await wait(0.9)
+    check(plugin._services.entries.has(buffer.get_instance_id()),"native reopen authenticates one fresh document entry")
+    await RenderingServer.frame_post_draw
+    check(get_tree().root.get_texture().get_image().save_png("res://edit-perf-editor.png")==OK,"real native source editor capture")

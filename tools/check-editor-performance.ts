@@ -36,6 +36,7 @@ for(const selection of options.engines){
   box.env.EDIT_PERF_ASSERT=baseline?'0':'1';box.env.EDIT_PERF_DISABLED=disabled?'1':'0';
   await run('editor',[box.binary,'--audio-driver','Dummy','--path',box.project,'--rendering-method','gl_compatibility','--rendering-driver','opengl3','--editor'],'EDIT_PERF_EDITOR_OK');
   fs.copyFileSync(path.join(box.project,'edit-perf.json'),path.join(out,'interactions.json'));
+  if(fs.existsSync(path.join(box.project,'edit-perf-editor.png')))fs.copyFileSync(path.join(box.project,'edit-perf-editor.png'),path.join(out,'editor.png'));
   if(gitHead()!==packed.manifest.sourceHead||gitDirty())throw Error('Source changed during acceptance');
   for(const [file,hash]of Object.entries(packed.manifest.files))if(sha256(path.join(box.project,'node_modules/@papercraftgames/estragon',file))!==hash)throw Error('Installed byte changed '+file);
   const interactions=JSON.parse(fs.readFileSync(path.join(out,'interactions.json'),'utf8'));const latency:Record<string,unknown>={};
