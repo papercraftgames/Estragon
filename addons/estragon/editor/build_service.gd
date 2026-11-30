@@ -69,7 +69,9 @@ func _run(retired: Array = []) -> Dictionary:
 		else: compiled.append({"source": source, "output": output_for(source), "result": result})
 	if not _report.diagnostics.is_empty(): return _report
 	if Profile.is_enabled(): Profile.elapsed("build.compile",compile_start)
+	var dependencies_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	compiled = _validation_order(compiled)
+	if Profile.is_enabled(): Profile.elapsed("build.dependencies",dependencies_start)
 	if not _report.diagnostics.is_empty(): return _report
 	var writes: Dictionary = {}
 	for item in compiled:

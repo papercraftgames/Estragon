@@ -32,9 +32,9 @@ static func _apply(code: CodeEdit, report: Dictionary) -> bool:
 			var to_row := code.get_selection_to_line(index)
 			var to_column := code.get_selection_to_column(index)
 			item.from_row = from_row
-			item.from_column = _column(from_row,from_column,report.edits)
+			item.from_column = _column(from_row,from_column,by_row)
 			item.to_row = to_row
-			item.to_column = _column(to_row,to_column,report.edits)
+			item.to_column = _column(to_row,to_column,by_row)
 			item.reverse = row==from_row and code.get_caret_column(index)==from_column
 		carets.append(item)
 	var vertical := code.scroll_vertical
