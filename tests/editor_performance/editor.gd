@@ -234,11 +234,17 @@ func revision_proof():
     check(FileAccess.get_file_as_string("res://app/Large.gogo")==buffer.text,"explicit build saves latest unsaved authored source")
     id=buffer.get_instance_id()
     buffer.grab_focus()
-    for down in [true,false]:
-        var close=InputEventKey.new()
-        close.keycode=KEY_W; close.ctrl_pressed=true; close.pressed=down
-        Input.parse_input_event(close)
-        await wait()
+    var close_menu: PopupMenu
+    var close_id := -1
+    for menu in interface.get_script_editor().find_children("*","PopupMenu",true,false):
+        for item in range(menu.item_count):
+            if menu.get_item_text(item) in ["Close","Close Script"]:
+                close_menu=menu
+                close_id=menu.get_item_id(item)
+                break
+        if close_menu!=null: break
+    check(close_menu!=null,"native ScriptEditor exposes its Close menu command")
+    if close_menu!=null: close_menu.id_pressed.emit(close_id)
     await wait(0.3)
     check(not plugin._services.entries.has(id),"native close removes document subscriptions/cache entry")
     buffer=await open("res://app/Large.gogo")

@@ -53,6 +53,7 @@ func invalidate() -> void:
 	project_index = null
 	_project_key = ""
 	_text = ""
+	_path = ""
 	_native_cache.clear()
 	_script_cache.clear()
 	_disk_texts.clear()

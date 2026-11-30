@@ -15,6 +15,7 @@ for(const selection of options.engines){
    const logFile=path.join(out,name+'.log');
    const result=await runCommand(args,name==='install'?box.project:box.workspace,env,logFile,marker,{timeout:name==='editor'?600000:120000,abortOnError:true});
    results[name]=result;writeJSON(path.join(out,'results.json'),results);process.stdout.write(fs.readFileSync(logFile,'utf8'));
+   if(name==='editor'&&fs.existsSync(path.join(box.project,'edit-perf.json')))fs.copyFileSync(path.join(box.project,'edit-perf.json'),path.join(out,'interactions.json'));
    if(result.status!=='PASS')throw Error(name+' failed '+JSON.stringify(result));
   }
   fs.mkdirSync(box.project,{recursive:true});writeJSON(path.join(box.project,'package.json'),{name:'editor-performance-consumer',private:true,packageManager:'yarn@1.22.22'});
