@@ -134,7 +134,14 @@ func external_proof():
     await disk("app/data.tres",'[gd_resource type="Resource" format=3]\n[resource]\nresource_name="second"\n')
     witness.accept(before,{"ok":false})
     check(witness.poll().changed,"failed attempt never blesses a concurrent external change")
+    buffer.text=saved_buffer+"\nfunc unsaved_broken( ->\n"
+    await wait(0.8)
+    check(not plugin._services.entries[buffer.get_instance_id()].records.is_empty(),"unsaved current buffer has typing diagnostics before background build")
     await changed("external-resource","app/data.tres",'[gd_resource type="Resource" format=3]\n[resource]\nresource_name="second"\n')
+    check(not plugin._services.entries[buffer.get_instance_id()].records.is_empty(),"saved background build does not swallow unsaved typing diagnostics")
+    buffer.text=saved_buffer
+    await wait(0.8)
+    check(plugin._services.entries[buffer.get_instance_id()].records.is_empty(),"repair clears current unsaved diagnostic after background build")
     reset()
     var builds=plugin.build_count
     await disk("app/unrelated.txt","unrelated disk bytes")

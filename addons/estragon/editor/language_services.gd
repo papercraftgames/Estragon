@@ -340,14 +340,24 @@ func _analyze_profiled() -> void:
 		records.append_array(entry.records)
 	diagnostics_changed.emit(records,"Typing feedback — syntax and component declarations; save/Play validates native semantics")
 func report_build(report: Dictionary) -> void:
-	for entry in entries.values():
+	var dirty: Dictionary = {}
+	for id in entries:
+		var entry: Dictionary = entries[id]
+		var code = entry.code.get_ref()
+		if code!=null and code.get_version()!=code.get_saved_version():
+			# A background build validates saved disk bytes, not this unsaved
+			# revision. Retain its diagnostics and recheck current dependencies.
+			dirty[entry.path] = true
+			entry.pending = true
+			_timer.start()
+			continue
 		entry.records = []
 		entry.pending = false
 	for item in report.get("source_diagnostics",[]):
 		var record: Dictionary = item.duplicate()
 		if not record.source.begins_with("res://"): record.source = "res://"+record.source
 		for entry in entries.values():
-			if entry.path == record.source: entry.records.append(record)
+			if entry.path == record.source and not dirty.has(entry.path): entry.records.append(record)
 	for entry in entries.values(): _mark(entry)
 func _mark(entry: Dictionary) -> void:
 	var code = entry.code.get_ref()
