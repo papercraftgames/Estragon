@@ -40,6 +40,11 @@ for(const selection of options.engines){
   const large='extends Node2D\nconst Element = preload("res://'+addon+'/runtime/composition/element.gd")\nconst Entry = preload("res://'+addon+'/runtime/node/estragon_2d.gd")\nconst Text = preload("res://'+addon+'/runtime/node/text.gd")\n@bindable var count: int = 0\nfunc increment(): count += 1\nfunc helper(value: String) -> String: return value\nfunc build_view() -> Element:\n    return <Entry direction="column">\n'+Array.from({length:240},(_,i)=>'        <Text name="Row'+i+'" text={str(self.count)} />').join('\n')+'\n    </Entry>\n';
   fs.writeFileSync(path.join(box.project,'app/Large.gogo'),large);
   fs.writeFileSync(path.join(box.project,'app/Dep.gogo'),'extends RefCounted\nvar saved_field: String = "saved"\n');
+  if(focus){
+   fs.writeFileSync(path.join(box.project,'app/External.gd'),'extends RefCounted\nvar field: int = 1\n');
+   fs.writeFileSync(path.join(box.project,'app/data.tres'),'[gd_resource type="Resource" format=3]\n[resource]\nresource_name="first"\n');
+   fs.writeFileSync(path.join(box.project,'app/Model.gogo'),'extends RefCounted\nconst External=preload("../External.gd")\nconst Data=preload("../data.tres")\nvar value: int = 1\n');
+  }
   fs.writeFileSync(path.join(box.project,'app/ordinary.gd'),'extends Node2D\n'+large.split('\n').map(line=>'# '+line).join('\n'));
   fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="EDIT-PERF isolated editor"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:['app']});

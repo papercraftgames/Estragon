@@ -220,7 +220,7 @@ func _compile_profiled() -> bool:
 	_building = true
 	build_count += 1
 	var before: Dictionary = _background.begin()
-	last_report = BuildService.run_build()
+	last_report = BuildService.run_build("res://",_background.retired(before))
 	_background.accept(before,last_report)
 	_scene_components.refresh(last_report)
 	_show_report()

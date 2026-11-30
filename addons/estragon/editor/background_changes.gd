@@ -10,6 +10,7 @@ const Dependencies=preload("script_dependencies.gd")
 var _inputs: Dictionary={}
 var _outputs: Dictionary={}
 var _sources: Dictionary={}
+var _owned_sources: Dictionary={}
 var _classes: Array=[]
 var _edges: Dictionary={}
 var _failed: Dictionary={}
@@ -105,12 +106,23 @@ func begin() -> Dictionary:
             pending.append(path+".import")
             pending.append(path+".uid")
     return {"files":files,"classes":_class_inventory(),"sources":inventory.sources}
+func retired(before: Dictionary) -> Array:
+    var result: Array=[]
+    for source in _owned_sources:
+        if before.sources.has(source):continue
+        var output: String=Scope.output_for(source)
+        if _outputs.has("res://"+output):
+            result.append(output)
+            result.append(output+".map.json")
+            if FileAccess.file_exists("res://"+output+".uid"):result.append(output+".uid")
+    return result
 func accept(before: Dictionary, report: Dictionary) -> void:
     _initialized=true
     _inputs=before.files
     _classes=before.classes
     _sources=before.sources
     if report.ok:
+        _owned_sources=before.sources.duplicate()
         _outputs=report.background_artifacts.duplicate()
         _failed.clear()
     else:

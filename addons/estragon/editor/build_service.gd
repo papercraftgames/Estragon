@@ -14,10 +14,10 @@ var _sources: Dictionary = {}
 var _staging: String
 var _previous_code: Dictionary = {}
 
-static func run_build(project: String = "res://") -> Dictionary:
+static func run_build(project: String = "res://", retired: Array = []) -> Dictionary:
 	var build := new()
 	build._project = ProjectSettings.globalize_path(project).simplify_path().trim_suffix("/")
-	return build._run()
+	return build._run(retired)
 
 func _fail(message: String) -> void:
 	_report.diagnostics.append(message)
@@ -42,7 +42,7 @@ func _discover() -> void:
 	_report.diagnostics.append_array(scope.errors)
 static func output_for(source: String) -> String: return ProjectSources.output_for(source)
 
-func _run() -> Dictionary:
+func _run(retired: Array = []) -> Dictionary:
 	var directory := DirAccess.open(_project)
 	_report["symlink_checks"] = {"status": "PASS" if directory != null and directory.has_method("is_link") else "BLOCKED", "reason": "Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced."}
 	_discover()
@@ -71,6 +71,8 @@ func _run() -> Dictionary:
 		_report.outputs.append(item.output)
 		writes[item.output] = item.result.code.to_utf8_buffer()
 		writes[item.output + ".map.json"] = item.result.source_map.serialize().to_utf8_buffer()
+	for path in retired:
+		if not writes.has(path): writes[path] = null
 	_report.background_artifacts = {}
 	for path in writes:
 		if writes[path] != null: _report.background_artifacts[_resource_path(path)] = preload("background_changes.gd").digest(writes[path])
