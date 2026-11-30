@@ -71,6 +71,9 @@ func _run() -> Dictionary:
 		_report.outputs.append(item.output)
 		writes[item.output] = item.result.code.to_utf8_buffer()
 		writes[item.output + ".map.json"] = item.result.source_map.serialize().to_utf8_buffer()
+	_report.background_artifacts = {}
+	for path in writes:
+		if writes[path] != null: _report.background_artifacts[_resource_path(path)] = preload("background_changes.gd").digest(writes[path])
 	for path in writes:
 		if not _safe(_project.path_join(path)): return _report
 	# Stage new bytes; retain old files by rename so rollback preserves their

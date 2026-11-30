@@ -1,0 +1,119 @@
+@tool
+extends RefCounted
+## Saved-byte witness for background notifications only. Never authorizes Play.
+const Profile=preload("profile.tres")
+const Scope=preload("../compiler/project_sources.gd")
+const Parser=preload("../compiler/parser.gd")
+const Source=preload("../compiler/source.gd")
+const Model=preload("../compiler/model.gd")
+const Dependencies=preload("script_dependencies.gd")
+var _inputs: Dictionary={}
+var _outputs: Dictionary={}
+var _sources: Dictionary={}
+var _classes: Array=[]
+var _edges: Dictionary={}
+var _failed: Dictionary={}
+var _initialized:=false
+static func digest(bytes: PackedByteArray) -> String:
+    var hash=HashingContext.new()
+    hash.start(HashingContext.HASH_SHA256)
+    hash.update(bytes)
+    return hash.finish().hex_encode()
+func _hash(path: String) -> String:
+    if Profile.is_enabled():Profile.add("background.hash")
+    return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "<missing>"
+func _inventory() -> Dictionary:
+    var scope=Scope.new()
+    scope.discover()
+    return {"sources":scope.sources,"errors":scope.errors}
+func _class_inventory() -> Array:
+    var result: Array=[]
+    for item in ProjectSettings.get_global_class_list():result.append(JSON.stringify(item))
+    result.sort()
+    return result
+func _observe(inventory: Dictionary) -> Dictionary:
+    var files: Dictionary={}
+    for path in _inputs:files[path]=_hash(path)
+    for source in inventory.sources:files["res://"+source]=_hash("res://"+source)
+    for path in ["res://gogo.config.json","res://project.godot"]:files[path]=_hash(path)
+    var outputs: Dictionary={}
+    for path in _outputs:outputs[path]=_hash(path)
+    return {"files":files,"outputs":outputs,"classes":_class_inventory(),"inventory":inventory}
+func poll() -> Dictionary:
+    if not Profile.is_enabled():return _poll()
+    var start=Time.get_ticks_usec()
+    var result=_poll()
+    Profile.elapsed("background.check",start)
+    return result
+func _poll() -> Dictionary:
+    var current=_observe(_inventory())
+    if current==_failed:return {"changed":false,"inputs":[],"inventory":false}
+    var changed: Array=[]
+    for path in current.files:
+        if not _inputs.has(path) or current.files[path]!=_inputs[path]:changed.append(path)
+    var inventory: bool=current.inventory.sources!=_sources or current.classes!=_classes or not current.inventory.errors.is_empty()
+    var dirty: bool=not _initialized or inventory or not changed.is_empty() or current.outputs!=_outputs
+    if Profile.is_enabled():Profile.add("background.changed" if dirty else "background.unchanged")
+    return {"changed":dirty,"inputs":changed,"inventory":inventory}
+func _path(raw: String) -> String:
+    var parts=raw.split("::")
+    var path: String=parts[-1]
+    if path.begins_with("uid://"):
+        var uid=ResourceUID.text_to_id(path)
+        return ResourceUID.get_id_path(uid) if ResourceUID.has_id(uid) else path
+    return path.simplify_path()
+func _dependencies(path: String, hash: String) -> Array:
+    if _edges.has(path) and _edges[path].hash==hash:return _edges[path].paths
+    var paths: Array=[]
+    if FileAccess.file_exists(path):
+        if path.ends_with(".gd"):
+            paths=Array(Dependencies.paths(FileAccess.get_file_as_string(path),path))
+        elif path.ends_with(".gogo"):
+            # Reuse compiler code ranges, never regex/lex mixed markup as GD.
+            var source=Source.new(FileAccess.get_file_as_string(path),path)
+            var parser=Parser.new(source)
+            parser.parse()
+            var code: PackedStringArray=[]
+            if parser.module!=null:
+                for part in parser.module.parts:
+                    if part is Model.Code:code.append(source.text.substr(part.span.start.index,part.span.end.index-part.span.start.index))
+            paths=Array(Dependencies.paths("\n".join(code),Scope.output_for(path)))
+        elif path.get_extension() in ["tscn","tres","res","scn"]:
+            for dependency in ResourceLoader.get_dependencies(path):paths.append(_path(dependency))
+    _edges[path]={"hash":hash,"paths":paths}
+    return paths
+func begin() -> Dictionary:
+    var inventory=_inventory()
+    var files: Dictionary={}
+    var pending: Array=["res://gogo.config.json","res://project.godot"]
+    for source in inventory.sources:pending.append("res://"+source)
+    for item in ProjectSettings.get_global_class_list():pending.append(str(item.path))
+    # Keep unresolved/previous edges during invalid-source recovery. A repaired
+    # dependency must wake a failed build even when the Gogo bytes are unchanged.
+    if not _failed.is_empty():
+        for path in _inputs:pending.append(path)
+    while not pending.is_empty():
+        var path: String=pending.pop_back()
+        if files.has(path):continue
+        var hash=_hash(path)
+        files[path]=hash
+        for dependency in _dependencies(path,hash):
+            var authored: String=dependency.get_base_dir().get_base_dir().path_join(dependency.get_file().get_basename()+".gogo")
+            if dependency.get_base_dir().get_file()=="generated" and FileAccess.file_exists(authored):pending.append(authored)
+            else:pending.append(dependency)
+        if FileAccess.file_exists(path) and path.get_extension() not in ["import","uid"]:
+            pending.append(path+".import")
+            pending.append(path+".uid")
+    return {"files":files,"classes":_class_inventory(),"sources":inventory.sources}
+func accept(before: Dictionary, report: Dictionary) -> void:
+    _initialized=true
+    _inputs=before.files
+    _classes=before.classes
+    _sources=before.sources
+    if report.ok:
+        _outputs=report.background_artifacts.duplicate()
+        _failed.clear()
+    else:
+        # Remember an unchanged failed attempt, not a successful validation.
+        # Explicit builds never consult this witness.
+        _failed=_observe(_inventory())

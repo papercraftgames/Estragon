@@ -109,6 +109,16 @@ func stop() -> void:
 func invalidate() -> void:
 	if Profile.is_enabled(): Profile.add("services.invalidate")
 	for entry in entries.values(): entry.model.invalidate()
+func invalidate_paths(paths: Array, inventory: bool = false) -> void:
+	for entry in entries.values():
+		var affected: bool = inventory or entry.path in paths
+		for path in paths:
+			if entry.model._script_cache.has(path) or entry.model._disk_texts.has(path) or entry.model.metadata.has(path): affected = true
+		if not affected: continue
+		if Profile.is_enabled(): Profile.add("services.invalidate_document")
+		entry.model.invalidate()
+		entry.pending = true
+		_timer.start()
 func _theme_changed(id: int) -> void:
 	if not entries.has(id): return
 	var code = entries[id].code.get_ref()

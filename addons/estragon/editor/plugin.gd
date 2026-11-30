@@ -5,6 +5,7 @@ const Profile = preload("profile.tres")
 
 const BufferGuard = preload("buffer_guard.gd")
 const BuildService = preload("build_service.gd")
+var _background=preload("background_changes.gd").new()
 const HighlighterAssociation = preload("highlighter_association.gd")
 const Highlighter = preload("highlighter.gd")
 const Services = preload("language_services.gd")
@@ -142,7 +143,6 @@ func _refresh_generated_editors() -> void:
 
 func _filesystem_changed() -> void:
 	if Profile.is_enabled(): Profile.add("plugin.filesystem_changed")
-	if _services != null: _services.invalidate()
 	_schedule()
 
 
@@ -152,7 +152,6 @@ func _scene_context_changed(_root: Node) -> void:
 
 func _sources_changed(_changed: bool) -> void:
 	if Profile.is_enabled(): Profile.add("plugin.sources_changed."+str(_changed))
-	_services.invalidate()
 	_schedule()
 
 
@@ -164,7 +163,6 @@ func _resource_saved(resource: Resource) -> void:
 
 func _save_external_data() -> void:
 	if Profile.is_enabled(): Profile.add("plugin.save_external_data")
-	if _active and _generated_editors != null: _generated_editors.prepare()
 	_schedule()
 
 
@@ -174,6 +172,9 @@ func _compile_saved() -> void:
 			_schedule()
 			return
 		_timer.stop()
+		var changes: Dictionary = _background.poll()
+		if not changes.changed: return
+		_services.invalidate_paths(changes.inputs,changes.inventory)
 		_compile()
 
 
@@ -218,7 +219,9 @@ func _compile_profiled() -> bool:
 	if not _generated_editors.prepare(): return _generated_failure()
 	_building = true
 	build_count += 1
+	var before: Dictionary = _background.begin()
 	last_report = BuildService.run_build()
+	_background.accept(before,last_report)
 	_scene_components.refresh(last_report)
 	_show_report()
 	if last_report.ok: _refresh_generated_editors()
