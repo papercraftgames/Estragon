@@ -16,6 +16,9 @@ func check(test: bool,label: String):
     checks+=1
     print("EDIT_PERF_CHECK ",label,": ",test)
     failed=failed or not test
+    if not data.has("checks"): data.checks=[]
+    data.checks.append({"label":label,"passed":test})
+    checkpoint()
 func wait(seconds: float=0.15): await get_tree().create_timer(seconds).timeout
 func until(condition: Callable,label: String,timeout_ms: int=120000) -> bool:
     var deadline=Time.get_ticks_msec()+timeout_ms
@@ -43,9 +46,11 @@ func reset(): Profile.reset()
 func store(key: String,samples: Array):
     data[key]={"interaction_us":samples.duplicate(),"profile":snapshot(),"build_count":plugin.build_count if plugin!=null else 0}
     print("EDIT_PERF_PHASE ",key," ",JSON.stringify(data[key]))
-    var checkpoint=FileAccess.open("res://edit-perf.json",FileAccess.WRITE)
-    checkpoint.store_string(JSON.stringify(data))
-    checkpoint.close()
+    checkpoint()
+func checkpoint():
+    var file=FileAccess.open("res://edit-perf.json",FileAccess.WRITE)
+    file.store_string(JSON.stringify(data))
+    file.close()
 func event(code: CodeEdit,kind: String,index: int,row: int):
     if kind=="click":
         var rect=code.get_rect_at_line_column(row,mini(14,code.get_line(row).length()))
@@ -255,7 +260,10 @@ func revision_proof():
     buffer=await open("res://app/Large.gogo")
     await wait(0.9)
     check(buffer.caret_changed.get_connections().size()==handlers and plugin._services.entries.has(buffer.get_instance_id()),"reenable restores one service callback set and fresh caches")
-    buffer.text=original+"\n# explicit save proof\n"
+    # The large document is the interaction fixture; save/Play transaction
+    # regression has separate two-version suites. Keep this redundant save
+    # boundary proof small instead of benchmarking cold 240-node compilation.
+    buffer.text="extends Node2D\nvar latest_save: int = 245\n"
     await get_tree().process_frame
     check(plugin._build_sources(),"explicit save/build still validates native actual paths synchronously")
     check(FileAccess.get_file_as_string("res://app/Large.gogo")==buffer.text,"explicit build saves latest unsaved authored source")
