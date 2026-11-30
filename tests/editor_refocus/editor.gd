@@ -38,6 +38,8 @@ func run():
     var enabled=OS.get_environment("EDIT_PERF_DISABLED")!="1"
     if enabled and not await until(ready,"addon ready"): finish(); return
     if not enabled:
+        # Leave plugin entry/deferred flushing before settings can scan/import.
+        await wait(1.0)
         var prefs=interface.get_editor_settings()
         prefs.set_setting("docks/filesystem/textfile_extensions",str(prefs.get_setting("docks/filesystem/textfile_extensions"))+",gogo")
         get_tree().root.propagate_notification(EditorSettings.NOTIFICATION_EDITOR_SETTINGS_CHANGED)
