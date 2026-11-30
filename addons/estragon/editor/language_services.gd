@@ -114,6 +114,7 @@ func invalidate_paths(paths: Array, inventory: bool = false) -> void:
 		var affected: bool = inventory or entry.path in paths
 		for path in paths:
 			if entry.model._script_cache.has(path) or entry.model._disk_texts.has(path) or entry.model.metadata.has(path): affected = true
+			if entry.model.project_index!=null and entry.model.project_index.texts.has(entry.model.project_index.authored(path)): affected = true
 		if not affected: continue
 		if Profile.is_enabled(): Profile.add("services.invalidate_document")
 		entry.model.invalidate()

@@ -99,10 +99,39 @@ func external_proof():
     buffer.text="\n".join(Array(buffer.text.split("\n")).slice(0,9))+'\n        <Text text="Focus proof" />\n    </Entry>\n'
     check(plugin._build_sources(),"explicit save validates latest unsaved GGX")
     await settle()
+    buffer.text+='\nconst Observed=preload("Model.gd")\nvar observed: Observed = Observed.new()\n'
+    check(plugin._build_sources(),"save imported model probe before external changes")
+    await settle()
+    var saved_buffer=buffer.text
+    buffer.text=saved_buffer+"\nfunc metadata_probe():\n    self.observed.\n"
+    buffer.set_caret_line(buffer.get_line_count()-2)
+    buffer.set_caret_column(buffer.get_line(buffer.get_caret_line()).length())
+    buffer.request_code_completion(true)
+    check(buffer.get_code_completion_options().any(func(item):return item.insert_text=="value"),"cache imported model members before disk change")
+    buffer.cancel_code_completion()
     var model=FileAccess.get_file_as_string("res://app/Model.gogo")
-    await changed("external-gogo-same-timestamp","app/Model.gogo",model.replace("= 1","= 2"),true)
+    await changed("external-gogo-same-timestamp","app/Model.gogo",model.replace("= 1","= 2")+"\nvar fresh_field: String = \"fresh\"\n",true)
     check(FileAccess.get_file_as_string("res://app/generated/Model.gd").contains("= 2"),"external authored bytes reach generated Script")
+    buffer.request_code_completion(true)
+    check(buffer.get_code_completion_options().any(func(item):return item.insert_text=="fresh_field"),"external Gogo change refreshes cached completion in unchanged unsaved consumer")
+    buffer.cancel_code_completion()
+    buffer.text=saved_buffer+"\nfunc metadata_probe():\n    self.observed.external.\n"
+    buffer.set_caret_line(buffer.get_line_count()-2)
+    buffer.set_caret_column(buffer.get_line(buffer.get_caret_line()).length())
+    buffer.request_code_completion(true)
+    check(buffer.get_code_completion_options().any(func(item):return item.insert_text=="field"),"cache nested imported Script members before disk change")
+    buffer.cancel_code_completion()
     await changed("external-script-metadata","app/External.gd","extends RefCounted\nvar field: int = 2\nvar added: String = \"fresh\"\n")
+    buffer.request_code_completion(true)
+    check(buffer.get_code_completion_options().any(func(item):return item.insert_text=="added"),"external Script metadata refreshes cached nested completion")
+    buffer.cancel_code_completion()
+    buffer.text=saved_buffer
+    await wait(0.8)
+    var witness=preload("res://addons/estragon/editor/background_changes.gd").new()
+    var before=witness.begin()
+    await disk("app/data.tres",'[gd_resource type="Resource" format=3]\n[resource]\nresource_name="second"\n')
+    witness.accept(before,{"ok":false})
+    check(witness.poll().changed,"failed attempt never blesses a concurrent external change")
     await changed("external-resource","app/data.tres",'[gd_resource type="Resource" format=3]\n[resource]\nresource_name="second"\n')
     reset()
     var builds=plugin.build_count

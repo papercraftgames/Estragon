@@ -22,6 +22,9 @@ static func digest(bytes: PackedByteArray) -> String:
     return hash.finish().hex_encode()
 func _hash(path: String) -> String:
     if Profile.is_enabled():Profile.add("background.hash")
+    if path.begins_with("uid://"):
+        var uid=ResourceUID.text_to_id(path)
+        return ResourceUID.get_id_path(uid) if ResourceUID.has_id(uid) else "<unresolved-uid>"
     return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "<missing>"
 func _inventory() -> Dictionary:
     var scope=Scope.new()
@@ -68,7 +71,7 @@ func _dependencies(path: String, hash: String) -> Array:
     var paths: Array=[]
     if FileAccess.file_exists(path):
         if path.ends_with(".gd"):
-            paths=Array(Dependencies.paths(FileAccess.get_file_as_string(path),path))
+            paths=Array(Dependencies.paths(FileAccess.get_file_as_string(path),path,{},true))
         elif path.ends_with(".gogo"):
             # Reuse compiler code ranges, never regex/lex mixed markup as GD.
             var source=Source.new(FileAccess.get_file_as_string(path),path)
@@ -78,9 +81,12 @@ func _dependencies(path: String, hash: String) -> Array:
             if parser.module!=null:
                 for part in parser.module.parts:
                     if part is Model.Code:code.append(source.text.substr(part.span.start.index,part.span.end.index-part.span.start.index))
-            paths=Array(Dependencies.paths("\n".join(code),Scope.output_for(path)))
+            paths=Array(Dependencies.paths("\n".join(code),Scope.output_for(path),{},true))
         elif path.get_extension() in ["tscn","tres","res","scn"]:
-            for dependency in ResourceLoader.get_dependencies(path):paths.append(_path(dependency))
+            for dependency in ResourceLoader.get_dependencies(path):
+                var parts=dependency.split("::")
+                if parts[0].begins_with("uid://"):paths.append(parts[0])
+                paths.append(_path(dependency))
     _edges[path]={"hash":hash,"paths":paths}
     return paths
 func begin() -> Dictionary:
@@ -98,6 +104,10 @@ func begin() -> Dictionary:
         if files.has(path):continue
         var hash=_hash(path)
         files[path]=hash
+        if path.begins_with("uid://"):
+            var resolved=_path(path)
+            if resolved!=path:pending.append(resolved)
+            continue
         for dependency in _dependencies(path,hash):
             var authored: String=dependency.get_base_dir().get_base_dir().path_join(dependency.get_file().get_basename()+".gogo")
             if dependency.get_base_dir().get_file()=="generated" and FileAccess.file_exists(authored):pending.append(authored)
@@ -105,7 +115,12 @@ func begin() -> Dictionary:
         if FileAccess.file_exists(path) and path.get_extension() not in ["import","uid"]:
             pending.append(path+".import")
             pending.append(path+".uid")
-    return {"files":files,"classes":_class_inventory(),"sources":inventory.sources}
+    var recovery=files.duplicate()
+    for path in _inputs:
+        if not recovery.has(path):recovery[path]=_hash(path)
+    var outputs: Dictionary={}
+    for path in _outputs:outputs[path]=_hash(path)
+    return {"files":files,"recovery":recovery,"outputs":outputs,"classes":_class_inventory(),"sources":inventory.sources,"inventory":inventory}
 func retired(before: Dictionary) -> Array:
     var result: Array=[]
     for source in _owned_sources:
@@ -124,8 +139,11 @@ func accept(before: Dictionary, report: Dictionary) -> void:
     if report.ok:
         _owned_sources=before.sources.duplicate()
         _outputs=report.background_artifacts.duplicate()
+        for path in _edges.keys():
+            if not _inputs.has(path):_edges.erase(path)
         _failed.clear()
     else:
         # Remember an unchanged failed attempt, not a successful validation.
         # Explicit builds never consult this witness.
-        _failed=_observe(_inventory())
+        _inputs=before.recovery
+        _failed={"files":before.recovery,"outputs":before.outputs,"classes":before.classes,"inventory":before.inventory}

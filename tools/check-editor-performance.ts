@@ -43,7 +43,7 @@ for(const selection of options.engines){
   if(focus){
    fs.writeFileSync(path.join(box.project,'app/External.gd'),'extends RefCounted\nvar field: int = 1\n');
    fs.writeFileSync(path.join(box.project,'app/data.tres'),'[gd_resource type="Resource" format=3]\n[resource]\nresource_name="first"\n');
-   fs.writeFileSync(path.join(box.project,'app/Model.gogo'),'extends RefCounted\nconst External=preload("../External.gd")\nconst Data=preload("../data.tres")\nvar value: int = 1\n');
+   fs.writeFileSync(path.join(box.project,'app/Model.gogo'),'extends RefCounted\nconst External=preload("../External.gd")\nconst Data=preload("../data.tres")\nvar external: External = External.new()\nvar value: int = 1\n');
   }
   fs.writeFileSync(path.join(box.project,'app/ordinary.gd'),'extends Node2D\n'+large.split('\n').map(line=>'# '+line).join('\n'));
   fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="EDIT-PERF isolated editor"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
