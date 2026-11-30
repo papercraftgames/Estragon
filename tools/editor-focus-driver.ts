@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync,spawn} from 'node:child_process';
 export async function driveFocus(project:string,out:string,signal:AbortSignal){
+ const manager=spawn('openbox',['--sm-disable'],{stdio:'ignore'});
  const helper=spawn('xmessage',['-name','EstragonFocusControl','Separate application for native focus proof'],{stdio:'ignore'});
  const wait=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
  const x=(args:string[])=>execFileSync('xdotool',args,{encoding:'utf8',timeout:5000}).trim();
@@ -19,6 +20,7 @@ export async function driveFocus(project:string,out:string,signal:AbortSignal){
  };
  const trace:unknown[]=[];let cycle=0,disk=0;
  try{
+  await wait(600);
   for(let elapsed=0;elapsed<580000;elapsed+=100){
    if(signal.aborted)return;
    const request=path.join(project,'focus-request.json');
@@ -30,10 +32,12 @@ export async function driveFocus(project:string,out:string,signal:AbortSignal){
      const control=x(['search','--name','EstragonFocusControl']).split('\n')[0]!;
      const start=performance.now();
      const out_wall_us=Date.now()*1000;
-     x(['windowfocus','--sync',control]);await wait(300);
+     x(['mousemove','--window',control,'10','10']);
+     x(['windowactivate','--sync',control]);await wait(300);
      const actualOut=x(['getwindowfocus']);
      const in_wall_us=Date.now()*1000;
-     x(['windowfocus','--sync',editor]);await wait(100);
+     x(['windowactivate','--sync',editor]);
+     x(['mousemove','--window',editor,'10','10']);await wait(100);
      const actualIn=x(['getwindowfocus']);
      trace.push({...current,editor,control,actualOut,actualIn,out_wall_us,in_wall_us,controller_ms:performance.now()-start});
      fs.writeFileSync(path.join(out,'x11-focus.json'),JSON.stringify(trace,null,2));
@@ -60,5 +64,5 @@ export async function driveFocus(project:string,out:string,signal:AbortSignal){
    await wait(100);
   }
   throw Error('Focus controller timed out');
- }catch(error){fs.writeFileSync(path.join(out,'focus-controller-error.txt'),String(error));throw error;}finally{helper.kill();}
+ }catch(error){fs.writeFileSync(path.join(out,'focus-controller-error.txt'),String(error));throw error;}finally{helper.kill();manager.kill();}
 }

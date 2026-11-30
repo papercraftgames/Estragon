@@ -42,7 +42,7 @@ func run():
         prefs.set_setting("docks/filesystem/textfile_extensions",str(prefs.get_setting("docks/filesystem/textfile_extensions"))+",gogo")
         get_tree().root.propagate_notification(EditorSettings.NOTIFICATION_EDITOR_SETTINGS_CHANGED)
     await settle()
-    data.environment={"engine":Engine.get_version_info(),"os":OS.get_name(),"cpu":OS.get_processor_name(),"renderer":RenderingServer.get_video_adapter_name(),"actual_focus":"X11 XSetInputFocus between Godot and separate xmessage process","macos":"UNTESTED"}
+    data.environment={"engine":Engine.get_version_info(),"os":OS.get_name(),"cpu":OS.get_processor_name(),"renderer":RenderingServer.get_video_adapter_name(),"actual_focus":"X11 EWMH activation between Godot and separate xmessage process under Openbox","macos":"UNTESTED"}
     Profile.set_enabled(true)
     for path in ["res://app/Counter.gogo","res://app/Large.gogo","res://app/ordinary.gd"]:
         var buffer=await open(path)
