@@ -13,7 +13,7 @@ var scanned_lines := 0
 var _text := ""
 
 func update(text: String) -> void:
-	if text==_text: return
+	if text==_text and not lines.is_empty(): return
 	_text = text
 	if Profile.is_enabled(): Profile.add("lexical.update")
 	var next := text.split("\n")
