@@ -2,6 +2,7 @@
 extends RefCounted
 ## One retained pre-edit pair; no signals, parsing subsystem or deferred writes.
 const Context = preload("lexical_context.gd")
+const Profile = preload("profile.tres")
 var snapshot := ""
 var pair: Dictionary = {}
 static func offset(code: CodeEdit, row: int, column: int) -> int:
@@ -14,9 +15,24 @@ static func point(text: String, index: int) -> Vector2i:
 func clear() -> void:
 	snapshot = ""
 	pair.clear()
+func candidate(code: CodeEdit, lexical: RefCounted) -> bool:
+	var row := code.get_selection_from_line() if code.has_selection() else code.get_caret_line()
+	var last := code.get_selection_to_line() if code.has_selection() else row
+	if row!=last: return false
+	var from := code.get_selection_from_column() if code.has_selection() else code.get_caret_column()
+	var to := code.get_selection_to_column() if code.has_selection() else from
+	var text := code.text
+	if snapshot==text and not pair.is_empty():
+		var base := offset(code,row,0)
+		if base+from>=pair.active.x and base+to<=pair.active.y: return true
+	lexical.update(text)
+	for token in lexical.line(row).tokens:
+		if token.kind=="tag" and token.text not in ["<","</",">","/>"] and from>=token.start and to<=token.end: return true
+	return false
 func target(text: String, from: int, to: int) -> Dictionary:
 	if snapshot==text and not pair.is_empty() and from>=pair.active.x and to<=pair.active.y: return pair.duplicate()
 	clear()
+	if Profile.is_enabled(): Profile.add("tag.pair_scan")
 	for item in Context.new().paired_names(text):
 		for side in ["first","second"]:
 			var span: Vector2i = item[side]

@@ -114,6 +114,12 @@ func run():
     Profile.add("fixture.self_check")
     check(Profile.is_enabled() and Profile.snapshot().counts.get("fixture.self_check",0)==1,"opt-in profiler collects")
     data.environment={"os":OS.get_name(),"engine":Engine.get_version_info(),"processors":OS.get_processor_count(),"processor":OS.get_processor_name(),"renderer":RenderingServer.get_video_adapter_name(),"addon_enabled":enabled,"macos":"UNTESTED"}
+    if OS.get_environment("EDIT_PERF_KEYS_ONLY")=="1":
+        var buffer=await open("res://app/Large.gogo")
+        await wait(0.9)
+        await native_typing(buffer)
+        finish()
+        return
     for path in ["res://app/Counter.gogo","res://app/Large.gogo","res://app/ordinary.gd"]:
         reset()
         var start=Time.get_ticks_usec()
@@ -152,32 +158,7 @@ func run():
         check(buffer.text.begins_with(original),"rapid edits preserve unsaved source")
         buffer.text=original
         await wait(0.8)
-        buffer.text=original+"\n# native typing: "
-        buffer.set_caret_line(buffer.get_line_count()-1)
-        buffer.set_caret_column(buffer.get_line(buffer.get_caret_line()).length())
-        buffer.grab_focus()
-        await wait(0.9)
-        reset()
-        samples=[]
-        for letter in "abcde":
-            var start=Time.get_ticks_usec()
-            for down in [true,false]:
-                var typed=InputEventKey.new()
-                typed.keycode=KEY_A+letter.unicode_at(0)-97
-                typed.unicode=letter.unicode_at(0)
-                typed.pressed=down
-                Input.parse_input_event(typed)
-            samples.append(Time.get_ticks_usec()-start)
-            await get_tree().process_frame
-        store("native-typing",samples)
-        check(buffer.text.ends_with("abcde"),"actual native key events edit the large source buffer")
-        if OS.get_environment("EDIT_PERF_ASSERT")=="1":
-            check(snapshot().counts.get("completion.declarations",0)==0 and snapshot().counts.get("completion.syntax_revision",0)==0,"ordinary key presses never synchronously analyze the document")
-        reset()
-        await wait(0.9)
-        store("native-typing-feedback",[])
-        buffer.text=original
-        await wait(0.9)
+        await native_typing(buffer)
         reset()
         var builds=plugin.build_count
         for path in ["res://app/Counter.gogo","res://app/Large.gogo","res://app/ordinary.gd","res://app/Large.gogo"]: await open(path)
@@ -201,6 +182,22 @@ func revision_proof():
     var buffer=await open("res://app/Large.gogo")
     var original=buffer.text
     var id=buffer.get_instance_id()
+    var opening=original.find("<Entry ")
+    var point=preload("res://addons/estragon/editor/tag_edit.gd").point(original,opening+6)
+    buffer.set_caret_line(point.x)
+    buffer.set_caret_column(point.y)
+    buffer.grab_focus()
+    var rename=InputEventKey.new()
+    rename.keycode=KEY_X; rename.unicode=120; rename.pressed=true
+    Input.parse_input_event(rename)
+    await get_tree().process_frame
+    check(buffer.text.contains("<Entryx ") and buffer.text.contains("</Entryx>"),"actual native tag-name key still mirrors its partner")
+    plugin._services._flush_tag(id)
+    buffer.undo()
+    check(buffer.text==original,"paired native key edit is one undo")
+    buffer.redo()
+    check(buffer.text.contains("</Entryx>"),"paired native key redo retains partner")
+    buffer.undo()
     buffer.text=original+"\nfunc broken( ->\n"
     await wait(0.9)
     check(not plugin._services.entries[id].records.is_empty(),"actual invalid edit publishes authored syntax diagnostics")
@@ -282,3 +279,35 @@ func revision_proof():
     check(plugin._services.entries.has(buffer.get_instance_id()),"native reopen authenticates one fresh document entry")
     await RenderingServer.frame_post_draw
     check(get_tree().root.get_texture().get_image().save_png("res://edit-perf-editor.png")==OK,"real native source editor capture")
+
+func native_typing(buffer: CodeEdit):
+    var original=buffer.text
+    buffer.text=original+"\n# native typing: "
+    buffer.set_caret_line(buffer.get_line_count()-1)
+    buffer.set_caret_column(buffer.get_line(buffer.get_caret_line()).length())
+    buffer.grab_focus()
+    await wait(0.9)
+    reset()
+    var samples: Array=[]
+    var dispatch: Array=[]
+    for letter in "abcde":
+        var start=Time.get_ticks_usec()
+        for down in [true,false]:
+            var typed=InputEventKey.new()
+            typed.keycode=KEY_A+letter.unicode_at(0)-97
+            typed.unicode=letter.unicode_at(0)
+            typed.pressed=down
+            Input.parse_input_event(typed)
+        dispatch.append(Time.get_ticks_usec()-start)
+        await get_tree().process_frame
+        samples.append(Time.get_ticks_usec()-start)
+    store("native-typing",samples)
+    data["native-typing"].dispatch_us=dispatch
+    check(buffer.text.ends_with("abcde"),"actual native key events edit the large source buffer")
+    if OS.get_environment("EDIT_PERF_ASSERT")=="1":
+        check(snapshot().counts.get("completion.declarations",0)==0 and snapshot().counts.get("completion.syntax_revision",0)==0 and snapshot().counts.get("tag.pair_scan",0)==0,"ordinary key presses never synchronously analyze the document")
+    reset()
+    await wait(0.9)
+    store("native-typing-feedback",[])
+    buffer.text=original
+    await wait(0.9)

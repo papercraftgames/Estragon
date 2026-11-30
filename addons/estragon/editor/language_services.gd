@@ -140,11 +140,10 @@ func _changed(id: int, request_completion: bool = true) -> void:
 	var code = entry.code.get_ref()
 	if code != null and code.syntax_highlighter != null: code.syntax_highlighter.clear_highlighting_cache()
 	_timer.start()
-	if request_completion and not entry.completion_pending:
-		entry.completion_pending = true
-		_auto_complete.call_deferred(id)
+	if request_completion: entry.completion_pending = true
 func _auto_complete(id: int) -> void:
 	if not _active or not entries.has(id): return
+	if entries[id].pending: return
 	entries[id].completion_pending = false
 	var code = entries[id].code.get_ref()
 	if code == null or not code.has_focus() or not code.is_visible_in_tree(): return
@@ -271,12 +270,14 @@ func _hint_profiled(id: int) -> void:
 	var entry: Dictionary = entries[id]
 	var code = entry.code.get_ref()
 	if code == null or not code.is_visible_in_tree(): return
+	if entry.tag_group and entry.tag_caret!=Vector2i(code.get_caret_line(),code.get_caret_column()): _flush_tag(id)
 	if entry.pending:
 		entry.hint_pending = true
+		entry.hint = ""
+		code.set_code_hint("")
 		return
 	_sync_sources(entry)
 	_sync_lexical(entry,code)
-	if entry.tag_group and entry.tag_caret!=Vector2i(code.get_caret_line(),code.get_caret_column()): _flush_tag(id)
 	entry.hint = entry.model.call_hint(code.text,entry.path,entry.lexical,code.get_caret_line(),code.get_caret_column())
 	code.set_code_hint(entry.hint)
 func _lookup(symbol: String, _row: int, _column: int, id: int) -> void:
@@ -322,6 +323,7 @@ func _analyze_profiled() -> void:
 			if entry.hint_pending:
 				entry.hint_pending = false
 				_hint(id)
+			if entry.completion_pending: _auto_complete.call_deferred(id)
 			# One active document per timer turn; hidden work waits for activation.
 		records.append_array(entry.records)
 	diagnostics_changed.emit(records,"Typing feedback — syntax and component declarations; save/Play validates native semantics")
@@ -436,6 +438,7 @@ func _flush_tag(id: int) -> void:
 	var code = entry.code.get_ref()
 	if code!=null: code.end_complex_operation()
 func _tag_input(event: InputEvent) -> bool:
+	if not event is InputEventKey or not event.pressed: return false
 	var current := _format_entry()
 	if current.is_empty():
 		for id in entries: _flush_tag(id)
@@ -447,7 +450,10 @@ func _tag_input(event: InputEvent) -> bool:
 		_flush_tag(current.id)
 		entry.tags.clear()
 		return false
-	if not event is InputEventKey or not event.pressed: return false
+	_sync_lexical(entry,code)
+	if not entry.tags.candidate(code,entry.lexical):
+		_flush_tag(current.id)
+		return false
 	var inserted := ""
 	var action := "typing"
 	var from := TagEdit.offset(code,code.get_caret_line(),code.get_caret_column())
@@ -507,6 +513,10 @@ func _tag_menu_option(option: int, id: int) -> void:
 	var current := _format_entry()
 	var allowed: bool = not current.is_empty() and current.id==id and code.get_script()==Acceptance and code.get_caret_count()==1
 	allowed = allowed and (option==TextEdit.MENU_CUT and code.has_selection() or option==TextEdit.MENU_PASTE and not DisplayServer.clipboard_get().is_empty())
+	_sync_lexical(entry,code)
+	if not allowed or not entry.tags.candidate(code,entry.lexical):
+		entry.native_menu.callable.call(option)
+		return
 	var from := TagEdit.offset(code,code.get_caret_line(),code.get_caret_column())
 	var to := from
 	if code.has_selection():

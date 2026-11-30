@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {ROOT,parseCLI,newSandbox,runCommand,writeJSON,sha256,indexProject,gitHead,gitDirty} from './compat-kit.ts';
 import {buttonImportsPackage} from './button-imports-package.ts';
-const baseline=process.argv.includes('--baseline'),disabled=process.argv.includes('--disabled');
+const baseline=process.argv.includes('--baseline'),disabled=process.argv.includes('--disabled'),keysOnly=process.argv.includes('--keys-only');
 const referenceIndex=process.argv.indexOf('--reference-package');
 const reference=referenceIndex<0?null:process.argv[referenceIndex+1];
 if(referenceIndex>=0&&(!baseline||!reference||!path.isAbsolute(reference)))throw Error('Absolute reference package manifest requires --baseline');
-const options=parseCLI(process.argv.slice(2).filter((arg,index)=>!['--baseline','--disabled'].includes(arg)&&index+2!==referenceIndex&&index+2!==referenceIndex+1));
+const options=parseCLI(process.argv.slice(2).filter((arg,index)=>!['--baseline','--disabled','--keys-only'].includes(arg)&&index+2!==referenceIndex&&index+2!==referenceIndex+1));
 if(process.platform!=='linux')throw Error('Approved Linux engines only');
 fs.mkdirSync(options.output,{recursive:true});
 const packed=reference?{manifest:JSON.parse(fs.readFileSync(reference,'utf8')),tarball:path.join(path.dirname(reference),'editor-performance-dev.tgz')}:buttonImportsPackage(path.join(options.output,'packed'),'editor-performance');
@@ -39,7 +39,7 @@ for(const selection of options.engines){
   writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv,baseline,disabled,driver_source:gitHead(),reference_package:reference??null,fixtures:{counter_sha256:sha256(path.join(box.project,'app/Counter.gogo')),large_sha256:sha256(path.join(box.project,'app/Large.gogo')),large_bytes:Buffer.byteLength(large),large_lines:large.split('\n').length}});
   results.import=await indexProject(box,box.project,path.join(out,'import.log'),['--audio-driver','Dummy']);writeJSON(path.join(out,'results.json'),results);if(results.import.status!=='PASS')throw Error('Import failed');
   fs.appendFileSync(path.join(box.project,'project.godot'),'\n[editor_plugins]\nenabled=PackedStringArray('+(disabled?'':'"res://'+addon+'/editor/plugin.cfg", ')+ '"res://tests/editor_performance/plugin.cfg")\n');
-  box.env.EDIT_PERF_ASSERT=baseline?'0':'1';box.env.EDIT_PERF_DISABLED=disabled?'1':'0';
+  box.env.EDIT_PERF_ASSERT=baseline?'0':'1';box.env.EDIT_PERF_DISABLED=disabled?'1':'0';box.env.EDIT_PERF_KEYS_ONLY=keysOnly?'1':'0';
   await run('editor',[box.binary,'--audio-driver','Dummy','--path',box.project,'--rendering-method','gl_compatibility','--rendering-driver','opengl3','--editor'],'EDIT_PERF_EDITOR_OK');
   fs.copyFileSync(path.join(box.project,'edit-perf.json'),path.join(out,'interactions.json'));
   if(fs.existsSync(path.join(box.project,'edit-perf-editor.png')))fs.copyFileSync(path.join(box.project,'edit-perf-editor.png'),path.join(out,'editor.png'));
@@ -48,7 +48,7 @@ for(const selection of options.engines){
   const interactions=JSON.parse(fs.readFileSync(path.join(out,'interactions.json'),'utf8'));const latency:Record<string,unknown>={};
   function summary(samples:number[]){samples.sort((a,b)=>a-b);return {count:samples.length,median_us:samples[Math.floor(samples.length/2)]??0,p95_us:samples[Math.min(samples.length-1,Math.floor(samples.length*.95))]??0,max_us:samples.at(-1)??0};}
   for(const [key,value]of Object.entries(interactions) as [string,any][]){if(!value.profile)continue;latency[key]={interaction:summary(value.interaction_us),counts:value.profile.counts,timings:Object.fromEntries(Object.entries(value.profile.timings_us).map(([k,v])=>[k,summary(v as number[])]))};}
-  writeJSON(path.join(out,'latency.json'),latency);writeJSON(path.join(out,'summary.json'),{status:'PASS',baseline,disabled,source:packed.manifest.sourceHead,checks:results,installed_bytes_unchanged:true,macos:'UNTESTED'});
+  writeJSON(path.join(out,'latency.json'),latency);writeJSON(path.join(out,'summary.json'),{status:'PASS',baseline,disabled,scope:keysOnly?'native-keys-only':'full-interactions',source:packed.manifest.sourceHead,checks:results,installed_bytes_unchanged:true,macos:'UNTESTED'});
  }finally{box.dispose();}
 }
 console.log('EDIT_PERF_ACCEPTANCE_OK');
