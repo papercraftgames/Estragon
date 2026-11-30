@@ -41,12 +41,7 @@ func operation(buffer: CodeEdit, text: String, label: String, kind: String, chan
     check(result.ok==valid and result.changed==changed,"format result "+label)
     var formatted=buffer.text
     if not changed:check(buffer.get_version()==version and buffer.text==text,"no-op/refusal keeps native text/history "+label)
-    else:
-        check(formatted!=text,"changed format edits current buffer "+label)
-        buffer.undo()
-        check(buffer.text==text,"one undo restores original "+label)
-        buffer.redo()
-        check(buffer.text==formatted,"one redo restores formatted "+label)
+    else:check(formatted!=text,"changed format edits current buffer "+label)
     var mutations=snapshot().counts.get("services.text_event",0)
     await wait(0.9)
     store(label,[frame])
@@ -56,7 +51,15 @@ func operation(buffer: CodeEdit, text: String, label: String, kind: String, chan
     check(FileAccess.get_file_as_string(plugin._services.entries[buffer.get_instance_id()].path)==disk,"format never saves disk "+label)
     if OS.get_environment("EDIT_PERF_ASSERT")=="1":
         check(snapshot().counts.get("plugin.build",0)==0,"format unsaved text never builds saved project "+label)
+    data[label].indent_use_spaces=buffer.indent_use_spaces
+    data[label].indent_size=buffer.indent_size
     checkpoint()
+    if changed:
+        buffer.undo()
+        check(buffer.text==text,"one undo restores original "+label)
+        buffer.redo()
+        check(buffer.text==formatted,"one redo restores formatted "+label)
+        await settle()
 func focus_case(label: String):
     reset()
     var before=focus_events.size()
@@ -70,6 +73,8 @@ func focus_case(label: String):
 func run():
     if not await until(ready,"addon ready"):finish();return
     var prefs=interface.get_editor_settings()
+    prefs.set_setting("text_editor/behavior/indent/type",1)
+    prefs.set_setting("text_editor/behavior/indent/size",4)
     prefs.set_setting("text_editor/behavior/files/autosave_interval_secs",0)
     prefs.set_setting("run/auto_save/save_before_running",false)
     data.environment={"engine":Engine.get_version_info(),"os":OS.get_name(),"cpu":OS.get_processor_name(),"renderer":RenderingServer.get_video_adapter_name(),"focus":"actual managed X11 application activation","macos":"UNTESTED"}
@@ -82,11 +87,11 @@ func run():
         for index in range(3):await operation(buffer,canonical,path+"/noop-"+str(index),["menu","ctrl","meta"][index],false)
         await operation(buffer,messy(canonical,false),path+"/small","ctrl",true)
         await operation(buffer,messy(canonical,true),path+"/many","menu",true)
+        await focus_case(path+"/unsaved-format-refocus")
+        await focus_case(path+"/unchanged-refocus")
         await operation(buffer,canonical+"\nfunc invalid( ->\n",path+"/invalid","meta",false,false)
         buffer.text=canonical
         await settle()
-        await focus_case(path+"/unsaved-format-refocus")
-        await focus_case(path+"/unchanged-refocus")
     # Keep the 240-node document for actual format measurements. Bound the
     # saved-change scenario to a retained one-child GGX; do not benchmark cold
     # large-script native validation repeatedly on the minimum engine.
