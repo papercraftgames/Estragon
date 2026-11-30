@@ -1,0 +1,25 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:20751) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 0.85s.
+error Command failed.
+Exit signal: SIGTERM
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types tools/check-editor-performance.ts --baseline --reference-package /evidence/issue245-baseline-instrumented/packed/package-manifest.json --engine 4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64 --output /evidence/issue245-native-key-baseline
+Directory: /repo
+Output:
+
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.

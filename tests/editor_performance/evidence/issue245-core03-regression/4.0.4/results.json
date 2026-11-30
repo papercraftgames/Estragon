@@ -1,0 +1,202 @@
+{
+  "pack": {
+    "status": "PASS",
+    "tarball_sha256": "30b5f002cc6412963bc126e506ef09d8cec6cda6946bab40e8ee072df8407740"
+  },
+  "install": {
+    "status": "PASS",
+    "command": [
+      "corepack",
+      "yarn@1.22.22",
+      "add",
+      "--offline",
+      "--exact",
+      "--ignore-scripts",
+      "--non-interactive",
+      "--cache-folder",
+      "/tmp/estragon-native-w9ql4i/yarn-cache",
+      "file:/evidence/issue245-core03-regression/packed/core-reactivity-dev.tgz"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 1.35,
+    "log": "install.log",
+    "diagnostics": []
+  },
+  "build": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-w9ql4i/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-w9ql4i/project",
+      "--headless",
+      "--script",
+      "res://tests/core_reactivity/build.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 25.36,
+    "godot_pid": 16248,
+    "log": "build.log",
+    "diagnostics": []
+  },
+  "frontend": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-w9ql4i/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-w9ql4i/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/core_reactivity/frontend.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 13.02,
+    "godot_pid": 16322,
+    "log": "frontend.log",
+    "diagnostics": [
+      "SCRIPT ERROR: Parse Error: Cannot pass a value of type \"int\" as \"String\".",
+      "          at: GDScript::reload (res://generated/Probe42.gd:6)",
+      "SCRIPT ERROR: Parse Error: Invalid argument for \"helper()\" function: argument 1 should be \"String\" but is \"int\".",
+      "          at: GDScript::reload (res://generated/Probe42.gd:6)"
+    ]
+  },
+  "ids": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-w9ql4i/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-w9ql4i/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://tests/core_reactivity/ids.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 4.07,
+    "godot_pid": 16731,
+    "log": "ids.log",
+    "diagnostics": [
+      "ERROR: res://Ids.gogo:25:68 (spread key 'id'): attribute 'id': incompatible native value type; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:903)",
+      "ERROR: res://Ids.gogo:25:12: GGX id belongs to a different declaring component; foreign-owner ID descriptions cannot be mounted here; previous tree retained",
+      "   at: push_error (core/variant/variant_utility.cpp:903)"
+    ]
+  },
+  "import": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-w9ql4i/godot",
+      "--headless",
+      "--path",
+      "/tmp/estragon-native-w9ql4i/project",
+      "--editor",
+      "--audio-driver",
+      "Dummy"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 10.66,
+    "godot_pid": 17121,
+    "log": "import.log",
+    "diagnostics": [
+      "     at: cursor_set_custom_image (servers/display_server.cpp:480)",
+      "     at: _editor_init (modules/gltf/register_types.cpp:70)"
+    ],
+    "evidence": {
+      "class_registry_sha256": "62421d3455349b9df64dd32828069ad4e69472e7d2700609ff8508e9b27089c8",
+      "class_registry_log": "import.classes.json"
+    }
+  },
+  "editor": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-w9ql4i/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-w9ql4i/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--editor"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 227.53,
+    "godot_pid": 17528,
+    "log": "editor.log",
+    "diagnostics": [
+      "     at: _editor_init (modules/gltf/register_types.cpp:70)",
+      "     at: push_warning (core/variant/variant_utility.cpp:923)",
+      "ERROR: An EditorPlugin build callback failed.",
+      "   at: call_build (editor/editor_node.cpp:6553)",
+      "SCRIPT ERROR: Parse Error: Cannot pass a value of type \"int\" as \"String\".",
+      "          at: GDScript::reload (res://app/generated/Core.gd:152)",
+      "SCRIPT ERROR: Parse Error: Invalid argument for \"label()\" function: argument 1 should be \"String\" but is \"int\".",
+      "          at: GDScript::reload (res://app/generated/Core.gd:152)",
+      "     at: push_warning (core/variant/variant_utility.cpp:923)",
+      "ERROR: An EditorPlugin build callback failed.",
+      "   at: call_build (editor/editor_node.cpp:6553)",
+      "     at: push_warning (core/variant/variant_utility.cpp:923)",
+      "ERROR: An EditorPlugin build callback failed.",
+      "   at: call_build (editor/editor_node.cpp:6553)",
+      "SCRIPT ERROR: Parse Error: Cannot pass a value of type \"int\" as \"String\".",
+      "          at: GDScript::reload (res://app/generated/Core.gd:152)",
+      "SCRIPT ERROR: Parse Error: Invalid argument for \"label()\" function: argument 1 should be \"String\" but is \"int\".",
+      "          at: GDScript::reload (res://app/generated/Core.gd:152)",
+      "     at: push_warning (core/variant/variant_utility.cpp:923)",
+      "ERROR: An EditorPlugin build callback failed.",
+      "   at: call_build (editor/editor_node.cpp:6553)"
+    ]
+  },
+  "editor-restart": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-w9ql4i/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-w9ql4i/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--editor"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 82.81,
+    "godot_pid": 18161,
+    "log": "editor-restart.log",
+    "diagnostics": [
+      "     at: _editor_init (modules/gltf/register_types.cpp:70)"
+    ]
+  },
+  "immutable": {
+    "status": "PASS",
+    "obsolete_component_absent": true,
+    "installed_bytes_unchanged": true
+  }
+}

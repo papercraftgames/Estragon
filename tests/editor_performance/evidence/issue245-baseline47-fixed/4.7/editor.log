@@ -1,0 +1,12 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EDIT_PERF_PHASE res://app/Counter.gogo/cold {"build_count":2,"interaction_us":[463130],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+SCRIPT ERROR: Invalid operands 'Vector2i' and 'Vector2' in operator '+'.
+          at: event (res://tests/editor_performance/editor.gd:50)
+          GDScript backtrace (most recent call first):
+              [0] event (res://tests/editor_performance/editor.gd:50)
+              [1] benchmark (res://tests/editor_performance/editor.gd:77)
+              [2] wait (res://tests/editor_performance/editor.gd:19)

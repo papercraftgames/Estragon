@@ -1,0 +1,18 @@
+yarn node v1.22.22
+file:///repo/tools/check-formatting.ts:29
+  if(result.status!=='PASS')throw Error('EDIT01 '+name+' failed: '+JSON.stringify(result));
+                                  ^
+
+Error: EDIT01 editor failed: {"status":"FAIL","command":["/tmp/estragon-native-UJlzcw/godot","--audio-driver","Dummy","--path","/tmp/estragon-native-UJlzcw/project","--rendering-method","gl_compatibility","--rendering-driver","opengl3","--editor"],"exit_code":null,"timeout":true,"aborted_on_error":false,"seconds":157.68,"godot_pid":16770,"log":"editor.log","diagnostics":["     at: _editor_init (modules/gltf/register_types.cpp:70)","     at: push_warning (core/variant/variant_utility.cpp:923)","ERROR: An EditorPlugin build callback failed.","   at: call_build (editor/editor_node.cpp:6553)","     at: push_warning (core/variant/variant_utility.cpp:923)","ERROR: An EditorPlugin build callback failed.","   at: call_build (editor/editor_node.cpp:6553)"]}
+    at run (file:///repo/tools/check-formatting.ts:29:35)
+    at async file:///repo/tools/check-formatting.ts:70:50
+
+Node.js v24.22.2
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.
+error Command failed.
+Exit code: 1
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types tools/check-formatting.ts --engine 4.0.4=/evidence/engine404/Godot_v4.0.4-stable_linux.x86_64 --engine 4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64 --output /evidence/issue245-formatting-regression
+Directory: /repo
+Output:
+

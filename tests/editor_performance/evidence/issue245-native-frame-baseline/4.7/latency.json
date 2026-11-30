@@ -1,0 +1,102 @@
+{
+  "native-typing": {
+    "interaction": {
+      "count": 5,
+      "median_us": 748969,
+      "p95_us": 757471,
+      "max_us": 757471
+    },
+    "counts": {
+      "completion.component_ids": 5,
+      "completion.declarations": 5,
+      "completion.index_miss": 5,
+      "completion.layouts": 5,
+      "highlighter.line": 1010,
+      "highlighter.rebuild": 5,
+      "lexical.scan_line": 2525,
+      "lexical.update": 30,
+      "services.completion": 5,
+      "services.hint": 10,
+      "services.text_event": 5
+    },
+    "timings": {
+      "completion.component_ids": {
+        "count": 5,
+        "median_us": 196015,
+        "p95_us": 197892,
+        "max_us": 197892
+      },
+      "completion.declarations": {
+        "count": 5,
+        "median_us": 329108,
+        "p95_us": 336543,
+        "max_us": 336543
+      },
+      "completion.layouts": {
+        "count": 5,
+        "median_us": 182697,
+        "p95_us": 198355,
+        "max_us": 198355
+      },
+      "highlighter.line": {
+        "count": 1010,
+        "median_us": 108,
+        "p95_us": 158,
+        "max_us": 27083
+      },
+      "services.completion": {
+        "count": 5,
+        "median_us": 187557,
+        "p95_us": 205459,
+        "max_us": 205459
+      },
+      "services.hint": {
+        "count": 10,
+        "median_us": 315305,
+        "p95_us": 337595,
+        "max_us": 337595
+      }
+    }
+  },
+  "native-typing-feedback": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "completion.layouts": 1,
+      "lexical.update": 2,
+      "services.analysis": 1,
+      "services.completion": 1,
+      "services.hint": 1
+    },
+    "timings": {
+      "completion.layouts": {
+        "count": 1,
+        "median_us": 176483,
+        "p95_us": 176483,
+        "max_us": 176483
+      },
+      "services.analysis": {
+        "count": 1,
+        "median_us": 448679,
+        "p95_us": 448679,
+        "max_us": 448679
+      },
+      "services.completion": {
+        "count": 1,
+        "median_us": 181640,
+        "p95_us": 181640,
+        "max_us": 181640
+      },
+      "services.hint": {
+        "count": 1,
+        "median_us": 360,
+        "p95_us": 360,
+        "max_us": 360
+      }
+    }
+  }
+}

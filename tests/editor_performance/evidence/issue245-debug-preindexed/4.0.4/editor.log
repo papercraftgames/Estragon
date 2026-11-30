@@ -1,0 +1,107 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+EDIT_PERF_CHECK empty native buffer has one valid lexical line: true
+EDIT_PERF_CHECK opt-in profiler collects: true
+EDIT_PERF_CHECK exact opened source res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/cold {"build_count":3,"interaction_us":[7924069],"profile":{"counts":{"association.refresh":2,"highlighter.line":44,"highlighter.rebuild":1,"lexical.scan_line":44,"lexical.update":1,"plugin.build":1,"services.analysis":1,"services.hint":1},"max_us":{"association.refresh":6342,"highlighter.line":1975,"plugin.build":7575550,"services.analysis":44,"services.hint":20},"sample_limit":4096,"timings_us":{"association.refresh":[6342,1454],"highlighter.line":[441,706,530,565,516,593,524,631,546,332,514,53,399,880,53,549,1019,825,1082,1142,825,506,750,1050,136,483,562,533,131,125,109,32,388,191,79,391,276,79,575,401,458,776,1975,60],"plugin.build":[7575550],"services.analysis":[44],"services.hint":[20]}}}
+EDIT_PERF_PHASE res://app/Counter.gogo/click {"build_count":3,"interaction_us":[41,39,39,29,33,31,27,36,32,36,31,37,35,38,56,39,30,37,35,37,31,37,31,37],"profile":{"counts":{"services.hint":24},"max_us":{"services.hint":373},"sample_limit":4096,"timings_us":{"services.hint":[185,176,170,181,192,166,285,199,180,192,211,181,280,373,185,194,199,194,223,210,209,200,200,208]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Counter.gogoclick: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Counter.gogoclick: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Counter.gogoclick: true
+EDIT_PERF_PHASE res://app/Counter.gogo/caret {"build_count":3,"interaction_us":[23,53,41,36,39,39,36,37,36,36,34,36,35,36,35,35,36,35,38,36,36,35,38,38],"profile":{"counts":{"services.hint":24},"max_us":{"services.hint":229},"sample_limit":4096,"timings_us":{"services.hint":[145,168,171,179,169,229,199,209,193,209,209,212,172,156,158,159,167,179,213,208,177,204,226,226]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Counter.gogocaret: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Counter.gogocaret: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Counter.gogocaret: true
+EDIT_PERF_PHASE res://app/Counter.gogo/selection {"build_count":3,"interaction_us":[25,36,35,34,33,35,34,34,35,38,35,39,34,33,34,35,67,36,35,34,35,34,34,37],"profile":{"counts":{"services.hint":24},"max_us":{"services.hint":237},"sample_limit":4096,"timings_us":{"services.hint":[142,147,161,161,188,172,159,166,171,201,176,206,168,156,168,174,161,177,166,169,237,182,214,184]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Counter.gogoselection: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Counter.gogoselection: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Counter.gogoselection: true
+EDIT_PERF_PHASE res://app/Counter.gogo/scroll {"build_count":3,"interaction_us":[17,27,25,29,24,25,25,24,27,24,25,26,26,27,30,26,26,23,25,26,27,23,25,25],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Counter.gogoscroll: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Counter.gogoscroll: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Counter.gogoscroll: true
+EDIT_PERF_PHASE res://app/Counter.gogo/idle {"build_count":3,"interaction_us":[],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK real authenticated Gogo service callbacks res://app/Counter.gogo: true
+EDIT_PERF_CHECK idle has no repeated compilation res://app/Counter.gogo: true
+EDIT_PERF_CHECK exact opened source res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/cold {"build_count":3,"interaction_us":[549053],"profile":{"counts":{"association.refresh":2,"completion.project_discovery":1,"completion.syntax_revision":1,"highlighter.line":12,"highlighter.rebuild":1,"lexical.scan_line":12,"lexical.update":1,"services.analysis":1,"services.hint":1},"max_us":{"association.refresh":5936,"highlighter.line":709,"services.analysis":41775,"services.hint":8},"sample_limit":4096,"timings_us":{"association.refresh":[5936,2209],"highlighter.line":[371,564,584,528,515,514,709,455,298,648,117,36],"services.analysis":[41775],"services.hint":[8]}}}
+EDIT_PERF_PHASE res://app/Large.gogo/click {"build_count":3,"interaction_us":[60,40,34,44,40,31,34,30,44,41,38,31,33,36,33,40,37,37,43,36,32,36,31,32],"profile":{"counts":{"services.hint":1},"max_us":{"services.hint":231},"sample_limit":4096,"timings_us":{"services.hint":[231]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Large.gogoclick: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Large.gogoclick: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Large.gogoclick: true
+EDIT_PERF_PHASE res://app/Large.gogo/caret {"build_count":3,"interaction_us":[22,35,35,36,37,35,35,40,35,35,36,37,34,34,33,36,35,35,36,34,37,35,35,38],"profile":{"counts":{"services.hint":24},"max_us":{"services.hint":338},"sample_limit":4096,"timings_us":{"services.hint":[135,156,189,194,205,197,196,203,274,215,219,274,218,213,181,188,187,185,194,220,235,204,238,338]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Large.gogocaret: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Large.gogocaret: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Large.gogocaret: true
+EDIT_PERF_PHASE res://app/Large.gogo/selection {"build_count":3,"interaction_us":[25,32,35,34,126,34,34,41,34,32,33,34,38,35,36,34,34,33,33,33,86,34,35,36],"profile":{"counts":{"services.hint":24},"max_us":{"services.hint":261},"sample_limit":4096,"timings_us":{"services.hint":[138,169,144,146,155,181,183,185,192,200,202,204,170,149,148,212,159,185,185,185,197,193,215,261]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Large.gogoselection: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Large.gogoselection: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Large.gogoselection: true
+EDIT_PERF_PHASE res://app/Large.gogo/scroll {"build_count":3,"interaction_us":[38,22,68,21,20,21,21,21,20,21,23,21,24,20,21,21,21,22,21,24,21,20,21,21],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Large.gogoscroll: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Large.gogoscroll: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Large.gogoscroll: true
+EDIT_PERF_PHASE res://app/Large.gogo/idle {"build_count":3,"interaction_us":[],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK real authenticated Gogo service callbacks res://app/Large.gogo: true
+EDIT_PERF_CHECK idle has no repeated compilation res://app/Large.gogo: true
+EDIT_PERF_CHECK exact opened source res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/cold {"build_count":3,"interaction_us":[519076],"profile":{"counts":{"association.refresh":2},"max_us":{"association.refresh":1438},"sample_limit":4096,"timings_us":{"association.refresh":[1438,1321]}}}
+EDIT_PERF_PHASE res://app/ordinary.gd/click {"build_count":3,"interaction_us":[60,35,29,32,30,58,29,30,36,39,36,31,31,42,34,37,33,41,31,77,38,40,38,46],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/ordinary.gdclick: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/ordinary.gdclick: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/ordinary.gdclick: true
+EDIT_PERF_PHASE res://app/ordinary.gd/caret {"build_count":3,"interaction_us":[23,35,36,40,35,36,37,41,36,35,37,36,37,36,35,37,35,37,37,34,35,34,35,88],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/ordinary.gdcaret: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/ordinary.gdcaret: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/ordinary.gdcaret: true
+EDIT_PERF_PHASE res://app/ordinary.gd/selection {"build_count":3,"interaction_us":[24,34,34,34,33,32,32,34,32,45,33,32,34,32,34,34,43,34,37,33,34,35,33,33],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/ordinary.gdselection: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/ordinary.gdselection: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/ordinary.gdselection: true
+EDIT_PERF_PHASE res://app/ordinary.gd/scroll {"build_count":3,"interaction_us":[17,19,26,20,19,19,70,20,21,20,20,20,20,22,22,21,20,19,24,20,19,20,20,19],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/ordinary.gdscroll: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/ordinary.gdscroll: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/ordinary.gdscroll: true
+EDIT_PERF_PHASE res://app/ordinary.gd/idle {"build_count":3,"interaction_us":[],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK idle has no repeated compilation res://app/ordinary.gd: true
+EDIT_PERF_PHASE completion {"build_count":3,"interaction_us":[1803,872,829],"profile":{"counts":{"completion.component_ids":1,"completion.declarations":1,"completion.index_miss":1,"completion.layouts":3,"services.completion":3,"services.hint":1},"max_us":{"completion.component_ids":8,"completion.declarations":906,"completion.layouts":8,"services.completion":1777,"services.hint":343},"sample_limit":4096,"timings_us":{"completion.component_ids":[8],"completion.declarations":[906],"completion.layouts":[5,8,8],"services.completion":[1777,845,802],"services.hint":[343]}}}
+EDIT_PERF_CHECK completion reuses typing analysis for unchanged revision: true
+EDIT_PERF_CHECK ordinary GGX without layout declarations never runs layout parser: true
+EDIT_PERF_PHASE typing {"build_count":3,"interaction_us":[],"profile":{"counts":{"completion.syntax_revision":1,"highlighter.line":24,"highlighter.rebuild":2,"lexical.scan_line":6,"lexical.update":1,"services.analysis":1,"services.hint":1,"services.text_event":1},"max_us":{"highlighter.line":127,"services.analysis":32949,"services.hint":655},"sample_limit":4096,"timings_us":{"highlighter.line":[84,91,64,127,56,43,28,55,53,47,67,52,58,74,45,54,98,24,14,14,13,13,13,8],"services.analysis":[32949],"services.hint":[655]}}}
+EDIT_PERF_CHECK burst edits coalesce to one exact syntax revision: true
+EDIT_PERF_CHECK rapid edits preserve unsaved source: true
+EDIT_PERF_PHASE native-typing {"build_count":3,"interaction_us":[8550,61665,44411,45504,42672],"profile":{"counts":{"highlighter.line":75,"highlighter.rebuild":10,"lexical.scan_line":5,"lexical.update":5,"services.hint":5,"services.text_event":5},"max_us":{"highlighter.line":173,"services.hint":9},"sample_limit":4096,"timings_us":{"highlighter.line":[95,149,60,147,63,63,76,69,90,56,65,122,29,8,16,65,173,41,109,49,47,49,60,71,43,51,94,23,7,12,119,105,45,55,63,49,50,111,73,44,51,97,23,8,13,66,105,59,52,45,46,48,51,67,42,50,132,25,6,13,63,104,42,53,46,45,48,49,67,42,50,91,22,6,12],"services.hint":[9,7,8,9,7]}}}
+EDIT_PERF_CHECK actual native key events edit the large source buffer: true
+EDIT_PERF_CHECK ordinary key presses never synchronously analyze the document: true
+EDIT_PERF_PHASE native-typing-feedback {"build_count":3,"interaction_us":[],"profile":{"counts":{"completion.component_ids":1,"completion.declarations":1,"completion.index_miss":1,"completion.layouts":2,"completion.syntax_revision":1,"services.analysis":1,"services.completion":2,"services.hint":1},"max_us":{"completion.component_ids":37900,"completion.declarations":39382,"completion.layouts":6,"services.analysis":288,"services.completion":40124,"services.hint":176},"sample_limit":4096,"timings_us":{"completion.component_ids":[37900],"completion.declarations":[39382],"completion.layouts":[4,6],"services.analysis":[288],"services.completion":[40124,323],"services.hint":[176]}}}
+EDIT_PERF_PHASE tabs {"build_count":3,"interaction_us":[],"profile":{"counts":{"association.refresh":4,"highlighter.line":24,"highlighter.rebuild":2},"max_us":{"association.refresh":4181,"highlighter.line":169},"sample_limit":4096,"timings_us":{"association.refresh":[3871,4181,2630,3907],"highlighter.line":[79,73,138,64,64,63,89,56,64,119,29,9,92,80,169,76,73,72,118,61,69,125,30,8]}}}
+EDIT_PERF_CHECK warm tab changes do not recompile project: true
+EDIT_PERF_CHECK actual native tag-name key still mirrors its partner: true
+EDIT_PERF_CHECK paired native key edit is one undo: true
+EDIT_PERF_CHECK paired native key redo retains partner: true
+EDIT_PERF_CHECK actual invalid edit publishes authored syntax diagnostics: true
+EDIT_PERF_CHECK repair clears prior revision diagnostics: true
+EDIT_PERF_CHECK superseded analysis never publishes old diagnostics: true
+EDIT_PERF_CHECK save small revision before dependency and lifecycle validation: true
+EDIT_PERF_CHECK completion observes unsaved dependency field without saving or loading authored Script: true
+EDIT_PERF_CHECK Script member caches never pollute native base metadata: true
+EDIT_PERF_CHECK hidden changed document keeps work pending without whole-document analysis: true
+EDIT_PERF_CHECK activation analyzes only latest hidden revision: true
+EDIT_PERF_CHECK disable removes owned callbacks and stops pending timers: true
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Counter.gogo:16:22: GGX build_view return type must preload composition/element.gd
+     at: push_warning (core/variant/variant_utility.cpp:923)
+EDIT_PERF_CHECK re-enabled addon: false
+EDIT_PERF_CHECK reenable restores one service callback set and fresh caches: true
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Counter.gogo:16:22: GGX build_view return type must preload composition/element.gd
+     at: push_warning (core/variant/variant_utility.cpp:923)
+EDIT_PERF_CHECK explicit save/build still validates native actual paths synchronously: false
+EDIT_PERF_CHECK explicit build saves latest unsaved authored source: true
+EDIT_PERF_CHECK native ScriptEditor exposes its Close menu command: true
+EDIT_PERF_CHECK native close removes document subscriptions/cache entry: true
+EDIT_PERF_CHECK native reopen authenticates one fresh document entry: true
+EDIT_PERF_CHECK real native source editor capture: true

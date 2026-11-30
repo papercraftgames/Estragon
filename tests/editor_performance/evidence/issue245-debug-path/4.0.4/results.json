@@ -1,0 +1,53 @@
+{
+  "install": {
+    "status": "PASS",
+    "command": [
+      "corepack",
+      "yarn@1.22.22",
+      "add",
+      "--offline",
+      "--exact",
+      "--ignore-scripts",
+      "--non-interactive",
+      "--cache-folder",
+      "/tmp/estragon-native-UexyWK/cache",
+      "file:/evidence/issue245-debug-path/packed/editor-performance-dev.tgz"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 0.97,
+    "log": "install.log",
+    "diagnostics": []
+  },
+  "import": {
+    "status": "FAIL",
+    "command": [
+      "/tmp/estragon-native-UexyWK/godot",
+      "--headless",
+      "--path",
+      "/tmp/estragon-native-UexyWK/project",
+      "--editor",
+      "--audio-driver",
+      "Dummy"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 7.75,
+    "godot_pid": 31691,
+    "log": "import.log",
+    "diagnostics": [
+      "     at: cursor_set_custom_image (servers/display_server.cpp:480)",
+      "     at: _editor_init (modules/gltf/register_types.cpp:70)",
+      "SCRIPT ERROR: Parse Error: Cannot find member \"resource_path\" in base \"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd\".",
+      "          at: GDScript::reload (res://tests/editor_performance/editor.gd:272)",
+      "SCRIPT ERROR: Parse Error: Cannot find member \"resource_path\" in base \"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd\".",
+      "          at: GDScript::reload (res://tests/editor_performance/editor.gd:275)"
+    ],
+    "evidence": {
+      "class_registry_sha256": "62421d3455349b9df64dd32828069ad4e69472e7d2700609ff8508e9b27089c8",
+      "class_registry_log": "import.classes.json"
+    }
+  }
+}

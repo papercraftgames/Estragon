@@ -1,0 +1,76 @@
+{
+  "install": {
+    "status": "PASS",
+    "command": [
+      "corepack",
+      "yarn@1.22.22",
+      "add",
+      "--offline",
+      "--exact",
+      "--ignore-scripts",
+      "--non-interactive",
+      "--cache-folder",
+      "/tmp/estragon-native-LRzGWd/cache",
+      "file:/evidence/issue245-baseline47/packed/editor-performance-dev.tgz"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 1.08,
+    "log": "install.log",
+    "diagnostics": []
+  },
+  "import": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-LRzGWd/godot",
+      "--headless",
+      "--path",
+      "/tmp/estragon-native-LRzGWd/project",
+      "--editor",
+      "--audio-driver",
+      "Dummy"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 5.44,
+    "godot_pid": 8128,
+    "log": "import.log",
+    "diagnostics": [],
+    "evidence": {
+      "class_registry_sha256": "62421d3455349b9df64dd32828069ad4e69472e7d2700609ff8508e9b27089c8",
+      "class_registry_log": "import.classes.json"
+    }
+  },
+  "editor": {
+    "status": "FAIL",
+    "command": [
+      "/tmp/estragon-native-LRzGWd/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-LRzGWd/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--editor"
+    ],
+    "exit_code": null,
+    "timeout": false,
+    "aborted_on_error": true,
+    "seconds": 12.5,
+    "godot_pid": 8372,
+    "log": "editor.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+      "SCRIPT ERROR: Parse Error: Cannot assign a new value to a constant.",
+      "          at: GDScript::reload (res://tests/editor_performance/editor.gd:97)",
+      "SCRIPT ERROR: Parse Error: Cannot assign a new value to a constant.",
+      "          at: GDScript::reload (res://tests/editor_performance/editor.gd:138)",
+      "SCRIPT ERROR: Parse Error: Cannot assign a new value to a constant.",
+      "          at: GDScript::reload (res://tests/editor_performance/editor.gd:141)"
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+[New LWP 25260]
+[New LWP 25261]
+[New LWP 25262]
+[New LWP 25263]
+[New LWP 25264]
+[New LWP 25265]
+[New LWP 25266]
+[New LWP 25267]
+[New LWP 25268]
+[New LWP 25269]
+[New LWP 25270]
+[New LWP 25271]
+[New LWP 25272]
+[New LWP 25287]
+[New LWP 25288]
+[New LWP 25289]
+[New LWP 25290]
+[New LWP 25291]
+[New LWP 25292]
+[New LWP 25293]
+[New LWP 25294]
+[New LWP 25295]
+[New LWP 25296]
+[New LWP 25301]
+[New LWP 25302]
+[New LWP 25303]
+[New LWP 25535]
+[New LWP 25625]
+[New LWP 25671]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+__futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x3837bf18) at ./nptl/futex-internal.c:57
+57	./nptl/futex-internal.c: No such file or directory.
+[Switching to thread 1 (Thread 0x7fab71602100 (LWP 25258))]
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x3837bf18) at ./nptl/futex-internal.c:57
+57	in ./nptl/futex-internal.c
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x3837bf18) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (futex_word=futex_word@entry=0x3837bf18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0, cancel=cancel@entry=true) at ./nptl/futex-internal.c:87
+#2  0x00007fab71688f7b in __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x3837bf18, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x00007fab7168b5d8 in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x3837bec8, cond=0x3837bef0) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x3837bef0, mutex=0x3837bec8) at ./nptl/pthread_cond_wait.c:618
+#5  0x00007fab626bb059 in ?? () from /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so
+#6  0x00007fab62c7fd2b in ?? () from /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so
+#7  0x00007fab62c7d110 in ?? () from /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so
+#8  0x00007fab62c7ff7d in ?? () from /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so
+#9  0x00007fab62c8005f in ?? () from /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so
+#10 0x00007fab62cae293 in ?? () from /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so
+#11 0x00007fab63186c45 in ?? () from /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so
+#12 0x00007fab6318795a in ?? () from /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so
+#13 0x00007fab62cb1fa7 in ?? () from /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so
+#14 0x00007fab627ade05 in ?? () from /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so
+#15 0x00007fab627ae89b in ?? () from /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so
+#16 0x0000000001acfc01 in ?? ()
+#17 0x0000000003acbe7f in ?? ()
+#18 0x0000000003b9aaa2 in ?? ()
+#19 0x0000000000ec26e5 in ?? ()
+#20 0x0000000000e024d3 in ?? ()
+#21 0x00007fab7162a24a in __libc_start_call_main (main=main@entry=0xe01340, argc=argc@entry=10, argv=argv@entry=0x7ffe95b08f28) at ../sysdeps/nptl/libc_start_call_main.h:58
+#22 0x00007fab7162a305 in __libc_start_main_impl (main=0xe01340, argc=10, argv=0x7ffe95b08f28, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7ffe95b08f18) at ../csu/libc-start.c:360
+#23 0x0000000000e2283e in ?? ()
+[Inferior 1 (process 25258) detached]
