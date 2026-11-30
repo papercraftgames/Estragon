@@ -7,10 +7,19 @@ export async function driveFocus(project:string,out:string,signal:AbortSignal){
  const helper=spawn('xmessage',['-name','EstragonFocusControl','Separate application for native focus proof'],{stdio:'ignore'});
  const wait=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
  const x=(args:string[])=>execFileSync('xdotool',args,{encoding:'utf8',timeout:5000}).trim();
- const ancestry=(window:string,owner:string)=>{
+ const ancestry=(window:string,owner:string,pid:string)=>{
   const chain:string[]=[window];
   for(let depth=0;depth<12;depth++){
    if(chain.at(-1)===owner)return chain;
+   // Native Godot popups can be separate WM-managed top levels, rather
+   // than descendants of the editor's main X window. Authenticate them.
+   try{
+    const ownerPid=execFileSync('xdotool',['getwindowpid',chain.at(-1)!],{encoding:'utf8',timeout:5000,stdio:['ignore','pipe','ignore']}).trim();
+    if(ownerPid===pid){chain.push('pid:'+ownerPid);return chain;}
+   }catch{}
+   const properties=execFileSync('xprop',['-id',chain.at(-1)!,'WM_TRANSIENT_FOR'],{encoding:'utf8',timeout:5000});
+   const transient=/window id # (0x[0-9a-f]+)/i.exec(properties)?.[1];
+   if(transient){const next=String(Number.parseInt(transient,16));if(next!=='0'&&!chain.includes(next)){chain.push(next);continue;}}
    const info=execFileSync('xwininfo',['-id',chain.at(-1)!,'-tree'],{encoding:'utf8',timeout:5000});
    const parent=/Parent window id: (0x[0-9a-f]+)/i.exec(info)?.[1];
    if(!parent)break;
@@ -41,7 +50,7 @@ export async function driveFocus(project:string,out:string,signal:AbortSignal){
      const actualIn=x(['getwindowfocus']);
      trace.push({...current,editor,control,actualOut,actualIn,out_wall_us,in_wall_us,controller_ms:performance.now()-start});
      fs.writeFileSync(path.join(out,'x11-focus.json'),JSON.stringify(trace,null,2));
-     const outAncestors=ancestry(actualOut,control),inAncestors=ancestry(actualIn,editor);
+     const outAncestors=ancestry(actualOut,control,String(helper.pid)),inAncestors=ancestry(actualIn,editor,String(current.pid));
      Object.assign(trace.at(-1) as object,{outAncestors,inAncestors});
      fs.writeFileSync(path.join(out,'x11-focus.json'),JSON.stringify(trace,null,2));
      fs.writeFileSync(path.join(project,'focus-ack-'+cycle),'actual X11 focus completed');
