@@ -5,7 +5,6 @@ extends RefCounted
 const Profile = preload("profile.tres")
 const Source = preload("../compiler/source.gd")
 const Parser = preload("../compiler/parser.gd")
-const Lexer = preload("../compiler/lexer.gd")
 const Model = preload("../compiler/model.gd")
 var file
 var lines: PackedStringArray

@@ -31,12 +31,16 @@ func operation(buffer: CodeEdit, text: String, label: String, kind: String, chan
     buffer.grab_focus()
     var disk=FileAccess.get_file_as_string(plugin._services.entries[buffer.get_instance_id()].path)
     var version=buffer.get_version()
+    var syntax=buffer.syntax_highlighter
+    buffer.set_caret_line(mini(10,buffer.get_line_count()-1))
+    buffer.set_caret_column(mini(12,buffer.get_line(buffer.get_caret_line()).length()))
     reset()
     var start=Time.get_ticks_usec()
     invoke(kind)
     var dispatch=Time.get_ticks_usec()-start
     await get_tree().process_frame
     var frame=Time.get_ticks_usec()-start
+    var action_counts=snapshot().counts.duplicate()
     var result=plugin._services.last_format
     check(result.ok==valid and result.changed==changed,"format result "+label)
     var formatted=buffer.text
@@ -51,9 +55,21 @@ func operation(buffer: CodeEdit, text: String, label: String, kind: String, chan
     check(FileAccess.get_file_as_string(plugin._services.entries[buffer.get_instance_id()].path)==disk,"format never saves disk "+label)
     if OS.get_environment("EDIT_PERF_ASSERT")=="1":
         check(snapshot().counts.get("plugin.build",0)==0,"format unsaved text never builds saved project "+label)
+        check(action_counts.get("services.text_event",0)==(1 if changed else 0),"at most one logical revision per format action "+label)
+        check(snapshot().counts.get("completion.syntax_revision",0)<=1,"format feedback does not process semantic revisions per changed line "+label)
+        if not changed:check(action_counts.get("format.native_mutation",0)==0,"no-op/refusal has no native patch operation "+label)
+        if changed:check(action_counts.get("format.native_mutation",0)==result.edits.size(),"one native line mutation per changed row "+label)
+        if label.ends_with("noop-1") or label.ends_with("noop-2"):check(action_counts.get("format.cache_hit",0)==1 and action_counts.get("format.parse",0)==0,"warm exact-source no-op skips structural parsing "+label)
+        check(buffer.syntax_highlighter==syntax,"format preserves native highlighter identity "+label)
     data[label].indent_use_spaces=buffer.indent_use_spaces
     data[label].indent_size=buffer.indent_size
     checkpoint()
+    if changed and OS.get_environment("EDIT_PERF_ASSERT")=="1":
+        var v=buffer.get_version()
+        reset()
+        invoke("ctrl")
+        check(buffer.text==formatted and buffer.get_version()==v and not plugin._services.last_format.changed,"repeat after changed format is an undo-free no-op "+label)
+        check(snapshot().counts.get("format.parse",0)==0 and snapshot().counts.get("services.text_event",0)==0,"successful normalized snapshot seeds exact no-op cache "+label)
     if changed:
         buffer.undo()
         check(buffer.text==text,"one undo restores original "+label)
@@ -110,6 +126,7 @@ func run():
     plugin._save_external_data()
     await settle()
     store("saved-sequence/necessary-build",[])
+    check(snapshot().counts.get("plugin.build",0)==1 and snapshot().counts.get("build.validation",0)==1,"genuine saved format validates once despite reusable dependency syntax")
     check(plugin.last_report.ok,"saved formatted bytes pass native validation")
     var output="res://app/generated/Large.gd"
     var map=JSON.parse_string(FileAccess.get_file_as_string(output+".map.json"))
