@@ -14,9 +14,11 @@ var _report := {"ok": false, "outputs": [], "changed": [], "diagnostics": [], "s
 var _sources: Dictionary = {}
 var _staging: String
 var _previous_code: Dictionary = {}
+var _dependency_tokens: Dictionary = {}
 
-static func run_build(project: String = "res://", retired: Array = []) -> Dictionary:
+static func run_build(project: String = "res://", retired: Array = [], dependency_tokens = null) -> Dictionary:
 	var build := new()
+	if dependency_tokens!=null: build._dependency_tokens = dependency_tokens
 	build._project = ProjectSettings.globalize_path(project).simplify_path().trim_suffix("/")
 	return build._run(retired)
 
@@ -222,7 +224,7 @@ func _validation_order(compiled: Array[Dictionary]) -> Array[Dictionary]:
 	for item in compiled:
 		by_path[_resource_path(item.output)] = item
 		item.dependency_locations = {}
-		item.dependencies = Dependencies.paths(item.result.code, _resource_path(item.output),item.dependency_locations)
+		item.dependencies = Dependencies.paths(item.result.code, _resource_path(item.output),item.dependency_locations,false,_dependency_tokens)
 	var ordered: Array[Dictionary] = []
 	var visited: Dictionary = {}
 	for item in compiled: _visit_dependencies(_resource_path(item.output),item,by_path,visited,[],ordered)
@@ -251,7 +253,7 @@ func _visit_dependencies(path: String, origin: Dictionary, by_path: Dictionary, 
 		return
 	elif path.ends_with(".gd") and FileAccess.file_exists(path) and ProjectSettings.globalize_path(path).begins_with(_project+"/"):
 		if not _safe(ProjectSettings.globalize_path(path)): return
-		dependencies = Dependencies.paths(FileAccess.get_file_as_string(path),path)
+		dependencies = Dependencies.paths(FileAccess.get_file_as_string(path),path,{},false,_dependency_tokens)
 	for dependency in dependencies: _visit_dependencies(dependency,origin,by_path,visited,chain+[path],ordered)
 	visited[path] = 2
 	if by_path.has(path): ordered.append(by_path[path])

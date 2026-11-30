@@ -5,7 +5,11 @@ extends RefCounted
 const Lexer = preload("../compiler/lexer.gd")
 const Source = preload("../compiler/source.gd")
 
-static func paths(code: String, output: String, locations: Dictionary = {}, retain_uids: bool = false) -> PackedStringArray:
+static func _references(code: String, cache: Dictionary) -> Array:
+	if cache.has(code):
+		if preload("profile.tres").is_enabled(): preload("profile.tres").add("dependencies.token_cache_hit")
+		return cache[code]
+	if preload("profile.tres").is_enabled(): preload("profile.tres").add("dependencies.tokenize")
 	var file := Source.new(code)
 	var lexer := Lexer.new(file)
 	var tokens: Array = []
@@ -15,7 +19,7 @@ static func paths(code: String, output: String, locations: Dictionary = {}, reta
 		if token == null: return [] # The full mapped semantic validator diagnoses it.
 		cursor = token.span.end.index
 		if token.kind not in ["whitespace", "comment", "newline", "continuation"]: tokens.append(token)
-	var result: PackedStringArray = []
+	var result: Array = []
 	for index in range(tokens.size()):
 		var token = tokens[index]
 		if token.kind != "identifier" or token.text not in ["extends", "preload"]: continue
@@ -26,25 +30,38 @@ static func paths(code: String, output: String, locations: Dictionary = {}, reta
 		if raw: next += 1
 		if next >= tokens.size(): continue
 		if tokens[next].kind == "identifier" and token.text == "extends":
-			for entry in ProjectSettings.get_global_class_list():
-				if str(entry["class"]) == tokens[next].text: result.append(entry.path)
+			result.append({"class_name":tokens[next].text})
 		elif tokens[next].kind == "string":
-			# Only one lexer-proven literal is evaluated, never an authored
-			# expression, component or application. This handles Godot escapes,
-			# Unicode, raw and multiline strings without a second string grammar.
-			var literal := GDScript.new()
-			literal.source_code = "@tool\nextends RefCounted\nstatic func value() -> String:\n\treturn " + ("r" if raw else "") + tokens[next].text + "\n"
-			if literal.reload() != OK: continue
-			var path: String = literal.call("value")
-			if path.begins_with("uid://"):
-				if retain_uids:
-					result.append(path)
-					continue
-				var uid := ResourceUID.text_to_id(path)
-				if not ResourceUID.has_id(uid): continue
-				path = ResourceUID.get_id_path(uid)
-			elif not path.is_absolute_path(): path = output.get_base_dir().path_join(path).simplify_path()
-			path = path.simplify_path()
-			result.append(path)
-			locations[path] = tokens[next].span.start
+			result.append({"path":path,"point":tokens[next].span.start})
+	if cache.size()>=128: cache.clear()
+	cache[code] = result
+	return result
+
+static func paths(code: String, output: String, locations: Dictionary = {}, retain_uids: bool = false, token_cache = null) -> PackedStringArray:
+	# Cache only literal/class-name syntax for exact bytes. Native path, class
+	# and UID identities remain fresh on every build, including explicit Play.
+	var result: PackedStringArray = []
+	for reference in _references(code,token_cache if token_cache!=null else {}):
+		if reference.has("class_name"):
+			for entry in ProjectSettings.get_global_class_list():
+				if str(entry["class"])==reference.class_name: result.append(entry.path)
+			continue
+		var path: String = reference.path
+		if path.begins_with("uid://"):
+			if retain_uids:
+				result.append(path)
+				continue
+			var uid := ResourceUID.text_to_id(path)
+			if not ResourceUID.has_id(uid): continue
+			path = ResourceUID.get_id_path(uid)
+		elif not path.is_absolute_path(): path = output.get_base_dir().path_join(path).simplify_path()
+		path = path.simplify_path()
+		result.append(path)
+		# Never expose cached mutable positions to diagnostic consumers.
+		var point = preload("../compiler/model.gd").Position.new()
+		point.index = reference.point.index
+		point.offset = reference.point.offset
+		point.line = reference.point.line
+		point.column = reference.point.column
+		locations[path] = point
 	return result
