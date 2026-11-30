@@ -3,12 +3,31 @@ extends "res://tests/editor_performance/editor.gd"
 ## Actual X11 focus transitions are driven by the TypeScript collector.
 var focus_events: Array=[]
 var cycle:=0
+var filesystem_events: Array=[]
+var frame_samples: Array=[]
+var focused:=true
+var last_frame:=0
 func _enter_tree():
     super._enter_tree()
     get_tree().root.title="EstragonRefocus249"
     get_tree().root.focus_entered.connect(focus_event.bind("in"))
     get_tree().root.focus_exited.connect(focus_event.bind("out"))
+    interface.get_resource_filesystem().filesystem_changed.connect(filesystem_event)
+func filesystem_event():filesystem_events.append(Time.get_ticks_usec())
+func _process(_delta: float):
+    var now=Time.get_ticks_usec()
+    if focused and last_frame>0 and frame_samples.size()<4096:frame_samples.append(now-last_frame)
+    last_frame=now
+func reset():
+    super.reset()
+    frame_samples.clear()
+func store(key: String, samples: Array):
+    super.store(key,samples)
+    data[key].focused_frame_us=frame_samples.duplicate()
+    checkpoint()
 func focus_event(kind: String):
+    focused=kind=="in"
+    last_frame=Time.get_ticks_usec()
     focus_events.append({"kind":kind,"usec":Time.get_ticks_usec()})
 func settle():
     await wait(0.8)
@@ -50,6 +69,7 @@ func run():
         store("unchanged-notification-burst",[])
         if OS.get_environment("EDIT_PERF_ASSERT")=="1":check(snapshot().counts.get("plugin.build",0)==0 and snapshot().counts.get("services.invalidate",0)==0,"unchanged notification burst keeps caches and skips build")
     if enabled and OS.get_environment("EDIT_PERF_ASSERT")=="1":await external_proof()
+    data.filesystem_events=filesystem_events
     data.focus_events=focus_events
     finish()
 

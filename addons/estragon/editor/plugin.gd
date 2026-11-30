@@ -222,9 +222,14 @@ func _compile_profiled() -> bool:
 	var before: Dictionary = _background.begin()
 	last_report = BuildService.run_build("res://",_background.retired(before))
 	_background.accept(before,last_report)
+	var refresh_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	_scene_components.refresh(last_report)
+	if Profile.is_enabled(): Profile.elapsed("plugin.scene_refresh",refresh_start)
 	_show_report()
-	if last_report.ok: _refresh_generated_editors()
+	if last_report.ok:
+		refresh_start = Time.get_ticks_usec() if Profile.is_enabled() else 0
+		_refresh_generated_editors()
+		if Profile.is_enabled(): Profile.elapsed("plugin.generated_refresh",refresh_start)
 	for entry in _services.entries.values():
 		var code = entry.code.get_ref()
 		if code != null and code.get_version() != code.get_saved_version(): _scene_components.suspend_source(entry.path)

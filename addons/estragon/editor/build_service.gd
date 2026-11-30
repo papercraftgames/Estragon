@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 ## Native project build. No editor UI, processes or external tool configuration.
+const Profile = preload("profile.tres")
 const Compiler = preload("../compiler/compiler.gd")
 const Validation = preload("../compiler/script_validation.gd")
 const Dependencies = preload("script_dependencies.gd")
@@ -45,7 +46,9 @@ static func output_for(source: String) -> String: return ProjectSources.output_f
 func _run(retired: Array = []) -> Dictionary:
 	var directory := DirAccess.open(_project)
 	_report["symlink_checks"] = {"status": "PASS" if directory != null and directory.has_method("is_link") else "BLOCKED", "reason": "Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced."}
+	var discovery_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	_discover()
+	if Profile.is_enabled(): Profile.elapsed("build.discovery",discovery_start)
 	if not _report.diagnostics.is_empty(): return _report
 	var sources := _sources.keys()
 	sources.sort()
@@ -58,12 +61,14 @@ func _run(retired: Array = []) -> Dictionary:
 			continue
 		_scope().texts[source] = input.get_as_text()
 	if not _report.diagnostics.is_empty(): return _report
+	var compile_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	for source in sources:
 		var result := Compiler.compile(_scope().read(source), source, _resource_path(output_for(source)), _scope())
 		if not result.ok:
 			for diagnostic in result.diagnostics: _fail_source(diagnostic)
 		else: compiled.append({"source": source, "output": output_for(source), "result": result})
 	if not _report.diagnostics.is_empty(): return _report
+	if Profile.is_enabled(): Profile.elapsed("build.compile",compile_start)
 	compiled = _validation_order(compiled)
 	if not _report.diagnostics.is_empty(): return _report
 	var writes: Dictionary = {}
@@ -136,6 +141,7 @@ func _run(retired: Array = []) -> Dictionary:
 	var cache_state: Array[Dictionary] = []
 	var isolated := Validation.supports_isolated_path()
 	_report.isolated_preflight = {"status": "UNTESTED" if isolated else "BLOCKED", "reason": "" if isolated else "Unavailable native path API; mandatory transactional actual-path validation used instead"}
+	var validation_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	if _report.diagnostics.is_empty():
 		for item in compiled:
 			if isolated:
@@ -149,6 +155,7 @@ func _run(retired: Array = []) -> Dictionary:
 			# mandatory, including no-op builds, before this transaction can commit.
 			_refresh_cache(item, cache_state)
 			if not _report.diagnostics.is_empty(): break
+	if Profile.is_enabled(): Profile.elapsed("build.validation",validation_start)
 	if not _report.diagnostics.is_empty():
 		_rollback(operations)
 		_restore_cache(cache_state)

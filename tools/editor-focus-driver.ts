@@ -24,9 +24,8 @@ export async function driveFocus(project:string,out:string,signal:AbortSignal){
      const actualIn=x(['getwindowfocus']);
      trace.push({...current,editor,control,actualOut,actualIn,controller_ms:performance.now()-start});
      fs.writeFileSync(path.join(out,'x11-focus.json'),JSON.stringify(trace,null,2));
-     const inPid=x(['getwindowpid',actualIn]);
-     const outPid=x(['getwindowpid',actualOut]);
-     if(outPid!==String(helper.pid)||inPid!==String(current.pid))throw Error('Native X focus did not reach expected application: '+JSON.stringify(trace.at(-1)));
+     const inPid=actualIn===editor?String(current.pid):x(['getwindowpid',actualIn]);
+     if(actualOut!==control||inPid!==String(current.pid))throw Error('Native X focus did not reach expected application: '+JSON.stringify(trace.at(-1)));
      fs.writeFileSync(path.join(project,'focus-ack-'+cycle),'actual X11 focus completed');
     }
    }
