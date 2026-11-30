@@ -55,7 +55,7 @@ func _poll() -> Dictionary:
     var changed: Array=[]
     for path in current.files:
         if not _inputs.has(path) or current.files[path]!=_inputs[path]:changed.append(path)
-    var inventory: bool=current.inventory.sources!=_sources or current.classes!=_classes or not current.inventory.errors.is_empty()
+    var inventory: bool=current.inventory.sources!=_sources or current.classes!=_classes or not current.inventory.errors.is_empty() or changed.any(func(path):return str(path).begins_with("uid://"))
     var dirty: bool=not _initialized or inventory or not changed.is_empty() or current.outputs!=_outputs
     if Profile.is_enabled():Profile.add("background.changed" if dirty else "background.unchanged")
     return {"changed":dirty,"inputs":changed,"inventory":inventory}
