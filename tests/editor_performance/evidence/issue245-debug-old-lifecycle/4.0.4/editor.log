@@ -1,0 +1,31 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+EDIT_PERF_CHECK actual native tag-name key still mirrors its partner: true
+EDIT_PERF_CHECK paired native key edit is one undo: true
+EDIT_PERF_CHECK paired native key redo retains partner: true
+EDIT_PERF_CHECK actual invalid edit publishes authored syntax diagnostics: true
+EDIT_PERF_CHECK repair clears prior revision diagnostics: true
+EDIT_PERF_CHECK superseded analysis never publishes old diagnostics: false
+EDIT_PERF_CHECK save small revision before dependency and lifecycle validation: true
+EDIT_PERF_CHECK completion observes unsaved dependency field without saving or loading authored Script: true
+EDIT_PERF_CHECK Script member caches never pollute native base metadata: false
+EDIT_PERF_CHECK hidden changed document keeps work pending without whole-document analysis: false
+EDIT_PERF_CHECK activation analyzes only latest hidden revision: true
+EDIT_PERF_CHECK disable removes owned callbacks and stops pending timers: true
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Counter.gogo:16:22: GGX build_view return type must preload composition/element.gd
+     at: push_warning (core/variant/variant_utility.cpp:923)
+DEBUG_REPORT {"changed":[],"diagnostics":["app/Counter.gogo:16:22: GGX build_view return type must preload composition/element.gd"],"isolated_preflight":{"status":"UNTESTED"},"ok":false,"outputs":[],"source_diagnostics":[{"column":22,"end_column":29,"end_line":16,"line":16,"message":"GGX build_view return type must preload composition/element.gd","source":"app/Counter.gogo"}],"symlink_checks":{"reason":"Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced.","status":"BLOCKED"}}
+EDIT_PERF_CHECK reenable restores one service callback set and fresh caches: true
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Counter.gogo:16:22: GGX build_view return type must preload composition/element.gd
+     at: push_warning (core/variant/variant_utility.cpp:923)
+EDIT_PERF_CHECK explicit save/build still validates native actual paths synchronously: false
+EDIT_PERF_CHECK explicit build saves latest unsaved authored source: true
+EDIT_PERF_CHECK native ScriptEditor exposes its Close menu command: true
+EDIT_PERF_CHECK native close removes document subscriptions/cache entry: true
+EDIT_PERF_CHECK native reopen authenticates one fresh document entry: true
+EDIT_PERF_CHECK real native source editor capture: true

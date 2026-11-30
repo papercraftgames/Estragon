@@ -1,5 +1,6 @@
 @tool
 extends Node
+const Profile = preload("profile.tres")
 ## Owns only authenticated Gogo CodeEdit connections and a dedicated gutter.
 signal diagnostics_changed(records, phase)
 signal source_edited(path)
@@ -35,10 +36,12 @@ func attach(editor: ScriptEditorBase, code: CodeEdit, path: String) -> void:
 	if not _active: return
 	var id := code.get_instance_id()
 	if entries.has(id):
-		if entries[id].path == path: return
+		if entries[id].path == path:
+			if entries[id].pending and code.is_visible_in_tree(): _timer.start()
+			return
 		_detach(id)
 	if not path.ends_with(".gogo"): return
-	entries[id] = {"code":weakref(code),"editor":weakref(editor),"path":path,"model":Completion.new(),"lexical":Context.new(),"records":[],"pending":true,"marked":[],"line_count":code.get_line_count(),"mutating":false,"snapshot":-1,"tags":TagEdit.new(),"tag_group":false,"tag_action":"","tag_caret":Vector2i(-1,-1),"script":code.get_script(),"lookup_enabled":code.symbol_lookup_on_click,"lookup":_lookup.bind(id),"caret":_hint.bind(id),"enabled":code.code_completion_enabled,"prefixes":code.code_completion_prefixes,"request":_complete.bind(id),"edit":_changed.bind(id),"gutter":_gutter_clicked.bind(id),"theme":_theme_changed.bind(id),"closing":_closed.bind(id),"menu":_tag_menu_option.bind(id),"native_menu":{}}
+	entries[id] = {"code":weakref(code),"editor":weakref(editor),"path":path,"model":Completion.new(),"lexical":Context.new(),"records":[],"pending":true,"marked":[],"line_count":code.get_line_count(),"mutating":false,"snapshot":-1,"revision":code.get_version(),"source_text":code.text,"hint_pending":false,"completion_pending":false,"tags":TagEdit.new(),"tag_group":false,"tag_action":"","tag_caret":Vector2i(-1,-1),"script":code.get_script(),"lookup_enabled":code.symbol_lookup_on_click,"lookup":_lookup.bind(id),"caret":_hint.bind(id),"enabled":code.code_completion_enabled,"prefixes":code.code_completion_prefixes,"request":_complete.bind(id),"edit":_changed.bind(id),"gutter":_gutter_clicked.bind(id),"theme":_theme_changed.bind(id),"closing":_closed.bind(id),"menu":_tag_menu_option.bind(id),"native_menu":{}}
 	if code.get_script() == null:
 		code.set_script(Acceptance)
 		code.set("estragon_accept",_accept.bind(id))
@@ -110,13 +113,26 @@ func _theme_changed(id: int) -> void:
 	var code = entries[id].code.get_ref()
 	if code != null and code.syntax_highlighter != null: code.syntax_highlighter.update_cache()
 	_mark(entries[id])
+func _sync_lexical(entry: Dictionary, code: CodeEdit) -> void:
+	var highlighter = code.syntax_highlighter
+	if highlighter!=null and highlighter.get_script()==preload("highlighter.gd"):
+		entry.lexical = highlighter.lexical
+func _sync_sources(entry: Dictionary) -> void:
+	entry.model.sources = {}
+	for other in entries.values(): entry.model.sources[other.path] = other.source_text
 func _changed(id: int, request_completion: bool = true) -> void:
 	if not _active or not entries.has(id) or entries[id].mutating: return
 	var entry: Dictionary = entries[id]
 	var buffer = entry.code.get_ref()
-	if buffer!=null and buffer.text!=entry.tags.snapshot:
+	if buffer==null: return
+	var text: String = buffer.text
+	if entry.revision==buffer.get_version() and entry.source_text==text: return
+	entry.revision = buffer.get_version()
+	entry.source_text = text
+	if text!=entry.tags.snapshot:
 		_flush_tag(id)
 		entry.tags.clear()
+	if Profile.is_enabled(): Profile.add("services.text_event")
 	entry.pending = true
 	source_edited.emit(entry.path)
 	entry.records = []
@@ -124,14 +140,22 @@ func _changed(id: int, request_completion: bool = true) -> void:
 	var code = entry.code.get_ref()
 	if code != null and code.syntax_highlighter != null: code.syntax_highlighter.clear_highlighting_cache()
 	_timer.start()
-	if request_completion: _auto_complete.call_deferred(id)
+	if request_completion: entry.completion_pending = true
 func _auto_complete(id: int) -> void:
 	if not _active or not entries.has(id): return
+	if entries[id].pending: return
+	entries[id].completion_pending = false
 	var code = entries[id].code.get_ref()
-	if code == null or not code.has_focus(): return
+	if code == null or not code.has_focus() or not code.is_visible_in_tree(): return
 	var left: String = code.get_line(code.get_caret_line()).left(code.get_caret_column())
 	if not left.is_empty() and (left[-1] in [".","<","/","@","{","("] or left.length() >= 2 and left[-1].is_valid_identifier()): code.request_code_completion(false)
 func _complete(id: int) -> void:
+	if not Profile.is_enabled(): _complete_profiled(id)
+	else:
+		var start := Time.get_ticks_usec()
+		_complete_profiled(id)
+		Profile.elapsed("services.completion",start)
+func _complete_profiled(id: int) -> void:
 	if not _active or not entries.has(id): return
 	var entry: Dictionary = entries[id]
 	var code = entry.code.get_ref()
@@ -140,17 +164,16 @@ func _complete(id: int) -> void:
 	entry.model.metadata = {}
 	for script in interface.get_script_editor().get_open_scripts(): entry.model.metadata[script.resource_path] = script
 	for item in Catalog.ITEMS: entry.model.metadata[Catalog.path(item)] = item.script
-	entry.model.sources = {}
-	for other in entries.values():
-		var buffer = other.code.get_ref()
-		if buffer != null: entry.model.sources[other.path] = buffer.text
+	_sync_sources(entry)
+	_sync_lexical(entry,code)
 	var options: Array = entry.model.candidates(code.text,entry.path,entry.lexical,code.get_caret_line(),code.get_caret_column())
 	entry.snapshot = code.get_version()
 	for option in options:
 		if code.get_script() != Acceptance and not option.get("imports",[]).is_empty(): continue
 		code.add_code_completion_option(option.kind,option.text,option.get("insert",option.text),code.get_theme_color("font_color"),null,option)
 	code.update_code_completion_options(true)
-	_hint(id)
+	entry.hint = entry.model.call_hint(code.text,entry.path,entry.lexical,code.get_caret_line(),code.get_caret_column())
+	code.set_code_hint(entry.hint)
 func _apply_imports(code: CodeEdit, plan: Dictionary) -> void:
 	if plan.text.is_empty(): return
 	var row := code.get_caret_line()
@@ -237,11 +260,24 @@ func add_missing_imports() -> void:
 		_changed(id,false)
 		return
 func _hint(id: int) -> void:
+	if not Profile.is_enabled(): _hint_profiled(id)
+	else:
+		var start := Time.get_ticks_usec()
+		_hint_profiled(id)
+		Profile.elapsed("services.hint",start)
+func _hint_profiled(id: int) -> void:
 	if not _active or not entries.has(id) or entries[id].mutating: return
 	var entry: Dictionary = entries[id]
 	var code = entry.code.get_ref()
-	if code == null: return
+	if code == null or not code.is_visible_in_tree(): return
 	if entry.tag_group and entry.tag_caret!=Vector2i(code.get_caret_line(),code.get_caret_column()): _flush_tag(id)
+	if entry.pending:
+		entry.hint_pending = true
+		entry.hint = ""
+		code.set_code_hint("")
+		return
+	_sync_sources(entry)
+	_sync_lexical(entry,code)
 	entry.hint = entry.model.call_hint(code.text,entry.path,entry.lexical,code.get_caret_line(),code.get_caret_column())
 	code.set_code_hint(entry.hint)
 func _lookup(symbol: String, _row: int, _column: int, id: int) -> void:
@@ -249,6 +285,7 @@ func _lookup(symbol: String, _row: int, _column: int, id: int) -> void:
 	var entry: Dictionary = entries[id]
 	var code = entry.code.get_ref()
 	if code == null: return
+	_sync_sources(entry)
 	var location: Dictionary = entry.model.definition_location(code.text,entry.path,symbol,_row)
 	if not location.is_empty():
 		if location.source!=entry.path: await navigation.open(location.source)
@@ -262,6 +299,12 @@ func _lookup(symbol: String, _row: int, _column: int, id: int) -> void:
 	var path: String = entry.model.definition(code.text,entry.path,symbol)
 	if not path.is_empty(): navigation.open(path)
 func _analyze() -> void:
+	if not Profile.is_enabled(): _analyze_profiled()
+	else:
+		var start := Time.get_ticks_usec()
+		_analyze_profiled()
+		Profile.elapsed("services.analysis",start)
+func _analyze_profiled() -> void:
 	if not _active: return
 	var records: Array = []
 	for id in entries.keys():
@@ -269,18 +312,19 @@ func _analyze() -> void:
 		var entry: Dictionary = entries[id]
 		var code = entry.code.get_ref()
 		if code == null: entries.erase(id); continue
-		if entry.pending:
+		if entry.pending and code.is_visible_in_tree():
 			entry.pending = false
-			var source := Source.new(code.text,entry.path)
-			var module = Parser.new(source).parse()
-			if module != null: Bindable.new(source).apply(module)
-			if module != null and source.diagnostics.is_empty():
-				var named = preload("../compiler/component_ids.gd").source_index(code.text,entry.path,entry.model.project_index)
-				source.diagnostics.append_array(named.diagnostics)
+			_sync_sources(entry)
+			var result: Dictionary = entry.model.analyze(entry.source_text,entry.path)
 			entry.records = []
-			for diagnostic in source.diagnostics:
+			for diagnostic in result.diagnostics:
 				entry.records.append({"source":entry.path,"line":diagnostic.span.start.line,"column":diagnostic.span.start.column,"end_line":diagnostic.span.end.line,"end_column":diagnostic.span.end.column,"message":diagnostic.message})
 			_mark(entry)
+			if entry.hint_pending:
+				entry.hint_pending = false
+				_hint(id)
+			if entry.completion_pending: _auto_complete.call_deferred(id)
+			# One active document per timer turn; hidden work waits for activation.
 		records.append_array(entry.records)
 	diagnostics_changed.emit(records,"Typing feedback — syntax and component declarations; save/Play validates native semantics")
 func report_build(report: Dictionary) -> void:
@@ -394,6 +438,7 @@ func _flush_tag(id: int) -> void:
 	var code = entry.code.get_ref()
 	if code!=null: code.end_complex_operation()
 func _tag_input(event: InputEvent) -> bool:
+	if not event is InputEventKey or not event.pressed: return false
 	var current := _format_entry()
 	if current.is_empty():
 		for id in entries: _flush_tag(id)
@@ -405,7 +450,10 @@ func _tag_input(event: InputEvent) -> bool:
 		_flush_tag(current.id)
 		entry.tags.clear()
 		return false
-	if not event is InputEventKey or not event.pressed: return false
+	_sync_lexical(entry,code)
+	if not entry.tags.candidate(code,entry.lexical):
+		_flush_tag(current.id)
+		return false
 	var inserted := ""
 	var action := "typing"
 	var from := TagEdit.offset(code,code.get_caret_line(),code.get_caret_column())
@@ -465,6 +513,10 @@ func _tag_menu_option(option: int, id: int) -> void:
 	var current := _format_entry()
 	var allowed: bool = not current.is_empty() and current.id==id and code.get_script()==Acceptance and code.get_caret_count()==1
 	allowed = allowed and (option==TextEdit.MENU_CUT and code.has_selection() or option==TextEdit.MENU_PASTE and not DisplayServer.clipboard_get().is_empty())
+	_sync_lexical(entry,code)
+	if not allowed or not entry.tags.candidate(code,entry.lexical):
+		entry.native_menu.callable.call(option)
+		return
 	var from := TagEdit.offset(code,code.get_caret_line(),code.get_caret_column())
 	var to := from
 	if code.has_selection():

@@ -1,0 +1,52 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:14541) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 0.85s.
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EDIT_PERF_CHECK opt-in profiler collects: true
+EDIT_PERF_CHECK exact opened source res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/cold {"build_count":0,"interaction_us":[514735],"profile":{"counts":{},"max_us":{},"timings_us":{}}}
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.7.stable.official (5b4e0cb0fd279832bbdd69fed5354d4e5ad26f88)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+Load address: 7f25f3c77000
+
+ERROR: FATAL: Index p_index = 1 is out of bounds (size() = 0).
+   at: get (./core/templates/cowdata.h:197)
+file:///repo/tools/check-editor-performance.ts:19
+   if(result.status!=='PASS')throw Error(name+' failed '+JSON.stringify(result));
+                                   ^
+
+Error: editor failed {"status":"FAIL","command":["/tmp/estragon-native-RsNqHt/godot","--audio-driver","Dummy","--path","/tmp/estragon-native-RsNqHt/project","--rendering-method","gl_compatibility","--rendering-driver","opengl3","--editor"],"exit_code":null,"timeout":false,"aborted_on_error":true,"seconds":8.71,"godot_pid":14796,"log":"editor.log","diagnostics":["     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)","ERROR: FATAL: Index p_index = 1 is out of bounds (size() = 0).","   at: get (./core/templates/cowdata.h:197)"]}
+    at run (file:///repo/tools/check-editor-performance.ts:19:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///repo/tools/check-editor-performance.ts:38:3
+
+Node.js v24.22.2
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.
+error Command failed.
+Exit code: 1
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types tools/check-editor-performance.ts --baseline --disabled --engine 4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64 --output /evidence/issue245-disabled-surviving
+Directory: /repo
+Output:
+

@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "baseline": true,
+  "disabled": false,
+  "source": "a1967f2b09512b8a39ed3c87c214e02da75a7b13",
+  "checks": {
+    "install": {
+      "status": "PASS",
+      "command": [
+        "corepack",
+        "yarn@1.22.22",
+        "add",
+        "--offline",
+        "--exact",
+        "--ignore-scripts",
+        "--non-interactive",
+        "--cache-folder",
+        "/tmp/estragon-native-6xVSaW/cache",
+        "file:/evidence/issue245-baseline-ready/packed/editor-performance-dev.tgz"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "aborted_on_error": false,
+      "seconds": 0.99,
+      "log": "install.log",
+      "diagnostics": []
+    },
+    "import": {
+      "status": "PASS",
+      "command": [
+        "/tmp/estragon-native-6xVSaW/godot",
+        "--headless",
+        "--path",
+        "/tmp/estragon-native-6xVSaW/project",
+        "--editor",
+        "--audio-driver",
+        "Dummy"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "aborted_on_error": false,
+      "seconds": 5.3,
+      "godot_pid": 9372,
+      "log": "import.log",
+      "diagnostics": [],
+      "evidence": {
+        "class_registry_sha256": "62421d3455349b9df64dd32828069ad4e69472e7d2700609ff8508e9b27089c8",
+        "class_registry_log": "import.classes.json"
+      }
+    },
+    "editor": {
+      "status": "PASS",
+      "command": [
+        "/tmp/estragon-native-6xVSaW/godot",
+        "--audio-driver",
+        "Dummy",
+        "--path",
+        "/tmp/estragon-native-6xVSaW/project",
+        "--rendering-method",
+        "gl_compatibility",
+        "--rendering-driver",
+        "opengl3",
+        "--editor"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "aborted_on_error": false,
+      "seconds": 64.18,
+      "godot_pid": 9616,
+      "log": "editor.log",
+      "diagnostics": [
+        "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"
+      ]
+    }
+  },
+  "installed_bytes_unchanged": true,
+  "macos": "UNTESTED"
+}

@@ -1,0 +1,100 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+EDIT_PERF_CHECK empty native buffer has one valid lexical line: true
+EDIT_PERF_CHECK opt-in profiler collects: true
+EDIT_PERF_CHECK exact opened source res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/cold {"build_count":3,"interaction_us":[7065704],"profile":{"counts":{"association.refresh":2,"highlighter.line":44,"highlighter.rebuild":1,"lexical.scan_line":44,"lexical.update":1,"plugin.build":1,"services.analysis":1,"services.hint":1},"max_us":{"association.refresh":5611,"highlighter.line":1912,"plugin.build":6728180,"services.analysis":65,"services.hint":10},"sample_limit":4096,"timings_us":{"association.refresh":[5611,1713],"highlighter.line":[358,682,557,529,570,530,576,580,475,393,437,54,405,832,54,411,924,568,1059,1085,795,487,783,1103,213,506,592,565,129,120,105,40,445,228,38,424,280,49,391,417,453,838,1912,52],"plugin.build":[6728180],"services.analysis":[65],"services.hint":[10]}}}
+EDIT_PERF_PHASE res://app/Counter.gogo/click {"build_count":3,"interaction_us":[46,38,36,36,32,30,35,33,36,27,58,27,32,26,27,29,29,40,41,39,43,37,43,36],"profile":{"counts":{"services.hint":24},"max_us":{"services.hint":256},"sample_limit":4096,"timings_us":{"services.hint":[209,194,196,201,205,185,197,188,225,219,237,177,179,181,171,185,185,202,206,190,256,218,226,184]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Counter.gogoclick: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Counter.gogoclick: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Counter.gogoclick: true
+EDIT_PERF_PHASE res://app/Counter.gogo/caret {"build_count":3,"interaction_us":[27,40,40,37,37,38,38,37,36,39,39,39,39,94,83,40,37,39,43,42,39,87,38,37],"profile":{"counts":{"services.hint":24},"max_us":{"services.hint":375},"sample_limit":4096,"timings_us":{"services.hint":[165,163,178,174,158,217,223,200,225,205,269,212,240,204,228,175,206,165,225,217,171,229,375,230]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Counter.gogocaret: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Counter.gogocaret: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Counter.gogocaret: true
+EDIT_PERF_PHASE res://app/Counter.gogo/selection {"build_count":3,"interaction_us":[26,36,35,35,36,37,39,47,93,39,56,39,55,45,38,34,36,34,40,43,36,36,39,36],"profile":{"counts":{"services.hint":24},"max_us":{"services.hint":290},"sample_limit":4096,"timings_us":{"services.hint":[145,166,157,175,161,167,197,193,178,290,203,213,252,196,162,164,230,155,178,187,181,180,179,178]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Counter.gogoselection: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Counter.gogoselection: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Counter.gogoselection: true
+EDIT_PERF_PHASE res://app/Counter.gogo/scroll {"build_count":3,"interaction_us":[14,27,27,26,26,27,26,27,26,29,32,26,23,27,24,26,26,28,40,29,43,26,25,26],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Counter.gogoscroll: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Counter.gogoscroll: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Counter.gogoscroll: true
+EDIT_PERF_PHASE res://app/Counter.gogo/idle {"build_count":3,"interaction_us":[],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK real authenticated Gogo service callbacks res://app/Counter.gogo: true
+EDIT_PERF_CHECK idle has no repeated compilation res://app/Counter.gogo: true
+EDIT_PERF_CHECK exact opened source res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/cold {"build_count":3,"interaction_us":[524533],"profile":{"counts":{"association.refresh":2,"completion.project_discovery":1,"completion.syntax_revision":1,"highlighter.line":12,"highlighter.rebuild":1,"lexical.scan_line":12,"lexical.update":1,"services.analysis":1,"services.hint":1},"max_us":{"association.refresh":4619,"highlighter.line":938,"services.analysis":38070,"services.hint":7},"sample_limit":4096,"timings_us":{"association.refresh":[4619,1964],"highlighter.line":[297,492,540,497,598,470,938,491,297,643,124,34],"services.analysis":[38070],"services.hint":[7]}}}
+EDIT_PERF_PHASE res://app/Large.gogo/click {"build_count":3,"interaction_us":[70,47,41,44,34,34,39,32,34,33,32,43,33,36,39,33,36,39,40,36,38,32,34,32],"profile":{"counts":{"services.hint":1},"max_us":{"services.hint":230},"sample_limit":4096,"timings_us":{"services.hint":[230]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Large.gogoclick: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Large.gogoclick: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Large.gogoclick: true
+EDIT_PERF_PHASE res://app/Large.gogo/caret {"build_count":3,"interaction_us":[34,42,38,36,34,40,36,39,36,38,38,41,38,38,37,39,38,38,37,37,43,39,38,41],"profile":{"counts":{"services.hint":24},"max_us":{"services.hint":342},"sample_limit":4096,"timings_us":{"services.hint":[178,163,181,184,310,243,190,227,263,216,279,337,146,176,210,185,205,204,260,206,233,210,213,342]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Large.gogocaret: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Large.gogocaret: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Large.gogocaret: true
+EDIT_PERF_PHASE res://app/Large.gogo/selection {"build_count":3,"interaction_us":[28,35,35,34,34,35,35,38,41,36,34,34,35,36,37,38,39,34,35,66,36,81,37,34],"profile":{"counts":{"services.hint":24},"max_us":{"services.hint":288},"sample_limit":4096,"timings_us":{"services.hint":[220,144,143,162,161,199,192,184,288,194,270,205,151,146,186,161,166,187,181,202,242,209,199,205]}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Large.gogoselection: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Large.gogoselection: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Large.gogoselection: true
+EDIT_PERF_PHASE res://app/Large.gogo/scroll {"build_count":3,"interaction_us":[15,22,20,21,21,20,22,20,22,20,20,19,22,23,21,21,22,20,25,23,20,22,22,21],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/Large.gogoscroll: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/Large.gogoscroll: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/Large.gogoscroll: true
+EDIT_PERF_PHASE res://app/Large.gogo/idle {"build_count":3,"interaction_us":[],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK real authenticated Gogo service callbacks res://app/Large.gogo: true
+EDIT_PERF_CHECK idle has no repeated compilation res://app/Large.gogo: true
+EDIT_PERF_CHECK exact opened source res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/cold {"build_count":3,"interaction_us":[526070],"profile":{"counts":{"association.refresh":2},"max_us":{"association.refresh":1356},"sample_limit":4096,"timings_us":{"association.refresh":[1356,1275]}}}
+EDIT_PERF_PHASE res://app/ordinary.gd/click {"build_count":3,"interaction_us":[61,39,44,40,37,37,31,40,80,34,35,30,33,38,41,36,42,41,32,38,35,41,34,38],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/ordinary.gdclick: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/ordinary.gdclick: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/ordinary.gdclick: true
+EDIT_PERF_PHASE res://app/ordinary.gd/caret {"build_count":3,"interaction_us":[26,36,35,36,92,36,36,35,91,36,40,39,36,37,40,37,37,38,41,37,38,55,40,39],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/ordinary.gdcaret: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/ordinary.gdcaret: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/ordinary.gdcaret: true
+EDIT_PERF_PHASE res://app/ordinary.gd/selection {"build_count":3,"interaction_us":[28,36,36,39,35,35,35,66,52,36,33,36,36,34,35,40,35,34,34,33,45,33,33,36],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/ordinary.gdselection: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/ordinary.gdselection: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/ordinary.gdselection: true
+EDIT_PERF_PHASE res://app/ordinary.gd/scroll {"build_count":3,"interaction_us":[15,24,20,67,25,21,20,20,21,19,21,35,20,22,21,25,26,22,23,24,21,20,22,24],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK unchanged interaction reuses semantic revision res://app/ordinary.gdscroll: true
+EDIT_PERF_CHECK unchanged interaction has no whole declaration analysis res://app/ordinary.gdscroll: true
+EDIT_PERF_CHECK unchanged interaction does not build res://app/ordinary.gdscroll: true
+EDIT_PERF_PHASE res://app/ordinary.gd/idle {"build_count":3,"interaction_us":[],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK idle has no repeated compilation res://app/ordinary.gd: true
+EDIT_PERF_PHASE completion {"build_count":3,"interaction_us":[1871,742,859],"profile":{"counts":{"completion.component_ids":1,"completion.declarations":1,"completion.index_miss":1,"completion.layouts":3,"services.completion":3,"services.hint":1},"max_us":{"completion.component_ids":8,"completion.declarations":917,"completion.layouts":8,"services.completion":1828,"services.hint":344},"sample_limit":4096,"timings_us":{"completion.component_ids":[8],"completion.declarations":[917],"completion.layouts":[4,7,8],"services.completion":[1828,716,801],"services.hint":[344]}}}
+EDIT_PERF_CHECK completion reuses typing analysis for unchanged revision: true
+EDIT_PERF_CHECK ordinary GGX without layout declarations never runs layout parser: true
+EDIT_PERF_PHASE typing {"build_count":3,"interaction_us":[],"profile":{"counts":{"completion.syntax_revision":1,"highlighter.line":24,"highlighter.rebuild":2,"lexical.scan_line":6,"lexical.update":1,"services.analysis":1,"services.hint":1,"services.text_event":1},"max_us":{"highlighter.line":108,"services.analysis":35649,"services.hint":478},"sample_limit":4096,"timings_us":{"highlighter.line":[89,97,47,43,42,41,26,108,51,44,45,49,47,68,41,54,104,22,12,11,11,12,12,7],"services.analysis":[35649],"services.hint":[478]}}}
+EDIT_PERF_CHECK burst edits coalesce to one exact syntax revision: true
+EDIT_PERF_CHECK rapid edits preserve unsaved source: true
+EDIT_PERF_PHASE native-typing {"build_count":3,"interaction_us":[19802,46981,45052,48997,45611],"profile":{"counts":{"highlighter.line":75,"highlighter.rebuild":10,"lexical.scan_line":5,"lexical.update":5,"services.hint":5,"services.text_event":5},"max_us":{"highlighter.line":156,"services.hint":10},"sample_limit":4096,"timings_us":{"highlighter.line":[77,156,56,59,52,52,56,56,77,47,122,108,26,8,15,71,113,49,56,114,53,55,54,74,46,54,102,24,7,14,71,109,66,57,50,51,54,54,137,49,54,103,24,8,16,72,114,49,56,50,50,54,53,75,47,55,101,24,7,14,68,109,44,51,45,46,48,49,68,42,132,99,22,6,13],"services.hint":[9,8,10,9,7]}}}
+EDIT_PERF_CHECK actual native key events edit the large source buffer: true
+EDIT_PERF_CHECK ordinary key presses never synchronously analyze the document: true
+EDIT_PERF_PHASE native-typing-feedback {"build_count":3,"interaction_us":[],"profile":{"counts":{"completion.component_ids":1,"completion.declarations":1,"completion.index_miss":1,"completion.layouts":2,"completion.syntax_revision":1,"services.analysis":1,"services.completion":2,"services.hint":1},"max_us":{"completion.component_ids":39093,"completion.declarations":40428,"completion.layouts":7,"services.analysis":326,"services.completion":41154,"services.hint":189},"sample_limit":4096,"timings_us":{"completion.component_ids":[39093],"completion.declarations":[40428],"completion.layouts":[4,7],"services.analysis":[326],"services.completion":[41154,464],"services.hint":[189]}}}
+EDIT_PERF_PHASE tabs {"build_count":3,"interaction_us":[],"profile":{"counts":{"association.refresh":4,"highlighter.line":24,"highlighter.rebuild":2},"max_us":{"association.refresh":4751,"highlighter.line":172},"sample_limit":4096,"timings_us":{"association.refresh":[4159,4751,2240,4660],"highlighter.line":[102,88,61,57,59,58,82,51,59,110,27,8,72,69,64,62,65,63,172,59,65,123,30,9]}}}
+EDIT_PERF_CHECK warm tab changes do not recompile project: true
+EDIT_PERF_CHECK actual native tag-name key still mirrors its partner: true
+EDIT_PERF_CHECK paired native key edit is one undo: true
+EDIT_PERF_CHECK paired native key redo retains partner: true
+EDIT_PERF_CHECK actual invalid edit publishes authored syntax diagnostics: true
+EDIT_PERF_CHECK repair clears prior revision diagnostics: true
+EDIT_PERF_CHECK superseded analysis never publishes old diagnostics: true
+EDIT_PERF_CHECK save small revision before dependency and lifecycle validation: true
+DEBUG_COUNTER {"saved":"extends Node2D\nconst Element = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd\")\nconst Entry = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/estragon_2d.gd\")\nconst VBox = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/vbox.gd\")\nconst HBox = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/hbox.gd\")\nconst Rect = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/rect.gd\")\nconst Text = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/text.gd\")\nconst Button = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/button.gd\")\n@bindable var count: int = 0\nvar ui: Node:\n    get: return get_node_or_null(\"UI\")\n\nfunc _ready() -> void:\n    if OS.get_environment(\"ESTRAGON_C3_PROOF\") == \"1\": write_proof.call_deferred()\n\nfunc build_view() -> Element:\n    return <Entry direction=\"row\" name=\"UI\" position={Vector2(24,24)} width=\"90vw\">\n        <VBox name=\"Panel\" width=\"100%\" gap={16.0}>\n            <Rect name=\"Accent\" height={8.0} width=\"100%\" fill={Color(0.2,0.8,0.6)} />\n            <Text name=\"Title\" text=\"Estragon native Gogo Counter\" font_size={28} color={Color(0.74,0.64,0.94)} />\n            <Text name=\"Count\" text={\"Count: %d\" % self.count} font_size={26} />\n            <HBox name=\"Actions\" width=\"100%\" gap={12.0}>\n                <Button name=\"Increment\" text=\"+\" grow={1} pressed={increment} />\n                <Button name=\"Reset\" text=\"Reset\" grow={1} disabled={self.count == 0} pressed={reset_count} />\n            </HBox>\n            <VBox name=\"Details\" width=\"100%\" gap={6.0}>\n                <Text name=\"Hint\" text=\"Click + to update retained Nodes.\" font_size={18} />\n                <Text name=\"Resize\" text=\"Resize the window: nested native stacks reflow.\" font_size={18} />\n            </VBox>\n        </VBox>\n    </Entry>\n\nfunc increment() -> void:\n    count += 1\n\nfunc reset_count() -> void:\n    count = 0\n\nfunc write_proof() -> void:\n    await get_tree().process_frame\n    await get_tree().process_frame\n    var file := FileAccess.open(\"res://.godot/c3-play.json\",FileAccess.WRITE)\n    file.store_string(JSON.stringify({\"count\":count,\"text\":ui.get_node(\"Panel/Count\").text,\"native\":ui.get_layout_root()==ui}))\n","sources":[{"path":"res://app/Counter.gogo","text":"extends Node2D\nconst Element = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd\")\nconst Entry = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/estragon_2d.gd\")\nconst VBox = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/vbox.gd\")\nconst HBox = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/hbox.gd\")\nconst Rect = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/rect.gd\")\nconst Text = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/text.gd\")\nconst Button = preload(\"../../node_modules/@papercraftgames/estragon/addons/estragon/runtime/node/button.gd\")\n@bindable var count: int = 0\nvar ui: Node:\n    get: return get_node_or_null(\"UI\")\n\nfunc _ready() -> void:\n    if OS.get_environment(\"ESTRAGON_C3_PROOF\") == \"1\": write_proof.call_deferred()\n\nfunc build_view() -> Element:\n    return <Entry direction=\"row\" name=\"UI\" position={Vector2(24,24)} width=\"90vw\">\n        <VBox name=\"Panel\" width=\"100%\" gap={16.0}>\n            <Rect name=\"Accent\" height={8.0} width=\"100%\" fill={Color(0.2,0.8,0.6)} />\n            <Text name=\"Title\" text=\"Estragon native Gogo Counter\" font_size={28} color={Color(0.74,0.64,0.94)} />\n            <Text name=\"Count\" text={\"Count: %d\" % self.count} font_size={26} />\n            <HBox name=\"Actions\" width=\"100%\" gap={12.0}>\n                <Button name=\"Increment\" text=\"+\" grow={1} pressed={increment} />\n                <Button name=\"Reset\" text=\"Reset\" grow={1} disabled={self.count == 0} pressed={reset_count} />\n            </HBox>\n            <VBox name=\"Details\" width=\"100%\" gap={6.0}>\n                <Text name=\"Hint\" text=\"Click + to update retained Nodes.\" font_size={18} />\n                <Text name=\"Resize\" text=\"Resize the window: nested native stacks reflow.\" font_size={18} />\n            </VBox>\n        </VBox>\n    </Entry>\n\nfunc increment() -> void:\n    count += 1\n\nfunc reset_count() -> void:\n    count = 0\n\nfunc write_proof() -> void:\n    await get_tree().process_frame\n    await get_tree().process_frame\n    var file := FileAccess.open(\"res://.godot/c3-play.json\",FileAccess.WRITE)\n    file.store_string(JSON.stringify({\"count\":count,\"text\":ui.get_node(\"Panel/Count\").text,\"native\":ui.get_layout_root()==ui}))\n"},{"path":"res://app/Large.gogo","text":"extends Node2D\nvar lifecycle_value: int = 245\n"}]}
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Counter.gogo:16:22: GGX build_view return type must preload composition/element.gd
+     at: push_warning (core/variant/variant_utility.cpp:923)
+EDIT_PERF_CHECK completion observes unsaved dependency field without saving or loading authored Script: true
+EDIT_PERF_CHECK Script member caches never pollute native base metadata: true
+EDIT_PERF_CHECK hidden changed document keeps work pending without whole-document analysis: true
+EDIT_PERF_CHECK activation analyzes only latest hidden revision: true
+EDIT_PERF_CHECK disable removes owned callbacks and stops pending timers: true
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Counter.gogo:16:22: GGX build_view return type must preload composition/element.gd
+     at: push_warning (core/variant/variant_utility.cpp:923)

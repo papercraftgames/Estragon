@@ -147,6 +147,11 @@ static func source_index(text: String, path: String, project = null) -> Dictiona
 	var parser = preload("parser.gd").new(source)
 	parser.parse()
 	var module = parser.module
+	return index_module(source,module)
+
+static func index_module(source, module) -> Dictionary:
+	# The editor may already have parsed/bindable-checked this exact revision.
+	var path: String = source.name
 	if module==null: return {"ids":[],"signal":false,"diagnostics":source.diagnostics}
 	var layouts = preload("layouts.gd").new(source)
 	layouts.source_only = true

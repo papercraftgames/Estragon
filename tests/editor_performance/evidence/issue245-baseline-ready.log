@@ -1,0 +1,50 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:9361) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 0.79s.
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EDIT_PERF_PHASE res://app/Counter.gogo/cold {"build_count":2,"interaction_us":[693147],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/Counter.gogo/click {"build_count":4,"interaction_us":[37,17,35,34,36,35,34,33,34,35,36,38,33,38,35,34,35,35,34,34,34,34,35,35],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/Counter.gogo/caret {"build_count":4,"interaction_us":[65,80,60,19,24,44,32,35,30,26,33,33,34,43,32,41,26,50,43,64,66,45,33,86],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/Counter.gogo/selection {"build_count":4,"interaction_us":[20,43,42,47,43,41,37,52,65,53,37,35,61,62,44,38,61,63,63,52,44,31,37,41],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/Counter.gogo/scroll {"build_count":4,"interaction_us":[15,25,17,15,21,11,12,13,31,26,28,20,21,17,14,25,13,23,17,20,24,14,31,32],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/Counter.gogo/idle {"build_count":4,"interaction_us":[],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK idle has no repeated compilation res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/cold {"build_count":4,"interaction_us":[1054833],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/Large.gogo/click {"build_count":4,"interaction_us":[36,24,25,28,25,31,25,29,26,27,37,25,61,26,26,26,35,28,24,35,96,29,39,35],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/Large.gogo/caret {"build_count":4,"interaction_us":[27,42,43,43,42,42,44,41,42,43,82,43,41,44,41,41,48,43,95,42,45,42,42,42],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/Large.gogo/selection {"build_count":4,"interaction_us":[32,44,43,39,42,53,43,45,42,44,48,43,43,43,41,42,41,40,88,50,40,42,40,41],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/Large.gogo/scroll {"build_count":4,"interaction_us":[19,11,23,24,25,26,26,28,28,25,25,80,25,24,33,24,37,24,35,31,26,24,25,24],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/Large.gogo/idle {"build_count":4,"interaction_us":[],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK idle has no repeated compilation res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/ordinary.gd/cold {"build_count":5,"interaction_us":[4734993],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/ordinary.gd/click {"build_count":5,"interaction_us":[33,28,30,32,28,30,30,30,29,27,33,28,33,29,30,29,29,31,27,31,28,29,34,31],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/ordinary.gd/caret {"build_count":5,"interaction_us":[24,45,110,41,46,101,42,44,48,42,42,42,42,42,41,44,41,43,44,42,43,43,43,50],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/ordinary.gd/selection {"build_count":5,"interaction_us":[34,42,43,42,40,42,41,43,46,42,42,51,45,40,42,42,41,42,42,42,46,56,45,41],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/ordinary.gd/scroll {"build_count":5,"interaction_us":[16,13,24,24,26,26,32,27,31,91,36,25,24,24,25,26,25,25,26,24,24,35,25,26],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE res://app/ordinary.gd/idle {"build_count":5,"interaction_us":[],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK idle has no repeated compilation res://app/ordinary.gd: true
+EDIT_PERF_PHASE completion {"build_count":5,"interaction_us":[173055,169093,173607],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_PHASE typing {"build_count":5,"interaction_us":[],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_CHECK rapid edits preserve unsaved source: true
+EDIT_PERF_PHASE tabs {"build_count":6,"interaction_us":[],"profile":{"counts":{},"max_us":{},"sample_limit":4096,"timings_us":{}}}
+EDIT_PERF_EDITOR_OK
+EDIT_PERF_ACCEPTANCE_OK
+Done in 80.88s.

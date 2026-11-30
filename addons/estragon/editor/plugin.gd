@@ -1,5 +1,6 @@
 @tool
 extends EditorPlugin
+const Profile = preload("profile.tres")
 ## Native ScriptEditor authoring and direct Godot compilation before every Play.
 
 const BufferGuard = preload("buffer_guard.gd")
@@ -133,7 +134,6 @@ func _script_changed(script: Script) -> void:
 	var editor := scripts.get_current_editor()
 	if editor == null: return
 	_generated_editors.prepare()
-	_schedule()
 
 
 func _refresh_generated_editors() -> void:
@@ -204,6 +204,12 @@ func _generated_failure() -> bool:
 	return false
 
 func _compile() -> bool:
+	if not Profile.is_enabled(): return _compile_profiled()
+	var start := Time.get_ticks_usec()
+	var result: bool = _compile_profiled()
+	Profile.elapsed("plugin.build",start)
+	return result
+func _compile_profiled() -> bool:
 	if not _active or _building: return false
 	if not _generated_editors.prepare(): return _generated_failure()
 	_building = true
@@ -221,6 +227,7 @@ func _compile() -> bool:
 	_rescan_pending = _rescan_pending or not last_report.get("changed", []).is_empty()
 	if _rescan_pending and not _filesystem_busy():
 		_rescan_pending = false
+		if Profile.is_enabled(): Profile.add("plugin.filesystem_scan")
 		filesystem.scan()
 	_building = false
 	return last_report.ok

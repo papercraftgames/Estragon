@@ -1,0 +1,581 @@
+{
+  "completion": {
+    "interaction": {
+      "count": 3,
+      "median_us": 179462,
+      "p95_us": 185441,
+      "max_us": 185441
+    },
+    "counts": {
+      "completion.layouts": 3,
+      "lexical.update": 7,
+      "services.completion": 3,
+      "services.hint": 4
+    },
+    "timings": {
+      "completion.layouts": {
+        "count": 3,
+        "median_us": 173542,
+        "p95_us": 183504,
+        "max_us": 183504
+      },
+      "services.completion": {
+        "count": 3,
+        "median_us": 179310,
+        "p95_us": 185346,
+        "max_us": 185346
+      },
+      "services.hint": {
+        "count": 4,
+        "median_us": 617,
+        "p95_us": 783,
+        "max_us": 783
+      }
+    }
+  },
+  "native-typing": {
+    "interaction": {
+      "count": 5,
+      "median_us": 14,
+      "p95_us": 20,
+      "max_us": 20
+    },
+    "counts": {
+      "completion.component_ids": 5,
+      "completion.declarations": 5,
+      "completion.index_miss": 5,
+      "completion.layouts": 5,
+      "highlighter.line": 1010,
+      "highlighter.rebuild": 5,
+      "lexical.scan_line": 2525,
+      "lexical.update": 30,
+      "services.completion": 5,
+      "services.hint": 10,
+      "services.text_event": 5
+    },
+    "timings": {
+      "completion.component_ids": {
+        "count": 5,
+        "median_us": 196986,
+        "p95_us": 203649,
+        "max_us": 203649
+      },
+      "completion.declarations": {
+        "count": 5,
+        "median_us": 329898,
+        "p95_us": 339627,
+        "max_us": 339627
+      },
+      "completion.layouts": {
+        "count": 5,
+        "median_us": 195197,
+        "p95_us": 213965,
+        "max_us": 213965
+      },
+      "highlighter.line": {
+        "count": 1010,
+        "median_us": 109,
+        "p95_us": 162,
+        "max_us": 30441
+      },
+      "services.completion": {
+        "count": 5,
+        "median_us": 200421,
+        "p95_us": 219108,
+        "max_us": 219108
+      },
+      "services.hint": {
+        "count": 10,
+        "median_us": 323637,
+        "p95_us": 340859,
+        "max_us": 340859
+      }
+    }
+  },
+  "native-typing-feedback": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "completion.layouts": 1,
+      "lexical.update": 2,
+      "services.analysis": 1,
+      "services.completion": 1,
+      "services.hint": 1
+    },
+    "timings": {
+      "completion.layouts": {
+        "count": 1,
+        "median_us": 174235,
+        "p95_us": 174235,
+        "max_us": 174235
+      },
+      "services.analysis": {
+        "count": 1,
+        "median_us": 459039,
+        "p95_us": 459039,
+        "max_us": 459039
+      },
+      "services.completion": {
+        "count": 1,
+        "median_us": 179787,
+        "p95_us": 179787,
+        "max_us": 179787
+      },
+      "services.hint": {
+        "count": 1,
+        "median_us": 4516,
+        "p95_us": 4516,
+        "max_us": 4516
+      }
+    }
+  },
+  "res://app/Counter.gogo/caret": {
+    "interaction": {
+      "count": 24,
+      "median_us": 43,
+      "p95_us": 62,
+      "max_us": 89
+    },
+    "counts": {
+      "completion.declarations": 2,
+      "completion.native_reflection": 1,
+      "completion.project_items": 22,
+      "completion.script_read": 16,
+      "lexical.scan_line": 670,
+      "lexical.update": 26,
+      "services.hint": 24
+    },
+    "timings": {
+      "completion.declarations": {
+        "count": 2,
+        "median_us": 227021,
+        "p95_us": 227021,
+        "max_us": 227021
+      },
+      "completion.project_items": {
+        "count": 22,
+        "median_us": 11,
+        "p95_us": 20,
+        "max_us": 245035
+      },
+      "services.hint": {
+        "count": 24,
+        "median_us": 208,
+        "p95_us": 245314,
+        "max_us": 306974
+      }
+    }
+  },
+  "res://app/Counter.gogo/click": {
+    "interaction": {
+      "count": 24,
+      "median_us": 24,
+      "p95_us": 34,
+      "max_us": 53
+    },
+    "counts": {
+      "highlighter.line": 44,
+      "highlighter.rebuild": 1,
+      "lexical.scan_line": 25,
+      "lexical.update": 25,
+      "services.hint": 24
+    },
+    "timings": {
+      "highlighter.line": {
+        "count": 44,
+        "median_us": 40,
+        "p95_us": 282,
+        "max_us": 5502
+      },
+      "services.hint": {
+        "count": 24,
+        "median_us": 180,
+        "p95_us": 2675,
+        "max_us": 7415
+      }
+    }
+  },
+  "res://app/Counter.gogo/cold": {
+    "interaction": {
+      "count": 1,
+      "median_us": 371672,
+      "p95_us": 371672,
+      "max_us": 371672
+    },
+    "counts": {
+      "association.refresh": 1,
+      "highlighter.line": 44,
+      "highlighter.rebuild": 1,
+      "lexical.scan_line": 44,
+      "lexical.update": 1
+    },
+    "timings": {
+      "association.refresh": {
+        "count": 1,
+        "median_us": 5116,
+        "p95_us": 5116,
+        "max_us": 5116
+      },
+      "highlighter.line": {
+        "count": 44,
+        "median_us": 57,
+        "p95_us": 259,
+        "max_us": 21899
+      }
+    }
+  },
+  "res://app/Counter.gogo/idle": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {},
+    "timings": {}
+  },
+  "res://app/Counter.gogo/scroll": {
+    "interaction": {
+      "count": 24,
+      "median_us": 22,
+      "p95_us": 28,
+      "max_us": 72
+    },
+    "counts": {},
+    "timings": {}
+  },
+  "res://app/Counter.gogo/selection": {
+    "interaction": {
+      "count": 24,
+      "median_us": 42,
+      "p95_us": 58,
+      "max_us": 92
+    },
+    "counts": {
+      "completion.project_items": 4,
+      "lexical.update": 24,
+      "services.hint": 24
+    },
+    "timings": {
+      "completion.project_items": {
+        "count": 4,
+        "median_us": 12,
+        "p95_us": 12,
+        "max_us": 12
+      },
+      "services.hint": {
+        "count": 24,
+        "median_us": 175,
+        "p95_us": 294,
+        "max_us": 317
+      }
+    }
+  },
+  "res://app/Large.gogo/caret": {
+    "interaction": {
+      "count": 24,
+      "median_us": 45,
+      "p95_us": 97,
+      "max_us": 107
+    },
+    "counts": {
+      "completion.project_items": 62,
+      "completion.script_read": 56,
+      "lexical.update": 24,
+      "services.hint": 24
+    },
+    "timings": {
+      "completion.project_items": {
+        "count": 62,
+        "median_us": 15,
+        "p95_us": 23,
+        "max_us": 83
+      },
+      "services.hint": {
+        "count": 24,
+        "median_us": 7323,
+        "p95_us": 8951,
+        "max_us": 8955
+      }
+    }
+  },
+  "res://app/Large.gogo/click": {
+    "interaction": {
+      "count": 24,
+      "median_us": 31,
+      "p95_us": 45,
+      "max_us": 53
+    },
+    "counts": {
+      "completion.declarations": 2,
+      "completion.native_reflection": 1,
+      "completion.project_items": 96,
+      "completion.script_read": 96,
+      "lexical.scan_line": 680,
+      "lexical.update": 26,
+      "services.hint": 24
+    },
+    "timings": {
+      "completion.declarations": {
+        "count": 2,
+        "median_us": 210565,
+        "p95_us": 210565,
+        "max_us": 210565
+      },
+      "completion.project_items": {
+        "count": 96,
+        "median_us": 15,
+        "p95_us": 24,
+        "max_us": 62298
+      },
+      "services.hint": {
+        "count": 24,
+        "median_us": 7680,
+        "p95_us": 9607,
+        "max_us": 349913
+      }
+    }
+  },
+  "res://app/Large.gogo/cold": {
+    "interaction": {
+      "count": 1,
+      "median_us": 1059419,
+      "p95_us": 1059419,
+      "max_us": 1059419
+    },
+    "counts": {
+      "association.refresh": 1,
+      "highlighter.line": 251,
+      "highlighter.rebuild": 1,
+      "lexical.scan_line": 251,
+      "lexical.update": 1,
+      "services.analysis": 1
+    },
+    "timings": {
+      "association.refresh": {
+        "count": 1,
+        "median_us": 4715,
+        "p95_us": 4715,
+        "max_us": 4715
+      },
+      "highlighter.line": {
+        "count": 251,
+        "median_us": 93,
+        "p95_us": 138,
+        "max_us": 112862
+      },
+      "services.analysis": {
+        "count": 1,
+        "median_us": 442179,
+        "p95_us": 442179,
+        "max_us": 442179
+      }
+    }
+  },
+  "res://app/Large.gogo/idle": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {},
+    "timings": {}
+  },
+  "res://app/Large.gogo/scroll": {
+    "interaction": {
+      "count": 24,
+      "median_us": 26,
+      "p95_us": 28,
+      "max_us": 28
+    },
+    "counts": {},
+    "timings": {}
+  },
+  "res://app/Large.gogo/selection": {
+    "interaction": {
+      "count": 24,
+      "median_us": 43,
+      "p95_us": 56,
+      "max_us": 71
+    },
+    "counts": {
+      "completion.project_items": 38,
+      "completion.script_read": 32,
+      "lexical.update": 24,
+      "services.hint": 24
+    },
+    "timings": {
+      "completion.project_items": {
+        "count": 38,
+        "median_us": 15,
+        "p95_us": 22,
+        "max_us": 64
+      },
+      "services.hint": {
+        "count": 24,
+        "median_us": 460,
+        "p95_us": 7804,
+        "max_us": 9179
+      }
+    }
+  },
+  "res://app/ordinary.gd/caret": {
+    "interaction": {
+      "count": 24,
+      "median_us": 45,
+      "p95_us": 54,
+      "max_us": 72
+    },
+    "counts": {},
+    "timings": {}
+  },
+  "res://app/ordinary.gd/click": {
+    "interaction": {
+      "count": 24,
+      "median_us": 31,
+      "p95_us": 51,
+      "max_us": 58
+    },
+    "counts": {},
+    "timings": {}
+  },
+  "res://app/ordinary.gd/cold": {
+    "interaction": {
+      "count": 1,
+      "median_us": 4556210,
+      "p95_us": 4556210,
+      "max_us": 4556210
+    },
+    "counts": {
+      "association.refresh": 1,
+      "plugin.build": 1
+    },
+    "timings": {
+      "association.refresh": {
+        "count": 1,
+        "median_us": 101,
+        "p95_us": 101,
+        "max_us": 101
+      },
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4140812,
+        "p95_us": 4140812,
+        "max_us": 4140812
+      }
+    }
+  },
+  "res://app/ordinary.gd/idle": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {},
+    "timings": {}
+  },
+  "res://app/ordinary.gd/scroll": {
+    "interaction": {
+      "count": 24,
+      "median_us": 26,
+      "p95_us": 29,
+      "max_us": 72
+    },
+    "counts": {},
+    "timings": {}
+  },
+  "res://app/ordinary.gd/selection": {
+    "interaction": {
+      "count": 24,
+      "median_us": 42,
+      "p95_us": 48,
+      "max_us": 88
+    },
+    "counts": {},
+    "timings": {}
+  },
+  "tabs": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "association.refresh": 4,
+      "plugin.build": 1
+    },
+    "timings": {
+      "association.refresh": {
+        "count": 4,
+        "median_us": 165,
+        "p95_us": 169,
+        "max_us": 169
+      },
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4578265,
+        "p95_us": 4578265,
+        "max_us": 4578265
+      }
+    }
+  },
+  "typing": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "counts": {
+      "completion.component_ids": 1,
+      "completion.declarations": 1,
+      "completion.index_miss": 1,
+      "highlighter.line": 7,
+      "highlighter.rebuild": 1,
+      "lexical.scan_line": 507,
+      "lexical.update": 3,
+      "services.analysis": 1,
+      "services.hint": 1,
+      "services.text_event": 1
+    },
+    "timings": {
+      "completion.component_ids": {
+        "count": 1,
+        "median_us": 195709,
+        "p95_us": 195709,
+        "max_us": 195709
+      },
+      "completion.declarations": {
+        "count": 1,
+        "median_us": 319476,
+        "p95_us": 319476,
+        "max_us": 319476
+      },
+      "highlighter.line": {
+        "count": 7,
+        "median_us": 10,
+        "p95_us": 26405,
+        "max_us": 26405
+      },
+      "services.analysis": {
+        "count": 1,
+        "median_us": 450970,
+        "p95_us": 450970,
+        "max_us": 450970
+      },
+      "services.hint": {
+        "count": 1,
+        "median_us": 423867,
+        "p95_us": 423867,
+        "max_us": 423867
+      }
+    }
+  }
+}
