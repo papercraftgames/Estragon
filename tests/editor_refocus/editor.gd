@@ -98,7 +98,7 @@ func changed(label: String, path: String, text: Variant, same_mtime: bool=false)
     check(plugin.last_report.ok,"native validation succeeds: "+label)
 func external_proof():
     var buffer=await open("res://app/Large.gogo")
-    buffer.text="\n".join(Array(buffer.text.split("\n")).slice(0,9))+'\n        <Text text="Focus proof" />\n    </Entry>\n'
+    buffer.text="\n".join(Array(buffer.text.split("\n")).slice(0,9))+'\n        <Text text={preload("../inline.tres").resource_name} />\n    </Entry>\n'
     check(plugin._build_sources(),"explicit save validates latest unsaved GGX")
     await settle()
     buffer.text+='\nconst Observed=preload("Model.gd")\nvar observed: Observed = Observed.new()\n'
@@ -147,6 +147,7 @@ func external_proof():
     await disk("app/unrelated.txt","unrelated disk bytes")
     await scan()
     check(plugin.build_count==builds and snapshot().counts.get("services.invalidate",0)==0,"unrelated file notification preserves build/cache")
+    await changed("inline-ggx-resource","app/inline.tres",'[gd_resource type="Resource" format=3]\n[resource]\nresource_name="inline-second"\n')
     await changed("source-create","app/Created.gogo","extends RefCounted\nvar created: int = 1\n")
     check(FileAccess.file_exists("res://app/generated/Created.gd"),"created source generates output")
     await disk("app/Created.gogo",null)

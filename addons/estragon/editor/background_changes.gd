@@ -66,6 +66,19 @@ func _path(raw: String) -> String:
         var uid=ResourceUID.text_to_id(path)
         return ResourceUID.get_id_path(uid) if ResourceUID.has_id(uid) else path
     return path.simplify_path()
+func _code_ranges(node, text: String, code: PackedStringArray) -> void:
+    if node is Model.Code:
+        code.append(text.substr(node.span.start.index,node.span.end.index-node.span.start.index))
+    elif node is Model.GdExpression:
+        for part in node.parts:_code_ranges(part,text,code)
+    elif node is Model.Component:
+        for attribute in node.attributes:_code_ranges(attribute.value,text,code)
+        for child in node.children:_code_ranges(child,text,code)
+        for child in node.text_body:_code_ranges(child,text,code)
+    elif node is Model.Layout:
+        _code_ranges(node.root,text,code)
+    elif node is Model.Bindable and node.initializer!=null:
+        _code_ranges(node.initializer,text,code)
 func _dependencies(path: String, hash: String) -> Array:
     if _edges.has(path) and _edges[path].hash==hash:return _edges[path].paths
     var paths: Array=[]
@@ -80,7 +93,7 @@ func _dependencies(path: String, hash: String) -> Array:
             var code: PackedStringArray=[]
             if parser.module!=null:
                 for part in parser.module.parts:
-                    if part is Model.Code:code.append(source.text.substr(part.span.start.index,part.span.end.index-part.span.start.index))
+                    _code_ranges(part,source.text,code)
             paths=Array(Dependencies.paths("\n".join(code),Scope.output_for(path),{},true))
         elif path.get_extension() in ["tscn","tres","res","scn"]:
             for dependency in ResourceLoader.get_dependencies(path):
