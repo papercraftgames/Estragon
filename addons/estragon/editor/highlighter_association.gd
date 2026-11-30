@@ -45,7 +45,7 @@ func _queue_refresh() -> void:
 		_refresh.call_deferred()
 
 func _refresh() -> void:
-	if not Profile.enabled: _refresh_profiled()
+	if not Profile.is_enabled(): _refresh_profiled()
 	else:
 		var start := Time.get_ticks_usec()
 		_refresh_profiled()

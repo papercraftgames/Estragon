@@ -118,7 +118,7 @@ func _changed(id: int, request_completion: bool = true) -> void:
 	if buffer!=null and buffer.text!=entry.tags.snapshot:
 		_flush_tag(id)
 		entry.tags.clear()
-	if Profile.enabled: Profile.add("services.text_event")
+	if Profile.is_enabled(): Profile.add("services.text_event")
 	entry.pending = true
 	source_edited.emit(entry.path)
 	entry.records = []
@@ -134,7 +134,7 @@ func _auto_complete(id: int) -> void:
 	var left: String = code.get_line(code.get_caret_line()).left(code.get_caret_column())
 	if not left.is_empty() and (left[-1] in [".","<","/","@","{","("] or left.length() >= 2 and left[-1].is_valid_identifier()): code.request_code_completion(false)
 func _complete(id: int) -> void:
-	if not Profile.enabled: _complete_profiled(id)
+	if not Profile.is_enabled(): _complete_profiled(id)
 	else:
 		var start := Time.get_ticks_usec()
 		_complete_profiled(id)
@@ -245,7 +245,7 @@ func add_missing_imports() -> void:
 		_changed(id,false)
 		return
 func _hint(id: int) -> void:
-	if not Profile.enabled: _hint_profiled(id)
+	if not Profile.is_enabled(): _hint_profiled(id)
 	else:
 		var start := Time.get_ticks_usec()
 		_hint_profiled(id)
@@ -276,7 +276,7 @@ func _lookup(symbol: String, _row: int, _column: int, id: int) -> void:
 	var path: String = entry.model.definition(code.text,entry.path,symbol)
 	if not path.is_empty(): navigation.open(path)
 func _analyze() -> void:
-	if not Profile.enabled: _analyze_profiled()
+	if not Profile.is_enabled(): _analyze_profiled()
 	else:
 		var start := Time.get_ticks_usec()
 		_analyze_profiled()

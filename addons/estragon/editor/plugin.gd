@@ -205,7 +205,7 @@ func _generated_failure() -> bool:
 	return false
 
 func _compile() -> bool:
-	if not Profile.enabled: return _compile_profiled()
+	if not Profile.is_enabled(): return _compile_profiled()
 	var start := Time.get_ticks_usec()
 	var result: bool = _compile_profiled()
 	Profile.elapsed("plugin.build",start)
@@ -228,7 +228,7 @@ func _compile_profiled() -> bool:
 	_rescan_pending = _rescan_pending or not last_report.get("changed", []).is_empty()
 	if _rescan_pending and not _filesystem_busy():
 		_rescan_pending = false
-		if Profile.enabled: Profile.add("plugin.filesystem_scan")
+		if Profile.is_enabled(): Profile.add("plugin.filesystem_scan")
 		filesystem.scan()
 	_building = false
 	return last_report.ok

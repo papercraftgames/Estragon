@@ -86,6 +86,7 @@ func benchmark(buffer: CodeEdit,key: String):
     var builds=plugin.build_count if plugin!=null else 0
     await wait(0.8)
     store(key+"/idle",[])
+    if plugin!=null and key.ends_with(".gogo"): check(plugin._services.entries.has(buffer.get_instance_id()),"real authenticated Gogo service callbacks "+key)
     check((plugin.build_count if plugin!=null else 0)==builds,"idle has no repeated compilation "+key)
 func run():
     var enabled=OS.get_environment("EDIT_PERF_DISABLED")!="1"
@@ -101,11 +102,14 @@ func run():
         await until(func(): return not interface.get_resource_filesystem().is_scanning(),"disabled text file inventory")
     prefs.set_setting("run/auto_save/save_before_running",false)
     Profile.set_enabled(true)
+    Profile.add("fixture.self_check")
+    check(Profile.is_enabled() and Profile.snapshot().counts.get("fixture.self_check",0)==1,"opt-in profiler collects")
     data.environment={"os":OS.get_name(),"engine":Engine.get_version_info(),"processors":OS.get_processor_count(),"processor":OS.get_processor_name(),"renderer":RenderingServer.get_video_adapter_name(),"addon_enabled":enabled,"macos":"UNTESTED"}
     for path in ["res://app/Counter.gogo","res://app/Large.gogo","res://app/ordinary.gd"]:
         reset()
         var start=Time.get_ticks_usec()
         var buffer=await open(path)
+        check(buffer!=null and buffer.text==FileAccess.get_file_as_string(path),"exact opened source "+path)
         store(path+"/cold",[Time.get_ticks_usec()-start])
         if buffer==null: check(false,"opened buffer"); finish(); return
         # Permit initial deferred syntax feedback, filesystem settling and warm-up.

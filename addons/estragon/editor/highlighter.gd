@@ -50,7 +50,7 @@ func _native_color(colors: Dictionary, column: int) -> Color:
 		result = colors[key].color
 	return result
 func _get_line_syntax_highlighting(index: int) -> Dictionary:
-	if not Profile.enabled: return _get_line_syntax_highlighting_profiled(index)
+	if not Profile.is_enabled(): return _get_line_syntax_highlighting_profiled(index)
 	var start := Time.get_ticks_usec()
 	var result: Dictionary = _get_line_syntax_highlighting_profiled(index)
 	Profile.elapsed("highlighter.line",start)
@@ -60,7 +60,7 @@ func _get_line_syntax_highlighting_profiled(index: int) -> Dictionary:
 	if edit == null: return {}
 	_ensure_native()
 	if _version != edit.get_version():
-		if Profile.enabled: Profile.add("highlighter.rebuild")
+		if Profile.is_enabled(): Profile.add("highlighter.rebuild")
 		lexical.update(edit.text)
 		_version = edit.get_version()
 		if _native != null:
