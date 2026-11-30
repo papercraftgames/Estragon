@@ -26,6 +26,10 @@ var _member_cache: Dictionary = {}
 var _node_cache: Dictionary = {}
 var _source_context: Dictionary = {}
 var _layout_cache: Dictionary = {}
+var _analysis_text := ""
+var _analysis_path := ""
+var _analysis_sources: Dictionary = {}
+var _analysis: Dictionary = {}
 var _classes: PackedStringArray = []
 var _text := ""
 var _path := ""
@@ -34,6 +38,7 @@ var _aliases: Dictionary = {}
 var _plain_aliases: Dictionary = {}
 var _layout_names: Dictionary = {}
 var _layout_spans: Array = []
+var _has_layout := false
 var _owners: Dictionary = {}
 var _scoped: Dictionary = {}
 var _blocks: Dictionary = {}
@@ -55,6 +60,8 @@ func invalidate() -> void:
 	_node_cache.clear()
 	_source_context.clear()
 	_layout_cache.clear()
+	_analysis.clear()
+	_analysis_sources.clear()
 	metadata.clear()
 func _tokens(text: String) -> Array:
 	var context := Context.new()
@@ -171,7 +178,7 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 			project_index = ProjectSources.new()
 		project_index.overrides = sources.duplicate()
 		var named_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
-		var named := ComponentIDs.source_index(text,source,project_index)
+		var named := analyze(text,source)
 		if Profile.is_enabled(): Profile.elapsed("completion.component_ids",named_start)
 		if not scoped.has(""): scoped[""] = {}
 		for declaration in named.ids:
@@ -182,7 +189,26 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 			var info := {"type":"Signal","owner":"","row":0,"block":[],"kind":CodeEdit.KIND_SIGNAL,"args":[],"hint":"render_complete() — own native composition committed; IDs are current"}
 			symbols.render_complete = info
 			scoped[""].render_complete = info
-	return {"symbols":symbols,"scoped":scoped,"blocks":blocks,"aliases":aliases,"base":base,"owners":owners,"required_initializer":required_initializer}
+	return {"symbols":symbols,"scoped":scoped,"blocks":blocks,"aliases":aliases,"base":base,"owners":owners,"required_initializer":required_initializer,"has_layout":tokens.any(func(token):return token.text=="layout" and token.kind=="keyword")}
+func analyze(text: String, path: String) -> Dictionary:
+	if not _analysis.is_empty() and text==_analysis_text and path==_analysis_path and sources==_analysis_sources: return _analysis
+	if Profile.is_enabled(): Profile.add("completion.syntax_revision")
+	if project_index==null:
+		if Profile.is_enabled(): Profile.add("completion.project_discovery")
+		project_index = ProjectSources.new()
+	project_index.overrides = sources.duplicate()
+	project_index.overrides[path] = text
+	project_index.texts.clear()
+	project_index.discover()
+	var source := Source.new(text,path,"",project_index)
+	var parser := Parser.new(source)
+	var module = parser.parse()
+	if module!=null: preload("../compiler/bindable.gd").new(source).apply(module)
+	_analysis = ComponentIDs.index_module(source,module) if module!=null and source.diagnostics.is_empty() else {"ids":[],"signal":false,"diagnostics":source.diagnostics}
+	_analysis_text = text
+	_analysis_path = path
+	_analysis_sources = sources.duplicate()
+	return _analysis
 func _index(text: String, source: String) -> void:
 	if text == _text and source == _path and _source_context==sources: return
 	_member_cache.clear()
@@ -204,6 +230,7 @@ func _index(text: String, source: String) -> void:
 	_aliases = declarations.aliases
 	_plain_aliases = _aliases.duplicate()
 	_base = declarations.base
+	_has_layout = declarations.get("has_layout",false)
 func _script(path: String) -> Dictionary:
 	if not sources.has(path) and not _disk_texts.has(path):
 		_disk_texts[path] = FileAccess.get_file_as_string(path)
@@ -664,6 +691,10 @@ func _layout_aliases(text: String, source: String, row: int, existing: Dictionar
 	Profile.elapsed("completion.layouts",start)
 	return result
 func _layout_aliases_cached(text: String, source: String, row: int, existing: Dictionary) -> Dictionary:
+	if not _has_layout:
+		_layout_names.clear()
+		_layout_spans.clear()
+		return existing.duplicate()
 	if _layout_cache.has(row):
 		_layout_names = _layout_cache[row].names.duplicate()
 		_layout_spans = _layout_cache[row].spans

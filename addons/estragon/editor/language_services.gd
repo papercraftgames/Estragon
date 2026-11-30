@@ -113,6 +113,10 @@ func _theme_changed(id: int) -> void:
 	var code = entries[id].code.get_ref()
 	if code != null and code.syntax_highlighter != null: code.syntax_highlighter.update_cache()
 	_mark(entries[id])
+func _sync_lexical(entry: Dictionary, code: CodeEdit) -> void:
+	var highlighter = code.syntax_highlighter
+	if highlighter!=null and highlighter.get_script()==preload("highlighter.gd"):
+		entry.lexical = highlighter.lexical
 func _sync_sources(entry: Dictionary) -> void:
 	entry.model.sources = {}
 	for other in entries.values(): entry.model.sources[other.path] = other.source_text
@@ -162,6 +166,7 @@ func _complete_profiled(id: int) -> void:
 	for script in interface.get_script_editor().get_open_scripts(): entry.model.metadata[script.resource_path] = script
 	for item in Catalog.ITEMS: entry.model.metadata[Catalog.path(item)] = item.script
 	_sync_sources(entry)
+	_sync_lexical(entry,code)
 	var options: Array = entry.model.candidates(code.text,entry.path,entry.lexical,code.get_caret_line(),code.get_caret_column())
 	entry.snapshot = code.get_version()
 	for option in options:
@@ -270,6 +275,7 @@ func _hint_profiled(id: int) -> void:
 		entry.hint_pending = true
 		return
 	_sync_sources(entry)
+	_sync_lexical(entry,code)
 	if entry.tag_group and entry.tag_caret!=Vector2i(code.get_caret_line(),code.get_caret_column()): _flush_tag(id)
 	entry.hint = entry.model.call_hint(code.text,entry.path,entry.lexical,code.get_caret_line(),code.get_caret_column())
 	code.set_code_hint(entry.hint)
@@ -278,6 +284,7 @@ func _lookup(symbol: String, _row: int, _column: int, id: int) -> void:
 	var entry: Dictionary = entries[id]
 	var code = entry.code.get_ref()
 	if code == null: return
+	_sync_sources(entry)
 	var location: Dictionary = entry.model.definition_location(code.text,entry.path,symbol,_row)
 	if not location.is_empty():
 		if location.source!=entry.path: await navigation.open(location.source)
@@ -307,14 +314,9 @@ func _analyze_profiled() -> void:
 		if entry.pending and code.is_visible_in_tree():
 			entry.pending = false
 			_sync_sources(entry)
-			var source := Source.new(code.text,entry.path)
-			var module = Parser.new(source).parse()
-			if module != null: Bindable.new(source).apply(module)
-			if module != null and source.diagnostics.is_empty():
-				var named = preload("../compiler/component_ids.gd").source_index(code.text,entry.path,entry.model.project_index)
-				source.diagnostics.append_array(named.diagnostics)
+			var result: Dictionary = entry.model.analyze(entry.source_text,entry.path)
 			entry.records = []
-			for diagnostic in source.diagnostics:
+			for diagnostic in result.diagnostics:
 				entry.records.append({"source":entry.path,"line":diagnostic.span.start.line,"column":diagnostic.span.start.column,"end_line":diagnostic.span.end.line,"end_column":diagnostic.span.end.column,"message":diagnostic.message})
 			_mark(entry)
 			if entry.hint_pending:
