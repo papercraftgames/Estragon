@@ -1,0 +1,165 @@
+[
+  {
+    "cycle": 1,
+    "path": "res://app/Counter.gogo",
+    "pid": 2279,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "out_wall_us": 1796066932906000,
+    "in_wall_us": 1796066933232000,
+    "controller_ms": 445.45044600000256,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 2,
+    "path": "res://app/Counter.gogo",
+    "pid": 2279,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "out_wall_us": 1796066939439000,
+    "in_wall_us": 1796066939756000,
+    "controller_ms": 431.7576740000004,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 3,
+    "path": "res://app/Counter.gogo",
+    "pid": 2279,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "out_wall_us": 1796066945555000,
+    "in_wall_us": 1796066945872000,
+    "controller_ms": 431.14064900000085,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 4,
+    "path": "res://app/Large.gogo",
+    "pid": 2279,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "out_wall_us": 1796066954197000,
+    "in_wall_us": 1796066954516000,
+    "controller_ms": 432.74733600000036,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 5,
+    "path": "res://app/Large.gogo",
+    "pid": 2279,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "out_wall_us": 1796066961116000,
+    "in_wall_us": 1796066961434000,
+    "controller_ms": 436.33882900000026,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 6,
+    "path": "res://app/Large.gogo",
+    "pid": 2279,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194308",
+    "out_wall_us": 1796066967435000,
+    "in_wall_us": 1796066967750000,
+    "controller_ms": 430.61330499999167,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194308",
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 7,
+    "path": "res://app/ordinary.gd",
+    "pid": 2279,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "out_wall_us": 1796066976916000,
+    "in_wall_us": 1796066977242000,
+    "controller_ms": 446.5058350000036,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 8,
+    "path": "res://app/ordinary.gd",
+    "pid": 2279,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "out_wall_us": 1796066983358000,
+    "in_wall_us": 1796066983675000,
+    "controller_ms": 432.3804999999993,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  },
+  {
+    "cycle": 9,
+    "path": "res://app/ordinary.gd",
+    "pid": 2279,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "out_wall_us": 1796066989772000,
+    "in_wall_us": 1796066990088000,
+    "controller_ms": 433.442922000002,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "4194307"
+    ]
+  }
+]

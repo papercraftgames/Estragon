@@ -1,0 +1,266 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:5309) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 1.04s.
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/focus-0 {"build_count":2,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.filesystem_changed":1,"plugin.schedule":3,"plugin.sources_changed.false":2},"max_us":{"background.check":19867},"sample_limit":4096,"timings_us":{"background.check":[19867]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/focus-1 {"build_count":2,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.filesystem_changed":1,"plugin.schedule":2,"plugin.sources_changed.false":1},"max_us":{"background.check":13127},"sample_limit":4096,"timings_us":{"background.check":[13127]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/focus-2 {"build_count":2,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":15306},"sample_limit":4096,"timings_us":{"background.check":[15306]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/focus-0 {"build_count":2,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14272},"sample_limit":4096,"timings_us":{"background.check":[14272]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/focus-1 {"build_count":2,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14741},"sample_limit":4096,"timings_us":{"background.check":[14741]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/focus-2 {"build_count":2,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":12005},"sample_limit":4096,"timings_us":{"background.check":[12005]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-0 {"build_count":2,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14104},"sample_limit":4096,"timings_us":{"background.check":[14104]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-1 {"build_count":2,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14490},"sample_limit":4096,"timings_us":{"background.check":[14490]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-2 {"build_count":2,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14322},"sample_limit":4096,"timings_us":{"background.check":[14322]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_PHASE unchanged-notification-burst {"build_count":2,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.filesystem_changed":12,"plugin.save_external_data":12,"plugin.schedule":36,"plugin.sources_changed.false":12},"max_us":{"background.check":12278},"sample_limit":4096,"timings_us":{"background.check":[12278]}}}
+EDIT_PERF_CHECK unchanged notification burst keeps caches and skips build: true
+EDIT_PERF_CHECK explicit save validates latest unsaved GGX: true
+EDIT_PERF_CHECK save imported model probe before external changes: true
+EDIT_PERF_CHECK cache imported model members before disk change: true
+EDIT_PERF_CHECK external edit preserves timestamp: true
+EDIT_PERF_PHASE external-gogo-same-timestamp {"build_count":5,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":720,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.layouts":1,"completion.project_discovery":1,"completion.syntax_revision":2,"generated.prepare":1,"highlighter.line":18,"highlighter.rebuild":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":2,"services.completion":1,"services.hint":2,"services.invalidate_document":1},"max_us":{"background.check":10804,"build.compile":5478256,"build.discovery":524,"build.validation":70452,"completion.layouts":11,"highlighter.line":314,"plugin.build":8222051,"plugin.generated_refresh":1108,"plugin.scene_refresh":6280,"services.analysis":112120,"services.completion":4858,"services.hint":2716},"sample_limit":4096,"timings_us":{"background.check":[10804,9532],"build.compile":[5478256],"build.discovery":[524],"build.validation":[70452],"completion.layouts":[11],"highlighter.line":[107,228,110,74,314,85,103,163,165,133,38,10,76,102,11,58,145,13],"plugin.build":[8222051],"plugin.generated_refresh":[1108],"plugin.scene_refresh":[6280],"services.analysis":[112120,54807],"services.completion":[4858],"services.hint":[28,2716]}}}
+EDIT_PERF_CHECK one coalesced build: external-gogo-same-timestamp: true
+EDIT_PERF_CHECK native validation succeeds: external-gogo-same-timestamp: true
+EDIT_PERF_CHECK external authored bytes reach generated Script: true
+EDIT_PERF_CHECK external Gogo change refreshes cached completion in unchanged unsaved consumer: true
+EDIT_PERF_CHECK cache nested imported Script members before disk change: true
+EDIT_PERF_PHASE external-script-metadata {"build_count":6,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":1,"background.hash":478,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.layouts":1,"completion.project_discovery":1,"completion.syntax_revision":2,"generated.prepare":1,"highlighter.line":18,"highlighter.rebuild":1,"plugin.build":1,"plugin.filesystem_changed":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":3,"plugin.sources_changed.false":2,"services.analysis":2,"services.completion":1,"services.hint":2,"services.invalidate_document":1},"max_us":{"background.check":8035,"build.compile":4804209,"build.discovery":416,"build.validation":58665,"completion.layouts":6,"highlighter.line":108,"plugin.build":7299967,"plugin.generated_refresh":1021,"plugin.scene_refresh":4994,"services.analysis":58683,"services.completion":3145,"services.hint":2087},"sample_limit":4096,"timings_us":{"background.check":[8035],"build.compile":[4804209],"build.discovery":[416],"build.validation":[58665],"completion.layouts":[6],"highlighter.line":[108,72,56,53,55,55,76,48,57,102,28,8,54,68,8,81,58,8],"plugin.build":[7299967],"plugin.generated_refresh":[1021],"plugin.scene_refresh":[4994],"services.analysis":[58683,58100],"services.completion":[3145],"services.hint":[16,2087]}}}
+EDIT_PERF_CHECK one coalesced build: external-script-metadata: true
+EDIT_PERF_CHECK native validation succeeds: external-script-metadata: true
+EDIT_PERF_CHECK external Script metadata refreshes cached nested completion: true
+EDIT_PERF_CHECK failed attempt never blesses a concurrent external change: true
+EDIT_PERF_CHECK unsaved current buffer has typing diagnostics before background build: true
+EDIT_PERF_PHASE external-resource {"build_count":7,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":1,"background.hash":478,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":3,"plugin.sources_changed.false":2,"services.analysis":1},"max_us":{"background.check":11332,"build.compile":4549722,"build.discovery":474,"build.validation":59630,"plugin.build":7859708,"plugin.generated_refresh":961,"plugin.scene_refresh":4660,"services.analysis":223},"sample_limit":4096,"timings_us":{"background.check":[11332],"build.compile":[4549722],"build.discovery":[474],"build.validation":[59630],"plugin.build":[7859708],"plugin.generated_refresh":[961],"plugin.scene_refresh":[4660],"services.analysis":[223]}}}
+EDIT_PERF_CHECK one coalesced build: external-resource: true
+EDIT_PERF_CHECK native validation succeeds: external-resource: true
+EDIT_PERF_CHECK saved background build does not swallow unsaved typing diagnostics: true
+EDIT_PERF_CHECK repair clears current unsaved diagnostic after background build: true
+EDIT_PERF_CHECK unrelated file notification preserves build/cache: true
+EDIT_PERF_PHASE inline-ggx-resource {"build_count":8,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":1,"background.hash":478,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":3,"plugin.sources_changed.false":2,"services.analysis":1},"max_us":{"background.check":19244,"build.compile":5679121,"build.discovery":969,"build.validation":61488,"plugin.build":8531824,"plugin.generated_refresh":990,"plugin.scene_refresh":5161,"services.analysis":143},"sample_limit":4096,"timings_us":{"background.check":[19244],"build.compile":[5679121],"build.discovery":[969],"build.validation":[61488],"plugin.build":[8531824],"plugin.generated_refresh":[990],"plugin.scene_refresh":[5161],"services.analysis":[143]}}}
+EDIT_PERF_CHECK one coalesced build: inline-ggx-resource: true
+EDIT_PERF_CHECK native validation succeeds: inline-ggx-resource: true
+EDIT_PERF_PHASE source-create {"build_count":9,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":730,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.project_discovery":1,"completion.syntax_revision":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1,"services.invalidate_document":2},"max_us":{"background.check":11818,"build.compile":5543705,"build.discovery":628,"build.validation":59998,"plugin.build":8166887,"plugin.generated_refresh":1007,"plugin.scene_refresh":5120,"services.analysis":54435},"sample_limit":4096,"timings_us":{"background.check":[11818,7856],"build.compile":[5543705],"build.discovery":[628],"build.validation":[59998],"plugin.build":[8166887],"plugin.generated_refresh":[1007],"plugin.scene_refresh":[5120],"services.analysis":[54435]}}}
+EDIT_PERF_CHECK one coalesced build: source-create: true
+EDIT_PERF_CHECK native validation succeeds: source-create: true
+EDIT_PERF_CHECK created source generates output: true
+EDIT_PERF_PHASE source-rename {"build_count":10,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":740,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.project_discovery":1,"completion.syntax_revision":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1,"services.invalidate_document":2},"max_us":{"background.check":11135,"build.compile":5655125,"build.discovery":596,"build.validation":73237,"plugin.build":8635011,"plugin.generated_refresh":1120,"plugin.scene_refresh":7715,"services.analysis":65224},"sample_limit":4096,"timings_us":{"background.check":[11135,10349],"build.compile":[5655125],"build.discovery":[596],"build.validation":[73237],"plugin.build":[8635011],"plugin.generated_refresh":[1120],"plugin.scene_refresh":[7715],"services.analysis":[65224]}}}
+EDIT_PERF_CHECK one coalesced build: source-rename: true
+EDIT_PERF_CHECK native validation succeeds: source-rename: true
+EDIT_PERF_CHECK rename retires only previously owned old artifacts: true
+EDIT_PERF_PHASE source-delete {"build_count":11,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":730,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.project_discovery":1,"completion.syntax_revision":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1,"services.invalidate_document":2},"max_us":{"background.check":14524,"build.compile":5170810,"build.discovery":701,"build.validation":72668,"plugin.build":8109596,"plugin.generated_refresh":1348,"plugin.scene_refresh":6360,"services.analysis":57337},"sample_limit":4096,"timings_us":{"background.check":[14524,9019],"build.compile":[5170810],"build.discovery":[701],"build.validation":[72668],"plugin.build":[8109596],"plugin.generated_refresh":[1348],"plugin.scene_refresh":[6360],"services.analysis":[57337]}}}
+EDIT_PERF_CHECK one coalesced build: source-delete: true
+EDIT_PERF_CHECK native validation succeeds: source-delete: true
+EDIT_PERF_CHECK deletion retires owned generated Script: true
+EDIT_PERF_PHASE uid-resource-import {"build_count":12,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":732,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.project_discovery":1,"completion.syntax_revision":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1,"services.invalidate_document":2},"max_us":{"background.check":9026,"build.compile":4695919,"build.discovery":504,"build.validation":71795,"plugin.build":7570333,"plugin.generated_refresh":1244,"plugin.scene_refresh":6368,"services.analysis":52550},"sample_limit":4096,"timings_us":{"background.check":[8945,9026],"build.compile":[4695919],"build.discovery":[504],"build.validation":[71795],"plugin.build":[7570333],"plugin.generated_refresh":[1244],"plugin.scene_refresh":[6368],"services.analysis":[52550]}}}
+EDIT_PERF_CHECK one coalesced build: uid-resource-import: true
+EDIT_PERF_CHECK native validation succeeds: uid-resource-import: true
+EDIT_PERF_CHECK UID remap triggers validation without changing source bytes: true
+EDIT_PERF_PHASE uid-source-retire {"build_count":14,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":732,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.project_discovery":1,"completion.syntax_revision":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1,"services.invalidate_document":2},"max_us":{"background.check":10758,"build.compile":4719410,"build.discovery":549,"build.validation":73332,"plugin.build":7692047,"plugin.generated_refresh":1175,"plugin.scene_refresh":7219,"services.analysis":56180},"sample_limit":4096,"timings_us":{"background.check":[10758,10248],"build.compile":[4719410],"build.discovery":[549],"build.validation":[73332],"plugin.build":[7692047],"plugin.generated_refresh":[1175],"plugin.scene_refresh":[7219],"services.analysis":[56180]}}}
+EDIT_PERF_CHECK one coalesced build: uid-source-retire: true
+EDIT_PERF_CHECK native validation succeeds: uid-source-retire: true
+EDIT_PERF_PHASE configuration {"build_count":15,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":1,"background.hash":478,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":3,"plugin.sources_changed.false":2,"services.analysis":1},"max_us":{"background.check":12663,"build.compile":4684292,"build.discovery":488,"build.validation":73123,"plugin.build":7559885,"plugin.generated_refresh":1076,"plugin.scene_refresh":6626,"services.analysis":127},"sample_limit":4096,"timings_us":{"background.check":[12663],"build.compile":[4684292],"build.discovery":[488],"build.validation":[73123],"plugin.build":[7559885],"plugin.generated_refresh":[1076],"plugin.scene_refresh":[6626],"services.analysis":[127]}}}
+EDIT_PERF_CHECK one coalesced build: configuration: true
+EDIT_PERF_CHECK native validation succeeds: configuration: true
+EDIT_PERF_PHASE generated-corruption {"build_count":16,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":720,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1},"max_us":{"background.check":11773,"build.compile":5665763,"build.discovery":559,"build.validation":62962,"plugin.build":8345044,"plugin.generated_refresh":996,"plugin.scene_refresh":6473,"services.analysis":192},"sample_limit":4096,"timings_us":{"background.check":[10403,11773],"build.compile":[5665763],"build.discovery":[559],"build.validation":[62962],"plugin.build":[8345044],"plugin.generated_refresh":[996],"plugin.scene_refresh":[6473],"services.analysis":[192]}}}
+EDIT_PERF_CHECK one coalesced build: generated-corruption: true
+EDIT_PERF_CHECK native validation succeeds: generated-corruption: true
+EDIT_PERF_CHECK corrupted output is regenerated: true
+EDIT_PERF_PHASE missing-map {"build_count":17,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":720,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1},"max_us":{"background.check":10913,"build.compile":4312632,"build.discovery":494,"build.validation":61017,"plugin.build":6901752,"plugin.generated_refresh":964,"plugin.scene_refresh":5277,"services.analysis":85},"sample_limit":4096,"timings_us":{"background.check":[10913,9781],"build.compile":[4312632],"build.discovery":[494],"build.validation":[61017],"plugin.build":[6901752],"plugin.generated_refresh":[964],"plugin.scene_refresh":[5277],"services.analysis":[85]}}}
+EDIT_PERF_CHECK one coalesced build: missing-map: true
+EDIT_PERF_CHECK native validation succeeds: missing-map: true
+EDIT_PERF_CHECK missing map is restored: true
+EDIT_PERF_CHECK notification/edit burst compiles only final disk revision: true
+EDIT_PERF_CHECK burst publishes latest revision: true
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Model.gogo:7:12: Unclosed GDScript delimiter; expected )
+     at: push_warning (core/variant/variant_utility.cpp:923)
+EDIT_PERF_CHECK external invalid-source diagnostic identifies authored Model: true
+EDIT_PERF_CHECK invalid external source fails closed without replacing generated bytes: true
+EDIT_PERF_CHECK unchanged failed background attempt is not repeated: true
+EDIT_PERF_PHASE invalid-repair {"build_count":20,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":720,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1},"max_us":{"background.check":9965,"build.compile":4352740,"build.discovery":456,"build.validation":64308,"plugin.build":6970428,"plugin.generated_refresh":1011,"plugin.scene_refresh":5593,"services.analysis":93},"sample_limit":4096,"timings_us":{"background.check":[9965,7749],"build.compile":[4352740],"build.discovery":[456],"build.validation":[64308],"plugin.build":[6970428],"plugin.generated_refresh":[1011],"plugin.scene_refresh":[5593],"services.analysis":[93]}}}
+EDIT_PERF_CHECK one coalesced build: invalid-repair: true
+EDIT_PERF_CHECK native validation succeeds: invalid-repair: true
+EDIT_PERF_CHECK unchanged explicit Play build still validates actual native paths: true
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Large.gogo:16:12: Unclosed GDScript delimiter; expected )
+     at: push_warning (core/variant/variant_utility.cpp:923)
+EDIT_PERF_CHECK invalid unsaved Play source is rejected: true
+EDIT_PERF_CHECK repair after rejected Play saves and validates latest source: true
+EDIT_PERF_CHECK self-output scan cascades settle without rebuild or blanket invalidation: true
+EDIT_PERF_CHECK rendered native editor focus proof: true
+EDIT_PERF_EDITOR_OK
+yarn add v1.22.22
+info No lockfile found.
+(node:6299) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 0.79s.
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/focus-0 {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.filesystem_changed":1,"plugin.schedule":3,"plugin.sources_changed.false":2},"max_us":{"background.check":14065},"sample_limit":4096,"timings_us":{"background.check":[14065]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/focus-1 {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.filesystem_changed":1,"plugin.schedule":2,"plugin.sources_changed.false":1},"max_us":{"background.check":15060},"sample_limit":4096,"timings_us":{"background.check":[15060]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/focus-2 {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":15826},"sample_limit":4096,"timings_us":{"background.check":[15826]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/focus-0 {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14337},"sample_limit":4096,"timings_us":{"background.check":[14337]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/focus-1 {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":15578},"sample_limit":4096,"timings_us":{"background.check":[15578]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/focus-2 {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14014},"sample_limit":4096,"timings_us":{"background.check":[14014]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-0 {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":13286},"sample_limit":4096,"timings_us":{"background.check":[13286]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-1 {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":16245},"sample_limit":4096,"timings_us":{"background.check":[16245]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-2 {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14018},"sample_limit":4096,"timings_us":{"background.check":[14018]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_PHASE unchanged-notification-burst {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.filesystem_changed":12,"plugin.save_external_data":12,"plugin.schedule":36,"plugin.sources_changed.false":12},"max_us":{"background.check":15837},"sample_limit":4096,"timings_us":{"background.check":[15837]}}}
+EDIT_PERF_CHECK unchanged notification burst keeps caches and skips build: true
+EDIT_PERF_CHECK explicit save validates latest unsaved GGX: true
+EDIT_PERF_CHECK save imported model probe before external changes: true
+EDIT_PERF_CHECK cache imported model members before disk change: true
+EDIT_PERF_CHECK external edit preserves timestamp: true
+EDIT_PERF_PHASE external-gogo-same-timestamp {"build_count":4,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":720,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.layouts":1,"completion.project_discovery":1,"completion.syntax_revision":2,"generated.prepare":1,"highlighter.line":18,"highlighter.rebuild":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":2,"services.completion":1,"services.hint":2,"services.invalidate_document":1},"max_us":{"background.check":11762,"build.compile":353695,"build.discovery":533,"build.validation":62345,"completion.layouts":4,"highlighter.line":2286,"plugin.build":2291514,"plugin.generated_refresh":34,"plugin.scene_refresh":4205,"services.analysis":42643,"services.completion":2392,"services.hint":991},"sample_limit":4096,"timings_us":{"background.check":[11762,8898],"build.compile":[353695],"build.discovery":[533],"build.validation":[62345],"completion.layouts":[4],"highlighter.line":[2286,38,31,30,132,34,50,29,77,71,22,4,25,16,3,10,9,3],"plugin.build":[2291514],"plugin.generated_refresh":[34],"plugin.scene_refresh":[4205],"services.analysis":[39273,42643],"services.completion":[2392],"services.hint":[12,991]}}}
+EDIT_PERF_CHECK one coalesced build: external-gogo-same-timestamp: true
+EDIT_PERF_CHECK native validation succeeds: external-gogo-same-timestamp: true
+EDIT_PERF_CHECK external authored bytes reach generated Script: true
+EDIT_PERF_CHECK external Gogo change refreshes cached completion in unchanged unsaved consumer: true
+EDIT_PERF_CHECK cache nested imported Script members before disk change: true
+EDIT_PERF_PHASE external-script-metadata {"build_count":5,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":1,"background.hash":478,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.layouts":1,"completion.project_discovery":1,"completion.syntax_revision":2,"generated.prepare":1,"highlighter.line":18,"highlighter.rebuild":1,"plugin.build":1,"plugin.filesystem_changed":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":3,"plugin.sources_changed.false":2,"services.analysis":2,"services.completion":1,"services.hint":2,"services.invalidate_document":1},"max_us":{"background.check":12762,"build.compile":361555,"build.discovery":535,"build.validation":67725,"completion.layouts":4,"highlighter.line":2235,"plugin.build":2276674,"plugin.generated_refresh":34,"plugin.scene_refresh":4420,"services.analysis":41532,"services.completion":2715,"services.hint":1276},"sample_limit":4096,"timings_us":{"background.check":[12762],"build.compile":[361555],"build.discovery":[535],"build.validation":[67725],"completion.layouts":[4],"highlighter.line":[2235,39,31,31,138,36,55,33,81,77,22,4,29,17,5,10,11,3],"plugin.build":[2276674],"plugin.generated_refresh":[34],"plugin.scene_refresh":[4420],"services.analysis":[36175,41532],"services.completion":[2715],"services.hint":[12,1276]}}}
+EDIT_PERF_CHECK one coalesced build: external-script-metadata: true
+EDIT_PERF_CHECK native validation succeeds: external-script-metadata: true
+EDIT_PERF_CHECK external Script metadata refreshes cached nested completion: true
+EDIT_PERF_CHECK failed attempt never blesses a concurrent external change: true
+EDIT_PERF_CHECK unsaved current buffer has typing diagnostics before background build: true
+EDIT_PERF_PHASE external-resource {"build_count":6,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":1,"background.hash":478,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":3,"plugin.sources_changed.false":2,"services.analysis":1},"max_us":{"background.check":12391,"build.compile":346499,"build.discovery":545,"build.validation":60748,"plugin.build":2246467,"plugin.generated_refresh":34,"plugin.scene_refresh":4298,"services.analysis":189},"sample_limit":4096,"timings_us":{"background.check":[12391],"build.compile":[346499],"build.discovery":[545],"build.validation":[60748],"plugin.build":[2246467],"plugin.generated_refresh":[34],"plugin.scene_refresh":[4298],"services.analysis":[189]}}}
+EDIT_PERF_CHECK one coalesced build: external-resource: true
+EDIT_PERF_CHECK native validation succeeds: external-resource: true
+EDIT_PERF_CHECK saved background build does not swallow unsaved typing diagnostics: true
+EDIT_PERF_CHECK repair clears current unsaved diagnostic after background build: true
+EDIT_PERF_CHECK unrelated file notification preserves build/cache: true
+EDIT_PERF_PHASE inline-ggx-resource {"build_count":7,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":1,"background.hash":478,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":3,"plugin.sources_changed.false":2,"services.analysis":1},"max_us":{"background.check":11314,"build.compile":356122,"build.discovery":594,"build.validation":64106,"plugin.build":2299548,"plugin.generated_refresh":37,"plugin.scene_refresh":4336,"services.analysis":106},"sample_limit":4096,"timings_us":{"background.check":[11314],"build.compile":[356122],"build.discovery":[594],"build.validation":[64106],"plugin.build":[2299548],"plugin.generated_refresh":[37],"plugin.scene_refresh":[4336],"services.analysis":[106]}}}
+EDIT_PERF_CHECK one coalesced build: inline-ggx-resource: true
+EDIT_PERF_CHECK native validation succeeds: inline-ggx-resource: true
+EDIT_PERF_PHASE source-create {"build_count":8,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":730,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.project_discovery":1,"completion.syntax_revision":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1,"services.invalidate_document":2},"max_us":{"background.check":11047,"build.compile":377349,"build.discovery":596,"build.validation":69189,"plugin.build":2322822,"plugin.generated_refresh":34,"plugin.scene_refresh":4661,"services.analysis":34229},"sample_limit":4096,"timings_us":{"background.check":[10843,11047],"build.compile":[377349],"build.discovery":[596],"build.validation":[69189],"plugin.build":[2322822],"plugin.generated_refresh":[34],"plugin.scene_refresh":[4661],"services.analysis":[34229]}}}
+EDIT_PERF_CHECK one coalesced build: source-create: true
+EDIT_PERF_CHECK native validation succeeds: source-create: true
+EDIT_PERF_CHECK created source generates output: true
+EDIT_PERF_PHASE source-rename {"build_count":9,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":740,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.project_discovery":1,"completion.syntax_revision":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1,"services.invalidate_document":2},"max_us":{"background.check":14014,"build.compile":379288,"build.discovery":699,"build.validation":67675,"plugin.build":2429675,"plugin.generated_refresh":34,"plugin.scene_refresh":5111,"services.analysis":38834},"sample_limit":4096,"timings_us":{"background.check":[14014,13982],"build.compile":[379288],"build.discovery":[699],"build.validation":[67675],"plugin.build":[2429675],"plugin.generated_refresh":[34],"plugin.scene_refresh":[5111],"services.analysis":[38834]}}}
+EDIT_PERF_CHECK one coalesced build: source-rename: true
+EDIT_PERF_CHECK native validation succeeds: source-rename: true
+EDIT_PERF_CHECK rename retires only previously owned old artifacts: true
+EDIT_PERF_PHASE source-delete {"build_count":10,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":730,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.project_discovery":1,"completion.syntax_revision":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1,"services.invalidate_document":2},"max_us":{"background.check":13140,"build.compile":385522,"build.discovery":753,"build.validation":69336,"plugin.build":2337663,"plugin.generated_refresh":35,"plugin.scene_refresh":4437,"services.analysis":39328},"sample_limit":4096,"timings_us":{"background.check":[13140,12208],"build.compile":[385522],"build.discovery":[753],"build.validation":[69336],"plugin.build":[2337663],"plugin.generated_refresh":[35],"plugin.scene_refresh":[4437],"services.analysis":[39328]}}}
+EDIT_PERF_CHECK one coalesced build: source-delete: true
+EDIT_PERF_CHECK native validation succeeds: source-delete: true
+EDIT_PERF_CHECK deletion retires owned generated Script: true
+EDIT_PERF_PHASE uid-resource-import {"build_count":11,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":732,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.project_discovery":1,"completion.syntax_revision":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1,"services.invalidate_document":2},"max_us":{"background.check":13191,"build.compile":382570,"build.discovery":728,"build.validation":71735,"plugin.build":2338039,"plugin.generated_refresh":34,"plugin.scene_refresh":4913,"services.analysis":40453},"sample_limit":4096,"timings_us":{"background.check":[13191,12785],"build.compile":[382570],"build.discovery":[728],"build.validation":[71735],"plugin.build":[2338039],"plugin.generated_refresh":[34],"plugin.scene_refresh":[4913],"services.analysis":[40453]}}}
+EDIT_PERF_CHECK one coalesced build: uid-resource-import: true
+EDIT_PERF_CHECK native validation succeeds: uid-resource-import: true
+EDIT_PERF_CHECK UID remap triggers validation without changing source bytes: true
+EDIT_PERF_PHASE uid-source-retire {"build_count":13,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":732,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"completion.project_discovery":1,"completion.syntax_revision":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1,"services.invalidate_document":2},"max_us":{"background.check":13716,"build.compile":377305,"build.discovery":711,"build.validation":67250,"plugin.build":2371867,"plugin.generated_refresh":37,"plugin.scene_refresh":4629,"services.analysis":37350},"sample_limit":4096,"timings_us":{"background.check":[13716,12109],"build.compile":[377305],"build.discovery":[711],"build.validation":[67250],"plugin.build":[2371867],"plugin.generated_refresh":[37],"plugin.scene_refresh":[4629],"services.analysis":[37350]}}}
+EDIT_PERF_CHECK one coalesced build: uid-source-retire: true
+EDIT_PERF_CHECK native validation succeeds: uid-source-retire: true
+EDIT_PERF_PHASE configuration {"build_count":14,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":1,"background.hash":478,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":3,"plugin.sources_changed.false":2,"services.analysis":1},"max_us":{"background.check":10611,"build.compile":400943,"build.discovery":628,"build.validation":67723,"plugin.build":2338387,"plugin.generated_refresh":36,"plugin.scene_refresh":4593,"services.analysis":129},"sample_limit":4096,"timings_us":{"background.check":[10611],"build.compile":[400943],"build.discovery":[628],"build.validation":[67723],"plugin.build":[2338387],"plugin.generated_refresh":[36],"plugin.scene_refresh":[4593],"services.analysis":[129]}}}
+EDIT_PERF_CHECK one coalesced build: configuration: true
+EDIT_PERF_CHECK native validation succeeds: configuration: true
+EDIT_PERF_PHASE generated-corruption {"build_count":15,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":720,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1},"max_us":{"background.check":12116,"build.compile":368181,"build.discovery":641,"build.validation":67337,"plugin.build":2313897,"plugin.generated_refresh":35,"plugin.scene_refresh":4501,"services.analysis":101},"sample_limit":4096,"timings_us":{"background.check":[11565,12116],"build.compile":[368181],"build.discovery":[641],"build.validation":[67337],"plugin.build":[2313897],"plugin.generated_refresh":[35],"plugin.scene_refresh":[4501],"services.analysis":[101]}}}
+EDIT_PERF_CHECK one coalesced build: generated-corruption: true
+EDIT_PERF_CHECK native validation succeeds: generated-corruption: true
+EDIT_PERF_CHECK corrupted output is regenerated: true
+EDIT_PERF_PHASE missing-map {"build_count":16,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":720,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1},"max_us":{"background.check":13534,"build.compile":375678,"build.discovery":677,"build.validation":69426,"plugin.build":2315828,"plugin.generated_refresh":36,"plugin.scene_refresh":4587,"services.analysis":101},"sample_limit":4096,"timings_us":{"background.check":[13534,12233],"build.compile":[375678],"build.discovery":[677],"build.validation":[69426],"plugin.build":[2315828],"plugin.generated_refresh":[36],"plugin.scene_refresh":[4587],"services.analysis":[101]}}}
+EDIT_PERF_CHECK one coalesced build: missing-map: true
+EDIT_PERF_CHECK native validation succeeds: missing-map: true
+EDIT_PERF_CHECK missing map is restored: true
+EDIT_PERF_CHECK notification/edit burst compiles only final disk revision: true
+EDIT_PERF_CHECK burst publishes latest revision: true
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Model.gogo:7:12: Unclosed GDScript delimiter; expected )
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:273)
+         [1] _compile_profiled (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:232)
+         [2] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:218)
+         [3] _compile_saved (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:182)
+EDIT_PERF_CHECK external invalid-source diagnostic identifies authored Model: true
+EDIT_PERF_CHECK invalid external source fails closed without replacing generated bytes: true
+EDIT_PERF_CHECK unchanged failed background attempt is not repeated: true
+EDIT_PERF_PHASE invalid-repair {"build_count":19,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":720,"background.unchanged":1,"build.compile":1,"build.discovery":1,"build.validation":1,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.scene_refresh":1,"plugin.schedule":5,"plugin.sources_changed.false":3,"services.analysis":1},"max_us":{"background.check":13008,"build.compile":358415,"build.discovery":593,"build.validation":71099,"plugin.build":2343157,"plugin.generated_refresh":38,"plugin.scene_refresh":5650,"services.analysis":115},"sample_limit":4096,"timings_us":{"background.check":[12994,13008],"build.compile":[358415],"build.discovery":[593],"build.validation":[71099],"plugin.build":[2343157],"plugin.generated_refresh":[38],"plugin.scene_refresh":[5650],"services.analysis":[115]}}}
+EDIT_PERF_CHECK one coalesced build: invalid-repair: true
+EDIT_PERF_CHECK native validation succeeds: invalid-repair: true
+EDIT_PERF_CHECK unchanged explicit Play build still validates actual native paths: true
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Large.gogo:16:12: Unclosed GDScript delimiter; expected )
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:273)
+         [1] _compile_profiled (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:232)
+         [2] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:218)
+         [3] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:207)
+         [4] external_proof (res://tests/editor_refocus/editor.gd:199)
+         [5] open (res://tests/editor_performance/editor.gd:48)
+         [6] wait (res://tests/editor_performance/editor.gd:26)
+EDIT_PERF_CHECK invalid unsaved Play source is rejected: true
+EDIT_PERF_CHECK repair after rejected Play saves and validates latest source: true
+EDIT_PERF_CHECK self-output scan cascades settle without rebuild or blanket invalidation: true
+EDIT_PERF_CHECK rendered native editor focus proof: true
+EDIT_PERF_EDITOR_OK
+EDIT_PERF_ACCEPTANCE_OK
+Done in 574.82s.

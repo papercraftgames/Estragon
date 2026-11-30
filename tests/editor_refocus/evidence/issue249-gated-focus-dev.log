@@ -1,0 +1,44 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:40094) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 0.80s.
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/focus-0 {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":227,"background.unchanged":1,"plugin.filesystem_changed":1,"plugin.schedule":2,"plugin.sources_changed.false":1},"max_us":{"background.check":14180},"sample_limit":4096,"timings_us":{"background.check":[14180]}}}
+EDIT_PERF_CHECK unchanged refocus has no builds/invalidation/rescans: true
+EDIT_PERF_CHECK external X11 focus controller: false
+file:///repo/tools/check-editor-performance.ts:26
+   if(result.status!=='PASS')throw Error(name+' failed '+JSON.stringify(result));
+                                   ^
+
+Error: editor failed {"status":"FAIL","command":["/tmp/estragon-native-ml1F75/godot","--audio-driver","Dummy","--path","/tmp/estragon-native-ml1F75/project","--rendering-method","gl_compatibility","--rendering-driver","opengl3","--editor"],"exit_code":1,"timeout":false,"aborted_on_error":false,"seconds":38.08,"godot_pid":40351,"log":"editor.log","diagnostics":["     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"]}
+    at run (file:///repo/tools/check-editor-performance.ts:26:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///repo/tools/check-editor-performance.ts:54:3
+
+Node.js v24.22.2
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.
+error Command failed.
+Exit code: 1
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types tools/check-editor-performance.ts --focus --engine 4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64 --output /evidence/issue249-gated-focus-dev
+Directory: /repo
+Output:
+

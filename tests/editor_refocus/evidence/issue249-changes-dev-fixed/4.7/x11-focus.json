@@ -1,0 +1,92 @@
+[
+  {
+    "cycle": 1,
+    "path": "res://app/Counter.gogo",
+    "pid": 41641,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 433.7105069999998
+  },
+  {
+    "cycle": 2,
+    "path": "res://app/Counter.gogo",
+    "pid": 41641,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 429.8618239999996
+  },
+  {
+    "cycle": 3,
+    "path": "res://app/Counter.gogo",
+    "pid": 41641,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 431.0509660000025
+  },
+  {
+    "cycle": 4,
+    "path": "res://app/Large.gogo",
+    "pid": 41641,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 434.6614879999979
+  },
+  {
+    "cycle": 5,
+    "path": "res://app/Large.gogo",
+    "pid": 41641,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 430.16756200000236
+  },
+  {
+    "cycle": 6,
+    "path": "res://app/Large.gogo",
+    "pid": 41641,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 431.62197999999626
+  },
+  {
+    "cycle": 7,
+    "path": "res://app/ordinary.gd",
+    "pid": 41641,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 429.25501699999586
+  },
+  {
+    "cycle": 8,
+    "path": "res://app/ordinary.gd",
+    "pid": 41641,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 429.03011899999547
+  },
+  {
+    "cycle": 9,
+    "path": "res://app/ordinary.gd",
+    "pid": 41641,
+    "editor": "4194307",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "4194307",
+    "controller_ms": 430.12300400000095
+  }
+]

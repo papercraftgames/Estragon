@@ -1,0 +1,296 @@
+{
+  "res://app/Counter.gogo/focus-0": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 165,
+      "median_us": 7004,
+      "p95_us": 7566,
+      "max_us": 4843755
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.filesystem_changed": 1,
+      "plugin.schedule": 2,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 2
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4837001,
+        "p95_us": 4837001,
+        "max_us": 4837001
+      }
+    }
+  },
+  "res://app/Counter.gogo/focus-1": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 140,
+      "median_us": 7000,
+      "p95_us": 19249,
+      "max_us": 4615116
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.filesystem_changed": 1,
+      "plugin.schedule": 2,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 2
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4607982,
+        "p95_us": 4607982,
+        "max_us": 4607982
+      }
+    }
+  },
+  "res://app/Counter.gogo/focus-2": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 133,
+      "median_us": 6992,
+      "p95_us": 19178,
+      "max_us": 4904816
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4898892,
+        "p95_us": 4898892,
+        "max_us": 4898892
+      }
+    }
+  },
+  "res://app/Large.gogo/focus-0": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 138,
+      "median_us": 6990,
+      "p95_us": 50101,
+      "max_us": 5379028
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 5371784,
+        "p95_us": 5371784,
+        "max_us": 5371784
+      }
+    }
+  },
+  "res://app/Large.gogo/focus-1": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 123,
+      "median_us": 6983,
+      "p95_us": 23042,
+      "max_us": 4815450
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4808310,
+        "p95_us": 4808310,
+        "max_us": 4808310
+      }
+    }
+  },
+  "res://app/Large.gogo/focus-2": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 121,
+      "median_us": 6965,
+      "p95_us": 21992,
+      "max_us": 6204195
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 6139695,
+        "p95_us": 6139695,
+        "max_us": 6139695
+      }
+    }
+  },
+  "res://app/ordinary.gd/focus-0": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 128,
+      "median_us": 6996,
+      "p95_us": 35228,
+      "max_us": 4889278
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4882361,
+        "p95_us": 4882361,
+        "max_us": 4882361
+      }
+    }
+  },
+  "res://app/ordinary.gd/focus-1": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 120,
+      "median_us": 6997,
+      "p95_us": 51962,
+      "max_us": 4878473
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4871737,
+        "p95_us": 4871737,
+        "max_us": 4871737
+      }
+    }
+  },
+  "res://app/ordinary.gd/focus-2": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 133,
+      "median_us": 7001,
+      "p95_us": 7347,
+      "max_us": 4961105
+    },
+    "counts": {
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1,
+      "services.invalidate": 1
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 4904211,
+        "p95_us": 4904211,
+        "max_us": 4904211
+      }
+    }
+  },
+  "unchanged-notification-burst": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 154,
+      "median_us": 6989,
+      "p95_us": 7361,
+      "max_us": 5024221
+    },
+    "counts": {
+      "generated.prepare": 13,
+      "plugin.build": 1,
+      "plugin.filesystem_changed": 12,
+      "plugin.save_external_data": 12,
+      "plugin.schedule": 36,
+      "plugin.sources_changed.false": 12,
+      "services.invalidate": 24
+    },
+    "timings": {
+      "plugin.build": {
+        "count": 1,
+        "median_us": 5017180,
+        "p95_us": 5017180,
+        "max_us": 5017180
+      }
+    }
+  }
+}

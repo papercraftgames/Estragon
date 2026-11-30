@@ -1,0 +1,1 @@
+Error: Native focus is outside expected application window: {"chain":["4194307","1293"],"owner":"2097181"}

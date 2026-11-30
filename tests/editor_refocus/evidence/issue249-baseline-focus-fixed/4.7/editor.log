@@ -1,0 +1,25 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/focus-0 {"build_count":4,"interaction_us":[],"profile":{"counts":{"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":1,"plugin.schedule":2,"plugin.sources_changed.false":1,"services.invalidate":2},"max_us":{"plugin.build":4556113},"sample_limit":4096,"timings_us":{"plugin.build":[4556113]}}}
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/focus-1 {"build_count":5,"interaction_us":[],"profile":{"counts":{"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":1,"plugin.schedule":2,"plugin.sources_changed.false":1,"services.invalidate":2},"max_us":{"plugin.build":4726091},"sample_limit":4096,"timings_us":{"plugin.build":[4726091]}}}
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Counter.gogo: true
+EDIT_PERF_PHASE res://app/Counter.gogo/focus-2 {"build_count":6,"interaction_us":[],"profile":{"counts":{"generated.prepare":1,"plugin.build":1,"plugin.schedule":1,"plugin.sources_changed.false":1,"services.invalidate":1},"max_us":{"plugin.build":4956668},"sample_limit":4096,"timings_us":{"plugin.build":[4956668]}}}
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/focus-0 {"build_count":7,"interaction_us":[],"profile":{"counts":{"generated.prepare":1,"plugin.build":1,"plugin.schedule":1,"plugin.sources_changed.false":1,"services.invalidate":1},"max_us":{"plugin.build":4424459},"sample_limit":4096,"timings_us":{"plugin.build":[4424459]}}}
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/focus-1 {"build_count":8,"interaction_us":[],"profile":{"counts":{"generated.prepare":1,"plugin.build":1,"plugin.schedule":1,"plugin.sources_changed.false":1,"services.invalidate":1},"max_us":{"plugin.build":4445551},"sample_limit":4096,"timings_us":{"plugin.build":[4445551]}}}
+EDIT_PERF_CHECK actual native window focus-out/in res://app/Large.gogo: true
+EDIT_PERF_PHASE res://app/Large.gogo/focus-2 {"build_count":9,"interaction_us":[],"profile":{"counts":{"generated.prepare":1,"plugin.build":1,"plugin.schedule":1,"plugin.sources_changed.false":1,"services.invalidate":1},"max_us":{"plugin.build":4581369},"sample_limit":4096,"timings_us":{"plugin.build":[4581369]}}}
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-0 {"build_count":10,"interaction_us":[],"profile":{"counts":{"generated.prepare":1,"plugin.build":1,"plugin.schedule":1,"plugin.sources_changed.false":1,"services.invalidate":1},"max_us":{"plugin.build":4386684},"sample_limit":4096,"timings_us":{"plugin.build":[4386684]}}}
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-1 {"build_count":11,"interaction_us":[],"profile":{"counts":{"generated.prepare":1,"plugin.build":1,"plugin.schedule":1,"plugin.sources_changed.false":1,"services.invalidate":1},"max_us":{"plugin.build":4593664},"sample_limit":4096,"timings_us":{"plugin.build":[4593664]}}}
+EDIT_PERF_CHECK actual native window focus-out/in res://app/ordinary.gd: true
+EDIT_PERF_PHASE res://app/ordinary.gd/focus-2 {"build_count":12,"interaction_us":[],"profile":{"counts":{"generated.prepare":1,"plugin.build":1,"plugin.schedule":1,"plugin.sources_changed.false":1,"services.invalidate":1},"max_us":{"plugin.build":4620736},"sample_limit":4096,"timings_us":{"plugin.build":[4620736]}}}
+EDIT_PERF_PHASE unchanged-notification-burst {"build_count":13,"interaction_us":[],"profile":{"counts":{"generated.prepare":13,"plugin.build":1,"plugin.filesystem_changed":12,"plugin.save_external_data":12,"plugin.schedule":36,"plugin.sources_changed.false":12,"services.invalidate":24},"max_us":{"plugin.build":4586480},"sample_limit":4096,"timings_us":{"plugin.build":[4586480]}}}
+EDIT_PERF_EDITOR_OK

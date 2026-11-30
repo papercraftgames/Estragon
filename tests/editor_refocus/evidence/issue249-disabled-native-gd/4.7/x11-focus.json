@@ -1,0 +1,56 @@
+[
+  {
+    "cycle": 1,
+    "path": "res://app/ordinary.gd",
+    "pid": 9965,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796068694594000,
+    "in_wall_us": 1796068694977000,
+    "controller_ms": 569.3005219999977,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  },
+  {
+    "cycle": 2,
+    "path": "res://app/ordinary.gd",
+    "pid": 9965,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796068696585000,
+    "in_wall_us": 1796068696969000,
+    "controller_ms": 570.3000380000012,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  },
+  {
+    "cycle": 3,
+    "path": "res://app/ordinary.gd",
+    "pid": 9965,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796068698682000,
+    "in_wall_us": 1796068699064000,
+    "controller_ms": 565.1512480000019,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  }
+]
