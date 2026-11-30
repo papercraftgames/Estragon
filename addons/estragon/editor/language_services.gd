@@ -444,7 +444,15 @@ func _format_current() -> void:
 	_flush_tag(current.id)
 	current.entry.tags.clear()
 	var code: CodeEdit = current.code
-	var report := Formatter.new().format_source(code.text,current.entry.path,code.indent_use_spaces,code.indent_size)
+	var source: String = code.text
+	var cached: Dictionary = current.entry.get("format_cache",{})
+	var report: Dictionary
+	if not cached.is_empty() and cached.text==source and cached.path==current.entry.path and cached.spaces==code.indent_use_spaces and cached.size==code.indent_size:
+		report = cached.report.duplicate(true)
+		if Profile.is_enabled(): Profile.add("format.cache_hit")
+	else:
+		report = Formatter.new().format_source(source,current.entry.path,code.indent_use_spaces,code.indent_size)
+		current.entry.format_cache = {"text":source,"path":current.entry.path,"spaces":code.indent_use_spaces,"size":code.indent_size,"report":report.duplicate(true)}
 	var changed: bool = report.ok and not report.edits.is_empty()
 	if changed:
 		current.entry.mutating = true
@@ -454,7 +462,12 @@ func _format_current() -> void:
 			report.ok = false
 			report.diagnostics = [{"source":current.entry.path,"line":1,"column":1,"message":"Formatting would merge carets; use a single caret or move carets out of indentation. Source unchanged."}]
 			changed = false
-		else: _changed(current.id,false)
+		else:
+			_changed(current.id,false)
+			# Successful leading-whitespace normalization is idempotent. Seed
+			# only the exact applied result; never cache a caret-merge refusal.
+			if code.text==report.text:
+				current.entry.format_cache = {"text":report.text,"path":current.entry.path,"spaces":code.indent_use_spaces,"size":code.indent_size,"report":{"ok":true,"text":report.text,"edits":[],"diagnostics":[]}}
 	report.changed = changed
 	report.message = "Formatted Gogo indentation." if changed else "Gogo indentation is already formatted." if report.ok else "Cannot format Gogo safely; source unchanged."
 	last_format = report

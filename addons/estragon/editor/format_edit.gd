@@ -2,10 +2,10 @@
 extends RefCounted
 const Profile = preload("profile.tres")
 ## Apply only leading-whitespace patches through the native undo history.
-static func _column(row: int, column: int, edits: Array) -> int:
-	for edit in edits:
-		if edit.line==row:
-			return column+edit.new.length()-edit.old.length() if column>=edit.old.length() else mini(column,edit.new.length())
+static func _column(row: int, column: int, edits: Dictionary) -> int:
+	if edits.has(row):
+		var edit: Dictionary = edits[row]
+		return column+edit.new.length()-edit.old.length() if column>=edit.old.length() else mini(column,edit.new.length())
 	return column
 static func apply(code: CodeEdit, report: Dictionary) -> bool:
 	if not Profile.is_enabled(): return _apply(code,report)
@@ -15,11 +15,13 @@ static func apply(code: CodeEdit, report: Dictionary) -> bool:
 	return result
 static func _apply(code: CodeEdit, report: Dictionary) -> bool:
 	if not report.ok or report.edits.is_empty(): return report.ok
+	var by_row: Dictionary = {}
+	for edit in report.edits: by_row[edit.line] = edit
 	var carets: Array = []
 	var positions: Array = []
 	for index in range(code.get_caret_count()):
 		var row := code.get_caret_line(index)
-		var column := _column(row,code.get_caret_column(index),report.edits)
+		var column := _column(row,code.get_caret_column(index),by_row)
 		var point := Vector2i(row,column)
 		if positions.has(point): return false # Never silently merge native carets.
 		positions.append(point)
@@ -44,11 +46,8 @@ static func _apply(code: CodeEdit, report: Dictionary) -> bool:
 	for index in range(report.edits.size()-1,-1,-1):
 		var edit: Dictionary = report.edits[index]
 		if Profile.is_enabled(): Profile.add("format.patch_line")
-		if not edit.old.is_empty(): code.remove_text(edit.line,0,edit.line,edit.old.length())
-		code.set_caret_line(edit.line,false)
-		code.set_caret_column(0,false)
-		code.insert_text_at_caret(edit.new,0)
-		if Profile.is_enabled(): Profile.add("format.native_mutation",1 if edit.old.is_empty() else 2)
+		code.set_line(edit.line,edit.new+code.get_line(edit.line).substr(edit.old.length()))
+		if Profile.is_enabled(): Profile.add("format.native_mutation")
 	for index in range(carets.size()):
 		var item: Dictionary = carets[index]
 		var caret := 0 if index==0 else code.add_caret(item.row,item.column)

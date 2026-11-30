@@ -12,6 +12,9 @@ var lines: PackedStringArray
 var targets: Dictionary = {}
 var protected: Dictionary = {}
 var comments: Array = []
+var _parsed_tokens: Dictionary = {}
+var _first_offsets: Dictionary = {}
+var _prefixes: PackedStringArray = []
 var size := 4
 var unit := "\t"
 
@@ -27,14 +30,23 @@ func _format_source(text: String, path: String, spaces: bool, indent_size: int) 
 	targets.clear()
 	protected.clear()
 	comments.clear()
+	_parsed_tokens.clear()
+	_first_offsets.clear()
+	_prefixes.clear()
 	size = maxi(1,indent_size)
 	unit = " ".repeat(size) if spaces else "\t"
+	for row in range(lines.size()):
+		var end := 0
+		while end<lines[row].length() and lines[row][end] in [" ","\t"]: end += 1
+		_prefixes.append(lines[row].left(end))
+		_first_offsets[file.line_start(row+1)+end] = row
 	var parser := Parser.new(file)
 	var parse_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	var module = parser.parse()
 	if Profile.is_enabled(): Profile.elapsed("format.parse",parse_start)
 	if module!=null:
 		for token in parser.lexer.tokens:
+			_parsed_tokens[token.span.start.index] = token
 			if token.kind=="markup-comment": comments.append(token.span)
 			if token.kind in ["string","markup-string","markup-comment"] or token.kind=="markup-text" and not token.text.strip_edges().is_empty():
 				for line in range(token.span.start.line+1,token.span.end.line+1):
@@ -56,32 +68,30 @@ func _format_source(text: String, path: String, spaces: bool, indent_size: int) 
 	return {"ok":true,"text":"\n".join(lines),"edits":edits,"diagnostics":[]}
 
 func _prefix(row: int) -> String:
-	var end := 0
-	while end<lines[row].length() and lines[row][end] in [" ","\t"]: end += 1
-	return lines[row].left(end)
+	return _prefixes[row]
 func _width(row: int) -> int:
 	var width := 0
 	for character in _prefix(row): width = (width/size+1)*size if character=="\t" else width+1
 	return width
 func _at(offset: int, level: int) -> void:
 	if Profile.is_enabled(): Profile.add("format.position")
-	var row: int = file.position(offset).line-1
-	var prefix: String = file.text.substr(file.line_start(row+1),offset-file.line_start(row+1))
-	if prefix.strip_edges().is_empty(): targets[row] = maxi(0,level)
-func _row(offset: int) -> int: return file.position(offset).line-1
+	# All syntax callbacks point at a token/node boundary. Only the first
+	# non-indentation boundary can own a physical row's leading whitespace.
+	if _first_offsets.has(offset): targets[_first_offsets[offset]] = maxi(0,level)
 
 func _tokens(parts: Array) -> Array:
 	var result: Array = []
-	var lexer := Lexer.new(file)
 	for part in parts:
 		if part is Model.Component or part is Model.Layout:
 			result.append({"kind":"island","text":"<GGX>","span":part.span,"node":part})
 		elif part is Model.Code:
 			var cursor: int = part.span.start.index
 			while cursor<part.span.end.index and file.diagnostics.is_empty():
-				var token = lexer.next_token(cursor)
-				if Profile.is_enabled(): Profile.add("format.relex_token")
-				if token==null: break
+				var token = _parsed_tokens.get(cursor)
+				if Profile.is_enabled(): Profile.add("format.reused_token")
+				if token==null:
+					file.fail("Missing parser token in formatter code range; source unchanged",cursor)
+					break
 				result.append({"kind":token.kind,"text":token.text,"span":token.span})
 				cursor = token.span.end.index
 	return result
