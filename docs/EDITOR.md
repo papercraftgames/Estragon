@@ -169,3 +169,7 @@ The existing authenticated editor service owns pairing and native undo state. It
 ## CORE-03 — named native components
 
 Literal GGX IDs declare typed instance members, published from actual retained Nodes after successful own reconciliation. Positional/key identity is independent; repeated declarations select the last current normalized occurrence. Every effective Gogo view provides the native zero-argument `render_complete` signal. Native id properties use ordinary spreads. See [the exact declaration, ownership, lifecycle, collision and editor contract](COMPONENT_IDS.md) and [runnable gallery](../examples/core_reactivity/Named.tscn). Live issue #243 and its sole PR record review/verification status; owner merge only.
+
+## EDIT-PERF — revision-aware interactive work
+
+Caret/selection/scroll changes reuse lexical state; semantic declarations/Script reads/layout results are cached within an exact source/dependency revision. Warm tab switches do not schedule builds. Actual edits coalesce on the existing timer; hidden syntax work waits for activation, while explicit completion and save/Play use current source. See [work policy, profiling and measured limitations](EDITOR_PERFORMANCE.md). These caches never authorize stale Play or replace native transaction validation.

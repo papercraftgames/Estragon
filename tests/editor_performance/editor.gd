@@ -203,6 +203,7 @@ func revision_proof():
     buffer.request_code_completion(true)
     check(buffer.get_code_completion_options().any(func(item):return item.insert_text=="unsaved_field"),"completion observes unsaved dependency field without saving or loading authored Script")
     buffer.cancel_code_completion()
+    check(not plugin._services.entries[id].model._members("RefCounted",{}).has("unsaved_field"),"Script member caches never pollute native base metadata")
     buffer.text=original
     dep.text=dep_source
     await wait(0.9)

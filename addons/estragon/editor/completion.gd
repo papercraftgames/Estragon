@@ -26,6 +26,7 @@ var _member_cache: Dictionary = {}
 var _node_cache: Dictionary = {}
 var _source_context: Dictionary = {}
 var _layout_cache: Dictionary = {}
+var _lexical: RefCounted
 var _analysis_text := ""
 var _analysis_path := ""
 var _analysis_sources: Dictionary = {}
@@ -65,7 +66,7 @@ func invalidate() -> void:
 	_analysis_sources.clear()
 	metadata.clear()
 func _tokens(text: String) -> Array:
-	var context := Context.new()
+	var context: RefCounted = _lexical if _lexical!=null and text==_text else Context.new()
 	context.update(text)
 	var result: Array = []
 	for index in range(context.lines.size()):
@@ -348,6 +349,7 @@ func _callable_attribute(lexical: RefCounted, context: Dictionary, row: int, col
 		return member.get("kind",-1)==CodeEdit.KIND_SIGNAL or member.get("type","")=="Callable"
 	return false
 func call_hint(text: String, source: String, lexical: RefCounted, row: int, column: int) -> String:
+	_lexical = lexical
 	lexical.update(text)
 	var state: Dictionary = lexical.context(row,column)
 	if state.mode=="tag" and not state.name_pending and state.tokens.any(func(token): return token.kind=="property" and token.text=="id"):
@@ -402,7 +404,7 @@ func _members_uncached(type: String, aliases: Dictionary, visited: Array = []) -
 	if name.get_base_dir().get_file() == "generated" and FileAccess.file_exists(authored): name = authored
 	if not FileAccess.file_exists(name): return {}
 	var declarations := _script(name)
-	var result := _members(declarations.base,declarations.aliases,visited+[name])
+	var result := _members(declarations.base,declarations.aliases,visited+[name]).duplicate(true)
 	# Existing cached metadata only; never reload/new authored scripts.
 	if not sources.has(name):
 		var cached = metadata.get(name)
@@ -590,6 +592,7 @@ func _grid_type(type: String, aliases: Dictionary, visited: Array = []) -> bool:
 	return _grid_type(declarations.base,declarations.aliases,visited+[name])
 
 func candidates(text: String, source: String, lexical: RefCounted, row: int, column: int) -> Array:
+	_lexical = lexical
 	_index(text,source)
 	_aliases = _layout_aliases(text,source,row,_plain_aliases)
 	lexical.update(text)
