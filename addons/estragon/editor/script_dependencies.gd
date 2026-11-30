@@ -4,6 +4,7 @@ extends RefCounted
 ## lexer; Godot decodes string literals and remains the semantic authority.
 const Lexer = preload("../compiler/lexer.gd")
 const Source = preload("../compiler/source.gd")
+const Model = preload("../compiler/model.gd")
 
 static func _references(code: String, cache: Dictionary) -> Array:
 	if cache.has(code):
@@ -51,7 +52,7 @@ static func paths(code: String, output: String, locations: Dictionary = {}, reta
 	for reference in _references(code,token_cache if token_cache!=null else {}):
 		if reference.has("class_name"):
 			for entry in ProjectSettings.get_global_class_list():
-				if str(entry["class"])==reference.class_name: result.append(entry.path)
+				if str(entry["class"])==reference["class_name"]: result.append(entry.path)
 			continue
 		var path: String = reference.path
 		if path.begins_with("uid://"):
@@ -65,7 +66,7 @@ static func paths(code: String, output: String, locations: Dictionary = {}, reta
 		path = path.simplify_path()
 		result.append(path)
 		# Never expose cached mutable positions to diagnostic consumers.
-		var point = preload("../compiler/model.gd").Position.new()
+		var point = Model.Position.new()
 		point.index = reference.point.index
 		point.offset = reference.point.offset
 		point.line = reference.point.line
