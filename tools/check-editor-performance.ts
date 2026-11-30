@@ -4,10 +4,15 @@ import path from 'node:path';
 import {ROOT,parseCLI,newSandbox,runCommand,writeJSON,sha256,indexProject,gitHead,gitDirty} from './compat-kit.ts';
 import {buttonImportsPackage} from './button-imports-package.ts';
 const baseline=process.argv.includes('--baseline'),disabled=process.argv.includes('--disabled');
-const options=parseCLI(process.argv.slice(2).filter(arg=>!['--baseline','--disabled'].includes(arg)));
+const referenceIndex=process.argv.indexOf('--reference-package');
+const reference=referenceIndex<0?null:process.argv[referenceIndex+1];
+if(referenceIndex>=0&&(!baseline||!reference||!path.isAbsolute(reference)))throw Error('Absolute reference package manifest requires --baseline');
+const options=parseCLI(process.argv.slice(2).filter((arg,index)=>!['--baseline','--disabled'].includes(arg)&&index+2!==referenceIndex&&index+2!==referenceIndex+1));
 if(process.platform!=='linux')throw Error('Approved Linux engines only');
 fs.mkdirSync(options.output,{recursive:true});
-const packed=buttonImportsPackage(path.join(options.output,'packed'),'editor-performance');
+const packed=reference?{manifest:JSON.parse(fs.readFileSync(reference,'utf8')),tarball:path.join(path.dirname(reference),'editor-performance-dev.tgz')}:buttonImportsPackage(path.join(options.output,'packed'),'editor-performance');
+if(reference&&sha256(packed.tarball)!==packed.manifest.tarball_sha256)throw Error('Reference tarball hash mismatch');
+writeJSON(path.join(options.output,'payload-manifest.json'),packed.manifest);
 for(const selection of options.engines){
  const box=newSandbox(selection),out=path.join(options.output,selection.label),results:Record<string,any>={};fs.mkdirSync(out,{recursive:true});
  try{
@@ -31,14 +36,14 @@ for(const selection of options.engines){
   fs.writeFileSync(path.join(box.project,'app/ordinary.gd'),'extends Node2D\n'+large.split('\n').map(line=>'# '+line).join('\n'));
   fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="EDIT-PERF isolated editor"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:['app']});
-  writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv,baseline,disabled,fixtures:{counter_sha256:sha256(path.join(box.project,'app/Counter.gogo')),large_sha256:sha256(path.join(box.project,'app/Large.gogo')),large_bytes:Buffer.byteLength(large),large_lines:large.split('\n').length}});
+  writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv,baseline,disabled,driver_source:gitHead(),reference_package:reference??null,fixtures:{counter_sha256:sha256(path.join(box.project,'app/Counter.gogo')),large_sha256:sha256(path.join(box.project,'app/Large.gogo')),large_bytes:Buffer.byteLength(large),large_lines:large.split('\n').length}});
   results.import=await indexProject(box,box.project,path.join(out,'import.log'),['--audio-driver','Dummy']);writeJSON(path.join(out,'results.json'),results);if(results.import.status!=='PASS')throw Error('Import failed');
   fs.appendFileSync(path.join(box.project,'project.godot'),'\n[editor_plugins]\nenabled=PackedStringArray('+(disabled?'':'"res://'+addon+'/editor/plugin.cfg", ')+ '"res://tests/editor_performance/plugin.cfg")\n');
   box.env.EDIT_PERF_ASSERT=baseline?'0':'1';box.env.EDIT_PERF_DISABLED=disabled?'1':'0';
   await run('editor',[box.binary,'--audio-driver','Dummy','--path',box.project,'--rendering-method','gl_compatibility','--rendering-driver','opengl3','--editor'],'EDIT_PERF_EDITOR_OK');
   fs.copyFileSync(path.join(box.project,'edit-perf.json'),path.join(out,'interactions.json'));
   if(fs.existsSync(path.join(box.project,'edit-perf-editor.png')))fs.copyFileSync(path.join(box.project,'edit-perf-editor.png'),path.join(out,'editor.png'));
-  if(gitHead()!==packed.manifest.sourceHead||gitDirty())throw Error('Source changed during acceptance');
+  if(!reference&&(gitHead()!==packed.manifest.sourceHead||gitDirty()))throw Error('Source changed during acceptance');
   for(const [file,hash]of Object.entries(packed.manifest.files))if(sha256(path.join(box.project,'node_modules/@papercraftgames/estragon',file))!==hash)throw Error('Installed byte changed '+file);
   const interactions=JSON.parse(fs.readFileSync(path.join(out,'interactions.json'),'utf8'));const latency:Record<string,unknown>={};
   function summary(samples:number[]){samples.sort((a,b)=>a-b);return {count:samples.length,median_us:samples[Math.floor(samples.length/2)]??0,p95_us:samples[Math.min(samples.length-1,Math.floor(samples.length*.95))]??0,max_us:samples.at(-1)??0};}

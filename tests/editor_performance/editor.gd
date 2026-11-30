@@ -152,6 +152,32 @@ func run():
         check(buffer.text.begins_with(original),"rapid edits preserve unsaved source")
         buffer.text=original
         await wait(0.8)
+        buffer.text=original+"\n# native typing: "
+        buffer.set_caret_line(buffer.get_line_count()-1)
+        buffer.set_caret_column(buffer.get_line(buffer.get_caret_line()).length())
+        buffer.grab_focus()
+        await wait(0.9)
+        reset()
+        samples=[]
+        for letter in "abcde":
+            var start=Time.get_ticks_usec()
+            for down in [true,false]:
+                var typed=InputEventKey.new()
+                typed.keycode=KEY_A+letter.unicode_at(0)-97
+                typed.unicode=letter.unicode_at(0)
+                typed.pressed=down
+                Input.parse_input_event(typed)
+            samples.append(Time.get_ticks_usec()-start)
+            await get_tree().process_frame
+        store("native-typing",samples)
+        check(buffer.text.ends_with("abcde"),"actual native key events edit the large source buffer")
+        if OS.get_environment("EDIT_PERF_ASSERT")=="1":
+            check(snapshot().counts.get("completion.declarations",0)==0 and snapshot().counts.get("completion.syntax_revision",0)==0,"ordinary key presses never synchronously analyze the document")
+        reset()
+        await wait(0.9)
+        store("native-typing-feedback",[])
+        buffer.text=original
+        await wait(0.9)
         reset()
         var builds=plugin.build_count
         for path in ["res://app/Counter.gogo","res://app/Large.gogo","res://app/ordinary.gd","res://app/Large.gogo"]: await open(path)
