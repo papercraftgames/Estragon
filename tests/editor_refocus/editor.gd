@@ -129,7 +129,7 @@ func external_proof():
     buffer.cancel_code_completion()
     buffer.text=saved_buffer
     await wait(0.8)
-    var witness=preload("res://addons/estragon/editor/background_changes.gd").new()
+    var witness=load("res://addons/estragon/editor/background_changes.gd").new()
     var before=witness.begin()
     await disk("app/data.tres",'[gd_resource type="Resource" format=3]\n[resource]\nresource_name="second"\n')
     witness.accept(before,{"ok":false})
