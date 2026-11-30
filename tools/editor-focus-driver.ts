@@ -15,7 +15,7 @@ export async function driveFocus(project:string,out:string,signal:AbortSignal){
     const current=JSON.parse(fs.readFileSync(request,'utf8'));
     if(current.cycle>cycle){
      cycle=current.cycle;
-     const editor=x(['search','--name','^EstragonRefocus249$']).split('\n')[0]!;
+     const editor=x(['search','--onlyvisible','--pid',String(current.pid)]).split('\n')[0]!;
      const control=x(['search','--name','EstragonFocusControl']).split('\n')[0]!;
      const start=performance.now();
      x(['windowfocus','--sync',control]);await wait(300);
@@ -33,5 +33,5 @@ export async function driveFocus(project:string,out:string,signal:AbortSignal){
    await wait(100);
   }
   throw Error('Focus controller timed out');
- }finally{helper.kill();}
+ }catch(error){fs.writeFileSync(path.join(out,'focus-controller-error.txt'),String(error));throw error;}finally{helper.kill();}
 }

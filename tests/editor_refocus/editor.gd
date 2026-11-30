@@ -33,7 +33,7 @@ func run():
             reset()
             var before=focus_events.size()
             cycle+=1
-            FileAccess.open("res://focus-request.json",FileAccess.WRITE).store_string(JSON.stringify({"cycle":cycle,"path":path}))
+            FileAccess.open("res://focus-request.json",FileAccess.WRITE).store_string(JSON.stringify({"cycle":cycle,"path":path,"pid":OS.get_process_id()}))
             if not await until(func():return FileAccess.file_exists("res://focus-ack-%d"%cycle),"external X11 focus controller",15000):finish();return
             await settle()
             check(focus_events.slice(before).any(func(item):return item.kind=="out") and focus_events.slice(before).any(func(item):return item.kind=="in"),"actual native window focus-out/in "+path)
