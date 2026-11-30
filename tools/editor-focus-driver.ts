@@ -6,6 +6,17 @@ export async function driveFocus(project:string,out:string,signal:AbortSignal){
  const helper=spawn('xmessage',['-name','EstragonFocusControl','Separate application for native focus proof'],{stdio:'ignore'});
  const wait=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
  const x=(args:string[])=>execFileSync('xdotool',args,{encoding:'utf8',timeout:5000}).trim();
+ const ancestry=(window:string,owner:string)=>{
+  const chain:string[]=[window];
+  for(let depth=0;depth<12;depth++){
+   if(chain.at(-1)===owner)return chain;
+   const info=execFileSync('xwininfo',['-id',chain.at(-1)!,'-tree'],{encoding:'utf8',timeout:5000});
+   const parent=/Parent window id: (0x[0-9a-f]+)/i.exec(info)?.[1];
+   if(!parent)break;
+   const next=String(Number.parseInt(parent,16));if(next==='0'||chain.includes(next))break;chain.push(next);
+  }
+  throw Error('Native focus is outside expected application window: '+JSON.stringify({chain,owner}));
+ };
  const trace:unknown[]=[];let cycle=0,disk=0;
  try{
   for(let elapsed=0;elapsed<580000;elapsed+=100){
@@ -24,8 +35,9 @@ export async function driveFocus(project:string,out:string,signal:AbortSignal){
      const actualIn=x(['getwindowfocus']);
      trace.push({...current,editor,control,actualOut,actualIn,controller_ms:performance.now()-start});
      fs.writeFileSync(path.join(out,'x11-focus.json'),JSON.stringify(trace,null,2));
-     const inPid=actualIn===editor?String(current.pid):x(['getwindowpid',actualIn]);
-     if(actualOut!==control||inPid!==String(current.pid))throw Error('Native X focus did not reach expected application: '+JSON.stringify(trace.at(-1)));
+     const outAncestors=ancestry(actualOut,control),inAncestors=ancestry(actualIn,editor);
+     Object.assign(trace.at(-1) as object,{outAncestors,inAncestors});
+     fs.writeFileSync(path.join(out,'x11-focus.json'),JSON.stringify(trace,null,2));
      fs.writeFileSync(path.join(project,'focus-ack-'+cycle),'actual X11 focus completed');
     }
    }

@@ -172,6 +172,10 @@ func _compile_saved() -> void:
 			_schedule()
 			return
 		_timer.stop()
+		if _rescan_pending:
+			_flush_rescan()
+			_schedule()
+			return
 		var changes: Dictionary = _background.poll()
 		if not changes.changed: return
 		_services.invalidate_paths(changes.inputs,changes.inventory)
@@ -235,14 +239,16 @@ func _compile_profiled() -> bool:
 		if code != null and code.get_version() != code.get_saved_version(): _scene_components.suspend_source(entry.path)
 	# Refresh paths without reimporting authored source. The child game's fresh
 	# process reads these exact bytes; editor resources are synchronized as well.
-	var filesystem := _interface.get_resource_filesystem()
 	_rescan_pending = _rescan_pending or not last_report.get("changed", []).is_empty()
-	if _rescan_pending and not _filesystem_busy():
-		_rescan_pending = false
-		if Profile.is_enabled(): Profile.add("plugin.filesystem_scan")
-		filesystem.scan()
+	_flush_rescan()
 	_building = false
 	return last_report.ok
+
+func _flush_rescan() -> void:
+	if not _rescan_pending or _filesystem_busy(): return
+	_rescan_pending = false
+	if Profile.is_enabled(): Profile.add("plugin.filesystem_scan")
+	_interface.get_resource_filesystem().scan()
 
 
 func _typing_report(records: Array, phase: String) -> void:
