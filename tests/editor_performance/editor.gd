@@ -227,7 +227,7 @@ func revision_proof():
     # Keep dependency/lifetime validation independent of cold compilation of
     # the large interaction fixture. Real tag keys and diagnostic revisions
     # above still use its exact measured source.
-    original="extends Node2D\nvar lifecycle_value: int = 245\n"
+    original="\n".join(Array(original.split("\n")).slice(0,9))+'\n        <Text text="Lifecycle" />\n    </Entry>\n'
     buffer.text=original
     check(plugin._build_sources(),"save small revision before dependency and lifecycle validation")
     original+='\nconst Dep = preload("Dep.gd")\nvar dep: Dep = Dep.new()\n'
@@ -272,7 +272,7 @@ func revision_proof():
     # The large document is the interaction fixture; save/Play transaction
     # regression has separate two-version suites. Keep this redundant save
     # boundary proof small instead of benchmarking cold 240-node compilation.
-    buffer.text="extends Node2D\nvar latest_save: int = 245\n"
+    buffer.text=original+"\n# latest explicit save 245\n"
     await get_tree().process_frame
     check(plugin._build_sources(),"explicit save/build still validates native actual paths synchronously")
     check(FileAccess.get_file_as_string("res://app/Large.gogo")==buffer.text,"explicit build saves latest unsaved authored source")
