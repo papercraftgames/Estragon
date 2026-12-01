@@ -71,6 +71,10 @@ func proof():
             if token.kind in ["tag","expression"] or token.kind=="string" and row in [21,22,23,28,29]:
                 if token.native:bad_ownership.append([row,token.text])
     expect(bad_ownership.is_empty(),"all GGX punctuation/quotes owned by overlay: "+str(bad_ownership))
+    var quote=at(buffer,'<Box width="100%">','"100%"')
+    var native_runs={0:{"color":Color.RED},quote.y+2:{"color":Color.BLUE}}
+    var merged=highlighter._overlay(native_runs,highlighter.lexical.line(quote.x).tokens)
+    expect(not merged.has(quote.y+2) and merged[0].color==Color.RED,"GGX spans erase interior native runs while preserving exterior runs")
     var preview=highlighter._preview
     expect(not preview.text.contains("100%") and not preview.text.contains("#123456") and not preview.text.contains("</"),"native preview excludes markup strings/punctuation")
     expect(preview.text.contains('"expression string 世界"') and preview.text.contains('# embedded GDScript comment'),"native preview retains embedded strings/comments")
@@ -92,7 +96,7 @@ func proof():
     reference.free()
     Profile.set_enabled(true);Profile.reset()
     for repeat in range(3):
-        for row in range(buffer.get_line_count()):highlighter.get_line_syntax_highlighting(row)
+        for row in range(buffer.get_line_count()):highlighter._get_line_syntax_highlighting(row)
     var warm=Profile.snapshot()
     expect(warm.counts.get("highlighter.rebuild",0)==0 and warm.counts.get("lexical.scan_line",0)==0,"warm highlights reuse native and lexical caches")
     expect(warm.counts.get("format.parse",0)==0 and warm.counts.get("completion.syntax_revision",0)==0 and warm.counts.get("plugin.build",0)==0,"highlight requests never parse/compile/analyze source")
@@ -129,6 +133,13 @@ func proof():
     span(buffer,'<Button text="Second',"<Button","tag")
     span(buffer,'</Body>',"</Body>","tag")
     buffer.text=source;await wait()
+    buffer.text=source.replace('name="Say hi"',r'name="Say \"hi\""')
+    await wait()
+    span(buffer,'<Button name="Say',r'"Say \"hi\""',"string")
+    span(buffer,'<Button text="Second',"<Button","tag")
+    expect(not plugin._services.Formatter.new().format_source(buffer.text,path).ok,"unsupported literal escapes retain native formatter refusal")
+    buffer.text=source;await wait()
+    expect(plugin._services.entries[buffer.get_instance_id()].records.is_empty(),"repair clears incomplete/escaped-literal diagnostics")
     var prefs=interface.get_editor_settings()
     var keys=["user_type_color","member_variable_color","string_color","symbol_color","comment_color"]
     var old={}
