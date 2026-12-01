@@ -32,7 +32,7 @@ func view() -> Element:
                 height={maxf(12.0, self.amount)}
             />
             {<Text text="nested" /> if self.active else null}
-            {[1, 2].map(func(n): return <Text text={str(n)} />)}
+            {self.items.map(func(n): return <Text text={str(n)} />)}
             <Text text={
                 # embedded GDScript comment
                 "expression string 世界"
@@ -43,3 +43,4 @@ var after: String = "after markup"
 var multiline: String = """native multiline
 <Box width="not markup">世界
 """
+var items: Array = [1, 2]
