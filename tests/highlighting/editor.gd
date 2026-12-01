@@ -100,7 +100,7 @@ func proof():
     var reference=TextEdit.new()
     reference.syntax_highlighter=ClassDB.instantiate("GDScriptSyntaxHighlighter")
     reference.text='func ordinary(value: int) -> String:\n    # ordinary GDScript must retain its own native theme\n    return "ordinary string" + str(value + 42)\nvar after: String = "after markup"\nvar embedded = self.textData\nvar conditional = true if self.active else null\n'
-    reference.text+=r'var escaped: String = "escaped \"quotes\""'+"\n"
+    reference.text+='var escaped: String = "escaped \\"quotes\\""'+"\n"
     for item in [["func ordinary",0],["# ordinary GDScript",1],['return "ordinary string"',2],['var after:',3],['var escaped:',6]]:
         var point=at(buffer,item[0],item[0])
         var equal=true
@@ -161,9 +161,9 @@ func proof():
     span(buffer,'<Button text="Second',"<Button","tag")
     span(buffer,'</Body>',"</Body>","tag")
     buffer.text=source;await wait()
-    buffer.text=source.replace('name="Say hi"',r'name="Say \"hi\""')
+    buffer.text=source.replace('name="Say hi"','name="Say \\"hi\\""')
     await wait()
-    span(buffer,'<Button name="Say',r'"Say \"hi\""',"string")
+    span(buffer,'<Button name="Say','"Say \\"hi\\""',"string")
     span(buffer,'<Button text="Second',"<Button","tag")
     expect(not plugin._services.Formatter.new().format_source(buffer.text,path).ok,"unsupported literal escapes retain native formatter refusal")
     buffer.text=source;await wait()
