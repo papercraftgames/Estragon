@@ -52,7 +52,27 @@ func semantic(text: String, spaces: bool, width: int) -> void:
 		instances.append(script.new())
 	for value in [2,8]:
 		check(description(instances[0].view(value))==description(instances[1].view(value)),"conditional/literal/spread/layout description semantic parity")
+func dependency_cache_proof() -> void:
+	var dependencies=preload("res://addons/estragon/editor/script_dependencies.gd")
+	var cache: Dictionary = {}
+	var code='extends RefCounted\nconst Ref=preload("../child.gd")\n'
+	var locations: Dictionary = {}
+	var first=dependencies.paths(code,"res://a/generated/Owner.gd",locations,false,cache)
+	check("res://a/child.gd" in first,"dependency syntax cache resolves initial generated-relative path")
+	locations["res://a/child.gd"].line=999
+	locations={}
+	var moved=dependencies.paths(code,"res://b/generated/Owner.gd",locations,false,cache)
+	check("res://b/child.gd" in moved and locations["res://b/child.gd"].line==2,"cached syntax re-resolves location and never exposes mutable diagnostic points")
+	var uid=ResourceUID.create_id()
+	ResourceUID.add_id(uid,"res://first.tres")
+	var uid_source='extends RefCounted\nconst Data=preload("'+ResourceUID.id_to_text(uid)+'")\n'
+	check("res://first.tres" in dependencies.paths(uid_source,"res://Owner.gd",{},false,cache),"cached dependency syntax starts from current UID registry")
+	ResourceUID.set_id(uid,"res://second.tres")
+	check("res://second.tres" in dependencies.paths(uid_source,"res://Owner.gd",{},false,cache),"exact-source cache does not stale a changed UID mapping")
+	ResourceUID.remove_id(uid)
+	check(dependencies.paths(uid_source,"res://Owner.gd",{},false,cache).is_empty(),"unresolved cached UID cannot retain a stale dependency")
 func _initialize():
+	dependency_cache_proof()
 	var owner='func build_view() -> Element:\n    return <Entry2D\n width={get_viewport_rect().size.x}\n  height={get_viewport_rect().size.y}\n >\n<VBox fill_width={true} fill_height={true}>\n<Text text="Hello World!" />\n     <Text text="This is fun!" />\n </VBox>\n </Entry2D>\n'
 	var result=formatted(owner,"owner Cmd+I reproduction")
 	check(result.text=='func build_view() -> Element:\n    return <Entry2D\n        width={get_viewport_rect().size.x}\n        height={get_viewport_rect().size.y}\n    >\n        <VBox fill_width={true} fill_height={true}>\n            <Text text="Hello World!" />\n            <Text text="This is fun!" />\n        </VBox>\n    </Entry2D>\n',"owner paired/self-closing and multiline attributes have exact indentation")

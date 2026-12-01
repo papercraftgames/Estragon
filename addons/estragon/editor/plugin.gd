@@ -6,6 +6,7 @@ const Profile = preload("profile.tres")
 const BufferGuard = preload("buffer_guard.gd")
 const BuildService = preload("build_service.gd")
 var _background=preload("background_changes.gd").new()
+var _dependency_tokens: Dictionary = {}
 const HighlighterAssociation = preload("highlighter_association.gd")
 const Highlighter = preload("highlighter.gd")
 const Services = preload("language_services.gd")
@@ -224,7 +225,7 @@ func _compile_profiled() -> bool:
 	_building = true
 	build_count += 1
 	var before: Dictionary = _background.begin()
-	last_report = BuildService.run_build("res://",_background.retired(before))
+	last_report = BuildService.run_build("res://",_background.retired(before),_dependency_tokens)
 	_background.accept(before,last_report)
 	var refresh_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	_scene_components.refresh(last_report)

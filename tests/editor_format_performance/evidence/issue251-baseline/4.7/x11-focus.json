@@ -1,0 +1,92 @@
+[
+  {
+    "cycle": 1,
+    "path": "res://app/Counter.gogo/unsaved-format-refocus",
+    "pid": 16179,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796071861796000,
+    "in_wall_us": 1796071862182000,
+    "controller_ms": 571.8693310000017,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  },
+  {
+    "cycle": 2,
+    "path": "res://app/Counter.gogo/unchanged-refocus",
+    "pid": 16179,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796071863794000,
+    "in_wall_us": 1796071864179000,
+    "controller_ms": 571.093955999997,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  },
+  {
+    "cycle": 3,
+    "path": "res://app/Large.gogo/unsaved-format-refocus",
+    "pid": 16179,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796071884931000,
+    "in_wall_us": 1796071885317000,
+    "controller_ms": 572.2524779999949,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  },
+  {
+    "cycle": 4,
+    "path": "res://app/Large.gogo/unchanged-refocus",
+    "pid": 16179,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796071886949000,
+    "in_wall_us": 1796071887335000,
+    "controller_ms": 573.0015260000073,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  },
+  {
+    "cycle": 5,
+    "path": "saved-sequence/unsaved-refocus",
+    "pid": 16179,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796071895816000,
+    "in_wall_us": 1796071896204000,
+    "controller_ms": 575.3111819999904,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  }
+]

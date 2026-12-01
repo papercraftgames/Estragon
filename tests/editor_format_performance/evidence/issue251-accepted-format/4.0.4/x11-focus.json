@@ -1,0 +1,86 @@
+[
+  {
+    "cycle": 1,
+    "path": "res://app/Counter.gogo/unsaved-format-refocus",
+    "pid": 22737,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796073989292000,
+    "in_wall_us": 1796073989680000,
+    "controller_ms": 574.9022919999843,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  },
+  {
+    "cycle": 2,
+    "path": "res://app/Counter.gogo/unchanged-refocus",
+    "pid": 22737,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796073991301000,
+    "in_wall_us": 1796073991688000,
+    "controller_ms": 575.6106310000177,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  },
+  {
+    "cycle": 3,
+    "path": "res://app/Large.gogo/unsaved-format-refocus",
+    "pid": 22737,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796074014356000,
+    "in_wall_us": 1796074014740000,
+    "controller_ms": 570.043227999995,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  },
+  {
+    "cycle": 4,
+    "path": "res://app/Large.gogo/unchanged-refocus",
+    "pid": 22737,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291459",
+    "out_wall_us": 1796074016356000,
+    "in_wall_us": 1796074016742000,
+    "controller_ms": 571.8452220000036,
+    "outAncestors": [
+      "2097181"
+    ],
+    "inAncestors": [
+      "6291459"
+    ]
+  },
+  {
+    "cycle": 5,
+    "path": "saved-sequence/unsaved-refocus",
+    "pid": 22737,
+    "editor": "6291459",
+    "control": "2097181",
+    "actualOut": "2097181",
+    "actualIn": "6291468",
+    "out_wall_us": 1796074032416000,
+    "in_wall_us": 1796074032799000,
+    "controller_ms": 568.2912669999932
+  }
+]

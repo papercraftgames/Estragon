@@ -1,0 +1,1606 @@
+{
+  "Counter.gogo/first no-op": {
+    "before": {
+      "action": {
+        "count": 1,
+        "median_us": 39350,
+        "p95_us": 39350,
+        "max_us": 39350
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 39013,
+        "p95_us": 39013,
+        "max_us": 39013
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 20267,
+        "p95_us": 20267,
+        "max_us": 20267
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 111404,
+        "p95_us": 111404,
+        "max_us": 111404
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.position": 333,
+          "format.relex_token": 335,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after47": {
+      "action": {
+        "count": 1,
+        "median_us": 29339,
+        "p95_us": 29339,
+        "max_us": 29339
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 27606,
+        "p95_us": 27606,
+        "max_us": 27606
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 20390,
+        "p95_us": 20390,
+        "max_us": 20390
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 99322,
+        "p95_us": 99322,
+        "max_us": 99322
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.position": 333,
+          "format.reused_token": 335,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after404": {
+      "action": {
+        "count": 1,
+        "median_us": 35953,
+        "p95_us": 35953,
+        "max_us": 35953
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 33872,
+        "p95_us": 33872,
+        "max_us": 33872
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 26240,
+        "p95_us": 26240,
+        "max_us": 26240
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 128416,
+        "p95_us": 128416,
+        "max_us": 128416
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.position": 333,
+          "format.reused_token": 335,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    }
+  },
+  "Counter.gogo/warm no-op": {
+    "before": {
+      "action": {
+        "count": 2,
+        "median_us": 38367,
+        "p95_us": 38367,
+        "max_us": 38367
+      },
+      "structure": {
+        "count": 2,
+        "median_us": 37900,
+        "p95_us": 37900,
+        "max_us": 37900
+      },
+      "parse": {
+        "count": 2,
+        "median_us": 19295,
+        "p95_us": 19295,
+        "max_us": 19295
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 2,
+        "median_us": 93992,
+        "p95_us": 93992,
+        "max_us": 93992
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.position": 333,
+          "format.relex_token": 335,
+          "format.structure": 1,
+          "services.hint": 1
+        },
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.position": 333,
+          "format.relex_token": 335,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after47": {
+      "action": {
+        "count": 2,
+        "median_us": 208,
+        "p95_us": 208,
+        "max_us": 208
+      },
+      "structure": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "parse": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 2,
+        "median_us": 57626,
+        "p95_us": 57626,
+        "max_us": 57626
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.cache_hit": 1,
+          "services.hint": 1
+        },
+        {
+          "format.action": 1,
+          "format.cache_hit": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after404": {
+      "action": {
+        "count": 2,
+        "median_us": 119,
+        "p95_us": 119,
+        "max_us": 119
+      },
+      "structure": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "parse": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 2,
+        "median_us": 80853,
+        "p95_us": 80853,
+        "max_us": 80853
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.cache_hit": 1,
+          "services.hint": 1
+        },
+        {
+          "format.action": 1,
+          "format.cache_hit": 1,
+          "services.hint": 1
+        }
+      ]
+    }
+  },
+  "Counter.gogo/one changed row": {
+    "before": {
+      "action": {
+        "count": 1,
+        "median_us": 40445,
+        "p95_us": 40445,
+        "max_us": 40445
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 36760,
+        "p95_us": 36760,
+        "max_us": 36760
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 16425,
+        "p95_us": 16425,
+        "max_us": 16425
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 1852,
+        "p95_us": 1852,
+        "max_us": 1852
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 109829,
+        "p95_us": 109829,
+        "max_us": 109829
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 77029,
+        "p95_us": 77029,
+        "max_us": 77029
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 2,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 1,
+          "format.position": 333,
+          "format.relex_token": 335,
+          "format.structure": 1,
+          "highlighter.line": 44,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 27,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    },
+    "after47": {
+      "action": {
+        "count": 1,
+        "median_us": 31719,
+        "p95_us": 31719,
+        "max_us": 31719
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 27060,
+        "p95_us": 27060,
+        "max_us": 27060
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 19830,
+        "p95_us": 19830,
+        "max_us": 19830
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 1277,
+        "p95_us": 1277,
+        "max_us": 1277
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 100374,
+        "p95_us": 100374,
+        "max_us": 100374
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 89181,
+        "p95_us": 89181,
+        "max_us": 89181
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 1,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 1,
+          "format.position": 333,
+          "format.reused_token": 335,
+          "format.structure": 1,
+          "highlighter.line": 44,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 27,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    },
+    "after404": {
+      "action": {
+        "count": 1,
+        "median_us": 33590,
+        "p95_us": 33590,
+        "max_us": 33590
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 29978,
+        "p95_us": 29978,
+        "max_us": 29978
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 22650,
+        "p95_us": 22650,
+        "max_us": 22650
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 1052,
+        "p95_us": 1052,
+        "max_us": 1052
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 117317,
+        "p95_us": 117317,
+        "max_us": 117317
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 95027,
+        "p95_us": 95027,
+        "max_us": 95027
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 1,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 1,
+          "format.position": 333,
+          "format.reused_token": 335,
+          "format.structure": 1,
+          "highlighter.line": 44,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 27,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    }
+  },
+  "Counter.gogo/many changed rows": {
+    "before": {
+      "action": {
+        "count": 1,
+        "median_us": 46323,
+        "p95_us": 46323,
+        "max_us": 46323
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 38671,
+        "p95_us": 38671,
+        "max_us": 38671
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 19341,
+        "p95_us": 19341,
+        "max_us": 19341
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 5614,
+        "p95_us": 5614,
+        "max_us": 5614
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 137402,
+        "p95_us": 137402,
+        "max_us": 137402
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 93895,
+        "p95_us": 93895,
+        "max_us": 93895
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 28,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 14,
+          "format.position": 333,
+          "format.relex_token": 335,
+          "format.structure": 1,
+          "highlighter.line": 44,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 27,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    },
+    "after47": {
+      "action": {
+        "count": 1,
+        "median_us": 31752,
+        "p95_us": 31752,
+        "max_us": 31752
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 25577,
+        "p95_us": 25577,
+        "max_us": 25577
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 19414,
+        "p95_us": 19414,
+        "max_us": 19414
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 3061,
+        "p95_us": 3061,
+        "max_us": 3061
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 114615,
+        "p95_us": 114615,
+        "max_us": 114615
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 85833,
+        "p95_us": 85833,
+        "max_us": 85833
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 14,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 14,
+          "format.position": 333,
+          "format.reused_token": 335,
+          "format.structure": 1,
+          "highlighter.line": 44,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 27,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    },
+    "after404": {
+      "action": {
+        "count": 1,
+        "median_us": 38128,
+        "p95_us": 38128,
+        "max_us": 38128
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 30913,
+        "p95_us": 30913,
+        "max_us": 30913
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 23973,
+        "p95_us": 23973,
+        "max_us": 23973
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 4971,
+        "p95_us": 4971,
+        "max_us": 4971
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 143473,
+        "p95_us": 143473,
+        "max_us": 143473
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 95689,
+        "p95_us": 95689,
+        "max_us": 95689
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 14,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 14,
+          "format.position": 333,
+          "format.reused_token": 335,
+          "format.structure": 1,
+          "highlighter.line": 44,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 27,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    }
+  },
+  "Counter.gogo/invalid refusal": {
+    "before": {
+      "action": {
+        "count": 1,
+        "median_us": 29105,
+        "p95_us": 29105,
+        "max_us": 29105
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 25613,
+        "p95_us": 25613,
+        "max_us": 25613
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 21954,
+        "p95_us": 21954,
+        "max_us": 21954
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 90632,
+        "p95_us": 90632,
+        "max_us": 90632
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after47": {
+      "action": {
+        "count": 1,
+        "median_us": 26459,
+        "p95_us": 26459,
+        "max_us": 26459
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 23753,
+        "p95_us": 23753,
+        "max_us": 23753
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 19591,
+        "p95_us": 19591,
+        "max_us": 19591
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 83491,
+        "p95_us": 83491,
+        "max_us": 83491
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after404": {
+      "action": {
+        "count": 1,
+        "median_us": 32206,
+        "p95_us": 32206,
+        "max_us": 32206
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 31866,
+        "p95_us": 31866,
+        "max_us": 31866
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 26651,
+        "p95_us": 26651,
+        "max_us": 26651
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 128162,
+        "p95_us": 128162,
+        "max_us": 128162
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    }
+  },
+  "Large.gogo/first no-op": {
+    "before": {
+      "action": {
+        "count": 1,
+        "median_us": 261158,
+        "p95_us": 261158,
+        "max_us": 261158
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 258215,
+        "p95_us": 258215,
+        "max_us": 258215
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 140256,
+        "p95_us": 140256,
+        "max_us": 140256
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 337320,
+        "p95_us": 337320,
+        "max_us": 337320
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.position": 2944,
+          "format.relex_token": 1538,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after47": {
+      "action": {
+        "count": 1,
+        "median_us": 185675,
+        "p95_us": 185675,
+        "max_us": 185675
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 167069,
+        "p95_us": 167069,
+        "max_us": 167069
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 126865,
+        "p95_us": 126865,
+        "max_us": 126865
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 256798,
+        "p95_us": 256798,
+        "max_us": 256798
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.position": 2944,
+          "format.reused_token": 1538,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after404": {
+      "action": {
+        "count": 1,
+        "median_us": 246739,
+        "p95_us": 246739,
+        "max_us": 246739
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 218758,
+        "p95_us": 218758,
+        "max_us": 218758
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 167387,
+        "p95_us": 167387,
+        "max_us": 167387
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 347110,
+        "p95_us": 347110,
+        "max_us": 347110
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.position": 2944,
+          "format.reused_token": 1538,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    }
+  },
+  "Large.gogo/warm no-op": {
+    "before": {
+      "action": {
+        "count": 2,
+        "median_us": 265217,
+        "p95_us": 265217,
+        "max_us": 265217
+      },
+      "structure": {
+        "count": 2,
+        "median_us": 262289,
+        "p95_us": 262289,
+        "max_us": 262289
+      },
+      "parse": {
+        "count": 2,
+        "median_us": 141985,
+        "p95_us": 141985,
+        "max_us": 141985
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 2,
+        "median_us": 326738,
+        "p95_us": 326738,
+        "max_us": 326738
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.position": 2944,
+          "format.relex_token": 1538,
+          "format.structure": 1,
+          "services.hint": 1
+        },
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.position": 2944,
+          "format.relex_token": 1538,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after47": {
+      "action": {
+        "count": 2,
+        "median_us": 218,
+        "p95_us": 218,
+        "max_us": 218
+      },
+      "structure": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "parse": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 2,
+        "median_us": 56807,
+        "p95_us": 56807,
+        "max_us": 56807
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.cache_hit": 1,
+          "services.hint": 1
+        },
+        {
+          "format.action": 1,
+          "format.cache_hit": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after404": {
+      "action": {
+        "count": 2,
+        "median_us": 216,
+        "p95_us": 216,
+        "max_us": 216
+      },
+      "structure": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "parse": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 2,
+        "median_us": 85546,
+        "p95_us": 85546,
+        "max_us": 85546
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.cache_hit": 1,
+          "services.hint": 1
+        },
+        {
+          "format.action": 1,
+          "format.cache_hit": 1,
+          "services.hint": 1
+        }
+      ]
+    }
+  },
+  "Large.gogo/one changed row": {
+    "before": {
+      "action": {
+        "count": 1,
+        "median_us": 285977,
+        "p95_us": 285977,
+        "max_us": 285977
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 278405,
+        "p95_us": 278405,
+        "max_us": 278405
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 152334,
+        "p95_us": 152334,
+        "max_us": 152334
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 2261,
+        "p95_us": 2261,
+        "max_us": 2261
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 492418,
+        "p95_us": 492418,
+        "max_us": 492418
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 238006,
+        "p95_us": 238006,
+        "max_us": 238006
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 2,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 1,
+          "format.position": 2944,
+          "format.relex_token": 1538,
+          "format.structure": 1,
+          "highlighter.line": 218,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 242,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    },
+    "after47": {
+      "action": {
+        "count": 1,
+        "median_us": 192046,
+        "p95_us": 192046,
+        "max_us": 192046
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 168244,
+        "p95_us": 168244,
+        "max_us": 168244
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 127494,
+        "p95_us": 127494,
+        "max_us": 127494
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 2077,
+        "p95_us": 2077,
+        "max_us": 2077
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 377509,
+        "p95_us": 377509,
+        "max_us": 377509
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 223841,
+        "p95_us": 223841,
+        "max_us": 223841
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 1,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 1,
+          "format.position": 2944,
+          "format.reused_token": 1538,
+          "format.structure": 1,
+          "highlighter.line": 218,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 242,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    },
+    "after404": {
+      "action": {
+        "count": 1,
+        "median_us": 246050,
+        "p95_us": 246050,
+        "max_us": 246050
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 213391,
+        "p95_us": 213391,
+        "max_us": 213391
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 166431,
+        "p95_us": 166431,
+        "max_us": 166431
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 4491,
+        "p95_us": 4491,
+        "max_us": 4491
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 446510,
+        "p95_us": 446510,
+        "max_us": 446510
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 285221,
+        "p95_us": 285221,
+        "max_us": 285221
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 1,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 1,
+          "format.position": 2944,
+          "format.reused_token": 1538,
+          "format.structure": 1,
+          "highlighter.line": 218,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 209,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    }
+  },
+  "Large.gogo/many changed rows": {
+    "before": {
+      "action": {
+        "count": 1,
+        "median_us": 341153,
+        "p95_us": 341153,
+        "max_us": 341153
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 264921,
+        "p95_us": 264921,
+        "max_us": 264921
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 139990,
+        "p95_us": 139990,
+        "max_us": 139990
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 73382,
+        "p95_us": 73382,
+        "max_us": 73382
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 566760,
+        "p95_us": 566760,
+        "max_us": 566760
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 234151,
+        "p95_us": 234151,
+        "max_us": 234151
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 482,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 241,
+          "format.position": 2944,
+          "format.relex_token": 1538,
+          "format.structure": 1,
+          "highlighter.line": 218,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 242,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    },
+    "after47": {
+      "action": {
+        "count": 1,
+        "median_us": 222188,
+        "p95_us": 222188,
+        "max_us": 222188
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 165546,
+        "p95_us": 165546,
+        "max_us": 165546
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 126254,
+        "p95_us": 126254,
+        "max_us": 126254
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 37129,
+        "p95_us": 37129,
+        "max_us": 37129
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 425363,
+        "p95_us": 425363,
+        "max_us": 425363
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 225209,
+        "p95_us": 225209,
+        "max_us": 225209
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 241,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 241,
+          "format.position": 2944,
+          "format.reused_token": 1538,
+          "format.structure": 1,
+          "highlighter.line": 218,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 242,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    },
+    "after404": {
+      "action": {
+        "count": 1,
+        "median_us": 298794,
+        "p95_us": 298794,
+        "max_us": 298794
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 205746,
+        "p95_us": 205746,
+        "max_us": 205746
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 162360,
+        "p95_us": 162360,
+        "max_us": 162360
+      },
+      "patch": {
+        "count": 1,
+        "median_us": 62166,
+        "p95_us": 62166,
+        "max_us": 62166
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 515329,
+        "p95_us": 515329,
+        "max_us": 515329
+      },
+      "feedback": {
+        "count": 1,
+        "median_us": 280489,
+        "p95_us": 280489,
+        "max_us": 280489
+      },
+      "counts": [
+        {
+          "completion.syntax_revision": 1,
+          "format.action": 1,
+          "format.native_mutation": 241,
+          "format.parse": 1,
+          "format.patch": 1,
+          "format.patch_line": 241,
+          "format.position": 2944,
+          "format.reused_token": 1538,
+          "format.structure": 1,
+          "highlighter.line": 218,
+          "highlighter.rebuild": 1,
+          "lexical.scan_line": 209,
+          "lexical.update": 1,
+          "services.analysis": 1,
+          "services.hint": 2,
+          "services.source_edited": 1,
+          "services.text_event": 1
+        }
+      ]
+    }
+  },
+  "Large.gogo/invalid refusal": {
+    "before": {
+      "action": {
+        "count": 1,
+        "median_us": 172915,
+        "p95_us": 172915,
+        "max_us": 172915
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 169591,
+        "p95_us": 169591,
+        "max_us": 169591
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 139074,
+        "p95_us": 139074,
+        "max_us": 139074
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 235705,
+        "p95_us": 235705,
+        "max_us": 235705
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after47": {
+      "action": {
+        "count": 1,
+        "median_us": 164795,
+        "p95_us": 164795,
+        "max_us": 164795
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 161903,
+        "p95_us": 161903,
+        "max_us": 161903
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 131837,
+        "p95_us": 131837,
+        "max_us": 131837
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 221694,
+        "p95_us": 221694,
+        "max_us": 221694
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    },
+    "after404": {
+      "action": {
+        "count": 1,
+        "median_us": 216454,
+        "p95_us": 216454,
+        "max_us": 216454
+      },
+      "structure": {
+        "count": 1,
+        "median_us": 212971,
+        "p95_us": 212971,
+        "max_us": 212971
+      },
+      "parse": {
+        "count": 1,
+        "median_us": 173295,
+        "p95_us": 173295,
+        "max_us": 173295
+      },
+      "patch": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "processed_frame": {
+        "count": 1,
+        "median_us": 300348,
+        "p95_us": 300348,
+        "max_us": 300348
+      },
+      "feedback": {
+        "count": 0,
+        "median_us": 0,
+        "p95_us": 0,
+        "max_us": 0
+      },
+      "counts": [
+        {
+          "format.action": 1,
+          "format.parse": 1,
+          "format.structure": 1,
+          "services.hint": 1
+        }
+      ]
+    }
+  }
+}

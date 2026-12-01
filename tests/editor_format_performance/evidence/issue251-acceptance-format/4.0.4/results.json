@@ -1,0 +1,55 @@
+{
+  "install": {
+    "status": "PASS",
+    "command": [
+      "corepack",
+      "yarn@1.22.22",
+      "add",
+      "--offline",
+      "--exact",
+      "--ignore-scripts",
+      "--non-interactive",
+      "--cache-folder",
+      "/tmp/estragon-native-jtp6Iq/cache",
+      "file:/evidence/issue251-acceptance-format/packed/editor-performance-dev.tgz"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 1,
+    "log": "install.log",
+    "diagnostics": []
+  },
+  "import": {
+    "status": "FAIL",
+    "command": [
+      "/tmp/estragon-native-jtp6Iq/godot",
+      "--headless",
+      "--path",
+      "/tmp/estragon-native-jtp6Iq/project",
+      "--editor",
+      "--audio-driver",
+      "Dummy"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 7.89,
+    "godot_pid": 21263,
+    "log": "import.log",
+    "diagnostics": [
+      "     at: cursor_set_custom_image (servers/display_server.cpp:480)",
+      "     at: _editor_init (modules/gltf/register_types.cpp:70)",
+      "SCRIPT ERROR: Parse Error: Could not preload resource script \"res://node_modules/@papercraftgames/estragon/addons/estragon/editor/script_dependencies.gd\".",
+      "          at: GDScript::reload (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/background_changes.gd:9)",
+      "SCRIPT ERROR: Parse Error: Could not resolve script \"res://node_modules/@papercraftgames/estragon/addons/estragon/editor/script_dependencies.gd\".",
+      "          at: GDScript::reload (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/background_changes.gd:9)",
+      "SCRIPT ERROR: Parse Error: Could not resolve script \"res://node_modules/@papercraftgames/estragon/addons/estragon/editor/script_dependencies.gd\".",
+      "          at: GDScript::reload (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/build_service.gd:7)"
+    ],
+    "evidence": {
+      "class_registry_sha256": "62421d3455349b9df64dd32828069ad4e69472e7d2700609ff8508e9b27089c8",
+      "class_registry_log": "import.classes.json"
+    }
+  }
+}

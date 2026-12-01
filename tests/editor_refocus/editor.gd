@@ -71,7 +71,9 @@ func run():
         await settle()
         store("unchanged-notification-burst",[])
         if OS.get_environment("EDIT_PERF_ASSERT")=="1":check(snapshot().counts.get("plugin.build",0)==0 and snapshot().counts.get("services.invalidate",0)==0,"unchanged notification burst keeps caches and skips build")
-    if enabled and OS.get_environment("EDIT_PERF_ASSERT")=="1":await external_proof()
+    if enabled and OS.get_environment("EDIT_PERF_ASSERT")=="1":
+        await immediate_format_focus()
+        await external_proof()
     # Enabled native captures accompany the focus/change acceptance. The
     # disabled native idle renderer may draw no frame after settling.
     if enabled:
@@ -211,3 +213,25 @@ func external_proof():
     for index in range(4):plugin._filesystem_changed();plugin._sources_changed(false)
     await settle()
     check(snapshot().counts.get("plugin.build",0)==0 and snapshot().counts.get("plugin.filesystem_scan",0)==0 and snapshot().counts.get("services.invalidate",0)==0,"self-output scan cascades settle without rebuild or blanket invalidation")
+
+func immediate_format_focus():
+    var buffer=await open("res://app/Large.gogo")
+    buffer.indent_use_spaces=false
+    await settle()
+    var disk_bytes=FileAccess.get_file_as_bytes("res://app/Large.gogo")
+    reset()
+    var before=focus_events.size()
+    for down in [true,false]:
+        var event=InputEventKey.new()
+        event.keycode=KEY_I;event.ctrl_pressed=true;event.pressed=down
+        get_tree().root.push_input(event,true)
+    check(plugin._services.last_format.ok and plugin._services.last_format.changed,"native format changes unsaved large buffer immediately before focus-out")
+    cycle+=1
+    FileAccess.open("res://focus-request.json",FileAccess.WRITE).store_string(JSON.stringify({"cycle":cycle,"path":"format-immediate-refocus","pid":OS.get_process_id()}))
+    if not await until(func():return FileAccess.file_exists("res://focus-ack-%d"%cycle),"immediate native format focus controller",15000):return
+    await settle()
+    check(focus_events.slice(before).any(func(item):return item.kind=="out") and focus_events.slice(before).any(func(item):return item.kind=="in"),"immediate post-format return is an actual native focus transition")
+    store("format-immediate-refocus",[])
+    check(FileAccess.get_file_as_bytes("res://app/Large.gogo")==disk_bytes,"immediate post-format refocus never auto-saves unsaved text")
+    check(snapshot().counts.get("plugin.build",0)==0 and snapshot().counts.get("services.invalidate",0)==0 and snapshot().counts.get("plugin.filesystem_scan",0)==0,"immediate formatting/refocus preserves unchanged saved-project gate")
+    check(snapshot().counts.get("services.text_event",0)==1 and snapshot().counts.get("completion.syntax_revision",0)<=1,"immediate format/refocus coalesces pending revision feedback")
