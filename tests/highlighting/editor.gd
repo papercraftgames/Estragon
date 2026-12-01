@@ -184,12 +184,16 @@ func proof():
     var theme_key="text_editor/theme/color_theme"
     old[theme_key]=prefs.get_setting(theme_key)
     prefs.set_setting(theme_key,"Custom")
+    await wait(0.8)
+    var requested={}
     for index in range(keys.size()):
         var key="text_editor/theme/highlighting/"+keys[index]
         old[key]=prefs.get_setting(key)
-        prefs.set_setting(key,Color.from_hsv(float(index)/keys.size(),0.7,0.9))
+        requested[key]=Color.from_hsv(float(index)/keys.size(),0.7,0.9)
+        prefs.set_setting(key,requested[key])
     await wait(0.8)
     highlighter.update_cache()
+    for key in requested:expect(prefs.get_setting(key)==requested[key],"custom native theme retains requested color: "+key)
     boundaries(buffer)
     await get_tree().process_frame
     buffer.queue_redraw();await RenderingServer.frame_post_draw
@@ -207,5 +211,5 @@ func proof():
 func run():
     if not await until(ready,"installed addon ready"):finish();return
     await proof()
-    if failed:finish();return
+    if failed or OS.get_environment("GOGO_HIGHLIGHT_ONLY")=="1":finish();return
     await super.run()

@@ -3,8 +3,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {ROOT,parseCLI,newSandbox,runCommand,writeJSON,sha256,indexProject,ERROR} from './compat-kit.ts';
 import {buttonImportsPackage} from './button-imports-package.ts';
-const highlighting=process.argv.includes('--highlight');
-const options=parseCLI(process.argv.slice(2).filter(arg=>arg!=='--highlight'));
+const highlighting=process.argv.includes('--highlight'),highlightOnly=process.argv.includes('--highlight-only');
+if(highlightOnly&&!highlighting)throw Error('--highlight-only requires --highlight');
+const options=parseCLI(process.argv.slice(2).filter(arg=>!['--highlight','--highlight-only'].includes(arg)));
 if(process.platform!=='linux')throw Error('Approved Linux engines only');
 fs.mkdirSync(options.output,{recursive:true});
 const packed=buttonImportsPackage(path.join(options.output,'packed'),'formatting');
@@ -24,14 +25,14 @@ for(const selection of options.engines){
      else unexpected.push(line);
     }
    }
-   if(bracket||starts!==(name==='editor'?2:0)||count!==starts||unexpected.length){result.status='FAIL';result.reason='Unexpected editor diagnostics '+JSON.stringify({bracket,starts,count,unexpected});}
+   if(bracket||starts!==(name==='editor'&&!highlightOnly?2:0)||count!==starts||unexpected.length){result.status='FAIL';result.reason='Unexpected editor diagnostics '+JSON.stringify({bracket,starts,count,unexpected});}
   }
   results[name]=result;writeJSON(path.join(out,'results.json'),results);
   if(result.status!=='PASS')throw Error('EDIT01 '+name+' failed: '+JSON.stringify(result));
  }
  try{
   fs.mkdirSync(box.project,{recursive:true});
-  writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv,highlighting,highlight_fixture_sha256:highlighting?sha256(path.join(ROOT,'tests/highlighting/Home.gogo')):null});
+  writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv,highlighting,highlight_only:highlightOnly,highlight_fixture_sha256:highlighting?sha256(path.join(ROOT,'tests/highlighting/Home.gogo')):null});
   writeJSON(path.join(box.project,'package.json'),{name:'formatting-consumer',private:true,packageManager:'yarn@1.22.22'});
   await run('install',['corepack','yarn@1.22.22','add','--offline','--exact','--ignore-scripts','--non-interactive','--cache-folder',path.join(box.workspace,'yarn-cache'),'file:'+packed.tarball],undefined,{...process.env,COREPACK_ENABLE_PROJECT_SPEC:'0'});
   const addon='node_modules/@papercraftgames/estragon/addons/estragon',installed=path.join(box.project,'node_modules/@papercraftgames/estragon');
@@ -68,8 +69,8 @@ for(const selection of options.engines){
   fs.mkdirSync(path.join(box.project,'.godot/editor'),{recursive:true});
   fs.writeFileSync(path.join(box.project,'.godot/editor/project_metadata.cfg'),'[game_view]\nembed_on_play=false\nmake_floating_on_play=false\n');
   fs.appendFileSync(path.join(box.project,'project.godot'),'\n[editor_plugins]\nenabled=PackedStringArray("res://'+addon+'/editor/plugin.cfg", "res://tests/'+(highlighting?'highlighting':'formatting')+'/plugin.cfg")\n[editor]\nrun/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3"\n');
-  box.env.EL02_EDITOR='1';
-  for(const stage of ['editor','editor-restart'])await run(stage,[...args,...graphics,'--editor'],'EDIT01_EDITOR_OK');
+  box.env.EL02_EDITOR='1';box.env.GOGO_HIGHLIGHT_ONLY=highlightOnly?'1':'0';
+  for(const stage of (highlightOnly?['editor']:['editor','editor-restart']))await run(stage,[...args,...graphics,'--editor'],'EDIT01_EDITOR_OK');
   for(const [file,hash]of Object.entries(packed.manifest.files))if(sha256(path.join(installed,file))!==hash)throw Error('Installed bytes/UID changed: '+file);
   for(const name of ['Layouts','Header','Library']){
    const generated=path.join(box.project,'app/generated',name+'.gd'),source=path.join(box.project,'app',name+'.gogo'),map=JSON.parse(fs.readFileSync(generated+'.map.json','utf8'));
