@@ -20,7 +20,7 @@ func view() -> Element:
         <Side><Input value={self.textData} /></Side>
         <Content>
             <Box width="100%">
-                <Button text="Say \"hi\"">Hello 世界 😀</Button>
+                <Button name="Say \"hi\"">Hello 世界 😀</Button>
                 <Button text="Second" />
             </Box>
             <!-- multiline markup comment: "quote" <Box>
