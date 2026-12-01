@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "baseline": false,
+  "disabled": false,
+  "scope": "actual-x11-refocus-and-external-changes",
+  "source": "48dc16870aee2b50c1424eb001e01341ec7718e6",
+  "checks": {
+    "install": {
+      "status": "PASS",
+      "command": [
+        "corepack",
+        "yarn@1.22.22",
+        "add",
+        "--offline",
+        "--exact",
+        "--ignore-scripts",
+        "--non-interactive",
+        "--cache-folder",
+        "/tmp/estragon-native-LmIDep/cache",
+        "file:/evidence/issue251-regression-refocus/packed/editor-performance-dev.tgz"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "aborted_on_error": false,
+      "seconds": 1.18,
+      "log": "install.log",
+      "diagnostics": []
+    },
+    "import": {
+      "status": "PASS",
+      "command": [
+        "/tmp/estragon-native-LmIDep/godot",
+        "--headless",
+        "--path",
+        "/tmp/estragon-native-LmIDep/project",
+        "--editor",
+        "--audio-driver",
+        "Dummy"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "aborted_on_error": false,
+      "seconds": 10.29,
+      "godot_pid": 31380,
+      "log": "import.log",
+      "diagnostics": [
+        "     at: cursor_set_custom_image (servers/display_server.cpp:480)",
+        "     at: _editor_init (modules/gltf/register_types.cpp:70)"
+      ],
+      "evidence": {
+        "class_registry_sha256": "62421d3455349b9df64dd32828069ad4e69472e7d2700609ff8508e9b27089c8",
+        "class_registry_log": "import.classes.json"
+      }
+    },
+    "editor": {
+      "status": "PASS",
+      "command": [
+        "/tmp/estragon-native-LmIDep/godot",
+        "--audio-driver",
+        "Dummy",
+        "--path",
+        "/tmp/estragon-native-LmIDep/project",
+        "--rendering-method",
+        "gl_compatibility",
+        "--rendering-driver",
+        "opengl3",
+        "--editor"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "aborted_on_error": false,
+      "seconds": 404.84,
+      "godot_pid": 31750,
+      "log": "editor.log",
+      "diagnostics": [
+        "     at: _editor_init (modules/gltf/register_types.cpp:70)",
+        "     at: push_warning (core/variant/variant_utility.cpp:923)",
+        "     at: push_warning (core/variant/variant_utility.cpp:923)"
+      ]
+    }
+  },
+  "installed_bytes_unchanged": true,
+  "macos": "UNTESTED"
+}

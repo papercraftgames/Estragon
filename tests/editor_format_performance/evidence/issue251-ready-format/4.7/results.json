@@ -1,0 +1,82 @@
+{
+  "install": {
+    "status": "PASS",
+    "command": [
+      "corepack",
+      "yarn@1.22.22",
+      "add",
+      "--offline",
+      "--exact",
+      "--ignore-scripts",
+      "--non-interactive",
+      "--cache-folder",
+      "/tmp/estragon-native-38mV0A/cache",
+      "file:/evidence/issue251-ready-format/packed/editor-performance-dev.tgz"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 0.97,
+    "log": "install.log",
+    "diagnostics": []
+  },
+  "import": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-38mV0A/godot",
+      "--headless",
+      "--path",
+      "/tmp/estragon-native-38mV0A/project",
+      "--editor",
+      "--audio-driver",
+      "Dummy"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 5.13,
+    "godot_pid": 24324,
+    "log": "import.log",
+    "diagnostics": [],
+    "evidence": {
+      "class_registry_sha256": "62421d3455349b9df64dd32828069ad4e69472e7d2700609ff8508e9b27089c8",
+      "class_registry_log": "import.classes.json"
+    }
+  },
+  "editor": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-38mV0A/godot",
+      "--audio-driver",
+      "Dummy",
+      "--path",
+      "/tmp/estragon-native-38mV0A/project",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--editor"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 77.42,
+    "godot_pid": 24570,
+    "log": "editor.log",
+    "diagnostics": [
+      "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+      "EDIT_PERF_CHECK format result saved-sequence/format: true",
+      "EDIT_PERF_CHECK changed format edits current buffer saved-sequence/format: true",
+      "EDIT_PERF_CHECK format never saves disk saved-sequence/format: true",
+      "EDIT_PERF_CHECK format unsaved text never builds saved project saved-sequence/format: true",
+      "EDIT_PERF_CHECK at most one logical revision per format action saved-sequence/format: true",
+      "EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line saved-sequence/format: true",
+      "EDIT_PERF_CHECK one native line mutation per changed row saved-sequence/format: true",
+      "EDIT_PERF_CHECK format preserves native highlighter identity saved-sequence/format: true",
+      "EDIT_PERF_CHECK repeat after changed format is an undo-free no-op saved-sequence/format: true",
+      "EDIT_PERF_CHECK successful normalized snapshot seeds exact no-op cache saved-sequence/format: true",
+      "EDIT_PERF_CHECK one undo restores original saved-sequence/format: true",
+      "EDIT_PERF_CHECK one redo restores formatted saved-sequence/format: true"
+    ]
+  }
+}

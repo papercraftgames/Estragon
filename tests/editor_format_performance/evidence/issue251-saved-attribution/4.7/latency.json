@@ -1,0 +1,251 @@
+{
+  "saved-sequence/format": {
+    "interaction": {
+      "count": 1,
+      "median_us": 82390,
+      "p95_us": 82390,
+      "max_us": 82390
+    },
+    "focused_frame": {
+      "count": 105,
+      "median_us": 7004,
+      "p95_us": 7287,
+      "max_us": 87189
+    },
+    "counts": {
+      "completion.syntax_revision": 1,
+      "format.action": 1,
+      "format.native_mutation": 2,
+      "format.parse": 1,
+      "format.patch": 1,
+      "format.patch_line": 2,
+      "format.position": 67,
+      "format.reused_token": 98,
+      "format.structure": 1,
+      "highlighter.line": 12,
+      "highlighter.rebuild": 1,
+      "lexical.scan_line": 3,
+      "lexical.update": 1,
+      "services.analysis": 1,
+      "services.source_edited": 1,
+      "services.text_event": 1
+    },
+    "timings": {
+      "format.action": {
+        "count": 1,
+        "median_us": 10147,
+        "p95_us": 10147,
+        "max_us": 10147
+      },
+      "format.parse": {
+        "count": 1,
+        "median_us": 4745,
+        "p95_us": 4745,
+        "max_us": 4745
+      },
+      "format.patch": {
+        "count": 1,
+        "median_us": 731,
+        "p95_us": 731,
+        "max_us": 731
+      },
+      "format.structure": {
+        "count": 1,
+        "median_us": 6765,
+        "p95_us": 6765,
+        "max_us": 6765
+      },
+      "highlighter.line": {
+        "count": 12,
+        "median_us": 58,
+        "p95_us": 3135,
+        "max_us": 3135
+      },
+      "services.analysis": {
+        "count": 1,
+        "median_us": 32757,
+        "p95_us": 32757,
+        "max_us": 32757
+      }
+    }
+  },
+  "saved-sequence/necessary-build": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 166,
+      "median_us": 6906,
+      "p95_us": 8345,
+      "max_us": 2484920
+    },
+    "counts": {
+      "background.changed": 1,
+      "background.check": 2,
+      "background.hash": 711,
+      "background.unchanged": 1,
+      "build.compile": 1,
+      "build.dependencies": 1,
+      "build.discovery": 1,
+      "build.validation": 1,
+      "generated.prepare": 1,
+      "plugin.build": 1,
+      "plugin.filesystem_changed": 2,
+      "plugin.filesystem_scan": 1,
+      "plugin.generated_refresh": 1,
+      "plugin.save_external_data": 1,
+      "plugin.scene_refresh": 1,
+      "plugin.schedule": 4,
+      "plugin.sources_changed.false": 1,
+      "services.analysis": 1,
+      "services.invalidate_document": 1
+    },
+    "timings": {
+      "background.check": {
+        "count": 2,
+        "median_us": 12836,
+        "p95_us": 12836,
+        "max_us": 12836
+      },
+      "build.compile": {
+        "count": 1,
+        "median_us": 362195,
+        "p95_us": 362195,
+        "max_us": 362195
+      },
+      "build.dependencies": {
+        "count": 1,
+        "median_us": 1970415,
+        "p95_us": 1970415,
+        "max_us": 1970415
+      },
+      "build.discovery": {
+        "count": 1,
+        "median_us": 606,
+        "p95_us": 606,
+        "max_us": 606
+      },
+      "build.validation": {
+        "count": 1,
+        "median_us": 90014,
+        "p95_us": 90014,
+        "max_us": 90014
+      },
+      "plugin.build": {
+        "count": 1,
+        "median_us": 2464977,
+        "p95_us": 2464977,
+        "max_us": 2464977
+      },
+      "plugin.generated_refresh": {
+        "count": 1,
+        "median_us": 39,
+        "p95_us": 39,
+        "max_us": 39
+      },
+      "plugin.scene_refresh": {
+        "count": 1,
+        "median_us": 6961,
+        "p95_us": 6961,
+        "max_us": 6961
+      },
+      "services.analysis": {
+        "count": 1,
+        "median_us": 45,
+        "p95_us": 45,
+        "max_us": 45
+      }
+    }
+  },
+  "saved-sequence/settled-refocus-0": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 195,
+      "median_us": 6925,
+      "p95_us": 8156,
+      "max_us": 56097
+    },
+    "counts": {
+      "background.check": 1,
+      "background.hash": 239,
+      "background.unchanged": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1
+    },
+    "timings": {
+      "background.check": {
+        "count": 1,
+        "median_us": 12094,
+        "p95_us": 12094,
+        "max_us": 12094
+      }
+    }
+  },
+  "saved-sequence/settled-refocus-1": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 206,
+      "median_us": 6973,
+      "p95_us": 8220,
+      "max_us": 60721
+    },
+    "counts": {
+      "background.check": 1,
+      "background.hash": 239,
+      "background.unchanged": 1,
+      "plugin.schedule": 1,
+      "plugin.sources_changed.false": 1
+    },
+    "timings": {
+      "background.check": {
+        "count": 1,
+        "median_us": 9920,
+        "p95_us": 9920,
+        "max_us": 9920
+      }
+    }
+  },
+  "saved-sequence/unsaved-refocus": {
+    "interaction": {
+      "count": 0,
+      "median_us": 0,
+      "p95_us": 0,
+      "max_us": 0
+    },
+    "focused_frame": {
+      "count": 183,
+      "median_us": 6932,
+      "p95_us": 8280,
+      "max_us": 56520
+    },
+    "counts": {
+      "background.check": 1,
+      "background.hash": 239,
+      "background.unchanged": 1,
+      "plugin.filesystem_changed": 1,
+      "plugin.schedule": 3,
+      "plugin.sources_changed.false": 2
+    },
+    "timings": {
+      "background.check": {
+        "count": 1,
+        "median_us": 12152,
+        "p95_us": 12152,
+        "max_us": 12152
+      }
+    }
+  }
+}

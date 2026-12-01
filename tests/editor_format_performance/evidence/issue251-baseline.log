@@ -1,0 +1,116 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:15921) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 0.89s.
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EDIT_PERF_CHECK native format menu exists: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/noop-0: false
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Counter.gogo/noop-0: false
+EDIT_PERF_PHASE res://app/Counter.gogo/noop-0 {"build_count":1,"interaction_us":[142500],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":46,"format.parse":1,"format.patch":1,"format.patch_line":23,"format.position":333,"format.relex_token":335,"format.structure":1,"highlighter.line":44,"highlighter.rebuild":1,"lexical.scan_line":34,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":50204,"format.parse":19595,"format.patch":8297,"format.structure":39889,"highlighter.line":16409,"services.analysis":112324,"services.hint":2046},"sample_limit":4096,"timings_us":{"format.action":[50204],"format.parse":[19595],"format.patch":[8297],"format.structure":[39889],"highlighter.line":[16409,43,35,33,32,31,31,31,57,23,35,5,30,69,4,32,262,119,171,149,169,133,247,255,26,129,169,232,29,24,24,4,30,19,4,28,19,4,27,32,29,54,128,4],"services.analysis":[112324],"services.hint":[9,2046]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/noop-0: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/noop-1: false
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Counter.gogo/noop-1: false
+EDIT_PERF_PHASE res://app/Counter.gogo/noop-1 {"build_count":1,"interaction_us":[120434],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":46,"format.parse":1,"format.patch":1,"format.patch_line":23,"format.position":333,"format.relex_token":335,"format.structure":1,"highlighter.line":44,"highlighter.rebuild":1,"lexical.scan_line":34,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":46268,"format.parse":16706,"format.patch":8889,"format.structure":35163,"highlighter.line":17972,"services.analysis":86083,"services.hint":1377},"sample_limit":4096,"timings_us":{"format.action":[46268],"format.parse":[16706],"format.patch":[8889],"format.structure":[35163],"highlighter.line":[17972,51,37,36,34,35,50,36,64,26,55,5,66,88,5,35,238,127,180,155,235,143,191,261,27,134,198,177,29,25,25,5,33,20,4,30,19,5,28,34,32,59,135,5],"services.analysis":[86083],"services.hint":[10,1377]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/noop-1: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/noop-2: false
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Counter.gogo/noop-2: false
+EDIT_PERF_PHASE res://app/Counter.gogo/noop-2 {"build_count":1,"interaction_us":[121990],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":46,"format.parse":1,"format.patch":1,"format.patch_line":23,"format.position":333,"format.relex_token":335,"format.structure":1,"highlighter.line":44,"highlighter.rebuild":1,"lexical.scan_line":34,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":46562,"format.parse":17868,"format.patch":8527,"format.structure":36094,"highlighter.line":17466,"services.analysis":93390,"services.hint":1278},"sample_limit":4096,"timings_us":{"format.action":[46562],"format.parse":[17868],"format.patch":[8527],"format.structure":[36094],"highlighter.line":[17466,42,37,98,37,32,32,32,60,22,37,5,31,71,5,33,232,204,189,194,178,157,252,267,28,137,164,177,36,26,29,5,34,21,5,30,20,4,29,34,32,60,138,5],"services.analysis":[93390],"services.hint":[10,1278]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/noop-2: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK changed format edits current buffer res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK one undo restores original res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK one redo restores formatted res://app/Counter.gogo/small: true
+EDIT_PERF_PHASE res://app/Counter.gogo/small {"build_count":1,"interaction_us":[125880],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":46,"format.parse":1,"format.patch":1,"format.patch_line":23,"format.position":333,"format.relex_token":335,"format.structure":1,"highlighter.line":79,"highlighter.rebuild":1,"lexical.scan_line":34,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":50722,"format.parse":19407,"format.patch":8666,"format.structure":40057,"highlighter.line":17521,"services.analysis":87843,"services.hint":1133},"sample_limit":4096,"timings_us":{"format.action":[50722],"format.parse":[19407],"format.patch":[8666],"format.structure":[40057],"highlighter.line":[17521,45,38,37,35,35,34,33,70,25,42,8,42,92,6,36,316,137,193,249,238,146,195,279,36,170,167,183,30,29,41,8,46,26,5,33,21,5,30,38,98,64,194,8,31,23,4,19,38,4,15,179,95,135,147,125,163,134,174,21,100,98,96,22,21,21,4,17,10,4,16,45,5,17,14,14,30,64,3],"services.analysis":[87843],"services.hint":[11,1133]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK native format menu exists: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK changed format edits current buffer res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK one undo restores original res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK one redo restores formatted res://app/Counter.gogo/many: true
+EDIT_PERF_PHASE res://app/Counter.gogo/many {"build_count":1,"interaction_us":[150718],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":46,"format.parse":1,"format.patch":1,"format.patch_line":23,"format.position":333,"format.relex_token":335,"format.structure":1,"highlighter.line":79,"highlighter.rebuild":1,"lexical.scan_line":34,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":52573,"format.parse":21273,"format.patch":8488,"format.structure":41689,"highlighter.line":20132,"services.analysis":90706,"services.hint":1024},"sample_limit":4096,"timings_us":{"format.action":[52573],"format.parse":[21273],"format.patch":[8488],"format.structure":[41689],"highlighter.line":[20132,47,41,36,37,38,36,74,80,26,40,5,35,79,5,37,259,137,278,169,189,151,203,329,31,146,178,193,30,29,27,5,33,21,5,176,24,6,32,37,34,64,149,4,32,27,7,23,40,4,18,210,110,153,147,136,112,241,195,24,107,109,108,24,22,22,4,18,43,5,18,10,3,17,15,19,31,69,4],"services.analysis":[90706],"services.hint":[9,1024]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/invalid: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Counter.gogo/invalid: true
+EDIT_PERF_PHASE res://app/Counter.gogo/invalid {"build_count":1,"interaction_us":[85751],"profile":{"counts":{"format.action":1,"format.parse":1,"format.structure":1},"max_us":{"format.action":27653,"format.parse":20561,"format.structure":24424},"sample_limit":4096,"timings_us":{"format.action":[27653],"format.parse":[20561],"format.structure":[24424]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/invalid: true
+EDIT_PERF_CHECK actual format focus transition res://app/Counter.gogo/unsaved-format-refocus: true
+EDIT_PERF_PHASE res://app/Counter.gogo/unsaved-format-refocus {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.filesystem_changed":1,"plugin.schedule":3,"plugin.sources_changed.false":2},"max_us":{"background.check":13666},"sample_limit":4096,"timings_us":{"background.check":[13666]}}}
+EDIT_PERF_CHECK actual format focus transition res://app/Counter.gogo/unchanged-refocus: true
+EDIT_PERF_PHASE res://app/Counter.gogo/unchanged-refocus {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14053},"sample_limit":4096,"timings_us":{"background.check":[14053]}}}
+EDIT_PERF_CHECK native format menu exists: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/noop-0: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Large.gogo/noop-0: true
+EDIT_PERF_PHASE res://app/Large.gogo/noop-0 {"build_count":1,"interaction_us":[390055],"profile":{"counts":{"format.action":1,"format.parse":1,"format.position":2944,"format.relex_token":1538,"format.structure":1},"max_us":{"format.action":306012,"format.parse":150680,"format.structure":302482},"sample_limit":4096,"timings_us":{"format.action":[306012],"format.parse":[150680],"format.structure":[302482]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/noop-0: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/noop-1: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Large.gogo/noop-1: true
+EDIT_PERF_PHASE res://app/Large.gogo/noop-1 {"build_count":1,"interaction_us":[330251],"profile":{"counts":{"format.action":1,"format.parse":1,"format.position":2944,"format.relex_token":1538,"format.structure":1},"max_us":{"format.action":264753,"format.parse":138372,"format.structure":261978},"sample_limit":4096,"timings_us":{"format.action":[264753],"format.parse":[138372],"format.structure":[261978]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/noop-1: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/noop-2: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Large.gogo/noop-2: true
+EDIT_PERF_PHASE res://app/Large.gogo/noop-2 {"build_count":1,"interaction_us":[330684],"profile":{"counts":{"format.action":1,"format.parse":1,"format.position":2944,"format.relex_token":1538,"format.structure":1},"max_us":{"format.action":269319,"format.parse":141922,"format.structure":266013},"sample_limit":4096,"timings_us":{"format.action":[269319],"format.parse":[141922],"format.structure":[266013]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/noop-2: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/small: true
+EDIT_PERF_CHECK changed format edits current buffer res://app/Large.gogo/small: true
+EDIT_PERF_CHECK one undo restores original res://app/Large.gogo/small: true
+EDIT_PERF_CHECK one redo restores formatted res://app/Large.gogo/small: true
+EDIT_PERF_PHASE res://app/Large.gogo/small {"build_count":1,"interaction_us":[499413],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":2,"format.parse":1,"format.patch":1,"format.patch_line":1,"format.position":2944,"format.relex_token":1538,"format.structure":1,"highlighter.line":428,"highlighter.rebuild":1,"lexical.scan_line":242,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":276570,"format.parse":141043,"format.patch":2577,"format.structure":267275,"highlighter.line":133487,"services.analysis":242560,"services.hint":242},"sample_limit":4096,"timings_us":{"format.action":[276570],"format.parse":[141043],"format.patch":[2577],"format.structure":[267275],"highlighter.line":[133487,42,34,31,58,35,68,35,151,229,325,176,140,122,106,118,105,116,125,194,108,117,104,117,104,117,103,154,104,115,104,116,102,182,108,114,103,111,101,115,100,112,143,114,101,112,100,112,101,110,164,113,99,112,99,112,100,111,108,112,99,112,100,111,98,144,103,113,100,110,98,110,99,152,104,115,100,111,100,113,100,112,101,180,104,132,104,114,100,148,138,118,101,133,104,116,167,138,101,114,99,110,98,111,100,147,103,111,99,114,102,115,100,178,102,112,100,110,99,114,98,148,101,111,99,110,100,114,98,175,102,114,100,110,100,114,130,117,99,111,99,158,105,114,167,133,103,116,102,114,102,115,109,115,101,114,102,113,102,115,102,124,102,113,113,115,101,114,100,155,102,113,101,113,101,114,100,123,102,113,102,113,101,114,136,117,100,112,101,112,101,114,143,115,98,109,97,110,96,109,97,156,117,112,98,109,99,111,97,174,100,111,98,111,98,141,103,112,137,104,89,96,88,95,84,93,84,89,146,91,81,88,80,87,81,87,82,88,88,88,81,86,93,87,80,87,80,146,83,89,81,87,81,85,80,86,79,149,82,87,105,290,138,167,84,91,82,88,81,89,83,91,112,138,95,122,87,108,84,89,81,89,168,90,83,88,82,87,81,89,81,158,84,89,81,87,80,86,82,87,95,90,78,83,77,98,80,85,77,83,110,88,78,84,78,84,79,84,78,84,79,146,81,84,77,83,77,83,78,84,77,119,79,84,78,85,78,84,78,83,78,119,79,84,79,84,77,83,78,84,80,84,84,85,77,83,90,84,80,83,99,141,84,105,78,102,79,84,78,85,79,122,82,84,77,83,78,84,79,82,79,143,82,85,77,83,79,84,78,84,78,118,80,84,79,84,78,83,77,83,78,143,79,84,77,82,77,96,79,85,78,121,80,84,78,84,77,83,79,84,79,84,78,147,80,86,79,84],"services.analysis":[242560],"services.hint":[11,242]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/small: true
+EDIT_PERF_CHECK native format menu exists: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/many: true
+EDIT_PERF_CHECK changed format edits current buffer res://app/Large.gogo/many: true
+EDIT_PERF_CHECK one undo restores original res://app/Large.gogo/many: true
+EDIT_PERF_CHECK one redo restores formatted res://app/Large.gogo/many: true
+EDIT_PERF_PHASE res://app/Large.gogo/many {"build_count":1,"interaction_us":[588667],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":482,"format.parse":1,"format.patch":1,"format.patch_line":241,"format.position":2944,"format.relex_token":1538,"format.structure":1,"highlighter.line":428,"highlighter.rebuild":1,"lexical.scan_line":242,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":348420,"format.parse":142324,"format.patch":78899,"format.structure":266335,"highlighter.line":133234,"services.analysis":257990,"services.hint":890},"sample_limit":4096,"timings_us":{"format.action":[348420],"format.parse":[142324],"format.patch":[78899],"format.structure":[266335],"highlighter.line":[133234,44,35,33,61,37,58,34,89,201,113,120,105,117,104,118,103,170,108,121,107,120,108,121,186,120,105,116,105,116,105,117,162,114,104,115,135,359,122,127,122,151,112,121,192,162,134,150,129,230,120,137,112,125,130,214,124,125,116,134,114,129,194,133,111,125,111,126,115,172,111,125,110,123,131,159,116,124,123,141,110,127,152,123,122,122,119,140,120,170,132,117,106,134,107,138,108,186,103,113,112,113,101,131,153,134,108,129,105,117,119,120,157,120,104,125,109,118,103,184,120,147,105,116,104,168,109,117,104,123,103,116,104,116,108,114,101,114,106,115,101,147,102,115,113,116,102,113,101,183,104,114,121,114,100,111,132,116,101,112,99,111,100,112,163,116,100,113,100,112,99,111,135,114,99,113,99,111,100,125,163,113,100,111,99,111,99,110,140,113,99,112,100,112,98,111,99,111,108,123,101,110,99,110,98,156,102,113,99,110,100,111,99,188,106,113,99,111,148,116,120,109,126,106,91,99,151,99,91,109,95,95,88,96,89,104,86,94,86,94,85,93,85,95,92,92,83,95,92,93,81,87,82,101,84,89,81,92,92,91,104,92,171,114,92,90,98,99,82,89,84,98,156,106,120,90,92,88,83,152,89,90,84,100,87,90,100,91,83,88,90,88,101,88,83,88,81,87,80,163,85,87,81,87,80,87,81,86,80,150,83,85,79,85,80,86,80,88,137,93,82,85,80,87,79,85,80,86,80,93,81,85,81,108,81,86,80,87,142,88,80,85,80,84,79,87,79,85,116,87,79,83,79,84,79,85,79,96,141,87,79,84,79,85,79,85,78,84,114,86,78,89,78,84,78,84,78,83,156,84,77,84,78,83,76,82,77,117,82,83,76,81,77,81,76,81,76,81,134,89,78,82,76,81,76,81,77,81,77,81,77,88,126,91,76,82,75,81,76,82,168,86,77,82,77,82,78,83],"services.analysis":[257990],"services.hint":[11,890]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/many: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/invalid: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Large.gogo/invalid: true
+EDIT_PERF_PHASE res://app/Large.gogo/invalid {"build_count":1,"interaction_us":[283441],"profile":{"counts":{"format.action":1,"format.parse":1,"format.structure":1},"max_us":{"format.action":208697,"format.parse":164884,"format.structure":204025},"sample_limit":4096,"timings_us":{"format.action":[208697],"format.parse":[164884],"format.structure":[204025]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/invalid: true
+EDIT_PERF_CHECK actual format focus transition res://app/Large.gogo/unsaved-format-refocus: true
+EDIT_PERF_PHASE res://app/Large.gogo/unsaved-format-refocus {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":15149},"sample_limit":4096,"timings_us":{"background.check":[15149]}}}
+EDIT_PERF_CHECK actual format focus transition res://app/Large.gogo/unchanged-refocus: true
+EDIT_PERF_PHASE res://app/Large.gogo/unchanged-refocus {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14257},"sample_limit":4096,"timings_us":{"background.check":[14257]}}}
+EDIT_PERF_CHECK prepare saved unformatted GGX with exact maps: true
+EDIT_PERF_CHECK native format menu exists: true
+EDIT_PERF_CHECK format result saved-sequence/format: true
+EDIT_PERF_CHECK changed format edits current buffer saved-sequence/format: true
+EDIT_PERF_CHECK one undo restores original saved-sequence/format: true
+EDIT_PERF_CHECK one redo restores formatted saved-sequence/format: true
+EDIT_PERF_PHASE saved-sequence/format {"build_count":2,"interaction_us":[93541],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":4,"format.parse":1,"format.patch":1,"format.patch_line":2,"format.position":67,"format.relex_token":98,"format.structure":1,"highlighter.line":16,"highlighter.rebuild":1,"lexical.scan_line":3,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":14006,"format.parse":4585,"format.patch":1080,"format.structure":10331,"highlighter.line":3139,"services.analysis":35651,"services.hint":708},"sample_limit":4096,"timings_us":{"format.action":[14006],"format.parse":[4585],"format.patch":[1080],"format.structure":[10331],"highlighter.line":[3139,136,111,93,161,89,99,184,165,157,50,9,101,56,25,5],"services.analysis":[35651],"services.hint":[13,708]}}}
+EDIT_PERF_CHECK format never saves disk saved-sequence/format: true
+file:///repo/tools/check-editor-performance.ts:28
+   if(result.status!=='PASS')throw Error(name+' failed '+JSON.stringify(result));
+                                   ^
+
+Error: editor failed {"status":"FAIL","command":["/tmp/estragon-native-T6lGsx/godot","--audio-driver","Dummy","--path","/tmp/estragon-native-T6lGsx/project","--rendering-method","gl_compatibility","--rendering-driver","opengl3","--editor"],"exit_code":null,"timeout":false,"aborted_on_error":false,"seconds":68.28,"godot_pid":16179,"log":"editor.log","diagnostics":["     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)","EDIT_PERF_CHECK format result saved-sequence/format: true","EDIT_PERF_CHECK changed format edits current buffer saved-sequence/format: true","EDIT_PERF_CHECK one undo restores original saved-sequence/format: true","EDIT_PERF_CHECK one redo restores formatted saved-sequence/format: true","EDIT_PERF_CHECK format never saves disk saved-sequence/format: true"]}
+    at run (file:///repo/tools/check-editor-performance.ts:28:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///repo/tools/check-editor-performance.ts:66:3
+
+Node.js v24.22.2
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.
+error Command failed.
+Exit code: 1
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types tools/check-editor-performance.ts --format --baseline --engine 4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64 --output /evidence/issue251-baseline
+Directory: /repo
+Output:
+

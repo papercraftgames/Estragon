@@ -1,0 +1,84 @@
+{
+  "status": "PASS",
+  "baseline": true,
+  "disabled": false,
+  "scope": "native-format-and-actual-refocus",
+  "source": "b9bd8ba8ba6eb047b9dd60ba7325c79f2244ae97",
+  "checks": {
+    "install": {
+      "status": "PASS",
+      "command": [
+        "corepack",
+        "yarn@1.22.22",
+        "add",
+        "--offline",
+        "--exact",
+        "--ignore-scripts",
+        "--non-interactive",
+        "--cache-folder",
+        "/tmp/estragon-native-l300dx/cache",
+        "file:/evidence/issue251-baseline-ready/packed/editor-performance-dev.tgz"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "aborted_on_error": false,
+      "seconds": 1.1,
+      "log": "install.log",
+      "diagnostics": []
+    },
+    "import": {
+      "status": "PASS",
+      "command": [
+        "/tmp/estragon-native-l300dx/godot",
+        "--headless",
+        "--path",
+        "/tmp/estragon-native-l300dx/project",
+        "--editor",
+        "--audio-driver",
+        "Dummy"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "aborted_on_error": false,
+      "seconds": 5.29,
+      "godot_pid": 16634,
+      "log": "import.log",
+      "diagnostics": [],
+      "evidence": {
+        "class_registry_sha256": "62421d3455349b9df64dd32828069ad4e69472e7d2700609ff8508e9b27089c8",
+        "class_registry_log": "import.classes.json"
+      }
+    },
+    "editor": {
+      "status": "PASS",
+      "command": [
+        "/tmp/estragon-native-l300dx/godot",
+        "--audio-driver",
+        "Dummy",
+        "--path",
+        "/tmp/estragon-native-l300dx/project",
+        "--rendering-method",
+        "gl_compatibility",
+        "--rendering-driver",
+        "opengl3",
+        "--editor"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "aborted_on_error": false,
+      "seconds": 86.39,
+      "godot_pid": 16880,
+      "log": "editor.log",
+      "diagnostics": [
+        "     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)",
+        "EDIT_PERF_CHECK format result saved-sequence/format: true",
+        "EDIT_PERF_CHECK changed format edits current buffer saved-sequence/format: true",
+        "EDIT_PERF_CHECK format never saves disk saved-sequence/format: true",
+        "EDIT_PERF_CHECK one undo restores original saved-sequence/format: true",
+        "EDIT_PERF_CHECK one redo restores formatted saved-sequence/format: true"
+      ]
+    }
+  },
+  "installed_bytes_unchanged": true,
+  "macos": "UNTESTED"
+}
