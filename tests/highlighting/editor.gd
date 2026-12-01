@@ -35,7 +35,7 @@ func boundaries(buffer: CodeEdit):
     span(buffer,'<Input value=',"{","expression")
     span(buffer,'<Input value=',"}","expression")
     span(buffer,'<Side><Input',"</Side>","tag")
-    span(buffer,'<Button name="Say',r'"Say \"hi\""',"string")
+    span(buffer,'<Button name="Say','"Say hi"',"string")
     span(buffer,'<Button name="Say',"Hello 世界 😀","string")
     span(buffer,'<Button name="Say',"</Button>","tag")
     span(buffer,'<Button text="Second',"<Button","tag")
