@@ -142,6 +142,7 @@ func proof():
     await wait()
     span(buffer,'<Box width="changed','"changed 世界"',"string")
     span(buffer,'<Button text="Second',"<Button","tag")
+    for row in range(buffer.get_line_count()):highlighter._get_line_syntax_highlighting(row)
     expect(highlighter.lexical.scanned_lines-scanned_before==buffer.get_line_count()-point.x,"incremental edit rescans only changed lexical suffix")
     buffer.undo();await wait()
     expect(buffer.text==source,"native undo restores exact source")
@@ -180,17 +181,22 @@ func proof():
     var prefs=interface.get_editor_settings()
     var keys=["user_type_color","member_variable_color","string_color","symbol_color","comment_color"]
     var old={}
+    var theme_key="text_editor/theme/color_theme"
+    old[theme_key]=prefs.get_setting(theme_key)
+    prefs.set_setting(theme_key,"Custom")
     for index in range(keys.size()):
         var key="text_editor/theme/highlighting/"+keys[index]
         old[key]=prefs.get_setting(key)
         prefs.set_setting(key,Color.from_hsv(float(index)/keys.size(),0.7,0.9))
-    highlighter.clear_highlighting_cache()
+    await wait(0.8)
+    highlighter.update_cache()
     boundaries(buffer)
     await get_tree().process_frame
     buffer.queue_redraw();await RenderingServer.frame_post_draw
     expect(get_tree().root.get_texture().get_image().save_png("res://highlight-custom-theme.png")==OK,"rendered custom native theme capture")
     for key in old:prefs.set_setting(key,old[key])
-    highlighter.clear_highlighting_cache()
+    await wait(0.8)
+    highlighter.update_cache()
     span(buffer,'<Box width="100%">',"<Box","tag")
     span(buffer,'<Box width="100%">','"100%"',"string")
     buffer.set_caret_line(21);buffer.scroll_vertical=17
