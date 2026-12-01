@@ -31,7 +31,7 @@ for(const selection of options.engines){
  }
  try{
   fs.mkdirSync(box.project,{recursive:true});
-  writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv});
+  writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv,highlighting,highlight_fixture_sha256:highlighting?sha256(path.join(ROOT,'tests/highlighting/Home.gogo')):null});
   writeJSON(path.join(box.project,'package.json'),{name:'formatting-consumer',private:true,packageManager:'yarn@1.22.22'});
   await run('install',['corepack','yarn@1.22.22','add','--offline','--exact','--ignore-scripts','--non-interactive','--cache-folder',path.join(box.workspace,'yarn-cache'),'file:'+packed.tarball],undefined,{...process.env,COREPACK_ENABLE_PROJECT_SPEC:'0'});
   const addon='node_modules/@papercraftgames/estragon/addons/estragon',installed=path.join(box.project,'node_modules/@papercraftgames/estragon');
@@ -75,9 +75,13 @@ for(const selection of options.engines){
    const generated=path.join(box.project,'app/generated',name+'.gd'),source=path.join(box.project,'app',name+'.gogo'),map=JSON.parse(fs.readFileSync(generated+'.map.json','utf8'));
    if(map.sourceContent!==fs.readFileSync(source,'utf8')||map.generatedHash!==sha256(generated)||map.sourceName!=='app/'+name+'.gogo'||sha256(generated+'.uid')!==sha256(path.join(ROOT,'examples/layouts/generated',name+'.gd.uid')))throw Error('Stale map or changed UID '+name);
   }
+  if(highlighting){
+   const generated=path.join(box.project,'app/generated/Highlight.gd'),map=JSON.parse(fs.readFileSync(generated+'.map.json','utf8'));
+   if(map.sourceContent!==fs.readFileSync(path.join(box.project,'app/Highlight.gogo'),'utf8')||map.generatedHash!==sha256(generated)||map.sourceName!=='app/Highlight.gogo')throw Error('Stale highlighting fixture map');
+  }
   results.immutable={status:'PASS',sourceHead:packed.manifest.sourceHead,direct_yarn:true,installed_bytes_unchanged:true,canonical_uids:packed.manifest.canonical_uids,tarball_sha256:packed.manifest.tarball_sha256};
  }finally{
-  if(fs.existsSync(box.project))for(const name of fs.readdirSync(box.project).filter(n=>n.endsWith('.png')||n==='edit01-final-generated.txt'||n==='highlight-results.json'))fs.copyFileSync(path.join(box.project,name),path.join(out,name));
+  if(fs.existsSync(box.project))for(const name of fs.readdirSync(box.project).filter(n=>n.endsWith('.png')||n==='edit01-final-generated.txt'||n.startsWith('highlight-')&&n.endsWith('.json')))fs.copyFileSync(path.join(box.project,name),path.join(out,name));
   writeJSON(path.join(out,'results.json'),results);box.dispose();
  }
 }

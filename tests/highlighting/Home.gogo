@@ -44,3 +44,4 @@ var multiline: String = """native multiline
 <Box width="not markup">世界
 """
 var items: Array = [1, 2]
+var escaped: String = "escaped \"quotes\""
