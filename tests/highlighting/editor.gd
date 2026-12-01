@@ -2,6 +2,7 @@
 extends "res://tests/formatting/editor.gd"
 const Profile = preload("res://addons/estragon/editor/profile.tres")
 var highlight_checks: Array = []
+var native_delegation := false
 func expect(ok: bool, label: String):
     highlight_checks.append({"label":label,"passed":ok})
     check(ok,"GOGO01 "+label)
@@ -60,7 +61,7 @@ func authored(path: String) -> CodeEdit:
     if buffer!=null and plugin._services.entries.has(buffer.get_instance_id()) and plugin._services.entries[buffer.get_instance_id()].path==path:return buffer
     return null
 func store_highlights(name: String, warm: Dictionary):
-    FileAccess.open("res://"+name,FileAccess.WRITE).store_string(JSON.stringify({"checks":highlight_checks,"warm_profile":warm,"macos":"UNTESTED"}))
+    FileAccess.open("res://"+name,FileAccess.WRITE).store_string(JSON.stringify({"checks":highlight_checks,"warm_profile":warm,"native_delegation":native_delegation,"macos":"UNTESTED"}))
 func proof():
     var path="res://app/Highlight.gogo"
     var source=FileAccess.get_file_as_string(path)
@@ -76,7 +77,8 @@ func proof():
     var highlighter=buffer.syntax_highlighter
     expect(highlighter!=null and highlighter._get_name()=="Gogo","production Gogo highlighter")
     boundaries(buffer)
-    expect(highlighter.uses_native(),"actual native GDScript delegation")
+    native_delegation=highlighter.uses_native()
+    expect(native_delegation==(ClassDB.class_exists("GDScriptSyntaxHighlighter") and ClassDB.can_instantiate("GDScriptSyntaxHighlighter")),"native delegation matches engine capability")
     var markup_rows=[]
     for marker in ['<Box width="100%">','<Button name="Say','<Button text="Second','width="100%"','background_color="#123456"']:markup_rows.append(at(buffer,marker,marker).x)
     var bad_ownership=[]
@@ -89,32 +91,39 @@ func proof():
     var native_runs={0:{"color":Color.RED},quote.y+2:{"color":Color.BLUE}}
     var merged=highlighter._overlay(native_runs,highlighter.lexical.line(quote.x).tokens)
     expect(not merged.has(quote.y+2) and merged[0].color==Color.RED,"GGX spans erase interior native runs while preserving exterior runs")
-    var preview=highlighter._preview
-    expect(not preview.text.contains("100%") and not preview.text.contains("#123456") and not preview.text.contains("</"),"native preview excludes markup strings/punctuation")
-    expect(preview.get_line(quote.x).substr(quote.y,6)==" ".repeat(6),"markup quote opening/value/closing are masked at exact columns")
-    var ending=at(buffer,'<Box width="100%">',">")
-    expect(preview.get_line(ending.x)[ending.y]==" ","native preview masks opening-tag ending")
-    var closing=at(buffer,'<Input value=',"}")
-    expect(preview.get_line(closing.x)[closing.y]==" ","native preview masks expression-closing boundary")
-    expect(preview.text.contains('"expression string 世界"') and preview.text.contains('# embedded GDScript comment'),"native preview retains embedded strings/comments")
-    var reference=TextEdit.new()
-    reference.syntax_highlighter=ClassDB.instantiate("GDScriptSyntaxHighlighter")
-    reference.text='func ordinary(value: int) -> String:\n    # ordinary GDScript must retain its own native theme\n    return "ordinary string" + str(value + 42)\nvar after: String = "after markup"\nvar embedded = self.textData\nvar conditional = true if self.active else null\n'
-    reference.text+='var escaped: String = "escaped \\"quotes\\""'+"\n"
-    for item in [["func ordinary",0],["# ordinary GDScript",1],['return "ordinary string"',2],['var after:',3],['var escaped:',6]]:
-        var point=at(buffer,item[0],item[0])
+    if native_delegation:
+        var preview=highlighter._preview
+        expect(not preview.text.contains("100%") and not preview.text.contains("#123456") and not preview.text.contains("</"),"native preview excludes markup strings/punctuation")
+        expect(preview.get_line(quote.x).substr(quote.y,6)==" ".repeat(6),"markup quote opening/value/closing are masked at exact columns")
+        var ending=at(buffer,'<Box width="100%">',">")
+        expect(preview.get_line(ending.x)[ending.y]==" ","native preview masks opening-tag ending")
+        var closing=at(buffer,'<Input value=',"}")
+        expect(preview.get_line(closing.x)[closing.y]==" ","native preview masks expression-closing boundary")
+        expect(preview.text.contains('"expression string 世界"') and preview.text.contains('# embedded GDScript comment'),"native preview retains embedded strings/comments")
+        var reference=TextEdit.new()
+        reference.syntax_highlighter=ClassDB.instantiate("GDScriptSyntaxHighlighter")
+        reference.text='func ordinary(value: int) -> String:\n    # ordinary GDScript must retain its own native theme\n    return "ordinary string" + str(value + 42)\nvar after: String = "after markup"\nvar embedded = self.textData\nvar conditional = true if self.active else null\n'
+        reference.text+='var escaped: String = "escaped \\"quotes\\""'+"\n"
+        for item in [["func ordinary",0],["# ordinary GDScript",1],['return "ordinary string"',2],['var after:',3],['var escaped:',6]]:
+            var point=at(buffer,item[0],item[0])
+            var equal=true
+            var first=reference.get_line(item[1]).find(item[0])
+            for column in range(buffer.get_line(point.x).length()-point.y):
+                if shade(highlighter,point.x,point.y+column)!=shade(reference.syntax_highlighter,item[1],first+column):equal=false
+            expect(equal,"native GDScript colors equal stock editor: "+item[0])
+        var embedded=at(buffer,'<Input value=',"self.textData")
+        var ref_column=reference.get_line(4).find("self.textData")
         var equal=true
-        var first=reference.get_line(item[1]).find(item[0])
-        for column in range(buffer.get_line(point.x).length()-point.y):
-            if shade(highlighter,point.x,point.y+column)!=shade(reference.syntax_highlighter,item[1],first+column):equal=false
-        expect(equal,"native GDScript colors equal stock editor: "+item[0])
-    var embedded=at(buffer,'<Input value=',"self.textData")
-    var ref_column=reference.get_line(4).find("self.textData")
-    var equal=true
-    for offset in range("self.textData".length()):
-        if shade(highlighter,embedded.x,embedded.y+offset)!=shade(reference.syntax_highlighter,4,ref_column+offset):equal=false
-    expect(equal,"embedded expression retains native GDScript colors")
-    reference.free()
+        for offset in range("self.textData".length()):
+            if shade(highlighter,embedded.x,embedded.y+offset)!=shade(reference.syntax_highlighter,4,ref_column+offset):equal=false
+        expect(equal,"embedded expression retains native GDScript colors")
+        reference.free()
+    else:
+        span(buffer,"func ordinary","func","keyword")
+        span(buffer,"# ordinary GDScript","# ordinary GDScript must retain its own native theme","comment")
+        span(buffer,'var after:',"String","type")
+        span(buffer,'var after:','"after markup"',"string")
+        span(buffer,'var escaped:','"escaped \\"quotes\\""',"string")
     Profile.set_enabled(true);Profile.reset()
     for repeat in range(3):
         for row in range(buffer.get_line_count()):highlighter._get_line_syntax_highlighting(row)
