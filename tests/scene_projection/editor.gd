@@ -291,6 +291,7 @@ func owner_input_probe(scene: Node, card: Node2D) -> void:
 			control = control.get_parent()
 		return
 	var viewport: Control = plugin._layout_selection._viewport.get_ref()
+	await owner_canvas_create(scene,viewport)
 	var selection := interface.get_selection()
 	var builds: int = plugin.build_count
 	var sibling: Node2D = scene.get_node("Sibling")
@@ -432,7 +433,6 @@ func owner_create_dialog(restarted: bool) -> void:
 	var scene := interface.get_edited_scene_root()
 	select(scene)
 	var viewport: Control = plugin._layout_selection._viewport.get_ref()
-	if not restarted: await owner_canvas_create(scene,viewport)
 	if not await until(func(): return add_node_button()!=null,"stock Scene dock add button found"): return
 	add_node_button().pressed.emit()
 	if not await until(func(): return stock_dialog()!=null,"stock Create Node dialog opens"): return
@@ -476,10 +476,13 @@ func owner_create_dialog(restarted: bool) -> void:
 			select(node)
 			await until(func(): return inspector_width()!=null,"stock-created Button exposes native Inspector width")
 			inspector_width().property_changed.emit("width",90.0,"",false)
-			await until(func(): return node.get("layout_size").x==90,"stock-created Button width is editable")
+			node.set("height",44.0)
+			node.set("x",110.0)
+			node.set("y",80.0)
+			await until(func(): return node.get("layout_size")==Vector2(90,44),"stock-created Button has editable arranged dimensions")
 			interface.get_selection().clear()
 			await click_canvas(canvas_point(viewport,node,node.get("layout_size")*0.6))
-			await until(func(): return interface.get_selection().get_selected_nodes()==[node],"real interior click selects the stock-created Button")
+			await until(func(): return interface.get_selection().get_selected_nodes()==[node],"real interior click selects the visibly sized stock-created Button")
 	var history_service := plugin.get_undo_redo()
 	var edits := history_service.get_history_undo_redo(history_service.get_object_history_id(scene))
 	if not created.is_empty():
@@ -511,7 +514,7 @@ func owner_create_dialog(restarted: bool) -> void:
 		close_dialog(dialog)
 
 func owner_canvas_create(scene: Node, viewport: Control) -> void:
-	var point := canvas_point(viewport,scene,Vector2(255,88))
+	var point := canvas_point(viewport,scene,Vector2(190,88))
 	await canvas_motion(point,Vector2.ZERO,0)
 	await canvas_mouse(point,MOUSE_BUTTON_RIGHT,true)
 	if await until(func(): return canvas_create_menu()!=null,"right click opens stock Add Node Here menu"):

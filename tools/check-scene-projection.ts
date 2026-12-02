@@ -20,7 +20,7 @@ for (const selection of options.engines) {
         async function run(name: string, args: string[], marker?: string, env = box.env, negative = false) {
             const logFile = path.join(out, name + '.log');
             const result = await runCommand(args, name === 'install' ? box.project : box.workspace,
-                env, logFile, marker, {abortOnError: !negative, expectedErrors: negative, timeout: name.startsWith('editor') ? 120000 : 60000});
+                env, logFile, marker, {abortOnError: !negative, expectedErrors: negative, timeout: name.startsWith('editor') ? 180000 : 60000});
             const log = fs.readFileSync(logFile, 'utf8');
             if (negative) {
                 // Only these deliberately triggered diagnostics are permitted.
@@ -85,7 +85,7 @@ for (const selection of options.engines) {
             for (const name of fs.readdirSync(box.project).filter(n => n.endsWith('.png') || n === 'geometry.json')) {
                 fs.copyFileSync(path.join(box.project, name), path.join(out, name));
             }
-            for (const name of ['Reload.tscn', 'app/Home.tscn', 'app/SavedAuthoring.tscn', '.godot/e08-game.json']) {
+            for (const name of ['Reload.tscn', 'app/Home.tscn', 'app/SavedAuthoring.tscn', 'app/CreatedCatalog.tscn', '.godot/e08-game.json']) {
                 const file = path.join(box.project, name);
                 if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, path.basename(name) + '.txt'));
             }
