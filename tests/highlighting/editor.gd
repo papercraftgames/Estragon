@@ -191,6 +191,7 @@ func proof():
         old[key]=prefs.get_setting(key)
         requested[key]=Color.from_hsv(float(index)/keys.size(),0.7,0.9)
         prefs.set_setting(key,requested[key])
+    get_tree().root.propagate_notification(EditorSettings.NOTIFICATION_EDITOR_SETTINGS_CHANGED)
     await wait(0.8)
     highlighter=buffer.syntax_highlighter
     highlighter.clear_highlighting_cache()
@@ -198,10 +199,24 @@ func proof():
     expect(highlighter.color("tag")==requested["text_editor/theme/highlighting/user_type_color"],"active GGX palette uses requested native tag preference")
     for key in requested:expect(prefs.get_setting(key)==requested[key],"custom native theme retains requested color: "+key)
     boundaries(buffer)
+    buffer.set_caret_line(21);buffer.set_caret_column(0);buffer.scroll_vertical=17
     await get_tree().process_frame
     buffer.queue_redraw();await RenderingServer.frame_post_draw
-    expect(get_tree().root.get_texture().get_image().save_png("res://highlight-custom-theme.png")==OK,"rendered custom native theme capture")
+    var image=get_tree().root.get_texture().get_image()
+    var location=at(buffer,'<Box width="100%">',"Box")
+    var glyph=buffer.get_rect_at_line_column(location.x,location.y)
+    var origin=Vector2i(buffer.get_global_position())+glyph.position
+    var requested_tag: Color=requested["text_editor/theme/highlighting/user_type_color"]
+    var rendered=false
+    for y in range(origin.y,origin.y+glyph.size.y):
+        for x in range(origin.x,origin.x+glyph.size.x):
+            if x>=0 and y>=0 and x<image.get_width() and y<image.get_height():
+                var pixel=image.get_pixel(x,y)
+                if absf(pixel.r-requested_tag.r)+absf(pixel.g-requested_tag.g)+absf(pixel.b-requested_tag.b)<0.03:rendered=true
+    expect(rendered,"actual rendered tag glyph uses requested native theme color")
+    expect(image.save_png("res://highlight-custom-theme.png")==OK,"rendered custom native theme capture")
     for key in old:prefs.set_setting(key,old[key])
+    get_tree().root.propagate_notification(EditorSettings.NOTIFICATION_EDITOR_SETTINGS_CHANGED)
     await wait(0.8)
     highlighter.update_cache()
     span(buffer,'<Box width="100%">',"<Box","tag")
