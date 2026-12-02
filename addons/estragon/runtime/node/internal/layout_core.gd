@@ -855,9 +855,9 @@ func _natural_size() -> Vector3:
 
 # An auto axis cannot be a reference to its own descendants. Fill allocations
 # ignore this model's intrinsic extent and can inherit an independent basis.
-func independent_axis(index: int) -> bool:
+func independent_axis(index: int, allow_scroll_cap := true) -> bool:
 	if requested[index] >= 0 or edge_extent[index]>=0 or _external_axes[index] > 0: return true
-	if index<2 and scroll_axes[index]>0 and maximum()[index]>=0: return true
+	if allow_scroll_cap and index<2 and scroll_axes[index]>0 and maximum()[index]>=0: return true
 	var parent = _parent.get_ref() if _parent != null else null
 	if parent == null: return false
 	var allocated := not positioned(index) and (grow>0 or fill[index]>0)
@@ -922,8 +922,7 @@ func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
 		for index in range(2):
 			# A scroll maximum can bound percentage layout without supplying
 			# independent allocation. Keep intrinsic recipe selection stable.
-			if requested[index]<0 and edge_extent[index]<0 and external_axes[index]==0:
-				recipe_basis[index] = -1
+			if not independent_axis(index,false): recipe_basis[index] = -1
 	var budget := dimension_budget(reference,recipe_basis)
 	for child in children:
 		_prepare_child(child,reference,budget,content)
