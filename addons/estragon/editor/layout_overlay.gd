@@ -83,6 +83,8 @@ func draw(overlay: Control) -> void:
 	var font_size := overlay.get_theme_default_font_size()
 	var extent := font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size)+Vector2(12,6)
 	var origin := corners[0]+Vector2(0,-extent.y-4)
-	origin = origin.clamp(Vector2.ZERO,(overlay.size-extent).max(Vector2.ZERO))
+	var available := overlay.size-extent
+	origin.x = clampf(origin.x,0,maxf(0,available.x))
+	origin.y = clampf(origin.y,0,maxf(0,available.y))
 	overlay.draw_rect(Rect2(origin,extent),Color("#152a26"))
 	overlay.draw_string(font,origin+Vector2(6,3+font.get_ascent(font_size)),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,OUTLINE)
