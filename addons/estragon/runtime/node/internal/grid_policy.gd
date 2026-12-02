@@ -15,6 +15,7 @@ static func tracks(specs: Array, items: Array, placements: Array, axis: int, ref
 			weight += spec.value
 	for i in range(items.size()):
 		if items[i].get("positioned",Vector3.ZERO)[axis]>0: continue
+		if placements[i]==null: continue
 		var rect: Dictionary = placements[i]
 		var start: int = rect.column if axis==0 else rect.row
 		var span: int = rect.column_span if axis==0 else rect.row_span
@@ -62,6 +63,9 @@ static func layout(items: Array, definition: Dictionary, content: Vector3, gaps:
 	for value in rows: natural.y += value
 	var slots: Array = []
 	for index in range(items.size()):
+		if definition.placements[index]==null:
+			slots.append({})
+			continue
 		var rect: Dictionary = definition.placements[index]
 		var origin := Vector3.ZERO
 		var cell := Vector3.ZERO

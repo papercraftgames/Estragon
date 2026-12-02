@@ -1,6 +1,6 @@
 extends RefCounted
 const GridDefinition = preload("../node/internal/grid_definition.gd")
-const GRID_CONFIG := ["columns","rows","areas","template","horizontal_align","vertical_align"]
+const GRID_CONFIG := GridDefinition.CONFIG
 const GeometryContract = preload("../node/internal/geometry_contract.gd")
 const StackContract = preload("../node/internal/stack_contract.gd")
 const VisualStyle = preload("../node/internal/visual_style_2d.gd")
@@ -455,7 +455,7 @@ func _apply(desired: Element, record: Mounted) -> void:
 		if geometry_api and key in GeometryContract.FIELDS: continue
 		if scroll and key=="scroll_offset": continue
 		if numeric and key in preload("../node/internal/numeric_contract.gd").FIELDS: continue
-		if (not stack or key not in ["direction","horizontal_align","vertical_align"]) and (not grid or key not in GRID_CONFIG): node.set(key,resets[key])
+		if (not stack or key not in ["direction","horizontal_align","vertical_align"]) and (not grid or key not in GRID_CONFIG): _set_native_property(node,key,resets[key])
 		writes += 1
 		if Profile.is_enabled(): Profile.add("property_writes")
 	# An omitted previously declared border side removes that local override;
@@ -486,7 +486,7 @@ func _apply(desired: Element, record: Mounted) -> void:
 		if not record.properties.has(key) or not is_same(record.properties[key],desired.properties[key]) or key=="value" and Binding.declared(node.get_script(),"value",typeof(desired.properties[key])) and not is_same(node.get(key),desired.properties[key]):
 			if key=="value" and VisualStyle.marked(desired.type,"ESTRAGON_RADIO"): node._apply_radio_identity(desired.properties[key])
 			elif key=="value" and VisualStyle.marked(desired.type,"ESTRAGON_OPTION"): node._apply_option_identity(desired.properties[key])
-			elif not stack or key not in ["direction","horizontal_align","vertical_align"]: node.set(key,desired.properties[key])
+			elif not stack or key not in ["direction","horizontal_align","vertical_align"]: _set_native_property(node,key,desired.properties[key])
 			writes += 1
 			if Profile.is_enabled(): Profile.add("property_writes")
 	# Apply the effective authored offset after geometry/axis flags. A dirty
@@ -653,8 +653,16 @@ func _order(children: Array, parent: Node) -> void:
 				if Profile.is_enabled(): Profile.add("moves")
 		anchor = actual
 
+func _set_native_property(node: Node, key: String, value) -> void:
+	if key=="visible" and node is CanvasItem:
+		var parent: Node = Hosts.projected_parent(node)
+		if parent==null: parent = node.get_parent()
+		if parent!=null and parent.has_method("_get_layout_coordinator"):
+			if parent._get_layout_coordinator().set_omitted_visibility(node,value): return
+	node.set(key,value)
+
 func _grid_config(desired: Element) -> Dictionary:
-	var result := {"columns":null,"rows":null,"areas":[],"template":"","horizontal_align":"stretch","vertical_align":"stretch"}
+	var result := {"columns":null,"rows":null,"areas":[],"template":"","responsive":{},"horizontal_align":"stretch","vertical_align":"stretch"}
 	for key in GRID_CONFIG:
 		if desired.properties.has(key): result[key] = desired.properties[key]
 	return result
@@ -902,9 +910,10 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 	if GridDefinition.marked(desired.type) and not placement_scope and not GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"):
 		var config := GridDefinition.configuration(_grid_config(desired),[])
 		if not config.has("error"):
-			for axis in ["columns","rows"]:
-				for track in config[axis]:
-					if track.get("application",false): return _invalid_attribute(desired,axis,"application tracks require a containing Entry")
+			for definition in GridDefinition.definitions(config):
+				for axis in ["columns","rows"]:
+					for track in definition[axis]:
+						if track.get("application",false): return _invalid_attribute(desired,axis if definition==config else "responsive","application tracks require a containing Entry")
 	if VisualStyle.rect_conflict(desired.type,desired.properties.keys()):
 		validation_error = desired.location("fill")+": Rect fill and background_color conflict; previous tree retained"
 		return false
