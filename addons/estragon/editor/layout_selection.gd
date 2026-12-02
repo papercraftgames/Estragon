@@ -90,6 +90,7 @@ func _complete(gesture: Dictionary, serial: int) -> void:
 	var best := hits[0]
 	for candidate in hits:
 		if _draws_above(candidate,best): best = candidate
+	selection.add_node(best)
 	_editor.edit_node(best)
 
 static func _collect(node: Node, root: Node, point: Vector2, hits: Array[Node2D]) -> void:
