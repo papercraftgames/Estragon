@@ -15,14 +15,14 @@ const _GOGO_RENDER_FUNCTIONS_b5a543e4c12eafd5 = {
 func _notification(_gogo_what: int) -> void:
 	preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_b5a543e4c12eafd5 = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
 
-	static func _gogo_build_0() -> _GogoElement_0:
-		var _gogo_element_1 := _GogoElement_0.new(Text, {"text": "Rose is cute!"}, {}, [], "examples/nested_layout/Rose.gogo:6:15", null, false)
+	static func _gogo_build_0() -> _GogoElement_b5a543e4c12eafd5:
+		var _gogo_element_1 := _GogoElement_b5a543e4c12eafd5.new(Text, {"text": "Rose is cute!"}, {}, [], "examples/nested_layout/Rose.gogo:6:15", null, false)
 		_gogo_element_1.resolve_bindings()
-		var _gogo_element_0 := _GogoElement_0.new(HBox, {}, {}, [_gogo_element_1], "examples/nested_layout/Rose.gogo:6:9", null, false)
+		var _gogo_element_0 := _GogoElement_b5a543e4c12eafd5.new(HBox, {}, {}, [_gogo_element_1], "examples/nested_layout/Rose.gogo:6:9", null, false)
 		_gogo_element_0.resolve_bindings()
 		return _gogo_element_0

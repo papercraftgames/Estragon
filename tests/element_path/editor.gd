@@ -5,6 +5,9 @@ const Compiler=preload("res://addons/estragon/compiler/compiler.gd")
 var element: Script
 var canonical: String
 var counter_source: String
+var element_hash: String
+var counter_script: Script
+var counter_artifacts: Dictionary
 func trace(label: String):
     var value={"element_id":str(element.get_instance_id()),"element_path":element.resource_path,"canonical":canonical,"cached":ResourceLoader.has_cached(canonical),"source_hash":element.source_code.sha256_text(),"builds":plugin.build_count if plugin!=null else -1}
     data[label]=value
@@ -18,8 +21,14 @@ func run():
     element=Composition.Element as Script
     canonical=element.resource_path
     counter_source=FileAccess.get_file_as_string("res://app/Counter.gogo")
+    element_hash=element.source_code.sha256_text()
+    counter_script=load("res://app/generated/Counter.gd")
+    for suffix in ["",".map.json",".uid"]: counter_artifacts[suffix]=FileAccess.get_file_as_bytes("res://app/generated/Counter.gd"+suffix)
     trace("initial")
     generated_import()
+    var derived=load("res://app/generated/Derived.gd").new()
+    check(derived.base_view() is Composition.Element and derived.derived_view() is Composition.Element,"base and derived GGX retain distinct private imports")
+    derived.free()
     if FileAccess.file_exists("res://.godot/e247-restart"):
         check(plugin._build_sources(),"restart validates saved plain sibling and unchanged Counter")
         invariant("after-restart")
@@ -100,13 +109,17 @@ func run():
 func invariant(label: String):
     trace(label)
     check(element.resource_path==canonical and load(canonical)==element,label+" retains canonical native Element identity")
+    check(element.source_code.sha256_text()==element_hash,label+" leaves shared Element source unchanged")
+    check(load("res://app/generated/Counter.gd")==counter_script,label+" retains generated Counter Script identity")
+    for suffix in counter_artifacts: check(FileAccess.get_file_as_bytes("res://app/generated/Counter.gd"+suffix)==counter_artifacts[suffix],label+" retains Counter artifact bytes "+suffix)
     check(FileAccess.get_file_as_string("res://app/Counter.gogo")==counter_source,label+" leaves Counter authored bytes unchanged")
 
 func generated_import():
+    var private_import="_GogoElement_"+"app/Counter.gogo".sha256_text().substr(0,16)
     var constants=load("res://app/generated/Counter.gd").get_script_constant_map()
-    check(constants.get("_GogoElement_0")==element,"surviving root owns private shared Element import")
+    check(constants.get(private_import)==element,"surviving root owns private shared Element import")
     var factories=constants.get("_GogoFactories_0")
-    check(factories!=null and not factories.get_script_constant_map().has("_GogoElement_0"),"disposable inner factory has no Script-valued Element constant")
+    check(factories!=null and not factories.get_script_constant_map().has(private_import),"disposable inner factory has no Script-valued Element constant")
 
 func play(mode: String):
     var proof="res://.godot/c3-play.json"

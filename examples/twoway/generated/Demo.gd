@@ -139,19 +139,19 @@ func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
     if _gogo_what==NOTIFICATION_PREDELETE: preload("../../../addons/estragon/runtime/data/state.tres").prune()
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_a30126229e4b83ef = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
 
-    static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: _GogoProject_0.Model) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoProject_0, {"name": "First", "model": _gogo_value_1}, {}, [], "examples/twoway/Demo.gogo:17:24", _gogo_value_0, true)
+    static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: _GogoProject_0.Model) -> _GogoElement_a30126229e4b83ef:
+        var _gogo_element_0 := _GogoElement_a30126229e4b83ef.new(_GogoProject_0, {"name": "First", "model": _gogo_value_1}, {}, [], "examples/twoway/Demo.gogo:17:24", _gogo_value_0, true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_1(_gogo_value_0: Variant, _gogo_value_1: _GogoProject_0.Model) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoProject_0, {"name": "Second", "model": _gogo_value_1}, {}, [], "examples/twoway/Demo.gogo:17:73", _gogo_value_0, true)
+    static func _gogo_build_1(_gogo_value_0: Variant, _gogo_value_1: _GogoProject_0.Model) -> _GogoElement_a30126229e4b83ef:
+        var _gogo_element_0 := _GogoElement_a30126229e4b83ef.new(_GogoProject_0, {"name": "Second", "model": _gogo_value_1}, {}, [], "examples/twoway/Demo.gogo:17:73", _gogo_value_0, true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
@@ -166,31 +166,31 @@ class _GogoFactories_0:
         _gogo_value_6: Callable,
         _gogo_value_7: Callable,
         _gogo_value_8: Callable
-    ) -> _GogoElement_0:
-        var _gogo_element_2 := _GogoElement_0.new(Text, {"name": "Heading", "text": "Native two-way boolean input"}, {}, [], "examples/twoway/Demo.gogo:20:9", null, false)
+    ) -> _GogoElement_a30126229e4b83ef:
+        var _gogo_element_2 := _GogoElement_a30126229e4b83ef.new(Text, {"name": "Heading", "text": "Native two-way boolean input"}, {}, [], "examples/twoway/Demo.gogo:20:9", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(Text, {"name": "Status", "text": _gogo_value_2}, {}, [], "examples/twoway/Demo.gogo:22:9", null, false)
+        var _gogo_element_3 := _GogoElement_a30126229e4b83ef.new(Text, {"name": "Status", "text": _gogo_value_2}, {}, [], "examples/twoway/Demo.gogo:22:9", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_4 := _GogoElement_0.new(Toggle, {"name": "HostEdit", "text": "Host flag", "value": _gogo_value_3}, {}, [], "examples/twoway/Demo.gogo:23:9", null, false)
+        var _gogo_element_4 := _GogoElement_a30126229e4b83ef.new(Toggle, {"name": "HostEdit", "text": "Host flag", "value": _gogo_value_3}, {}, [], "examples/twoway/Demo.gogo:23:9", null, false)
         _gogo_element_4.origins["value"] = "examples/twoway/Demo.gogo:23:50"
         _gogo_element_4.resolve_bindings()
-        var _gogo_element_5 := _GogoElement_0.new(Text, {"name": "Revision", "text": _gogo_value_4}, {}, [], "examples/twoway/Demo.gogo:24:9", null, false)
+        var _gogo_element_5 := _GogoElement_a30126229e4b83ef.new(Text, {"name": "Revision", "text": _gogo_value_4}, {}, [], "examples/twoway/Demo.gogo:24:9", null, false)
         _gogo_element_5.resolve_bindings()
-        var _gogo_element_6 := _GogoElement_0.new(Action, {"text": "Replace model"}, {"pressed": _gogo_value_6}, [], "examples/twoway/Demo.gogo:26:9", null, false)
+        var _gogo_element_6 := _GogoElement_a30126229e4b83ef.new(Action, {"text": "Replace model"}, {"pressed": _gogo_value_6}, [], "examples/twoway/Demo.gogo:26:9", null, false)
         _gogo_element_6.resolve_bindings()
-        var _gogo_element_7 := _GogoElement_0.new(Action, {"text": "Show / hide rows"}, {"pressed": _gogo_value_7}, [], "examples/twoway/Demo.gogo:27:9", null, false)
+        var _gogo_element_7 := _GogoElement_a30126229e4b83ef.new(Action, {"text": "Show / hide rows"}, {"pressed": _gogo_value_7}, [], "examples/twoway/Demo.gogo:27:9", null, false)
         _gogo_element_7.resolve_bindings()
-        var _gogo_element_8 := _GogoElement_0.new(Action, {"name": "Reverse", "text": "Reverse keys"}, {"pressed": _gogo_value_8}, [], "examples/twoway/Demo.gogo:28:9", null, false)
+        var _gogo_element_8 := _GogoElement_a30126229e4b83ef.new(Action, {"name": "Reverse", "text": "Reverse keys"}, {"pressed": _gogo_value_8}, [], "examples/twoway/Demo.gogo:28:9", null, false)
         _gogo_element_8.resolve_bindings()
-        var _gogo_element_1 := _GogoElement_0.new(Box, {"name": "Panel", "gap": _gogo_value_0}, {}, [_gogo_element_2, _gogo_value_1, _gogo_element_3, _gogo_element_4, _gogo_element_5, _gogo_value_5, _gogo_element_6, _gogo_element_7, _gogo_element_8], "examples/twoway/Demo.gogo:19:45", null, false)
+        var _gogo_element_1 := _GogoElement_a30126229e4b83ef.new(Box, {"name": "Panel", "gap": _gogo_value_0}, {}, [_gogo_element_2, _gogo_value_1, _gogo_element_3, _gogo_element_4, _gogo_element_5, _gogo_value_5, _gogo_element_6, _gogo_element_7, _gogo_element_8], "examples/twoway/Demo.gogo:19:45", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "UI"}, {}, [_gogo_element_1], "examples/twoway/Demo.gogo:19:12", null, false)
+        var _gogo_element_0 := _GogoElement_a30126229e4b83ef.new(Entry, {"direction": "row", "name": "UI"}, {}, [_gogo_element_1], "examples/twoway/Demo.gogo:19:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_3(_gogo_value_0: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Toggle, {"name": "Edit", "text": "Model enabled", "value": _gogo_value_0}, {}, [], "examples/twoway/Demo.gogo:21:10", null, false)
+    static func _gogo_build_3(_gogo_value_0: Variant) -> _GogoElement_a30126229e4b83ef:
+        var _gogo_element_0 := _GogoElement_a30126229e4b83ef.new(Toggle, {"name": "Edit", "text": "Model enabled", "value": _gogo_value_0}, {}, [], "examples/twoway/Demo.gogo:21:10", null, false)
         _gogo_element_0.origins["value"] = "examples/twoway/Demo.gogo:21:51"
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

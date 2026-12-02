@@ -119,25 +119,25 @@ const _GogoProject_0 = preload("Row.gd")
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_113af4fb15483b9b = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
 
-    static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: _GogoProject_0.Item) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoProject_0, {"name": _gogo_value_1, "item": _gogo_value_2}, {}, [], "examples/inventory/Inventory.gogo:17:45", _gogo_value_0, true)
+    static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: _GogoProject_0.Item) -> _GogoElement_113af4fb15483b9b:
+        var _gogo_element_0 := _GogoElement_113af4fb15483b9b.new(_GogoProject_0, {"name": _gogo_value_1, "item": _gogo_value_2}, {}, [], "examples/inventory/Inventory.gogo:17:45", _gogo_value_0, true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_1(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: _GogoProject_0.Item) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoProject_0, {"name": _gogo_value_1, "item": _gogo_value_2}, {}, [], "examples/inventory/Inventory.gogo:20:25", _gogo_value_0, true)
+    static func _gogo_build_1(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: _GogoProject_0.Item) -> _GogoElement_113af4fb15483b9b:
+        var _gogo_element_0 := _GogoElement_113af4fb15483b9b.new(_GogoProject_0, {"name": _gogo_value_1, "item": _gogo_value_2}, {}, [], "examples/inventory/Inventory.gogo:20:25", _gogo_value_0, true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_2(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: _GogoProject_0.Item) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoProject_0, {"name": _gogo_value_1, "item": _gogo_value_2}, {}, [], "examples/inventory/Inventory.gogo:20:25", _gogo_value_0, true)
+    static func _gogo_build_2(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: _GogoProject_0.Item) -> _GogoElement_113af4fb15483b9b:
+        var _gogo_element_0 := _GogoElement_113af4fb15483b9b.new(_GogoProject_0, {"name": _gogo_value_1, "item": _gogo_value_2}, {}, [], "examples/inventory/Inventory.gogo:20:25", _gogo_value_0, true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
@@ -158,41 +158,41 @@ class _GogoFactories_0:
         _gogo_value_12: Callable,
         _gogo_value_13: Callable,
         _gogo_value_14: Callable
-    ) -> _GogoElement_0:
-        var _gogo_element_2 := _GogoElement_0.new(Text, {"name": "Title", "text": "Inventory | keyed native rows"}, {}, [], "examples/inventory/Inventory.gogo:23:13", null, false)
+    ) -> _GogoElement_113af4fb15483b9b:
+        var _gogo_element_2 := _GogoElement_113af4fb15483b9b.new(Text, {"name": "Title", "text": "Inventory | keyed native rows"}, {}, [], "examples/inventory/Inventory.gogo:23:13", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(Text, {"name": "Footer", "text": "Static footer retains its native identity"}, {}, [], "examples/inventory/Inventory.gogo:26:13", null, false)
+        var _gogo_element_3 := _GogoElement_113af4fb15483b9b.new(Text, {"name": "Footer", "text": "Static footer retains its native identity"}, {}, [], "examples/inventory/Inventory.gogo:26:13", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_5 := _GogoElement_0.new(_GogoImport_0, {"text": "Append"}, {"pressed": _gogo_value_5}, [], "examples/inventory/Inventory.gogo:28:17", null, false)
+        var _gogo_element_5 := _GogoElement_113af4fb15483b9b.new(_GogoImport_0, {"text": "Append"}, {"pressed": _gogo_value_5}, [], "examples/inventory/Inventory.gogo:28:17", null, false)
         _gogo_element_5.resolve_bindings()
-        var _gogo_element_6 := _GogoElement_0.new(_GogoImport_0, {"text": "Insert"}, {"pressed": _gogo_value_6}, [], "examples/inventory/Inventory.gogo:29:17", null, false)
+        var _gogo_element_6 := _GogoElement_113af4fb15483b9b.new(_GogoImport_0, {"text": "Insert"}, {"pressed": _gogo_value_6}, [], "examples/inventory/Inventory.gogo:29:17", null, false)
         _gogo_element_6.resolve_bindings()
-        var _gogo_element_7 := _GogoElement_0.new(_GogoImport_0, {"text": "Remove"}, {"pressed": _gogo_value_7}, [], "examples/inventory/Inventory.gogo:30:17", null, false)
+        var _gogo_element_7 := _GogoElement_113af4fb15483b9b.new(_GogoImport_0, {"text": "Remove"}, {"pressed": _gogo_value_7}, [], "examples/inventory/Inventory.gogo:30:17", null, false)
         _gogo_element_7.resolve_bindings()
-        var _gogo_element_8 := _GogoElement_0.new(_GogoImport_0, {"text": "Reverse"}, {"pressed": _gogo_value_8}, [], "examples/inventory/Inventory.gogo:31:17", null, false)
+        var _gogo_element_8 := _GogoElement_113af4fb15483b9b.new(_GogoImport_0, {"text": "Reverse"}, {"pressed": _gogo_value_8}, [], "examples/inventory/Inventory.gogo:31:17", null, false)
         _gogo_element_8.resolve_bindings()
-        var _gogo_element_4 := _GogoElement_0.new(HBox, {"name": "Controls", "gap": _gogo_value_4}, {}, [_gogo_element_5, _gogo_element_6, _gogo_element_7, _gogo_element_8], "examples/inventory/Inventory.gogo:27:13", null, false)
+        var _gogo_element_4 := _GogoElement_113af4fb15483b9b.new(HBox, {"name": "Controls", "gap": _gogo_value_4}, {}, [_gogo_element_5, _gogo_element_6, _gogo_element_7, _gogo_element_8], "examples/inventory/Inventory.gogo:27:13", null, false)
         _gogo_element_4.resolve_bindings()
-        var _gogo_element_10 := _GogoElement_0.new(_GogoImport_0, {"text": "Replace"}, {"pressed": _gogo_value_10}, [], "examples/inventory/Inventory.gogo:34:17", null, false)
+        var _gogo_element_10 := _GogoElement_113af4fb15483b9b.new(_GogoImport_0, {"text": "Replace"}, {"pressed": _gogo_value_10}, [], "examples/inventory/Inventory.gogo:34:17", null, false)
         _gogo_element_10.resolve_bindings()
-        var _gogo_element_11 := _GogoElement_0.new(_GogoImport_0, {"text": "First +"}, {"pressed": _gogo_value_11}, [], "examples/inventory/Inventory.gogo:35:17", null, false)
+        var _gogo_element_11 := _GogoElement_113af4fb15483b9b.new(_GogoImport_0, {"text": "First +"}, {"pressed": _gogo_value_11}, [], "examples/inventory/Inventory.gogo:35:17", null, false)
         _gogo_element_11.resolve_bindings()
-        var _gogo_element_12 := _GogoElement_0.new(_GogoImport_0, {"text": "Rename"}, {"pressed": _gogo_value_12}, [], "examples/inventory/Inventory.gogo:36:17", null, false)
+        var _gogo_element_12 := _GogoElement_113af4fb15483b9b.new(_GogoImport_0, {"text": "Rename"}, {"pressed": _gogo_value_12}, [], "examples/inventory/Inventory.gogo:36:17", null, false)
         _gogo_element_12.resolve_bindings()
-        var _gogo_element_13 := _GogoElement_0.new(_GogoImport_0, {"text": "Note"}, {"pressed": _gogo_value_13}, [], "examples/inventory/Inventory.gogo:37:17", null, false)
+        var _gogo_element_13 := _GogoElement_113af4fb15483b9b.new(_GogoImport_0, {"text": "Note"}, {"pressed": _gogo_value_13}, [], "examples/inventory/Inventory.gogo:37:17", null, false)
         _gogo_element_13.resolve_bindings()
-        var _gogo_element_14 := _GogoElement_0.new(_GogoImport_0, {"text": "For / map"}, {"pressed": _gogo_value_14}, [], "examples/inventory/Inventory.gogo:38:17", null, false)
+        var _gogo_element_14 := _GogoElement_113af4fb15483b9b.new(_GogoImport_0, {"text": "For / map"}, {"pressed": _gogo_value_14}, [], "examples/inventory/Inventory.gogo:38:17", null, false)
         _gogo_element_14.resolve_bindings()
-        var _gogo_element_9 := _GogoElement_0.new(HBox, {"gap": _gogo_value_9}, {}, [_gogo_element_10, _gogo_element_11, _gogo_element_12, _gogo_element_13, _gogo_element_14], "examples/inventory/Inventory.gogo:33:13", null, false)
+        var _gogo_element_9 := _GogoElement_113af4fb15483b9b.new(HBox, {"gap": _gogo_value_9}, {}, [_gogo_element_10, _gogo_element_11, _gogo_element_12, _gogo_element_13, _gogo_element_14], "examples/inventory/Inventory.gogo:33:13", null, false)
         _gogo_element_9.resolve_bindings()
-        var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Panel", "width": "100%", "gap": _gogo_value_1}, {}, [_gogo_element_2, _gogo_value_2, _gogo_value_3, _gogo_element_3, _gogo_element_4, _gogo_element_9], "examples/inventory/Inventory.gogo:22:9", null, false)
+        var _gogo_element_1 := _GogoElement_113af4fb15483b9b.new(VBox, {"name": "Panel", "width": "100%", "gap": _gogo_value_1}, {}, [_gogo_element_2, _gogo_value_2, _gogo_value_3, _gogo_element_3, _gogo_element_4, _gogo_element_9], "examples/inventory/Inventory.gogo:22:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/inventory/Inventory.gogo:21:12", null, false)
+        var _gogo_element_0 := _GogoElement_113af4fb15483b9b.new(Entry, {"direction": "row", "name": "UI", "position": _gogo_value_0, "width": "90vw"}, {}, [_gogo_element_1], "examples/inventory/Inventory.gogo:21:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_4() -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Text, {"name": "Note", "text": "Select First +, then Reverse: row state travels with its key."}, {}, [], "examples/inventory/Inventory.gogo:24:14", null, false)
+    static func _gogo_build_4() -> _GogoElement_113af4fb15483b9b:
+        var _gogo_element_0 := _GogoElement_113af4fb15483b9b.new(Text, {"name": "Note", "text": "Select First +, then Reverse: row state travels with its key."}, {}, [], "examples/inventory/Inventory.gogo:24:14", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

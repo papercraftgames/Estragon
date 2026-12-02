@@ -86,7 +86,7 @@ const _GOGO_BINDABLE_PROPERTIES_37c8d9bbe0663101 = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_37c8d9bbe0663101 = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
@@ -114,35 +114,35 @@ class _GogoFactories_0:
         _gogo_value_19: Callable,
         _gogo_value_20: String,
         _gogo_value_21: int
-    ) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(Text, {"name": "Title", "text": "Native text • forms and languages", "font_size": _gogo_value_0}, {}, [], "examples/text/TextLayout.gogo:18:9", null, false)
+    ) -> _GogoElement_37c8d9bbe0663101:
+        var _gogo_element_1 := _GogoElement_37c8d9bbe0663101.new(Text, {"name": "Title", "text": "Native text • forms and languages", "font_size": _gogo_value_0}, {}, [], "examples/text/TextLayout.gogo:18:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_2 := _GogoElement_0.new(Text, {"name": "Intro", "width": "100%", "autowrap_mode": _gogo_value_1, "font_size": _gogo_value_2, "color": _gogo_value_3}, {}, [], "examples/text/TextLayout.gogo:19:9", null, false)
+        var _gogo_element_2 := _GogoElement_37c8d9bbe0663101.new(Text, {"name": "Intro", "width": "100%", "autowrap_mode": _gogo_value_1, "font_size": _gogo_value_2, "color": _gogo_value_3}, {}, [], "examples/text/TextLayout.gogo:19:9", null, false)
         _gogo_element_2.resolve_bindings()
         _gogo_element_2.set_text_body([["Long field descriptions wrap to the available width. Resize this window: the next form control follows the measured text, while native Nodes keep their identity.", "examples/text/TextLayout.gogo:19:112"]])
-        var _gogo_element_3 := _GogoElement_0.new(_GogoImport_1, {"name": "Input", "value": _gogo_value_4, "width": "100%"}, {}, [], "examples/text/TextLayout.gogo:20:9", null, false)
+        var _gogo_element_3 := _GogoElement_37c8d9bbe0663101.new(_GogoImport_1, {"name": "Input", "value": _gogo_value_4, "width": "100%"}, {}, [], "examples/text/TextLayout.gogo:20:9", null, false)
         _gogo_element_3.origins["value"] = "examples/text/TextLayout.gogo:20:29"
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_5 := _GogoElement_0.new(Text, {"name": "RTL", "text": "مرحبا بالعالم — نموذج عربي 123", "text_direction": _gogo_value_6, "language": "ar", "horizontal_alignment": _gogo_value_7, "autowrap_mode": _gogo_value_8, "font_size": _gogo_value_9, "color": _gogo_value_10}, {}, [], "examples/text/TextLayout.gogo:22:13", null, false)
+        var _gogo_element_5 := _GogoElement_37c8d9bbe0663101.new(Text, {"name": "RTL", "text": "مرحبا بالعالم — نموذج عربي 123", "text_direction": _gogo_value_6, "language": "ar", "horizontal_alignment": _gogo_value_7, "autowrap_mode": _gogo_value_8, "font_size": _gogo_value_9, "color": _gogo_value_10}, {}, [], "examples/text/TextLayout.gogo:22:13", null, false)
         _gogo_element_5.resolve_bindings()
-        var _gogo_element_6 := _GogoElement_0.new(Text, {"name": "Unicode", "text": "Café • Ελληνικά • Кириллица • שלום • 日本語", "autowrap_mode": _gogo_value_11, "font_size": _gogo_value_12}, {}, [], "examples/text/TextLayout.gogo:23:13", null, false)
+        var _gogo_element_6 := _GogoElement_37c8d9bbe0663101.new(Text, {"name": "Unicode", "text": "Café • Ελληνικά • Кириллица • שלום • 日本語", "autowrap_mode": _gogo_value_11, "font_size": _gogo_value_12}, {}, [], "examples/text/TextLayout.gogo:23:13", null, false)
         _gogo_element_6.resolve_bindings()
-        var _gogo_element_4 := _GogoElement_0.new(Grid, {"name": "Languages", "columns": _gogo_value_5, "width": "100%", "column_gap": "16px"}, {}, [_gogo_element_5, _gogo_element_6], "examples/text/TextLayout.gogo:21:9", null, false)
+        var _gogo_element_4 := _GogoElement_37c8d9bbe0663101.new(Grid, {"name": "Languages", "columns": _gogo_value_5, "width": "100%", "column_gap": "16px"}, {}, [_gogo_element_5, _gogo_element_6], "examples/text/TextLayout.gogo:21:9", null, false)
         _gogo_element_4.resolve_bindings()
-        var _gogo_element_8 := _GogoElement_0.new(Text, {"name": "Multiline", "width": "100%", "autowrap_mode": _gogo_value_13, "font_size": _gogo_value_14, "text": _gogo_value_15}, {}, [], "examples/text/TextLayout.gogo:26:13", null, false)
+        var _gogo_element_8 := _GogoElement_37c8d9bbe0663101.new(Text, {"name": "Multiline", "width": "100%", "autowrap_mode": _gogo_value_13, "font_size": _gogo_value_14, "text": _gogo_value_15}, {}, [], "examples/text/TextLayout.gogo:26:13", null, false)
         _gogo_element_8.resolve_bindings()
-        var _gogo_element_7 := _GogoElement_0.new(VBox, {"name": "Scroll", "width": "100%", "height": "100px", "vertical_scroll": true, "padding": "8px", "border_width": "1px", "border_color": "#777777"}, {}, [_gogo_element_8], "examples/text/TextLayout.gogo:25:9", null, false)
+        var _gogo_element_7 := _GogoElement_37c8d9bbe0663101.new(VBox, {"name": "Scroll", "width": "100%", "height": "100px", "vertical_scroll": true, "padding": "8px", "border_width": "1px", "border_color": "#777777"}, {}, [_gogo_element_8], "examples/text/TextLayout.gogo:25:9", null, false)
         _gogo_element_7.resolve_bindings()
-        var _gogo_element_9 := _GogoElement_0.new(Checkbox, {"name": "Consent", "width": "100%", "autowrap_mode": _gogo_value_16, "text": "I can read this wrapped label and reach the form using the keyboard."}, {}, [], "examples/text/TextLayout.gogo:28:9", null, false)
+        var _gogo_element_9 := _GogoElement_37c8d9bbe0663101.new(Checkbox, {"name": "Consent", "width": "100%", "autowrap_mode": _gogo_value_16, "text": "I can read this wrapped label and reach the form using the keyboard."}, {}, [], "examples/text/TextLayout.gogo:28:9", null, false)
         _gogo_element_9.resolve_bindings()
-        var _gogo_element_10 := _GogoElement_0.new(_GogoImport_0, {"name": "Submit", "width": "100%", "autowrap_mode": _gogo_value_17, "horizontal_alignment": _gogo_value_18, "text": "Submit this form — keyboard and pointer"}, {"pressed": _gogo_value_19}, [], "examples/text/TextLayout.gogo:29:9", null, false)
+        var _gogo_element_10 := _GogoElement_37c8d9bbe0663101.new(_GogoImport_0, {"name": "Submit", "width": "100%", "autowrap_mode": _gogo_value_17, "horizontal_alignment": _gogo_value_18, "text": "Submit this form — keyboard and pointer"}, {"pressed": _gogo_value_19}, [], "examples/text/TextLayout.gogo:29:9", null, false)
         _gogo_element_10.resolve_bindings()
-        var _gogo_element_11 := _GogoElement_0.new(_GogoImport_0, {"name": "Disabled", "text": "Unavailable action", "disabled": true}, {}, [], "examples/text/TextLayout.gogo:30:9", null, false)
+        var _gogo_element_11 := _GogoElement_37c8d9bbe0663101.new(_GogoImport_0, {"name": "Disabled", "text": "Unavailable action", "disabled": true}, {}, [], "examples/text/TextLayout.gogo:30:9", null, false)
         _gogo_element_11.resolve_bindings()
-        var _gogo_element_12 := _GogoElement_0.new("Label", {"name": "Native", "text": "Godot Label: native shaping / native accessibility API"}, {}, [], "examples/text/TextLayout.gogo:31:9", null, false)
+        var _gogo_element_12 := _GogoElement_37c8d9bbe0663101.new("Label", {"name": "Native", "text": "Godot Label: native shaping / native accessibility API"}, {}, [], "examples/text/TextLayout.gogo:31:9", null, false)
         _gogo_element_12.resolve_bindings()
-        var _gogo_element_13 := _GogoElement_0.new(Text, {"name": "Revision", "text": _gogo_value_20, "font_size": _gogo_value_21}, {}, [], "examples/text/TextLayout.gogo:32:9", null, false)
+        var _gogo_element_13 := _GogoElement_37c8d9bbe0663101.new(Text, {"name": "Revision", "text": _gogo_value_20, "font_size": _gogo_value_21}, {}, [], "examples/text/TextLayout.gogo:32:9", null, false)
         _gogo_element_13.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "width": "100%", "height": "100%", "direction": "column", "padding": "18px", "gap": "10px", "background_color": "#202020"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_element_7, _gogo_element_9, _gogo_element_10, _gogo_element_11, _gogo_element_12, _gogo_element_13], "examples/text/TextLayout.gogo:17:12", null, false)
+        var _gogo_element_0 := _GogoElement_37c8d9bbe0663101.new(Entry, {"name": "UI", "width": "100%", "height": "100%", "direction": "column", "padding": "18px", "gap": "10px", "background_color": "#202020"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_element_7, _gogo_element_9, _gogo_element_10, _gogo_element_11, _gogo_element_12, _gogo_element_13], "examples/text/TextLayout.gogo:17:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

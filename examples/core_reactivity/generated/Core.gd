@@ -242,94 +242,94 @@ const _GogoProject_0 = preload("Leaf.gd")
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_b94a7b53a36fbd28 = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
 
-    static func _gogo_build_0(_gogo_value_0: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"direction": "column", "width": "180px", "height": "32px"}, {}, [_gogo_value_0], "examples/core_reactivity/Core.gogo:52:12", null, false)
+    static func _gogo_build_0(_gogo_value_0: Variant) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Box, {"direction": "column", "width": "180px", "height": "32px"}, {}, [_gogo_value_0], "examples/core_reactivity/Core.gogo:52:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_1(_gogo_value_0: Callable) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoImport_0, {"name": "Alternate", "text": "Other"}, {"pressed": _gogo_value_0}, [], "examples/core_reactivity/Core.gogo:53:10", null, false)
+    static func _gogo_build_1(_gogo_value_0: Callable) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(_GogoImport_0, {"name": "Alternate", "text": "Other"}, {"pressed": _gogo_value_0}, [], "examples/core_reactivity/Core.gogo:53:10", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_2(_gogo_value_0: String) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Text, {"name": "Label", "text": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:53:99", null, false)
+    static func _gogo_build_2(_gogo_value_0: String) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Text, {"name": "Label", "text": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:53:99", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_3(_gogo_value_0: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"direction": "row"}, {}, [_gogo_value_0], "examples/core_reactivity/Core.gogo:57:12", null, false)
+    static func _gogo_build_3(_gogo_value_0: Variant) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Box, {"direction": "row"}, {}, [_gogo_value_0], "examples/core_reactivity/Core.gogo:57:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_4(_gogo_value_0: String, _gogo_value_1: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Text, {"name": "Branch", "text": _gogo_value_0, "width": _gogo_value_1}, {}, [], "examples/core_reactivity/Core.gogo:62:12", null, false)
+    static func _gogo_build_4(_gogo_value_0: String, _gogo_value_1: Variant) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Text, {"name": "Branch", "text": _gogo_value_0, "width": _gogo_value_1}, {}, [], "examples/core_reactivity/Core.gogo:62:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_5(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: String) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(Text, {"text": _gogo_value_2}, {}, [], "examples/core_reactivity/Core.gogo:68:101", null, false)
+    static func _gogo_build_5(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: String) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_1 := _GogoElement_b94a7b53a36fbd28.new(Text, {"text": _gogo_value_2}, {}, [], "examples/core_reactivity/Core.gogo:68:101", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"direction": "row", "name": _gogo_value_1, "width": "180px", "height": "20px"}, {}, [_gogo_element_1], "examples/core_reactivity/Core.gogo:68:12", _gogo_value_0, true)
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Box, {"direction": "row", "name": _gogo_value_1, "width": "180px", "height": "20px"}, {}, [_gogo_element_1], "examples/core_reactivity/Core.gogo:68:12", _gogo_value_0, true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_6(_gogo_value_0: String) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Text, {"name": "Mutation", "text": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:75:12", null, false)
+    static func _gogo_build_6(_gogo_value_0: String) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Text, {"name": "Mutation", "text": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:75:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_7(_gogo_value_0: String) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Text, {"name": "Disposable", "text": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:78:12", null, false)
+    static func _gogo_build_7(_gogo_value_0: String) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Text, {"name": "Disposable", "text": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:78:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_8(_gogo_value_0: String) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Text, {"text": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:84:16", null, false)
+    static func _gogo_build_8(_gogo_value_0: String) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Text, {"text": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:84:16", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_9(_gogo_value_0: Variant, _gogo_value_1: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"direction": "row", "name": "Lambda"}, {}, [_gogo_value_0, _gogo_value_1], "examples/core_reactivity/Core.gogo:85:12", null, false)
+    static func _gogo_build_9(_gogo_value_0: Variant, _gogo_value_1: Variant) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Box, {"direction": "row", "name": "Lambda"}, {}, [_gogo_value_0, _gogo_value_1], "examples/core_reactivity/Core.gogo:85:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_10(_gogo_value_0: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"name": "KeyedZero", "direction": "column"}, {}, [_gogo_value_0], "examples/core_reactivity/Core.gogo:88:12", null, false)
+    static func _gogo_build_10(_gogo_value_0: Variant) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Box, {"name": "KeyedZero", "direction": "column"}, {}, [_gogo_value_0], "examples/core_reactivity/Core.gogo:88:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_11(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"direction": "row", "name": _gogo_value_1}, {}, [_gogo_value_2], "examples/core_reactivity/Core.gogo:88:88", _gogo_value_0, true)
+    static func _gogo_build_11(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: Variant) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Box, {"direction": "row", "name": _gogo_value_1}, {}, [_gogo_value_2], "examples/core_reactivity/Core.gogo:88:88", _gogo_value_0, true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_12(_gogo_value_0: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Toggle, {"width": "180px", "value": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:90:12", null, false)
+    static func _gogo_build_12(_gogo_value_0: Variant) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Toggle, {"width": "180px", "value": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:90:12", null, false)
         _gogo_element_0.origins["value"] = "examples/core_reactivity/Core.gogo:90:34"
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_13() -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Text, {"text": "No controlled model"}, {}, [], "examples/core_reactivity/Core.gogo:90:91", null, false)
+    static func _gogo_build_13() -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Text, {"text": "No controlled model"}, {}, [], "examples/core_reactivity/Core.gogo:90:91", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
@@ -358,39 +358,39 @@ class _GogoFactories_0:
         _gogo_value_20: Variant,
         _gogo_value_21: Variant,
         _gogo_value_22: Variant
-    ) -> _GogoElement_0:
-        var _gogo_element_2 := _GogoElement_0.new(Text, {"text": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:97:13", null, false)
+    ) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_2 := _GogoElement_b94a7b53a36fbd28.new(Text, {"text": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:97:13", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(Box, {"direction": "row", "name": "Badges", "gap": "4px"}, {}, [_gogo_value_1, _gogo_value_2, _gogo_value_3], "examples/core_reactivity/Core.gogo:98:13", null, false)
+        var _gogo_element_3 := _GogoElement_b94a7b53a36fbd28.new(Box, {"direction": "row", "name": "Badges", "gap": "4px"}, {}, [_gogo_value_1, _gogo_value_2, _gogo_value_3], "examples/core_reactivity/Core.gogo:98:13", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_5 := _GogoElement_0.new(Text, {"name": "Static", "text": _gogo_value_4}, {}, [], "examples/core_reactivity/Core.gogo:99:60", null, false)
+        var _gogo_element_5 := _GogoElement_b94a7b53a36fbd28.new(Text, {"name": "Static", "text": _gogo_value_4}, {}, [], "examples/core_reactivity/Core.gogo:99:60", null, false)
         _gogo_element_5.resolve_bindings()
-        var _gogo_element_6 := _GogoElement_0.new(Text, {"name": "Collection", "text": _gogo_value_8}, {}, [], "examples/core_reactivity/Core.gogo:99:123", null, false)
+        var _gogo_element_6 := _GogoElement_b94a7b53a36fbd28.new(Text, {"name": "Collection", "text": _gogo_value_8}, {}, [], "examples/core_reactivity/Core.gogo:99:123", null, false)
         _gogo_element_6.resolve_bindings()
-        var _gogo_element_4 := _GogoElement_0.new(Box, {"direction": "row", "name": "Ordinary", "gap": "4px"}, {}, [_gogo_element_5, _gogo_value_5, _gogo_value_6, _gogo_value_7, _gogo_element_6], "examples/core_reactivity/Core.gogo:99:13", null, false)
+        var _gogo_element_4 := _GogoElement_b94a7b53a36fbd28.new(Box, {"direction": "row", "name": "Ordinary", "gap": "4px"}, {}, [_gogo_element_5, _gogo_value_5, _gogo_value_6, _gogo_value_7, _gogo_element_6], "examples/core_reactivity/Core.gogo:99:13", null, false)
         _gogo_element_4.resolve_bindings()
-        var _gogo_element_7 := _GogoElement_0.new(Text, {"name": "Callable", "text": _gogo_value_12}, {}, [], "examples/core_reactivity/Core.gogo:103:13", null, false)
+        var _gogo_element_7 := _GogoElement_b94a7b53a36fbd28.new(Text, {"name": "Callable", "text": _gogo_value_12}, {}, [], "examples/core_reactivity/Core.gogo:103:13", null, false)
         _gogo_element_7.resolve_bindings()
-        var _gogo_element_8 := _GogoElement_0.new(Text, {"name": "StaticImport", "text": _gogo_value_13}, {}, [], "examples/core_reactivity/Core.gogo:104:13", null, false)
+        var _gogo_element_8 := _GogoElement_b94a7b53a36fbd28.new(Text, {"name": "StaticImport", "text": _gogo_value_13}, {}, [], "examples/core_reactivity/Core.gogo:104:13", null, false)
         _gogo_element_8.resolve_bindings()
-        var _gogo_element_9 := _GogoElement_0.new(Text, {"name": "Plain", "text": _gogo_value_14}, {}, [], "examples/core_reactivity/Core.gogo:105:13", null, false)
+        var _gogo_element_9 := _GogoElement_b94a7b53a36fbd28.new(Text, {"name": "Plain", "text": _gogo_value_14}, {}, [], "examples/core_reactivity/Core.gogo:105:13", null, false)
         _gogo_element_9.resolve_bindings()
-        var _gogo_element_10 := _GogoElement_0.new(_GogoImport_0, {"name": "Action", "text": "Native event", "width": "180px"}, {"pressed": _gogo_value_15}, [], "examples/core_reactivity/Core.gogo:106:13", null, false)
+        var _gogo_element_10 := _GogoElement_b94a7b53a36fbd28.new(_GogoImport_0, {"name": "Action", "text": "Native event", "width": "180px"}, {"pressed": _gogo_value_15}, [], "examples/core_reactivity/Core.gogo:106:13", null, false)
         _gogo_element_10.resolve_bindings()
-        var _gogo_element_11 := _GogoElement_0.new(Box, {"direction": "row", "name": "SharedControls"}, {}, [_gogo_value_16, _gogo_value_17], "examples/core_reactivity/Core.gogo:107:13", null, false)
+        var _gogo_element_11 := _GogoElement_b94a7b53a36fbd28.new(Box, {"direction": "row", "name": "SharedControls"}, {}, [_gogo_value_16, _gogo_value_17], "examples/core_reactivity/Core.gogo:107:13", null, false)
         _gogo_element_11.resolve_bindings()
-        var _gogo_element_12 := _GogoElement_0.new(_GogoProject_0, {"name": "First", "model": _gogo_value_18}, {}, [], "examples/core_reactivity/Core.gogo:108:13", null, false)
+        var _gogo_element_12 := _GogoElement_b94a7b53a36fbd28.new(_GogoProject_0, {"name": "First", "model": _gogo_value_18}, {}, [], "examples/core_reactivity/Core.gogo:108:13", null, false)
         _gogo_element_12.resolve_bindings()
-        var _gogo_element_13 := _GogoElement_0.new(Box, {"name": "Rows", "direction": "column"}, {}, [_gogo_value_20], "examples/core_reactivity/Core.gogo:110:13", null, false)
+        var _gogo_element_13 := _GogoElement_b94a7b53a36fbd28.new(Box, {"name": "Rows", "direction": "column"}, {}, [_gogo_value_20], "examples/core_reactivity/Core.gogo:110:13", null, false)
         _gogo_element_13.resolve_bindings()
-        var _gogo_element_1 := _GogoElement_0.new(Box, {"name": "Column", "direction": "column", "gap": "2px"}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_value_9, _gogo_value_10, _gogo_value_11, _gogo_element_7, _gogo_element_8, _gogo_element_9, _gogo_element_10, _gogo_element_11, _gogo_element_12, _gogo_value_19, _gogo_element_13, _gogo_value_21, _gogo_value_22], "examples/core_reactivity/Core.gogo:96:9", null, false)
+        var _gogo_element_1 := _GogoElement_b94a7b53a36fbd28.new(Box, {"name": "Column", "direction": "column", "gap": "2px"}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_value_9, _gogo_value_10, _gogo_value_11, _gogo_element_7, _gogo_element_8, _gogo_element_9, _gogo_element_10, _gogo_element_11, _gogo_element_12, _gogo_value_19, _gogo_element_13, _gogo_value_21, _gogo_value_22], "examples/core_reactivity/Core.gogo:96:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "UI", "width": "640px", "height": "480px", "padding": "8px", "background_color": "#172332"}, {}, [_gogo_element_1], "examples/core_reactivity/Core.gogo:95:12", null, false)
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(Entry, {"direction": "row", "name": "UI", "width": "640px", "height": "480px", "padding": "8px", "background_color": "#172332"}, {}, [_gogo_element_1], "examples/core_reactivity/Core.gogo:95:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_15(_gogo_value_0: _GogoProject_0.Model) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoProject_0, {"name": "Second", "model": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:109:14", null, false)
+    static func _gogo_build_15(_gogo_value_0: _GogoProject_0.Model) -> _GogoElement_b94a7b53a36fbd28:
+        var _gogo_element_0 := _GogoElement_b94a7b53a36fbd28.new(_GogoProject_0, {"name": "Second", "model": _gogo_value_0}, {}, [], "examples/core_reactivity/Core.gogo:109:14", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

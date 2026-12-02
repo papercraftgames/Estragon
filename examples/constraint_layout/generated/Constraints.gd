@@ -82,13 +82,13 @@ const _GogoProject_1 = preload("Header.gd")
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_e42a690000f2e313 = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
 
-    static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: _GogoProject_0.Item) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoProject_0, {"name": _gogo_value_1, "item": _gogo_value_2}, {}, [], "examples/constraint_layout/Constraints.gogo:17:12", _gogo_value_0, true)
+    static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: StringName, _gogo_value_2: _GogoProject_0.Item) -> _GogoElement_e42a690000f2e313:
+        var _gogo_element_0 := _GogoElement_e42a690000f2e313.new(_GogoProject_0, {"name": _gogo_value_1, "item": _gogo_value_2}, {}, [], "examples/constraint_layout/Constraints.gogo:17:12", _gogo_value_0, true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
@@ -104,28 +104,28 @@ class _GogoFactories_0:
         _gogo_value_7: Variant,
         _gogo_value_8: Variant,
         _gogo_value_9: Variant
-    ) -> _GogoElement_0:
-        var _gogo_element_2 := _GogoElement_0.new(Rect, {"name": "Fixed", "row": _gogo_value_3, "column": _gogo_value_4, "width": "10px", "height": "10px", "background_color": "#dd9966"}, {}, [], "examples/constraint_layout/Constraints.gogo:23:13", null, false)
+    ) -> _GogoElement_e42a690000f2e313:
+        var _gogo_element_2 := _GogoElement_e42a690000f2e313.new(Rect, {"name": "Fixed", "row": _gogo_value_3, "column": _gogo_value_4, "width": "10px", "height": "10px", "background_color": "#dd9966"}, {}, [], "examples/constraint_layout/Constraints.gogo:23:13", null, false)
         _gogo_element_2.origins["row"] = "examples/constraint_layout/Constraints.gogo:23:32"
         _gogo_element_2.origins["column"] = "examples/constraint_layout/Constraints.gogo:23:40"
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_4 := _GogoElement_0.new(_GogoImport_0, {"name": "Editor", "width": "140px", "value": _gogo_value_8}, {}, [], "examples/constraint_layout/Constraints.gogo:25:17", null, false)
+        var _gogo_element_4 := _GogoElement_e42a690000f2e313.new(_GogoImport_0, {"name": "Editor", "width": "140px", "value": _gogo_value_8}, {}, [], "examples/constraint_layout/Constraints.gogo:25:17", null, false)
         _gogo_element_4.origins["value"] = "examples/constraint_layout/Constraints.gogo:25:52"
         _gogo_element_4.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(VBox, {"name": "Body", "row": _gogo_value_5, "column": _gogo_value_6, "column_span": _gogo_value_7, "vertical_scroll": true, "padding": "20px", "border_width": "2px", "border_color": "#88aacc", "background_color": "#202a34", "gap": "6px"}, {}, [_gogo_element_4, _gogo_value_9], "examples/constraint_layout/Constraints.gogo:24:13", null, false)
+        var _gogo_element_3 := _GogoElement_e42a690000f2e313.new(VBox, {"name": "Body", "row": _gogo_value_5, "column": _gogo_value_6, "column_span": _gogo_value_7, "vertical_scroll": true, "padding": "20px", "border_width": "2px", "border_color": "#88aacc", "background_color": "#202a34", "gap": "6px"}, {}, [_gogo_element_4, _gogo_value_9], "examples/constraint_layout/Constraints.gogo:24:13", null, false)
         _gogo_element_3.origins["row"] = "examples/constraint_layout/Constraints.gogo:24:31"
         _gogo_element_3.origins["column"] = "examples/constraint_layout/Constraints.gogo:24:39"
         _gogo_element_3.origins["column_span"] = "examples/constraint_layout/Constraints.gogo:24:50"
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_1 := _GogoElement_0.new(Grid, {"name": "Grid", "width": "100%", "height": "100%", "columns": _gogo_value_0, "rows": _gogo_value_1, "column_gap": "20px", "row_gap": "12px"}, {}, [_gogo_value_2, _gogo_element_2, _gogo_element_3], "examples/constraint_layout/Constraints.gogo:21:9", null, false)
+        var _gogo_element_1 := _GogoElement_e42a690000f2e313.new(Grid, {"name": "Grid", "width": "100%", "height": "100%", "columns": _gogo_value_0, "rows": _gogo_value_1, "column_gap": "20px", "row_gap": "12px"}, {}, [_gogo_value_2, _gogo_element_2, _gogo_element_3], "examples/constraint_layout/Constraints.gogo:21:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "UI", "width": "100%", "height": "100%"}, {}, [_gogo_element_1], "examples/constraint_layout/Constraints.gogo:20:12", null, false)
+        var _gogo_element_0 := _GogoElement_e42a690000f2e313.new(Entry, {"direction": "row", "name": "UI", "width": "100%", "height": "100%"}, {}, [_gogo_element_1], "examples/constraint_layout/Constraints.gogo:20:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_2(_gogo_value_0: Variant, _gogo_value_1: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoProject_1, {"name": "Title", "row": _gogo_value_0, "column": _gogo_value_1}, {}, [], "examples/constraint_layout/Constraints.gogo:22:14", null, false)
+    static func _gogo_build_2(_gogo_value_0: Variant, _gogo_value_1: Variant) -> _GogoElement_e42a690000f2e313:
+        var _gogo_element_0 := _GogoElement_e42a690000f2e313.new(_GogoProject_1, {"name": "Title", "row": _gogo_value_0, "column": _gogo_value_1}, {}, [], "examples/constraint_layout/Constraints.gogo:22:14", null, false)
         _gogo_element_0.origins["row"] = "examples/constraint_layout/Constraints.gogo:22:35"
         _gogo_element_0.origins["column"] = "examples/constraint_layout/Constraints.gogo:22:43"
         _gogo_element_0.resolve_bindings()

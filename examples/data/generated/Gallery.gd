@@ -106,7 +106,7 @@ const _GOGO_BINDABLE_PROPERTIES_1d7df5c96fc828ad = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_1d7df5c96fc828ad = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
@@ -116,23 +116,23 @@ class _GogoFactories_0:
         _gogo_value_1: StringName,
         _gogo_value_2: String,
         _gogo_value_3: Callable
-    ) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(Text, {"text": _gogo_value_2}, {}, [], "examples/data/Gallery.gogo:24:85", null, false)
+    ) -> _GogoElement_1d7df5c96fc828ad:
+        var _gogo_element_1 := _GogoElement_1d7df5c96fc828ad.new(Text, {"text": _gogo_value_2}, {}, [], "examples/data/Gallery.gogo:24:85", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_2 := _GogoElement_0.new(_GogoImport_0, {"name": "Action", "text": "Use"}, {"pressed": _gogo_value_3}, [], "examples/data/Gallery.gogo:24:159", null, false)
+        var _gogo_element_2 := _GogoElement_1d7df5c96fc828ad.new(_GogoImport_0, {"name": "Action", "text": "Use"}, {"pressed": _gogo_value_3}, [], "examples/data/Gallery.gogo:24:159", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(HBox, {"name": _gogo_value_1, "width": "100%", "height": "48px"}, {}, [_gogo_element_1, _gogo_element_2], "examples/data/Gallery.gogo:24:12", _gogo_value_0, true)
+        var _gogo_element_0 := _GogoElement_1d7df5c96fc828ad.new(HBox, {"name": _gogo_value_1, "width": "100%", "height": "48px"}, {}, [_gogo_element_1, _gogo_element_2], "examples/data/Gallery.gogo:24:12", _gogo_value_0, true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_1(_gogo_value_0: String, _gogo_value_1: Variant, _gogo_value_2: String) -> _GogoElement_0:
-        var _gogo_element_2 := _GogoElement_0.new(Text, {"name": "Title", "text": _gogo_value_0}, {}, [], "examples/data/Gallery.gogo:29:148", null, false)
+    static func _gogo_build_1(_gogo_value_0: String, _gogo_value_1: Variant, _gogo_value_2: String) -> _GogoElement_1d7df5c96fc828ad:
+        var _gogo_element_2 := _GogoElement_1d7df5c96fc828ad.new(Text, {"name": "Title", "text": _gogo_value_0}, {}, [], "examples/data/Gallery.gogo:29:148", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(Text, {"name": "Pulse", "text": _gogo_value_2}, {}, [], "examples/data/Gallery.gogo:29:254", null, false)
+        var _gogo_element_3 := _GogoElement_1d7df5c96fc828ad.new(Text, {"name": "Pulse", "text": _gogo_value_2}, {}, [], "examples/data/Gallery.gogo:29:254", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "List", "width": "100%", "height": "100%", "gap": "8px", "padding": "16px"}, {}, [_gogo_element_2, _gogo_value_1, _gogo_element_3], "examples/data/Gallery.gogo:29:78", null, false)
+        var _gogo_element_1 := _GogoElement_1d7df5c96fc828ad.new(VBox, {"name": "List", "width": "100%", "height": "100%", "gap": "8px", "padding": "16px"}, {}, [_gogo_element_2, _gogo_value_1, _gogo_element_3], "examples/data/Gallery.gogo:29:78", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"direction": "row", "name": "DataUI", "width": "640px", "height": "360px"}, {}, [_gogo_element_1], "examples/data/Gallery.gogo:29:12", null, false)
+        var _gogo_element_0 := _GogoElement_1d7df5c96fc828ad.new(Entry, {"direction": "row", "name": "DataUI", "width": "640px", "height": "360px"}, {}, [_gogo_element_1], "examples/data/Gallery.gogo:29:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

@@ -45,17 +45,17 @@ func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
     if _gogo_what==NOTIFICATION_PREDELETE: preload("../../../addons/estragon/runtime/data/state.tres").prune()
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_6f60bddb445a41db = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
 
-    static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: Variant, _gogo_value_2: String) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(Toggle, {"name": "Edit", "text": "Enabled", "value": _gogo_value_1}, {}, [], "examples/twoway/Row.gogo:11:9", null, false)
+    static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: Variant, _gogo_value_2: String) -> _GogoElement_6f60bddb445a41db:
+        var _gogo_element_1 := _GogoElement_6f60bddb445a41db.new(Toggle, {"name": "Edit", "text": "Enabled", "value": _gogo_value_1}, {}, [], "examples/twoway/Row.gogo:11:9", null, false)
         _gogo_element_1.origins["value"] = "examples/twoway/Row.gogo:11:44"
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_2 := _GogoElement_0.new(Text, {"name": "Status", "text": _gogo_value_2}, {}, [], "examples/twoway/Row.gogo:12:9", null, false)
+        var _gogo_element_2 := _GogoElement_6f60bddb445a41db.new(Text, {"name": "Status", "text": _gogo_value_2}, {}, [], "examples/twoway/Row.gogo:12:9", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Box, {"name": "RowView", "gap": _gogo_value_0}, {}, [_gogo_element_1, _gogo_element_2], "examples/twoway/Row.gogo:10:12", null, false)
+        var _gogo_element_0 := _GogoElement_6f60bddb445a41db.new(Box, {"name": "RowView", "gap": _gogo_value_0}, {}, [_gogo_element_1, _gogo_element_2], "examples/twoway/Row.gogo:10:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

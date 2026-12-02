@@ -54,7 +54,7 @@ func _init(module: Model.Module, file: Source) -> void:
 		if not _module.identifiers.has(_factory_class): break
 		index += 1
 	while _module.identifiers.has(_id_owner): _id_owner += "_"
-	_element_class = "_GogoElement_0"
+	_element_class = "_GogoElement_"+_file.name.sha256_text().substr(0,16)
 	while _module.identifiers.has(_element_class): _element_class += "_"
 
 func _resource(resource: Resource) -> String:

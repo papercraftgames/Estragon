@@ -111,13 +111,13 @@ const _GOGO_BINDABLE_PROPERTIES_88f0043d948a2fa2 = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_88f0043d948a2fa2 = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
 
-    static func _gogo_build_0(_gogo_id_owner: Object, _gogo_value_0: Variant, _gogo_value_1: String) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoImport_0, {"text": _gogo_value_1, "width": "200px"}, {}, [], "examples/core_reactivity/Named.gogo:35:12", _gogo_value_0, true)
+    static func _gogo_build_0(_gogo_id_owner: Object, _gogo_value_0: Variant, _gogo_value_1: String) -> _GogoElement_88f0043d948a2fa2:
+        var _gogo_element_0 := _GogoElement_88f0043d948a2fa2.new(_GogoImport_0, {"text": _gogo_value_1, "width": "200px"}, {}, [], "examples/core_reactivity/Named.gogo:35:12", _gogo_value_0, true)
         _gogo_element_0.component_id = "item_button"
         _gogo_element_0.declaration_owner = weakref(_gogo_id_owner)
         _gogo_element_0.resolve_bindings()
@@ -134,49 +134,49 @@ class _GogoFactories_0:
         _gogo_value_6: Callable,
         _gogo_value_7: Variant,
         _gogo_value_8: Variant
-    ) -> _GogoElement_0:
-        var _gogo_element_2 := _GogoElement_0.new(Text, {"text": "Named native components", "color": _gogo_value_0}, {}, [], "examples/core_reactivity/Named.gogo:39:13", null, false)
+    ) -> _GogoElement_88f0043d948a2fa2:
+        var _gogo_element_2 := _GogoElement_88f0043d948a2fa2.new(Text, {"text": "Named native components", "color": _gogo_value_0}, {}, [], "examples/core_reactivity/Named.gogo:39:13", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(_GogoImport_1, {"value": _gogo_value_1, "width": "320px"}, {}, [], "examples/core_reactivity/Named.gogo:40:13", null, false)
+        var _gogo_element_3 := _GogoElement_88f0043d948a2fa2.new(_GogoImport_1, {"value": _gogo_value_1, "width": "320px"}, {}, [], "examples/core_reactivity/Named.gogo:40:13", null, false)
         _gogo_element_3.component_id = "search_input"
         _gogo_element_3.declaration_owner = weakref(_gogo_id_owner)
         _gogo_element_3.origins["value"] = "examples/core_reactivity/Named.gogo:40:38"
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_5 := _GogoElement_0.new(_GogoImport_0, {"text": "Focus input"}, {"pressed": _gogo_value_2}, [], "examples/core_reactivity/Named.gogo:42:17", null, false)
+        var _gogo_element_5 := _GogoElement_88f0043d948a2fa2.new(_GogoImport_0, {"text": "Focus input"}, {"pressed": _gogo_value_2}, [], "examples/core_reactivity/Named.gogo:42:17", null, false)
         _gogo_element_5.component_id = "focus_button"
         _gogo_element_5.declaration_owner = weakref(_gogo_id_owner)
         _gogo_element_5.resolve_bindings()
-        var _gogo_element_6 := _GogoElement_0.new(_GogoImport_0, {"text": "Focus last item"}, {"pressed": _gogo_value_3}, [], "examples/core_reactivity/Named.gogo:43:17", null, false)
+        var _gogo_element_6 := _GogoElement_88f0043d948a2fa2.new(_GogoImport_0, {"text": "Focus last item"}, {"pressed": _gogo_value_3}, [], "examples/core_reactivity/Named.gogo:43:17", null, false)
         _gogo_element_6.component_id = "last_button"
         _gogo_element_6.declaration_owner = weakref(_gogo_id_owner)
         _gogo_element_6.resolve_bindings()
-        var _gogo_element_4 := _GogoElement_0.new(HBox, {"gap": "8px"}, {}, [_gogo_element_5, _gogo_element_6], "examples/core_reactivity/Named.gogo:41:13", null, false)
+        var _gogo_element_4 := _GogoElement_88f0043d948a2fa2.new(HBox, {"gap": "8px"}, {}, [_gogo_element_5, _gogo_element_6], "examples/core_reactivity/Named.gogo:41:13", null, false)
         _gogo_element_4.resolve_bindings()
-        var _gogo_element_8 := _GogoElement_0.new(_GogoImport_0, {"text": "Reverse keyed items"}, {"pressed": _gogo_value_4}, [], "examples/core_reactivity/Named.gogo:46:17", null, false)
+        var _gogo_element_8 := _GogoElement_88f0043d948a2fa2.new(_GogoImport_0, {"text": "Reverse keyed items"}, {"pressed": _gogo_value_4}, [], "examples/core_reactivity/Named.gogo:46:17", null, false)
         _gogo_element_8.component_id = "reverse_button"
         _gogo_element_8.declaration_owner = weakref(_gogo_id_owner)
         _gogo_element_8.resolve_bindings()
-        var _gogo_element_9 := _GogoElement_0.new(_GogoImport_0, {"text": "Clear / restore"}, {"pressed": _gogo_value_5}, [], "examples/core_reactivity/Named.gogo:47:17", null, false)
+        var _gogo_element_9 := _GogoElement_88f0043d948a2fa2.new(_GogoImport_0, {"text": "Clear / restore"}, {"pressed": _gogo_value_5}, [], "examples/core_reactivity/Named.gogo:47:17", null, false)
         _gogo_element_9.component_id = "clear_button"
         _gogo_element_9.declaration_owner = weakref(_gogo_id_owner)
         _gogo_element_9.resolve_bindings()
-        var _gogo_element_10 := _GogoElement_0.new(_GogoImport_0, {"text": "Details"}, {"pressed": _gogo_value_6}, [], "examples/core_reactivity/Named.gogo:48:17", null, false)
+        var _gogo_element_10 := _GogoElement_88f0043d948a2fa2.new(_GogoImport_0, {"text": "Details"}, {"pressed": _gogo_value_6}, [], "examples/core_reactivity/Named.gogo:48:17", null, false)
         _gogo_element_10.component_id = "details_button"
         _gogo_element_10.declaration_owner = weakref(_gogo_id_owner)
         _gogo_element_10.resolve_bindings()
-        var _gogo_element_7 := _GogoElement_0.new(HBox, {"gap": "8px"}, {}, [_gogo_element_8, _gogo_element_9, _gogo_element_10], "examples/core_reactivity/Named.gogo:45:13", null, false)
+        var _gogo_element_7 := _GogoElement_88f0043d948a2fa2.new(HBox, {"gap": "8px"}, {}, [_gogo_element_8, _gogo_element_9, _gogo_element_10], "examples/core_reactivity/Named.gogo:45:13", null, false)
         _gogo_element_7.resolve_bindings()
-        var _gogo_element_11 := _GogoElement_0.new(VBox, {"gap": "4px"}, {}, [_gogo_value_7], "examples/core_reactivity/Named.gogo:50:13", null, false)
+        var _gogo_element_11 := _GogoElement_88f0043d948a2fa2.new(VBox, {"gap": "4px"}, {}, [_gogo_value_7], "examples/core_reactivity/Named.gogo:50:13", null, false)
         _gogo_element_11.resolve_bindings()
-        var _gogo_element_1 := _GogoElement_0.new(VBox, {"padding": "16px", "gap": "10px"}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_element_7, _gogo_element_11, _gogo_value_8], "examples/core_reactivity/Named.gogo:38:9", null, false)
+        var _gogo_element_1 := _GogoElement_88f0043d948a2fa2.new(VBox, {"padding": "16px", "gap": "10px"}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_element_7, _gogo_element_11, _gogo_value_8], "examples/core_reactivity/Named.gogo:38:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"width": "100%", "height": "100%", "background_color": "#ecf0f3"}, {}, [_gogo_element_1], "examples/core_reactivity/Named.gogo:37:12", null, false)
+        var _gogo_element_0 := _GogoElement_88f0043d948a2fa2.new(Entry, {"width": "100%", "height": "100%", "background_color": "#ecf0f3"}, {}, [_gogo_element_1], "examples/core_reactivity/Named.gogo:37:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_2(_gogo_id_owner: Object, _gogo_value_0: Color) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Text, {"text": "item_button always refers to the last mounted item.", "color": _gogo_value_0}, {}, [], "examples/core_reactivity/Named.gogo:51:14", null, false)
+    static func _gogo_build_2(_gogo_id_owner: Object, _gogo_value_0: Color) -> _GogoElement_88f0043d948a2fa2:
+        var _gogo_element_0 := _GogoElement_88f0043d948a2fa2.new(Text, {"text": "item_button always refers to the last mounted item.", "color": _gogo_value_0}, {}, [], "examples/core_reactivity/Named.gogo:51:14", null, false)
         _gogo_element_0.component_id = "detail_label"
         _gogo_element_0.declaration_owner = weakref(_gogo_id_owner)
         _gogo_element_0.resolve_bindings()

@@ -37,12 +37,12 @@ const _GOGO_BINDABLE_PROPERTIES_f391fae5a7e51185 = {
 "title": "String"
 }
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_f391fae5a7e51185 = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
 
-    static func _gogo_build_0(_gogo_value_0: String) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Text, {"name": "BaseBadge", "text": _gogo_value_0}, {}, [], "examples/core_reactivity/Base.gogo:18:12", null, false)
+    static func _gogo_build_0(_gogo_value_0: String) -> _GogoElement_f391fae5a7e51185:
+        var _gogo_element_0 := _GogoElement_f391fae5a7e51185.new(Text, {"name": "BaseBadge", "text": _gogo_value_0}, {}, [], "examples/core_reactivity/Base.gogo:18:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

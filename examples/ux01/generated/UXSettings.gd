@@ -13,12 +13,12 @@ const _GOGO_RENDER_FUNCTIONS_73855df720f92c2f = {
 func _notification(_gogo_what: int) -> void:
 	preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_73855df720f92c2f = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
 
-	static func _gogo_build_0() -> _GogoElement_0:
-		var _gogo_element_0 := _GogoElement_0.new(Text, {"text": "Settings"}, {}, [], "examples/ux01/UXSettings.gogo:4:38", null, false)
+	static func _gogo_build_0() -> _GogoElement_73855df720f92c2f:
+		var _gogo_element_0 := _GogoElement_73855df720f92c2f.new(Text, {"text": "Settings"}, {}, [], "examples/ux01/UXSettings.gogo:4:38", null, false)
 		_gogo_element_0.resolve_bindings()
 		return _gogo_element_0

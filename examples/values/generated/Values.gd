@@ -176,7 +176,7 @@ const _GOGO_BINDABLE_PROPERTIES_3658ddff408a495c = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
-const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+const _GogoElement_3658ddff408a495c = preload("../../../addons/estragon/runtime/composition/element.gd")
 
 
 class _GogoFactories_0:
@@ -189,8 +189,8 @@ class _GogoFactories_0:
         _gogo_value_4: bool,
         _gogo_value_5: bool,
         _gogo_value_6: Variant
-    ) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Option, {}, {}, [], "examples/values/Values.gogo:28:12", _gogo_value_1, true)
+    ) -> _GogoElement_3658ddff408a495c:
+        var _gogo_element_0 := _GogoElement_3658ddff408a495c.new(Option, {}, {}, [], "examples/values/Values.gogo:28:12", _gogo_value_1, true)
         _gogo_element_0.expand([["name", _gogo_value_0, "examples/values/Values.gogo:28:20"], ["value", _gogo_value_2, "examples/values/Values.gogo:28:49"], ["text", _gogo_value_3, "examples/values/Values.gogo:28:65"], ["disabled", _gogo_value_4, "examples/values/Values.gogo:28:83"], ["hidden", _gogo_value_5, "examples/values/Values.gogo:28:108"], [null, _gogo_value_6, "examples/values/Values.gogo:28:129"]])
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
@@ -231,66 +231,66 @@ class _GogoFactories_0:
         _gogo_value_31: Variant,
         _gogo_value_32: Variant,
         _gogo_value_33: String
-    ) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(Text, {"text": "Native value controls", "font_size": _gogo_value_0}, {}, [], "examples/values/Values.gogo:32:9", null, false)
+    ) -> _GogoElement_3658ddff408a495c:
+        var _gogo_element_1 := _GogoElement_3658ddff408a495c.new(Text, {"text": "Native value controls", "font_size": _gogo_value_0}, {}, [], "examples/values/Values.gogo:32:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_2 := _GogoElement_0.new(Select, {}, {}, [_gogo_value_3], "examples/values/Values.gogo:33:9", null, false)
+        var _gogo_element_2 := _GogoElement_3658ddff408a495c.new(Select, {}, {}, [_gogo_value_3], "examples/values/Values.gogo:33:9", null, false)
         _gogo_element_2.origins["value"] = "examples/values/Values.gogo:33:45"
         _gogo_element_2.expand([["name", "Select", "examples/values/Values.gogo:33:17"], ["width", "220px", "examples/values/Values.gogo:33:31"], ["value", _gogo_value_1, "examples/values/Values.gogo:33:45"], [null, _gogo_value_2, "examples/values/Values.gogo:33:69"]])
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_5 := _GogoElement_0.new(_GogoImport_0, {}, {}, [], "examples/values/Values.gogo:38:17", null, false)
+        var _gogo_element_5 := _GogoElement_3658ddff408a495c.new(_GogoImport_0, {}, {}, [], "examples/values/Values.gogo:38:17", null, false)
         _gogo_element_5.origins["value"] = "examples/values/Values.gogo:38:43"
         _gogo_element_5.expand([["name", "Horizontal", "examples/values/Values.gogo:38:25"], ["value", _gogo_value_5, "examples/values/Values.gogo:38:43"], ["min_value", _gogo_value_6, "examples/values/Values.gogo:38:69"], ["max_value", _gogo_value_7, "examples/values/Values.gogo:38:85"], ["step", _gogo_value_8, "examples/values/Values.gogo:38:101"], ["width", "250px", "examples/values/Values.gogo:38:113"], [null, _gogo_value_9, "examples/values/Values.gogo:38:127"]])
         _gogo_element_5.resolve_bindings()
-        var _gogo_element_6 := _GogoElement_0.new(NumberInput, {"name": "Number", "value": _gogo_value_10, "min_value": _gogo_value_11, "max_value": _gogo_value_12, "step": _gogo_value_13}, {}, [], "examples/values/Values.gogo:39:17", null, false)
+        var _gogo_element_6 := _GogoElement_3658ddff408a495c.new(NumberInput, {"name": "Number", "value": _gogo_value_10, "min_value": _gogo_value_11, "max_value": _gogo_value_12, "step": _gogo_value_13}, {}, [], "examples/values/Values.gogo:39:17", null, false)
         _gogo_element_6.origins["value"] = "examples/values/Values.gogo:39:44"
         _gogo_element_6.resolve_bindings()
-        var _gogo_element_7 := _GogoElement_0.new(IntegerInput, {"name": "Integer", "value": _gogo_value_14, "min_value": _gogo_value_15, "max_value": _gogo_value_16, "step": _gogo_value_17}, {}, [], "examples/values/Values.gogo:40:17", null, false)
+        var _gogo_element_7 := _GogoElement_3658ddff408a495c.new(IntegerInput, {"name": "Integer", "value": _gogo_value_14, "min_value": _gogo_value_15, "max_value": _gogo_value_16, "step": _gogo_value_17}, {}, [], "examples/values/Values.gogo:40:17", null, false)
         _gogo_element_7.origins["value"] = "examples/values/Values.gogo:40:46"
         _gogo_element_7.resolve_bindings()
-        var _gogo_element_4 := _GogoElement_0.new(VBox, {"gap": "12px"}, {}, [_gogo_element_5, _gogo_element_6, _gogo_element_7], "examples/values/Values.gogo:37:13", null, false)
+        var _gogo_element_4 := _GogoElement_3658ddff408a495c.new(VBox, {"gap": "12px"}, {}, [_gogo_element_5, _gogo_element_6, _gogo_element_7], "examples/values/Values.gogo:37:13", null, false)
         _gogo_element_4.resolve_bindings()
-        var _gogo_element_8 := _GogoElement_0.new(_GogoImport_0, {"name": "Vertical", "value": _gogo_value_18, "min_value": _gogo_value_19, "max_value": _gogo_value_20, "step": _gogo_value_21, "orientation": "vertical", "width": "40px", "height": "160px"}, {}, [], "examples/values/Values.gogo:42:13", null, false)
+        var _gogo_element_8 := _GogoElement_3658ddff408a495c.new(_GogoImport_0, {"name": "Vertical", "value": _gogo_value_18, "min_value": _gogo_value_19, "max_value": _gogo_value_20, "step": _gogo_value_21, "orientation": "vertical", "width": "40px", "height": "160px"}, {}, [], "examples/values/Values.gogo:42:13", null, false)
         _gogo_element_8.origins["value"] = "examples/values/Values.gogo:42:37"
         _gogo_element_8.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(Grid, {"name": "Ranges", "columns": _gogo_value_4, "width": "100%", "column_gap": "16px"}, {}, [_gogo_element_4, _gogo_element_8], "examples/values/Values.gogo:36:9", null, false)
+        var _gogo_element_3 := _GogoElement_3658ddff408a495c.new(Grid, {"name": "Ranges", "columns": _gogo_value_4, "width": "100%", "column_gap": "16px"}, {}, [_gogo_element_4, _gogo_element_8], "examples/values/Values.gogo:36:9", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_9 := _GogoElement_0.new(NumberInput, {"name": "Snapshot", "value": _gogo_value_22, "min_value": _gogo_value_23, "max_value": _gogo_value_24, "step": _gogo_value_25}, {}, [], "examples/values/Values.gogo:44:9", null, false)
+        var _gogo_element_9 := _GogoElement_3658ddff408a495c.new(NumberInput, {"name": "Snapshot", "value": _gogo_value_22, "min_value": _gogo_value_23, "max_value": _gogo_value_24, "step": _gogo_value_25}, {}, [], "examples/values/Values.gogo:44:9", null, false)
         _gogo_element_9.resolve_bindings()
-        var _gogo_element_13 := _GogoElement_0.new(Option, {"value": "x", "text": "Nested popup"}, {}, [], "examples/values/Values.gogo:47:68", null, false)
+        var _gogo_element_13 := _GogoElement_3658ddff408a495c.new(Option, {"value": "x", "text": "Nested popup"}, {}, [], "examples/values/Values.gogo:47:68", null, false)
         _gogo_element_13.resolve_bindings()
-        var _gogo_element_14 := _GogoElement_0.new(Option, {"value": "y", "text": "Second"}, {}, [], "examples/values/Values.gogo:47:107", null, false)
+        var _gogo_element_14 := _GogoElement_3658ddff408a495c.new(Option, {"value": "y", "text": "Second"}, {}, [], "examples/values/Values.gogo:47:107", null, false)
         _gogo_element_14.resolve_bindings()
-        var _gogo_element_12 := _GogoElement_0.new(Select, {"name": "ClippedSelect", "value": "", "width": "100%"}, {}, [_gogo_element_13, _gogo_element_14], "examples/values/Values.gogo:47:17", null, false)
+        var _gogo_element_12 := _GogoElement_3658ddff408a495c.new(Select, {"name": "ClippedSelect", "value": "", "width": "100%"}, {}, [_gogo_element_13, _gogo_element_14], "examples/values/Values.gogo:47:17", null, false)
         _gogo_element_12.resolve_bindings()
-        var _gogo_element_15 := _GogoElement_0.new(_GogoImport_0, {"name": "ClippedSlider", "value": _gogo_value_26, "min_value": _gogo_value_27, "max_value": _gogo_value_28, "step": _gogo_value_29, "width": "100%"}, {}, [], "examples/values/Values.gogo:48:17", null, false)
+        var _gogo_element_15 := _GogoElement_3658ddff408a495c.new(_GogoImport_0, {"name": "ClippedSlider", "value": _gogo_value_26, "min_value": _gogo_value_27, "max_value": _gogo_value_28, "step": _gogo_value_29, "width": "100%"}, {}, [], "examples/values/Values.gogo:48:17", null, false)
         _gogo_element_15.resolve_bindings()
-        var _gogo_element_11 := _GogoElement_0.new(VBox, {"name": "Clip", "width": "290px", "height": "70px", "vertical_scroll": true, "gap": "8px", "padding": "8px", "border_width": "2px", "border_color": "#888888"}, {}, [_gogo_element_12, _gogo_element_15], "examples/values/Values.gogo:46:13", null, false)
+        var _gogo_element_11 := _GogoElement_3658ddff408a495c.new(VBox, {"name": "Clip", "width": "290px", "height": "70px", "vertical_scroll": true, "gap": "8px", "padding": "8px", "border_width": "2px", "border_color": "#888888"}, {}, [_gogo_element_12, _gogo_element_15], "examples/values/Values.gogo:46:13", null, false)
         _gogo_element_11.resolve_bindings()
-        var _gogo_element_10 := _GogoElement_0.new(HBox, {"name": "ClipRow", "gap": "12px", "width": "100%", "wrap": true}, {}, [_gogo_element_11], "examples/values/Values.gogo:45:9", null, false)
+        var _gogo_element_10 := _GogoElement_3658ddff408a495c.new(HBox, {"name": "ClipRow", "gap": "12px", "width": "100%", "wrap": true}, {}, [_gogo_element_11], "examples/values/Values.gogo:45:9", null, false)
         _gogo_element_10.resolve_bindings()
-        var _gogo_element_16 := _GogoElement_0.new(_GogoImport_1, {"name": "Input", "value": _gogo_value_30}, {}, [], "examples/values/Values.gogo:51:9", null, false)
+        var _gogo_element_16 := _GogoElement_3658ddff408a495c.new(_GogoImport_1, {"name": "Input", "value": _gogo_value_30}, {}, [], "examples/values/Values.gogo:51:9", null, false)
         _gogo_element_16.origins["value"] = "examples/values/Values.gogo:51:29"
         _gogo_element_16.resolve_bindings()
-        var _gogo_element_17 := _GogoElement_0.new(Checkbox, {"name": "Check", "value": _gogo_value_31}, {}, [], "examples/values/Values.gogo:52:9", null, false)
+        var _gogo_element_17 := _GogoElement_3658ddff408a495c.new(Checkbox, {"name": "Check", "value": _gogo_value_31}, {}, [], "examples/values/Values.gogo:52:9", null, false)
         _gogo_element_17.origins["value"] = "examples/values/Values.gogo:52:32"
         _gogo_element_17.resolve_bindings()
         _gogo_element_17.set_text_body([["Other controls", "examples/values/Values.gogo:52:50"]])
-        var _gogo_element_19 := _GogoElement_0.new(Radio, {"value": "build"}, {}, [], "examples/values/Values.gogo:54:13", null, false)
+        var _gogo_element_19 := _GogoElement_3658ddff408a495c.new(Radio, {"value": "build"}, {}, [], "examples/values/Values.gogo:54:13", null, false)
         _gogo_element_19.resolve_bindings()
         _gogo_element_19.set_text_body([["Build", "examples/values/Values.gogo:54:34"]])
-        var _gogo_element_20 := _GogoElement_0.new(Radio, {"value": "explore"}, {}, [], "examples/values/Values.gogo:54:47", null, false)
+        var _gogo_element_20 := _GogoElement_3658ddff408a495c.new(Radio, {"value": "explore"}, {}, [], "examples/values/Values.gogo:54:47", null, false)
         _gogo_element_20.resolve_bindings()
         _gogo_element_20.set_text_body([["Explore", "examples/values/Values.gogo:54:70"]])
-        var _gogo_element_18 := _GogoElement_0.new(RadioGroup, {"name": "Radio", "value": _gogo_value_32, "direction": "row", "gap": "12px"}, {}, [_gogo_element_19, _gogo_element_20], "examples/values/Values.gogo:53:9", null, false)
+        var _gogo_element_18 := _GogoElement_3658ddff408a495c.new(RadioGroup, {"name": "Radio", "value": _gogo_value_32, "direction": "row", "gap": "12px"}, {}, [_gogo_element_19, _gogo_element_20], "examples/values/Values.gogo:53:9", null, false)
         _gogo_element_18.origins["value"] = "examples/values/Values.gogo:53:34"
         _gogo_element_18.resolve_bindings()
-        var _gogo_element_21 := _GogoElement_0.new("Button", {"name": "NativeButton", "text": "Foreign native Button"}, {}, [], "examples/values/Values.gogo:56:9", null, false)
+        var _gogo_element_21 := _GogoElement_3658ddff408a495c.new("Button", {"name": "NativeButton", "text": "Foreign native Button"}, {}, [], "examples/values/Values.gogo:56:9", null, false)
         _gogo_element_21.resolve_bindings()
-        var _gogo_element_22 := _GogoElement_0.new("LineEdit", {"name": "NativeLine", "text": "Foreign native editor"}, {}, [], "examples/values/Values.gogo:57:9", null, false)
+        var _gogo_element_22 := _GogoElement_3658ddff408a495c.new("LineEdit", {"name": "NativeLine", "text": "Foreign native editor"}, {}, [], "examples/values/Values.gogo:57:9", null, false)
         _gogo_element_22.resolve_bindings()
-        var _gogo_element_23 := _GogoElement_0.new(Text, {"text": _gogo_value_33}, {}, [], "examples/values/Values.gogo:58:9", null, false)
+        var _gogo_element_23 := _GogoElement_3658ddff408a495c.new(Text, {"text": _gogo_value_33}, {}, [], "examples/values/Values.gogo:58:9", null, false)
         _gogo_element_23.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "width": "100%", "height": "100%", "direction": "column", "gap": "12px", "padding": "16px", "background_color": "#202020"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3, _gogo_element_9, _gogo_element_10, _gogo_element_16, _gogo_element_17, _gogo_element_18, _gogo_element_21, _gogo_element_22, _gogo_element_23], "examples/values/Values.gogo:31:12", null, false)
+        var _gogo_element_0 := _GogoElement_3658ddff408a495c.new(Entry, {"name": "UI", "width": "100%", "height": "100%", "direction": "column", "gap": "12px", "padding": "16px", "background_color": "#202020"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3, _gogo_element_9, _gogo_element_10, _gogo_element_16, _gogo_element_17, _gogo_element_18, _gogo_element_21, _gogo_element_22, _gogo_element_23], "examples/values/Values.gogo:31:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
