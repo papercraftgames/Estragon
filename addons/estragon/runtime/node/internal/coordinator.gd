@@ -169,6 +169,9 @@ func _release_omission(id: int) -> void:
 	if found!=null: found.model._arrange_dirty = true
 	child.visible = entry[1]
 
+func is_grid_omitted(child: Node) -> bool:
+	return not _omitted_children.is_empty() and _omitted_children.has(child.get_instance_id())
+
 func authored_visibility(child: CanvasItem) -> bool:
 	var entry: Array = _omitted_children.get(child.get_instance_id(),[])
 	return child.visible if entry.is_empty() else entry[1]
@@ -219,7 +222,7 @@ func _sync() -> void:
 		# Native child-entered signals can precede internal-child bookkeeping.
 		# Runtime GUI endpoints/decorations never become layout participants.
 		if host.has_method("_composition_is_private") and host._composition_is_private(child): continue
-		var omitted: bool = not _omitted_children.is_empty() and _omitted_children.has(child.get_instance_id())
+		var omitted := is_grid_omitted(child)
 		if omitted and child.visible:
 			_updating_omissions = true
 			set_omitted_visibility(child,true)

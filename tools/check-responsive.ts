@@ -35,8 +35,9 @@ for(const selection of options.engines){
    }
    if(recipes){
     const diagnostics=log.split(/\r?\n/).filter(line=>ERROR.test(line));
+    const [diagnostic='']=diagnostics;
     const begin=log.indexOf('LAYOUT03_REJECTION_BEGIN'),end=log.indexOf('LAYOUT03_REJECTION_END');
-    if(begin<0||end<begin||diagnostics.length!==1||!/^ERROR: app\/Recipes\.gogo:\d+:\d+: attribute 'responsive': responsive Grid: variant 2: min must be finite, nonnegative and strictly increasing; previous tree retained$/.test(diagnostics[0])||!log.slice(begin,end).includes(diagnostics[0])){
+    if(begin<0||end<begin||diagnostics.length!==1||!/^ERROR: app\/Recipes\.gogo:\d+:\d+: attribute 'responsive': responsive Grid: variant 2: min must be finite, nonnegative and strictly increasing; previous tree retained$/.test(diagnostic)||!log.slice(begin,end).includes(diagnostic)){
      result.status='FAIL';result.reason='Unexpected recipe diagnostics '+JSON.stringify(diagnostics);
     }
    }

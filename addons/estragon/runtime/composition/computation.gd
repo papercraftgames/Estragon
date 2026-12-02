@@ -709,7 +709,7 @@ func _geometry_grid_root(desired, values: Dictionary, parent: Node) -> Dictionar
 		var sibling = containing.participant(item)
 		if sibling==proxy:
 			if not GeometryContract.detached(values): placements.append(placement)
-		elif sibling!=null and sibling.participates() and not (sibling.model.positioned(0) and sibling.model.positioned(1)):
+		elif sibling!=null and (sibling.participates() or containing.is_grid_omitted(item)) and containing.model.participates(sibling.model):
 			placements.append(Hosts.get_placement(item))
 	return GridDefinition.configuration(containing.model.grid_config,placements)
 
@@ -899,7 +899,9 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 				var proxy = Hosts.find(old.node.get_ref()) if old!=null else null
 				# A fresh opaque host has no compatible root yet. Its computation
 				# validates actual flow participation before mounting that root.
-				if proxy==null or not proxy.participates() or proxy.model.position_owned==Vector3(1,1,0): continue
+				if proxy==null or proxy.model.position_owned==Vector3(1,1,0): continue
+				var containing = proxy.parent_coordinator()
+				if not proxy.participates() and (containing==null or not containing.is_grid_omitted(old.node.get_ref())): continue
 			if GeometryContract.marked(child.type) and GeometryContract.detached(_geometry_values(child,grid_matches[desired.children.find(child)])):
 				var problem := GeometryContract.error(_geometry_values(child,grid_matches[desired.children.find(child)]),child.placement)
 				if not problem.is_empty(): return _invalid_attribute(child,problem.field,problem.error)
