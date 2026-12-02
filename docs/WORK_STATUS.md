@@ -1,5 +1,7 @@
 # Estragon work status and session handoff
 
+> **EDIT-02 #208:** [Native scene authoring](EDITOR.md#edit-02--native-2d-scene-authoring) uses a read-only 2D viewport overlay for selected scene-owned layout participants. PackedScene and Gogo each own their respective nodes. See the live issue and review PR for verification and merge status.
+
 > **LAYOUT-03 #207:** [Container-responsive Grid recipes](RESPONSIVE_LAYOUT.md#container-responsive-named-areas) select from independent content width or height and retain native children across area moves, spans and omissions. See the live issue and review PR for verification and merge status.
 
 > **EDITOR-247 #247 — Review-ready; owner merge pending:** shared generated Element import moves from disposable inner factories to the root Script with per-source private naming. Pure Godot controls isolate4.0.4 cache eviction; original failure is retained. Frozen `dc25a69` passes official Linux4.0.4/pinned4.7 compiler70/editor63/restart12 each, repeated complete GGX removal, unchanged Counter/cache/maps/UID, strict aliases and actual invalid/repair current/main Play plus rendered input. [Cause, exact evidence and limits](evidence/EDITOR247_ELEMENT_IDENTITY.md).71 GGX artifact/map pairs regenerated;467 tracked UIDs unique, existing UIDs/Assets unchanged. Live issue/sole PR owns review head/CI/handoff; owner merges.
