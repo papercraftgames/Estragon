@@ -200,7 +200,8 @@ func protected_settings() -> bool:
 
 func generated_boundary() -> void:
 	interface.edit_script(load(OUTPUT))
-	await until(protected_settings,"attached component's generated tab is read-only with its exact authored source")
+	if await until(protected_settings,"generated Script association and read-only editor become ready"):
+		check(true,"attached component's generated tab is read-only with its exact authored source")
 	interface.set_main_screen_editor("2D")
 
 func inspector_width() -> EditorProperty:
@@ -248,8 +249,7 @@ func native_authoring(restarted: bool) -> void:
 	check(free_node.position==Vector2(38,91) and edits.undo() and free_node.position==Vector2(24,90),"native transform is editable and undoable outside layout")
 	select(card)
 	await until(func(): return bounds_match(Vector2(165,62)),"overlay returns to the scene-owned card")
-	await get_tree().process_frame
-	RenderingServer.force_draw(false)
+	await get_tree().create_timer(0.15).timeout
 	var image := get_viewport().get_texture().get_image()
 	var outline_pixels := 0
 	for y in range(6,image.get_height()):
@@ -260,7 +260,8 @@ func native_authoring(restarted: bool) -> void:
 	image.save_png("res://native-authoring.png")
 	var before := scene.get_instance_id()
 	check(interface.save_scene()==OK,"stock save persists native layout Inspector values")
-	interface.reload_scene_from_path(AUTHORING)
+	interface.call_deferred("reload_scene_from_path",AUTHORING)
+	await get_tree().create_timer(0.25).timeout
 	if await until(func(): return interface.get_edited_scene_root()!=null and interface.get_edited_scene_root().get_instance_id()!=before,"stock reload replaces the native scene instance"):
 		scene = interface.get_edited_scene_root()
 		var reloaded := scene.get_node("Card")
