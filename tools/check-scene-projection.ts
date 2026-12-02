@@ -1,7 +1,7 @@
 /** E08 focused direct-Yarn native scene projection/editor/render/input proof. */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import {ROOT, parseCLI, newSandbox, copyTree, runCommand, writeJSON, gitHead, gitDirty, sha256, ERROR} from './compat-kit.ts';
+import {ROOT, parseCLI, newSandbox, copyTree, runCommand, writeJSON, gitHead, gitDirty, sha256, ERROR, indexProject} from './compat-kit.ts';
 import {packAddon} from './pack-addon.ts';
 const editorOnly = process.argv.includes('--editor-only');
 const editor = editorOnly || process.argv.includes('--editor');
@@ -63,13 +63,15 @@ for (const selection of options.engines) {
             delete box.env.E08_NEGATIVE;
         }
         if (editor) {
+            results.import = await indexProject(box, box.project, path.join(out, 'import.log'), ['--audio-driver', 'Dummy']);
+            if (results.import.status !== 'PASS') throw Error('E08 clean native index failed');
             const settings = path.join(box.project, '.godot/editor');
             fs.mkdirSync(settings, {recursive: true});
             fs.writeFileSync(path.join(settings, 'project_metadata.cfg'), '[game_view]\nembed_on_play=false\nmake_floating_on_play=false\n');
             box.env.E08_EDITOR_PROOF = '1';
             fs.appendFileSync(path.join(box.project, 'project.godot'), '\n[editor_plugins]\nenabled=PackedStringArray("res://' + addon + '/editor/plugin.cfg", "res://tests/scene_projection/plugin.cfg")\n[editor]\nrun/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3"\n');
             for (const name of ['editor', 'editor-restart']) {
-                await run(name, [...args, ...graphics, '--editor'], 'E08_EDITOR_OK', box.env, true);
+                await run(name, [...args, ...graphics, '--editor', 'res://app/NativeAuthoring.tscn'], 'E08_EDITOR_OK', box.env, true);
             }
         }
         for (const [file, hash] of Object.entries(packed.manifest.files)) {

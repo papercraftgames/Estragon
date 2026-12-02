@@ -64,10 +64,12 @@ func run() -> void:
 	prefs.set_setting("run/auto_save/save_before_running",false)
 	prefs.set_setting("text_editor/behavior/files/auto_reload_scripts_on_external_change",true)
 	if prefs.has_setting("run/window_placement/game_embed_mode"): prefs.set_setting("run/window_placement/game_embed_mode",-1)
+	await settle()
 	var restarting := FileAccess.file_exists("res://.godot/e08-restart")
 	await native_authoring(restarting)
 	interface.open_scene_from_path("res://app/Home.tscn")
-	await until(func(): return interface.get_edited_scene_root()!=null,"native saved host scene opens")
+	if not await until(func(): return interface.get_edited_scene_root()!=null and interface.get_edited_scene_root().scene_file_path=="res://app/Home.tscn","native saved host scene opens"): finish(); return
+	await settle()
 	home = interface.get_edited_scene_root()
 	if restarting:
 		await play("main","Settings edited")
@@ -210,6 +212,7 @@ func native_authoring(restarted: bool) -> void:
 	var source := source_snapshot()
 	interface.open_scene_from_path(AUTHORING)
 	if not await until(func(): return interface.get_edited_scene_root()!=null and interface.get_edited_scene_root().scene_file_path==AUTHORING,"native 2D scene opens"): return
+	await settle()
 	interface.set_main_screen_editor("2D")
 	var scene := interface.get_edited_scene_root()
 	var card := scene.get_node("Card")
