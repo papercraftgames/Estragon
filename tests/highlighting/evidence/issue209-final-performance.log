@@ -1,0 +1,199 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:7372) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 1.36s.
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EDIT_PERF_CHECK native format menu exists: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/noop-0: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Counter.gogo/noop-0: true
+EDIT_PERF_PHASE res://app/Counter.gogo/noop-0 {"build_count":1,"interaction_us":[102995],"profile":{"counts":{"format.action":1,"format.parse":1,"format.position":333,"format.reused_token":335,"format.structure":1,"services.hint":1},"max_us":{"format.action":31936,"format.parse":22233,"format.structure":29869,"services.hint":751},"sample_limit":4096,"timings_us":{"format.action":[31936],"format.parse":[22233],"format.structure":[29869],"services.hint":[751]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/noop-0: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Counter.gogo/noop-0: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Counter.gogo/noop-0: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Counter.gogo/noop-0: true
+EDIT_PERF_CHECK no-op/refusal has no native patch operation res://app/Counter.gogo/noop-0: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Counter.gogo/noop-0: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/noop-1: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Counter.gogo/noop-1: true
+EDIT_PERF_PHASE res://app/Counter.gogo/noop-1 {"build_count":1,"interaction_us":[60014],"profile":{"counts":{"format.action":1,"format.cache_hit":1,"services.hint":1},"max_us":{"format.action":175,"services.hint":899},"sample_limit":4096,"timings_us":{"format.action":[175],"services.hint":[899]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/noop-1: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Counter.gogo/noop-1: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Counter.gogo/noop-1: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Counter.gogo/noop-1: true
+EDIT_PERF_CHECK no-op/refusal has no native patch operation res://app/Counter.gogo/noop-1: true
+EDIT_PERF_CHECK warm exact-source no-op skips structural parsing res://app/Counter.gogo/noop-1: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Counter.gogo/noop-1: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/noop-2: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Counter.gogo/noop-2: true
+EDIT_PERF_PHASE res://app/Counter.gogo/noop-2 {"build_count":1,"interaction_us":[56948],"profile":{"counts":{"format.action":1,"format.cache_hit":1,"services.hint":1},"max_us":{"format.action":101,"services.hint":933},"sample_limit":4096,"timings_us":{"format.action":[101],"services.hint":[933]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/noop-2: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Counter.gogo/noop-2: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Counter.gogo/noop-2: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Counter.gogo/noop-2: true
+EDIT_PERF_CHECK no-op/refusal has no native patch operation res://app/Counter.gogo/noop-2: true
+EDIT_PERF_CHECK warm exact-source no-op skips structural parsing res://app/Counter.gogo/noop-2: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Counter.gogo/noop-2: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK changed format edits current buffer res://app/Counter.gogo/small: true
+EDIT_PERF_PHASE res://app/Counter.gogo/small {"build_count":1,"interaction_us":[104831],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":1,"format.parse":1,"format.patch":1,"format.patch_line":1,"format.position":333,"format.reused_token":335,"format.structure":1,"highlighter.line":44,"highlighter.rebuild":1,"lexical.scan_line":27,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":31162,"format.parse":19440,"format.patch":1191,"format.structure":26506,"highlighter.line":14815,"services.analysis":94374,"services.hint":1322},"sample_limit":4096,"timings_us":{"format.action":[31162],"format.parse":[19440],"format.patch":[1191],"format.structure":[26506],"highlighter.line":[14815,52,43,40,40,38,39,38,59,28,43,9,36,79,10,38,304,247,306,358,245,181,260,417,43,177,213,248,45,40,61,10,38,28,9,35,26,9,34,47,44,71,153,10],"services.analysis":[94374],"services.hint":[20,1322]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK one native line mutation per changed row res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK repeat after changed format is an undo-free no-op res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK successful normalized snapshot seeds exact no-op cache res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK one undo restores original res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK one redo restores formatted res://app/Counter.gogo/small: true
+EDIT_PERF_CHECK native format menu exists: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK changed format edits current buffer res://app/Counter.gogo/many: true
+EDIT_PERF_PHASE res://app/Counter.gogo/many {"build_count":1,"interaction_us":[128834],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":14,"format.parse":1,"format.patch":1,"format.patch_line":14,"format.position":333,"format.reused_token":335,"format.structure":1,"highlighter.line":44,"highlighter.rebuild":1,"lexical.scan_line":27,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":35763,"format.parse":22296,"format.patch":3381,"format.structure":29155,"highlighter.line":16838,"services.analysis":93601,"services.hint":1481},"sample_limit":4096,"timings_us":{"format.action":[35763],"format.parse":[22296],"format.patch":[3381],"format.structure":[29155],"highlighter.line":[16838,130,52,46,43,45,43,43,66,41,52,11,40,91,10,41,371,200,332,423,269,203,334,396,46,195,221,308,48,44,42,11,43,31,10,39,28,10,38,47,42,76,206,11],"services.analysis":[93601],"services.hint":[16,1481]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK one native line mutation per changed row res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK repeat after changed format is an undo-free no-op res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK successful normalized snapshot seeds exact no-op cache res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK one undo restores original res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK one redo restores formatted res://app/Counter.gogo/many: true
+EDIT_PERF_CHECK actual format focus transition res://app/Counter.gogo/unsaved-format-refocus: true
+EDIT_PERF_PHASE res://app/Counter.gogo/unsaved-format-refocus {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.filesystem_changed":1,"plugin.schedule":3,"plugin.sources_changed.false":2},"max_us":{"background.check":14129},"sample_limit":4096,"timings_us":{"background.check":[14129]}}}
+EDIT_PERF_CHECK settled format/refocus skips builds/invalidation/scans res://app/Counter.gogo/unsaved-format-refocus: true
+EDIT_PERF_CHECK actual format focus transition res://app/Counter.gogo/unchanged-refocus: true
+EDIT_PERF_PHASE res://app/Counter.gogo/unchanged-refocus {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14656},"sample_limit":4096,"timings_us":{"background.check":[14656]}}}
+EDIT_PERF_CHECK settled format/refocus skips builds/invalidation/scans res://app/Counter.gogo/unchanged-refocus: true
+EDIT_PERF_CHECK format result res://app/Counter.gogo/invalid: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Counter.gogo/invalid: true
+EDIT_PERF_PHASE res://app/Counter.gogo/invalid {"build_count":1,"interaction_us":[90700],"profile":{"counts":{"format.action":1,"format.parse":1,"format.structure":1,"services.hint":1},"max_us":{"format.action":29772,"format.parse":21184,"format.structure":25736,"services.hint":697},"sample_limit":4096,"timings_us":{"format.action":[29772],"format.parse":[21184],"format.structure":[25736],"services.hint":[697]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Counter.gogo/invalid: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Counter.gogo/invalid: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Counter.gogo/invalid: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Counter.gogo/invalid: true
+EDIT_PERF_CHECK no-op/refusal has no native patch operation res://app/Counter.gogo/invalid: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Counter.gogo/invalid: true
+EDIT_PERF_CHECK native format menu exists: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/noop-0: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Large.gogo/noop-0: true
+EDIT_PERF_PHASE res://app/Large.gogo/noop-0 {"build_count":1,"interaction_us":[350018],"profile":{"counts":{"format.action":1,"format.parse":1,"format.position":2944,"format.reused_token":1538,"format.structure":1,"services.hint":1},"max_us":{"format.action":262404,"format.parse":176663,"format.structure":236088,"services.hint":228},"sample_limit":4096,"timings_us":{"format.action":[262404],"format.parse":[176663],"format.structure":[236088],"services.hint":[228]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/noop-0: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Large.gogo/noop-0: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Large.gogo/noop-0: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Large.gogo/noop-0: true
+EDIT_PERF_CHECK no-op/refusal has no native patch operation res://app/Large.gogo/noop-0: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Large.gogo/noop-0: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/noop-1: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Large.gogo/noop-1: true
+EDIT_PERF_PHASE res://app/Large.gogo/noop-1 {"build_count":1,"interaction_us":[60770],"profile":{"counts":{"format.action":1,"format.cache_hit":1,"services.hint":1},"max_us":{"format.action":247,"services.hint":369},"sample_limit":4096,"timings_us":{"format.action":[247],"services.hint":[369]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/noop-1: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Large.gogo/noop-1: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Large.gogo/noop-1: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Large.gogo/noop-1: true
+EDIT_PERF_CHECK no-op/refusal has no native patch operation res://app/Large.gogo/noop-1: true
+EDIT_PERF_CHECK warm exact-source no-op skips structural parsing res://app/Large.gogo/noop-1: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Large.gogo/noop-1: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/noop-2: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Large.gogo/noop-2: true
+EDIT_PERF_PHASE res://app/Large.gogo/noop-2 {"build_count":1,"interaction_us":[59741],"profile":{"counts":{"format.action":1,"format.cache_hit":1,"services.hint":1},"max_us":{"format.action":144,"services.hint":245},"sample_limit":4096,"timings_us":{"format.action":[144],"services.hint":[245]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/noop-2: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Large.gogo/noop-2: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Large.gogo/noop-2: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Large.gogo/noop-2: true
+EDIT_PERF_CHECK no-op/refusal has no native patch operation res://app/Large.gogo/noop-2: true
+EDIT_PERF_CHECK warm exact-source no-op skips structural parsing res://app/Large.gogo/noop-2: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Large.gogo/noop-2: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/small: true
+EDIT_PERF_CHECK changed format edits current buffer res://app/Large.gogo/small: true
+EDIT_PERF_PHASE res://app/Large.gogo/small {"build_count":1,"interaction_us":[450077],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":1,"format.parse":1,"format.patch":1,"format.patch_line":1,"format.position":2944,"format.reused_token":1538,"format.structure":1,"highlighter.line":218,"highlighter.rebuild":1,"lexical.scan_line":242,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":216435,"format.parse":138058,"format.patch":2843,"format.structure":187973,"highlighter.line":136881,"services.analysis":273774,"services.hint":473},"sample_limit":4096,"timings_us":{"format.action":[216435],"format.parse":[138058],"format.patch":[2843],"format.structure":[187973],"highlighter.line":[136881,55,45,43,62,42,65,38,102,209,173,168,166,222,170,163,163,162,161,164,169,161,188,187,235,165,175,166,164,164,208,176,163,163,160,161,227,163,160,160,160,196,165,162,159,160,221,164,160,159,159,160,197,159,159,159,169,278,181,179,161,196,162,161,161,160,222,167,161,165,184,260,180,166,162,159,160,161,228,163,160,157,159,194,161,159,158,156,157,221,159,159,159,157,200,160,159,158,157,211,163,192,170,159,203,176,170,158,230,164,209,171,173,208,162,182,161,170,172,239,175,164,197,186,199,164,162,181,168,247,184,179,173,181,202,169,170,181,179,173,236,173,180,171,345,189,219,335,258,193,175,218,175,173,175,171,262,177,169,198,172,214,174,179,171,173,231,190,172,173,209,181,172,173,182,237,174,182,176,171,218,209,181,171,174,182,179,259,200,161,177,237,160,160,171,159,220,160,158,172,189,165,157,158,159,158,165,165,157,158,158,158,158,209,161,156,158,156],"services.analysis":[273774],"services.hint":[18,473]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/small: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Large.gogo/small: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Large.gogo/small: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Large.gogo/small: true
+EDIT_PERF_CHECK one native line mutation per changed row res://app/Large.gogo/small: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Large.gogo/small: true
+EDIT_PERF_CHECK repeat after changed format is an undo-free no-op res://app/Large.gogo/small: true
+EDIT_PERF_CHECK successful normalized snapshot seeds exact no-op cache res://app/Large.gogo/small: true
+EDIT_PERF_CHECK one undo restores original res://app/Large.gogo/small: true
+EDIT_PERF_CHECK one redo restores formatted res://app/Large.gogo/small: true
+EDIT_PERF_CHECK native format menu exists: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/many: true
+EDIT_PERF_CHECK changed format edits current buffer res://app/Large.gogo/many: true
+EDIT_PERF_PHASE res://app/Large.gogo/many {"build_count":1,"interaction_us":[977353],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":241,"format.parse":1,"format.patch":1,"format.patch_line":241,"format.position":2944,"format.reused_token":1538,"format.structure":1,"highlighter.line":218,"highlighter.rebuild":1,"lexical.scan_line":242,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":426767,"format.parse":220529,"format.patch":95941,"format.structure":288709,"highlighter.line":319850,"services.analysis":511079,"services.hint":1037},"sample_limit":4096,"timings_us":{"format.action":[426767],"format.parse":[220529],"format.patch":[95941],"format.structure":[288709],"highlighter.line":[319850,99,78,65,174,383,229,89,307,323,295,387,255,323,921,1264,658,519,292,231,666,456,233,328,249,216,214,208,303,233,217,240,693,559,320,679,487,284,273,418,243,372,584,1187,690,313,420,291,264,254,247,343,220,207,210,206,293,231,216,410,235,222,380,253,233,239,446,285,260,395,253,410,330,270,889,1151,432,466,362,846,507,371,621,386,411,403,629,735,469,718,1114,1003,683,519,620,686,258,384,262,281,247,321,235,238,238,567,359,459,309,261,414,270,237,266,261,373,251,247,334,669,1438,694,919,400,250,301,348,255,241,220,330,272,334,288,262,274,313,241,235,324,236,227,247,280,528,382,241,243,470,321,486,270,232,347,267,255,352,245,236,232,323,266,343,244,347,232,232,273,223,233,216,312,236,229,328,259,269,405,252,253,572,551,339,319,410,257,262,376,1463,1074,714,675,265,291,358,279,451,324,595,453,538,429,1255,312,271,325,231,256,335,225,223,366,221,219,204,201,409,237],"services.analysis":[511079],"services.hint":[30,1037]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/many: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Large.gogo/many: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Large.gogo/many: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Large.gogo/many: true
+EDIT_PERF_CHECK one native line mutation per changed row res://app/Large.gogo/many: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Large.gogo/many: true
+EDIT_PERF_CHECK repeat after changed format is an undo-free no-op res://app/Large.gogo/many: true
+EDIT_PERF_CHECK successful normalized snapshot seeds exact no-op cache res://app/Large.gogo/many: true
+EDIT_PERF_CHECK one undo restores original res://app/Large.gogo/many: true
+EDIT_PERF_CHECK one redo restores formatted res://app/Large.gogo/many: true
+EDIT_PERF_CHECK actual format focus transition res://app/Large.gogo/unsaved-format-refocus: true
+EDIT_PERF_PHASE res://app/Large.gogo/unsaved-format-refocus {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":29174},"sample_limit":4096,"timings_us":{"background.check":[29174]}}}
+EDIT_PERF_CHECK settled format/refocus skips builds/invalidation/scans res://app/Large.gogo/unsaved-format-refocus: true
+EDIT_PERF_CHECK actual format focus transition res://app/Large.gogo/unchanged-refocus: true
+EDIT_PERF_PHASE res://app/Large.gogo/unchanged-refocus {"build_count":1,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":13517},"sample_limit":4096,"timings_us":{"background.check":[13517]}}}
+EDIT_PERF_CHECK settled format/refocus skips builds/invalidation/scans res://app/Large.gogo/unchanged-refocus: true
+EDIT_PERF_CHECK format result res://app/Large.gogo/invalid: true
+EDIT_PERF_CHECK no-op/refusal keeps native text/history res://app/Large.gogo/invalid: true
+EDIT_PERF_PHASE res://app/Large.gogo/invalid {"build_count":1,"interaction_us":[248070],"profile":{"counts":{"format.action":1,"format.parse":1,"format.structure":1,"services.hint":1},"max_us":{"format.action":183914,"format.parse":146142,"format.structure":180484,"services.hint":305},"sample_limit":4096,"timings_us":{"format.action":[183914],"format.parse":[146142],"format.structure":[180484],"services.hint":[305]}}}
+EDIT_PERF_CHECK format never saves disk res://app/Large.gogo/invalid: true
+EDIT_PERF_CHECK format unsaved text never builds saved project res://app/Large.gogo/invalid: true
+EDIT_PERF_CHECK at most one logical revision per format action res://app/Large.gogo/invalid: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line res://app/Large.gogo/invalid: true
+EDIT_PERF_CHECK no-op/refusal has no native patch operation res://app/Large.gogo/invalid: true
+EDIT_PERF_CHECK format preserves native highlighter identity res://app/Large.gogo/invalid: true
+EDIT_PERF_CHECK prepare saved unformatted GGX with exact maps: true
+EDIT_PERF_CHECK native format menu exists: true
+EDIT_PERF_CHECK format result saved-sequence/format: true
+EDIT_PERF_CHECK changed format edits current buffer saved-sequence/format: true
+EDIT_PERF_PHASE saved-sequence/format {"build_count":2,"interaction_us":[98859],"profile":{"counts":{"completion.syntax_revision":1,"format.action":1,"format.native_mutation":2,"format.parse":1,"format.patch":1,"format.patch_line":2,"format.position":67,"format.reused_token":98,"format.structure":1,"highlighter.line":12,"highlighter.rebuild":1,"lexical.scan_line":3,"lexical.update":1,"services.analysis":1,"services.hint":2,"services.source_edited":1,"services.text_event":1},"max_us":{"format.action":11631,"format.parse":5786,"format.patch":748,"format.structure":7678,"highlighter.line":3161,"services.analysis":47085,"services.hint":1455},"sample_limit":4096,"timings_us":{"format.action":[11631],"format.parse":[5786],"format.patch":[748],"format.structure":[7678],"highlighter.line":[3161,65,53,123,86,53,84,50,133,104,49,12],"services.analysis":[47085],"services.hint":[25,1455]}}}
+EDIT_PERF_CHECK format never saves disk saved-sequence/format: true
+EDIT_PERF_CHECK format unsaved text never builds saved project saved-sequence/format: true
+EDIT_PERF_CHECK at most one logical revision per format action saved-sequence/format: true
+EDIT_PERF_CHECK format feedback does not process semantic revisions per changed line saved-sequence/format: true
+EDIT_PERF_CHECK one native line mutation per changed row saved-sequence/format: true
+EDIT_PERF_CHECK format preserves native highlighter identity saved-sequence/format: true
+EDIT_PERF_CHECK repeat after changed format is an undo-free no-op saved-sequence/format: true
+EDIT_PERF_CHECK successful normalized snapshot seeds exact no-op cache saved-sequence/format: true
+EDIT_PERF_CHECK one undo restores original saved-sequence/format: true
+EDIT_PERF_CHECK one redo restores formatted saved-sequence/format: true
+EDIT_PERF_CHECK actual format focus transition saved-sequence/unsaved-refocus: true
+EDIT_PERF_PHASE saved-sequence/unsaved-refocus {"build_count":2,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":12971},"sample_limit":4096,"timings_us":{"background.check":[12971]}}}
+EDIT_PERF_CHECK settled format/refocus skips builds/invalidation/scans saved-sequence/unsaved-refocus: true
+EDIT_PERF_CHECK explicit user save persists formatted buffer: true
+EDIT_PERF_PHASE saved-sequence/necessary-build {"build_count":3,"interaction_us":[],"profile":{"counts":{"background.changed":1,"background.check":2,"background.hash":711,"background.unchanged":1,"build.compile":1,"build.dependencies":1,"build.discovery":1,"build.validation":1,"dependencies.token_cache_hit":31,"dependencies.tokenize":2,"generated.prepare":1,"plugin.build":1,"plugin.filesystem_changed":2,"plugin.filesystem_scan":1,"plugin.generated_refresh":1,"plugin.save_external_data":1,"plugin.scene_refresh":1,"plugin.schedule":4,"plugin.sources_changed.false":1,"services.analysis":1,"services.invalidate_document":1},"max_us":{"background.check":12921,"build.compile":469394,"build.dependencies":36094,"build.discovery":669,"build.validation":103344,"plugin.build":653650,"plugin.generated_refresh":37,"plugin.scene_refresh":4919,"services.analysis":82},"sample_limit":4096,"timings_us":{"background.check":[12921,12154],"build.compile":[469394],"build.dependencies":[36094],"build.discovery":[669],"build.validation":[103344],"plugin.build":[653650],"plugin.generated_refresh":[37],"plugin.scene_refresh":[4919],"services.analysis":[82]}}}
+EDIT_PERF_CHECK genuine saved format validates once despite reusable dependency syntax: true
+EDIT_PERF_CHECK saved formatted bytes pass native validation: true
+EDIT_PERF_CHECK saved format maps and generated bytes describe exact current source: true
+EDIT_PERF_CHECK actual format focus transition saved-sequence/settled-refocus-0: true
+EDIT_PERF_PHASE saved-sequence/settled-refocus-0 {"build_count":3,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":14344},"sample_limit":4096,"timings_us":{"background.check":[14344]}}}
+EDIT_PERF_CHECK settled format/refocus skips builds/invalidation/scans saved-sequence/settled-refocus-0: true
+EDIT_PERF_CHECK actual format focus transition saved-sequence/settled-refocus-1: true
+EDIT_PERF_PHASE saved-sequence/settled-refocus-1 {"build_count":3,"interaction_us":[],"profile":{"counts":{"background.check":1,"background.hash":239,"background.unchanged":1,"plugin.schedule":1,"plugin.sources_changed.false":1},"max_us":{"background.check":12703},"sample_limit":4096,"timings_us":{"background.check":[12703]}}}
+EDIT_PERF_CHECK settled format/refocus skips builds/invalidation/scans saved-sequence/settled-refocus-1: true
+EDIT_PERF_CHECK native formatter capture: true
+EDIT_PERF_EDITOR_OK
+EDIT_PERF_ACCEPTANCE_OK
+Done in 108.08s.

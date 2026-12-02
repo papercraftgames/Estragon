@@ -1,0 +1,47 @@
+extends Node2D
+const Element = preload("../../../addons/estragon/runtime/composition/element.gd")
+const Box = preload("../../../addons/estragon/runtime/node/box.gd")
+const Header = preload("../../../addons/estragon/runtime/node/box.gd")
+const Side = preload("../../../addons/estragon/runtime/node/box.gd")
+const Content = preload("../../../addons/estragon/runtime/node/box.gd")
+const Body = preload("../../../addons/estragon/runtime/node/box.gd")
+const Input = preload("../../../addons/estragon/runtime/node/input.gd")
+const Button = preload("../../../addons/estragon/runtime/node/button.gd")
+const Text = preload("../../../addons/estragon/runtime/node/text.gd")
+@bindable var textData: String = "Hello 世界"
+var active: bool = true
+var amount: float = 12.0
+func ordinary(value: int) -> String:
+    # ordinary GDScript must retain its own native theme
+    return "ordinary string" + str(value + 42)
+func view() -> Element:
+    return <Body direction="column">
+        <Header name="Header" />
+        <Side><Input value={self.textData} /></Side>
+        <Content>
+            <Box width="100%">
+                <Button name="Say hi">Hello 世界 😀</Button>
+                <Button text="Second" />
+            </Box>
+            <!-- multiline markup comment: "quote" <Box>
+                 remains comment 世界 -->
+            <Box
+                width="100%"
+                background_color="#123456"
+                name={str({"answer": 42}.get("answer"))}
+                height={maxf(12.0, self.amount)}
+            />
+            {<Text text="nested" /> if self.active else null}
+            {self.items.map(func(n): return <Text text={str(n)} />)}
+            <Text text={
+                # embedded GDScript comment
+                "expression string 世界"
+            } />
+        </Content>
+    </Body>
+var after: String = "after markup"
+var multiline: String = """native multiline
+<Box width="not markup">世界
+"""
+var items: Array = [1, 2]
+var escaped: String = "escaped \"quotes\""

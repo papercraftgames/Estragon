@@ -75,9 +75,29 @@ func _get_line_syntax_highlighting_profiled(index: int) -> Dictionary:
 			_preview.text = "\n".join(masked)
 			_native.update_cache()
 	var native_colors: Dictionary = _native.get_line_syntax_highlighting(index) if _native != null else {}
-	var result: Dictionary = native_colors.duplicate(true) if _native != null else {0:{"color":color("code")}}
-	for token in lexical.line(index).tokens:
+	return _overlay(native_colors,lexical.line(index).tokens)
+
+func _overlay(native_colors: Dictionary, tokens: Array) -> Dictionary:
+	var owned: Array = []
+	for token in tokens:
 		if _native != null and token.native and not (token.kind == "annotation" and token.text == "bindable" or token.kind == "keyword" and token.text in ["layout","export"]): continue
+		owned.append(token)
+	var result: Dictionary = {0:{"color":color("code")}}
+	var columns := native_colors.keys()
+	columns.sort()
+	var current := 0
+	# Tokens are ordered, disjoint half-open spans. Keep native change points
+	# only outside owned spans; an interior native run must never split GGX.
+	for column in columns:
+		while current<owned.size() and owned[current].end<=column: current += 1
+		if current==owned.size() or column<=owned[current].start: result[column] = native_colors[column]
+	for token in owned:
 		result[token.start] = {"color":color(token.kind)}
 		result[token.end] = {"color":_native_color(native_colors,token.end) if _native != null else color("code")}
-	return result
+	# TextEdit consumes dictionary insertion order, not sorted key order.
+	# Native runs and overlay boundaries were inserted in separate passes.
+	var ordered: Dictionary = {}
+	columns = result.keys()
+	columns.sort()
+	for column in columns: ordered[column] = result[column]
+	return ordered

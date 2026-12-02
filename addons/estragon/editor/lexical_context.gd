@@ -89,7 +89,7 @@ func scan(text: String, state: Dictionary, newline: bool = true) -> Dictionary:
 		if ch in ['"',"'"]:
 			state.quote = ch.repeat(3) if text.substr(i,3) == ch.repeat(3) else ch
 			i += state.quote.length()
-			_add(tokens,"string",start,i,text.substr(start,i-start))
+			_add(tokens,"string",start,i,text.substr(start,i-start),state.mode == "gd")
 			continue
 		if ch == "<" and (state.mode == "body" or state.mode == "gd" and state.operand and (i+1 == text.length() or lexer.identifier_start(lexer.char_at(i+1)))):
 			if state.mode == "gd": state.islands.append(state.tags.size())
@@ -104,7 +104,7 @@ func scan(text: String, state: Dictionary, newline: bool = true) -> Dictionary:
 			if text.substr(i,2) == "/>" or ch == ">":
 				var self_closing := text.substr(i,2) == "/>"
 				i += 2 if self_closing else 1
-				_add(tokens,"tag",start,i,text.substr(start,i-start))
+				_add(tokens,"tag",start,i,text.substr(start,i-start),false)
 				if state.closing:
 					if not state.tags.is_empty(): state.tags.pop_back()
 				elif not self_closing: state.tags.append(state.tag)
@@ -136,7 +136,7 @@ func scan(text: String, state: Dictionary, newline: bool = true) -> Dictionary:
 			state.tag = frame.tag
 			state.closing = frame.closing
 			state.name_pending = frame.name_pending
-			_add(tokens,"expression",i,i+1,ch)
+			_add(tokens,"expression",i,i+1,ch,false)
 			i += 1
 			continue
 		if state.mode == "body":

@@ -1,0 +1,19 @@
+yarn node v1.22.22
+file:///repo/tools/check-formatting.ts:31
+  if(result.status!=='PASS')throw Error('EDIT01 '+name+' failed: '+JSON.stringify(result));
+                                  ^
+
+Error: EDIT01 editor failed: {"status":"FAIL","command":["/tmp/estragon-native-1l7tE8/godot","--audio-driver","Dummy","--path","/tmp/estragon-native-1l7tE8/project","--rendering-method","gl_compatibility","--rendering-driver","opengl3","--editor"],"exit_code":1,"timeout":false,"aborted_on_error":false,"seconds":25.2,"godot_pid":3105,"log":"editor.log","diagnostics":["     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)"],"reason":"Unexpected editor diagnostics {\"bracket\":false,\"starts\":0,\"count\":0,\"unexpected\":[]}"}
+    at run (file:///repo/tools/check-formatting.ts:31:35)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///repo/tools/check-formatting.ts:73:77
+
+Node.js v24.22.2
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.
+error Command failed.
+Exit code: 1
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types tools/check-formatting.ts --highlight --engine 4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64 --engine 4.0.4=/evidence/engine404/Godot_v4.0.4-stable_linux.x86_64 --output /evidence/issue209-ordered-highlight
+Directory: /repo
+Output:
+
