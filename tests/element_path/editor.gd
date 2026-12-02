@@ -138,6 +138,7 @@ func play_regression(buffer: CodeEdit,plain: String):
     if prefs.has_setting("run/window_placement/game_embed_mode"): prefs.set_setting("run/window_placement/game_embed_mode",-1)
     var scene=PackedScene.new()
     var root=Node2D.new()
+    root.name="Counter"
     root.set_script(load("res://app/generated/Counter.gd"))
     check(scene.pack(root)==OK and ResourceSaver.save(scene,"res://app/Counter.tscn")==OK,"pack native Counter scene")
     root.free()
