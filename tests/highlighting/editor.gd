@@ -14,7 +14,7 @@ func at(buffer: CodeEdit, marker: String, word: String) -> Vector2i:
 func shade(highlighter: SyntaxHighlighter, row: int, column: int) -> Color:
     var result=Color.WHITE
     var spans=highlighter.get_line_syntax_highlighting(row)
-    var keys=spans.keys();keys.sort()
+    var keys=spans.keys()
     for key in keys:
         if key>column:break
         result=spans[key].color
@@ -32,6 +32,8 @@ func boundaries(buffer: CodeEdit):
     span(buffer,'<Box width="100%">',">","tag")
     span(buffer,'<Header name=',"<Header","tag")
     span(buffer,'<Header name=',"/>","tag")
+    span(buffer,'<Input value=',"<Input","tag")
+    span(buffer,'<Side><Input',"<Side>","tag")
     span(buffer,'<Input value=',"value","property")
     span(buffer,'<Input value=',"{","expression")
     span(buffer,'<Input value=',"}","expression")
@@ -91,6 +93,12 @@ func proof():
     var native_runs={0:{"color":Color.RED},quote.y+2:{"color":Color.BLUE}}
     var merged=highlighter._overlay(native_runs,highlighter.lexical.line(quote.x).tokens)
     expect(not merged.has(quote.y+2) and merged[0].color==Color.RED,"GGX spans erase interior native runs while preserving exterior runs")
+    var monotonic=true
+    for row in range(buffer.get_line_count()):
+        var keys=highlighter.get_line_syntax_highlighting(row).keys()
+        var sorted=keys.duplicate();sorted.sort()
+        if keys!=sorted:monotonic=false
+    expect(monotonic,"native TextEdit receives color runs in increasing insertion order")
     if native_delegation:
         var preview=highlighter._preview
         expect(not preview.text.contains("100%") and not preview.text.contains("#123456") and not preview.text.contains("</"),"native preview excludes markup strings/punctuation")
@@ -203,17 +211,18 @@ func proof():
     await get_tree().process_frame
     buffer.queue_redraw();await RenderingServer.frame_post_draw
     var image=get_tree().root.get_texture().get_image()
-    var location=at(buffer,'<Box width="100%">',"Box")
-    var glyph=buffer.get_rect_at_line_column(location.x,location.y)
-    var origin=Vector2i(buffer.get_global_position())+glyph.position
-    var requested_tag: Color=requested["text_editor/theme/highlighting/user_type_color"]
-    var rendered=false
-    for y in range(origin.y,origin.y+glyph.size.y):
-        for x in range(origin.x,origin.x+glyph.size.x):
-            if x>=0 and y>=0 and x<image.get_width() and y<image.get_height():
-                var pixel=image.get_pixel(x,y)
-                if absf(pixel.r-requested_tag.r)+absf(pixel.g-requested_tag.g)+absf(pixel.b-requested_tag.b)<0.03:rendered=true
-    expect(rendered,"actual rendered tag glyph uses requested native theme color")
+    for sample in [['<Box width="100%">',"Box","user_type_color"],['<Side><Input',"Input","user_type_color"],['{<Text text="nested"',"Text","user_type_color"],['<Input value=',"value","member_variable_color"]]:
+        var location=at(buffer,sample[0],sample[1])
+        var glyph=buffer.get_rect_at_line_column(location.x,location.y)
+        var origin=Vector2i(buffer.get_global_position())+glyph.position
+        var requested_color: Color=requested["text_editor/theme/highlighting/"+sample[2]]
+        var rendered=false
+        for y in range(origin.y,origin.y+glyph.size.y):
+            for x in range(origin.x,origin.x+glyph.size.x):
+                if x>=0 and y>=0 and x<image.get_width() and y<image.get_height():
+                    var pixel=image.get_pixel(x,y)
+                    if absf(pixel.r-requested_color.r)+absf(pixel.g-requested_color.g)+absf(pixel.b-requested_color.b)<0.03:rendered=true
+        expect(rendered,"actual rendered glyph uses requested native theme color: "+sample[1])
     expect(image.save_png("res://highlight-custom-theme.png")==OK,"rendered custom native theme capture")
     for key in old:prefs.set_setting(key,old[key])
     get_tree().root.propagate_notification(EditorSettings.NOTIFICATION_EDITOR_SETTINGS_CHANGED)

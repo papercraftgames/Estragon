@@ -94,4 +94,10 @@ func _overlay(native_colors: Dictionary, tokens: Array) -> Dictionary:
 	for token in owned:
 		result[token.start] = {"color":color(token.kind)}
 		result[token.end] = {"color":_native_color(native_colors,token.end) if _native != null else color("code")}
-	return result
+	# TextEdit consumes dictionary insertion order, not sorted key order.
+	# Native runs and overlay boundaries were inserted in separate passes.
+	var ordered: Dictionary = {}
+	columns = result.keys()
+	columns.sort()
+	for column in columns: ordered[column] = result[column]
+	return ordered
