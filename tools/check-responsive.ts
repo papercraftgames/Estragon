@@ -60,7 +60,19 @@ for(const selection of options.engines){
    fs.writeFileSync(path.join(box.project,'app',name+'.gogo'),source);
   }
   let recipeSource=fs.readFileSync(path.join(fixtures,'Recipes.gogo'),'utf8');
-  if(recipesOnly&&editor)recipeSource+="\nfunc _ready() -> void:\n\tif OS.get_environment(\"L0910_EDITOR\")==\"1\": _recipe_editor_probe.call_deferred()\n\nfunc _recipe_editor_probe() -> void:\n\tvar probe = preload(\"res://tests/responsive/recipe_probe.gd\").new()\n\tvar ok: bool = await probe.run(get_tree(),false,self)\n\tvar path := \"res://.godot/l0910-game.json\"\n\tvar report := FileAccess.open(path+\".tmp\",FileAccess.WRITE)\n\treport.store_string(JSON.stringify({\"ok\":ok,\"checks\":probe.checks,\"title\":title}))\n\treport.close()\n\tDirAccess.rename_absolute(path+\".tmp\",path)\n";
+  if(recipesOnly&&editor)recipeSource+=`
+func _ready() -> void:
+	if OS.get_environment("L0910_EDITOR")=="1": _recipe_editor_probe.call_deferred()
+
+func _recipe_editor_probe() -> void:
+	var probe = preload("res://tests/responsive/recipe_probe.gd").new()
+	var ok: bool = await probe.run(get_tree(),false,self)
+	var path := "res://.godot/l0910-game.json"
+	var report := FileAccess.open(path+".tmp",FileAccess.WRITE)
+	report.store_string(JSON.stringify({"ok":ok,"checks":probe.checks,"title":title}))
+	report.close()
+	DirAccess.rename_absolute(path+".tmp",path)
+`;
   fs.writeFileSync(path.join(box.project,'app/Recipes.gogo'),recipeSource.replaceAll('../../../addons/estragon',path.posix.relative('app/generated',addon)));
   fs.rmSync(path.join(fixtures,'Recipes.gogo'));
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:['app']});
@@ -74,7 +86,7 @@ for(const selection of options.engines){
   if(!editorOnly)await run('math',[...args,'--headless','--script','res://tests/responsive/math.gd'],'L0910_MATH_OK');
   if(!editorOnly&&!recipesOnly){
    await run('runtime',[...args,'--headless','--script','res://tests/responsive/runtime.gd'],'L0910_RUNTIME_OK');
-  await run('graphics',[...args,...graphics,'--script','res://tests/responsive/graphics.gd'],'L0910_GRAPHICS_OK');
+   await run('graphics',[...args,...graphics,'--script','res://tests/responsive/graphics.gd'],'L0910_GRAPHICS_OK');
   }
   if(editor){
    results.import=await indexProject(box,box.project,path.join(out,'import.log'),['--audio-driver','Dummy']);
