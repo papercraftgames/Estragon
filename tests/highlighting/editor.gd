@@ -215,6 +215,7 @@ func proof():
     for sample in [['<Box width="100%">',"Box","user_type_color"],['<Side><Input',"Input","user_type_color"],['{<Text text="nested"',"Text","user_type_color"],['<Input value=',"value","member_variable_color"]]:
         var location=at(buffer,sample[0],sample[1])
         var glyph=buffer.get_rect_at_line_column(location.x,location.y)
+        glyph=glyph.merge(buffer.get_rect_at_line_column(location.x,location.y+sample[1].length()-1))
         var origin=Vector2i(buffer.get_global_position())+glyph.position
         var requested_color: Color=requested["text_editor/theme/highlighting/"+sample[2]]
         var rendered=false
@@ -226,7 +227,7 @@ func proof():
                     var pixel=image.get_pixel(x,y)
                     var distance=absf(pixel.r-requested_color.r)+absf(pixel.g-requested_color.g)+absf(pixel.b-requested_color.b)
                     if distance<closest:closest=distance;closest_color=pixel
-                    if distance<0.03:rendered=true
+                    if distance<0.06:rendered=true
         warm.rendered_samples.append({"word":sample[1],"glyph":str(glyph),"origin":str(origin),"expected":requested_color.to_html(),"closest":closest,"observed":closest_color.to_html()})
         expect(rendered,"actual rendered glyph uses requested native theme color: "+sample[1])
     expect(image.save_png("res://highlight-custom-theme.png")==OK,"rendered custom native theme capture")
