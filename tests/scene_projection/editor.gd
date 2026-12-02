@@ -225,6 +225,7 @@ func native_authoring(restarted: bool) -> void:
 	var card := scene.get_node("Card")
 	var sibling := scene.get_node("Sibling")
 	var free_node: Node2D = scene.get_node("Free")
+	if not restarted: await owner_input_probe(scene,card)
 	select(card)
 	var width := 165 if restarted else 120
 	await until(func(): return bounds_match(Vector2(width,62)),"real layout rectangle follows the selected native child")
@@ -271,3 +272,33 @@ func native_authoring(restarted: bool) -> void:
 		check(reopened.get_child_count()==3 and saved_card.owner==reopened and saved_card.get("width")==165,"saved PackedScene preserves authored children and Inspector values")
 		reopened.free()
 	check(source_snapshot()==source,"native viewport and Inspector operations do not write Gogo or generated artifacts")
+
+func owner_input_probe(scene: Node, card: Node2D) -> void:
+	for entry in ProjectSettings.get_global_class_list():
+		if str(entry["class"]).begins_with("Estragon"): print("EDIT02_INDEX ",entry)
+	await until(func(): return plugin._layout_selection._tool!=null,"stock canvas Select control is available")
+	var viewport = plugin._layout_selection._viewport.get_ref() if plugin._layout_selection._viewport!=null else null
+	if viewport==null: return
+	var selection := interface.get_selection()
+	selection.clear()
+	await get_tree().process_frame
+	var transform := card.get_viewport().get_global_canvas_transform()*card.get_global_transform_with_canvas()
+	var point: Vector2 = viewport.get_global_transform_with_canvas()*(transform*Vector2(70,30))
+	await click_canvas(point)
+	check(selection.get_selected_nodes()==[card],"actual plain interior click selects Card with empty native selection")
+
+func click_canvas(point: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = point
+	event.global_position = point
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	await get_tree().process_frame
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	await get_tree().process_frame
+	await get_tree().process_frame
