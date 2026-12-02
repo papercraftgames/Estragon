@@ -55,7 +55,7 @@ func play(mode: String, caption: String) -> void:
 	else: interface.play_current_scene()
 	if await until(func(): return FileAccess.file_exists("res://.godot/e08-game.json"),mode+" actual child layout proof"):
 		var proof = JSON.parse_string(FileAccess.get_file_as_string("res://.godot/e08-game.json"))
-		check(proof.caption==caption and proof.button_height>0 and proof.button_y>=proof.hello_end and proof.middle_y>=proof.button_y+proof.button_height and proof.children==3 and proof.native_parent and proof.owner and proof.persisted==42 and proof.clicks==1 and proof.sprite,mode+" rendered nested views have correct slots, no duplicates and latest saved child source")
+		check(proof.caption==caption and proof.button_height>0 and proof.button_y>=proof.hello_end and proof.middle_y>=proof.button_y+proof.button_height and proof.children==3 and proof.native_parent and proof.owner and proof.persisted==42 and proof.clicks==1 and proof.sprite,mode+" rendered nested views have correct slots, no duplicates and latest saved child source "+str(proof))
 	interface.stop_playing_scene()
 	await until(func(): return not interface.is_playing_scene(),"native child stops")
 func run() -> void:
@@ -191,12 +191,16 @@ func source_snapshot() -> Array:
 	snapshot.append(load(OUTPUT))
 	return snapshot
 
+func protected_settings() -> bool:
+	for entry in plugin._generated_editors.entries.values():
+		if entry.path!=OUTPUT or entry.source!=SETTINGS: continue
+		var code = entry.code.get_ref()
+		if code!=null and not code.editable: return true
+	return false
+
 func generated_boundary() -> void:
 	interface.edit_script(load(OUTPUT))
-	if await until(func(): return not plugin._generated_editors.entries.is_empty(),"attached component's generated Script opens through native editor"):
-		var entry: Dictionary = plugin._generated_editors.entries.values()[0]
-		var code = entry.code.get_ref()
-		check(entry.path==OUTPUT and entry.source==SETTINGS and code!=null and not code.editable,"generated Script stays read-only with its exact Gogo source")
+	await until(protected_settings,"attached component's generated tab is read-only with its exact authored source")
 	interface.set_main_screen_editor("2D")
 
 func inspector_width() -> EditorProperty:
@@ -245,7 +249,7 @@ func native_authoring(restarted: bool) -> void:
 	select(card)
 	await until(func(): return bounds_match(Vector2(165,62)),"overlay returns to the scene-owned card")
 	await get_tree().process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)
 	var image := get_viewport().get_texture().get_image()
 	var outline_pixels := 0
 	for y in range(6,image.get_height()):

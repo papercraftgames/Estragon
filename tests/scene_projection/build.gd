@@ -31,12 +31,17 @@ func proof() -> void:
 	if button != null:
 		var event := InputEventMouseButton.new()
 		event.position = button.get_global_transform_with_canvas()*(button.layout_size/2)
+		event.global_position = event.position
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = true
-		get_tree().root.push_input(event,true)
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await get_tree().process_frame
 		event = event.duplicate()
 		event.pressed = false
-		get_tree().root.push_input(event,true)
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png("res://editor-game.png")
 	var file := FileAccess.open("res://.godot/e08-game.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify({"settings":settings != null,"caption":button.text if button != null else "","button_y":button.global_position.y if button != null else 0,"button_height":button.layout_size.y if button != null else 0,"hello_end":hello.global_position.y+hello.layout_size.y,"middle_y":middle.global_position.y,"clicks":settings.clicks if settings != null else 0,"persisted":settings.persisted if settings != null else 0,"native_parent":settings.get_parent()==self if settings != null else false,"owner":settings.owner==self if settings != null else false,"children":get_child_count(),"sprite":get_node("Sprite2D").position==Vector2(400,220)}))
