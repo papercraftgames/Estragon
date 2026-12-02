@@ -23,11 +23,13 @@ func click(tree: SceneTree, button: Control) -> void:
 	event.pressed = false
 	tree.root.push_input(event,true)
 
-func run(tree: SceneTree, negative: bool = false) -> bool:
+func run(tree: SceneTree, negative: bool = false, host: Node = null) -> bool:
 	var old_size := tree.root.size
 	tree.root.size = Vector2i(350,260)
-	var host = load("res://app/generated/Recipes.gd").new()
-	tree.root.add_child(host)
+	var owns_host := host==null
+	if owns_host:
+		host = load("res://app/generated/Recipes.gd").new()
+		tree.root.add_child(host)
 	await settle(tree)
 	var grid = host.get_node("Entry/Dashboard")
 	var body = grid.get_node("Body")
@@ -107,7 +109,7 @@ func run(tree: SceneTree, negative: bool = false) -> bool:
 		await RenderingServer.frame_post_draw
 		tree.root.get_texture().get_image().save_png("res://recipe-base.png")
 		definition_and_pack(original)
-	host.free()
+	if owns_host: host.free()
 	tree.root.size = old_size
 	await settle(tree)
 	print("LAYOUT03_ASSERTIONS ",checks," passed=",passed)

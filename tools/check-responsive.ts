@@ -8,6 +8,7 @@ if(process.argv.includes("--constraints")){
  process.exit(0);
 }
 const recipesOnly=process.argv.includes('--recipes-only');
+const scene=recipesOnly?'Recipes':'ResponsiveGallery';
 const editorOnly=process.argv.includes('--editor-only'), editor=editorOnly||process.argv.includes('--editor');
 const options=parseCLI(process.argv.slice(2).filter(a=>!['--editor','--editor-only','--recipes-only'].includes(a)));
 if(process.platform!=='linux')throw Error('Approved Linux engines only');
@@ -53,24 +54,26 @@ for(const selection of options.engines){
   const fixtures=path.join(box.project,'tests/responsive');copyTree(path.join(ROOT,'tests/responsive'),fixtures);
   for(const name of fs.readdirSync(fixtures).filter(n=>n.endsWith('.gd'))){const file=path.join(fixtures,name);fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('res://addons/estragon','res://'+addon));}
   fs.mkdirSync(path.join(box.project,'app'),{recursive:true});
-  for(const name of ['ResponsiveGallery','NestedResponsive']){
+  for(const name of recipesOnly?[]:['ResponsiveGallery','NestedResponsive']){
    let source=fs.readFileSync(path.join(ROOT,'examples/responsive',name+'.gogo'),'utf8').replaceAll('../../../addons/estragon',path.posix.relative('app/generated',addon));
    if(name==='ResponsiveGallery')source+='\nfunc _ready() -> void:\n\tif OS.get_environment("L0910_EDITOR")=="1": _l0910_probe.call_deferred()\nfunc _l0910_probe() -> void:\n\tvar probe = preload("res://tests/responsive/game.gd").new()\n\tawait probe.run(self)\n';
    fs.writeFileSync(path.join(box.project,'app',name+'.gogo'),source);
   }
-  const recipeSource=fs.readFileSync(path.join(fixtures,'Recipes.gogo'),'utf8');
+  let recipeSource=fs.readFileSync(path.join(fixtures,'Recipes.gogo'),'utf8');
+  if(recipesOnly&&editor)recipeSource+="\nfunc _ready() -> void:\n\tif OS.get_environment(\"L0910_EDITOR\")==\"1\": _recipe_editor_probe.call_deferred()\n\nfunc _recipe_editor_probe() -> void:\n\tvar probe = preload(\"res://tests/responsive/recipe_probe.gd\").new()\n\tvar ok: bool = await probe.run(get_tree(),false,self)\n\tvar path := \"res://.godot/l0910-game.json\"\n\tvar report := FileAccess.open(path+\".tmp\",FileAccess.WRITE)\n\treport.store_string(JSON.stringify({\"ok\":ok,\"checks\":probe.checks,\"title\":title}))\n\treport.close()\n\tDirAccess.rename_absolute(path+\".tmp\",path)\n";
   fs.writeFileSync(path.join(box.project,'app/Recipes.gogo'),recipeSource.replaceAll('../../../addons/estragon',path.posix.relative('app/generated',addon)));
   fs.rmSync(path.join(fixtures,'Recipes.gogo'));
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:['app']});
-  fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="L0910 Box responsive"\nrun/main_scene="res://app/ResponsiveGallery.tscn"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[display]\nwindow/size/viewport_width=640\nwindow/size/viewport_height=480\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
+  fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="L0910 Box responsive"\nrun/main_scene="res://app/'+scene+'.tscn"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[display]\nwindow/size/viewport_width=640\nwindow/size/viewport_height=480\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
   for(const name of ['godot_button.gd','godot_button.gd.uid'])fs.copyFileSync(path.join(ROOT,'examples',name),path.join(box.project,name));
+  box.env.L0910_SCENE=scene;
   const args=[box.binary,'--audio-driver','Dummy','--path',box.project],graphics=['--rendering-method','gl_compatibility','--rendering-driver','opengl3'];
   await run('build',[...args,'--headless','--script','res://tests/responsive/build.gd'],'L0910_BUILD_OK');
   if(!editorOnly)await run('recipes',[...args,...graphics,'--script','res://tests/responsive/recipes.gd'],'LAYOUT03_RECIPES_OK');
+  if(!editorOnly&&!recipesOnly)await run('frontend',[...args,'--headless','--script','res://tests/responsive/frontend.gd'],'L0910_FRONTEND_OK');
+  if(!editorOnly)await run('math',[...args,'--headless','--script','res://tests/responsive/math.gd'],'L0910_MATH_OK');
   if(!editorOnly&&!recipesOnly){
-   await run('frontend',[...args,'--headless','--script','res://tests/responsive/frontend.gd'],'L0910_FRONTEND_OK');
-   await run('math',[...args,'--headless','--script','res://tests/responsive/math.gd'],'L0910_MATH_OK');
-    await run('runtime',[...args,'--headless','--script','res://tests/responsive/runtime.gd'],'L0910_RUNTIME_OK');
+   await run('runtime',[...args,'--headless','--script','res://tests/responsive/runtime.gd'],'L0910_RUNTIME_OK');
   await run('graphics',[...args,...graphics,'--script','res://tests/responsive/graphics.gd'],'L0910_GRAPHICS_OK');
   }
   if(editor){
