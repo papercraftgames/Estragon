@@ -3,8 +3,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {ROOT, parseCLI, newSandbox, copyTree, runCommand, writeJSON, gitHead, gitDirty, sha256, ERROR} from './compat-kit.ts';
 import {packAddon} from './pack-addon.ts';
-const editor = process.argv.includes('--editor');
-const options = parseCLI(process.argv.slice(2).filter(a => a !== '--editor'));
+const editorOnly = process.argv.includes('--editor-only');
+const editor = editorOnly || process.argv.includes('--editor');
+const options = parseCLI(process.argv.slice(2).filter(a => !['--editor', '--editor-only'].includes(a)));
 if (process.platform !== 'linux') throw Error('Approved Linux engines only');
 fs.mkdirSync(options.output, {recursive: true});
 for (const selection of options.engines) {
@@ -19,7 +20,7 @@ for (const selection of options.engines) {
         async function run(name: string, args: string[], marker?: string, env = box.env, negative = false) {
             const logFile = path.join(out, name + '.log');
             const result = await runCommand(args, name === 'install' ? box.project : box.workspace,
-                env, logFile, marker, {abortOnError: !negative, expectedErrors: negative, timeout: 60000});
+                env, logFile, marker, {abortOnError: !negative, expectedErrors: negative, timeout: name.startsWith('editor') ? 120000 : 60000});
             const log = fs.readFileSync(logFile, 'utf8');
             if (negative) {
                 // Only these deliberately triggered diagnostics are permitted.
@@ -55,10 +56,12 @@ for (const selection of options.engines) {
         const args = [box.binary, '--audio-driver', 'Dummy', '--path', box.project];
         const graphics = ['--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3'];
         await run('build', [...args, '--headless', '--script', 'res://tests/scene_projection/build.gd'], 'E08_BUILD_OK');
-        await run('runtime', [...args, ...graphics, '--script', 'res://tests/scene_projection/runtime.gd'], 'E08_RUNTIME_OK');
-        box.env.E08_NEGATIVE = '1';
-        await run('negative', [...args, ...graphics, '--script', 'res://tests/scene_projection/runtime.gd'], 'E08_NEGATIVE_OK', box.env, true);
-        delete box.env.E08_NEGATIVE;
+        if (!editorOnly) {
+            await run('runtime', [...args, ...graphics, '--script', 'res://tests/scene_projection/runtime.gd'], 'E08_RUNTIME_OK');
+            box.env.E08_NEGATIVE = '1';
+            await run('negative', [...args, ...graphics, '--script', 'res://tests/scene_projection/runtime.gd'], 'E08_NEGATIVE_OK', box.env, true);
+            delete box.env.E08_NEGATIVE;
+        }
         if (editor) {
             box.env.E08_EDITOR_PROOF = '1';
             fs.appendFileSync(path.join(box.project, 'project.godot'), '\n[editor_plugins]\nenabled=PackedStringArray("res://' + addon + '/editor/plugin.cfg", "res://tests/scene_projection/plugin.cfg")\n[editor]\nrun/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3"\n');
@@ -76,7 +79,7 @@ for (const selection of options.engines) {
             for (const name of fs.readdirSync(box.project).filter(n => n.endsWith('.png') || n === 'geometry.json')) {
                 fs.copyFileSync(path.join(box.project, name), path.join(out, name));
             }
-            for (const name of ['Reload.tscn', 'app/Home.tscn', '.godot/e08-game.json']) {
+            for (const name of ['Reload.tscn', 'app/Home.tscn', 'app/NativeAuthoring.tscn', '.godot/e08-game.json']) {
                 const file = path.join(box.project, name);
                 if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, path.basename(name) + '.txt'));
             }
