@@ -88,7 +88,7 @@ func _complete(gesture: Dictionary, serial: int) -> void:
 	var selection := _editor.get_selection()
 	if not selection.get_selected_nodes().is_empty(): return
 	var canvas: Transform2D = gesture.canvas
-	if is_zero_approx(canvas.determinant()): return
+	if is_zero_approx(canvas.x.cross(canvas.y)): return
 	var point: Vector2 = canvas.affine_inverse()*gesture.point
 	var hits: Array[Node2D] = []
 	_collect(root,root,point,hits)
@@ -106,7 +106,7 @@ static func _collect(node: Node, root: Node, point: Vector2, hits: Array[Node2D]
 	if node!=root and node.owner!=root and (node.owner==null or not root.is_editable_instance(node.owner)): return
 	if node is Component and node.get_layout_root()!=null:
 		var transform: Transform2D = node.get_global_transform_with_canvas()
-		if not is_zero_approx(transform.determinant()) and Rect2(Vector2.ZERO,node.layout_size).has_point(transform.affine_inverse()*point) and _inside_scene_clips(node,point):
+		if not is_zero_approx(transform.x.cross(transform.y)) and Rect2(Vector2.ZERO,node.layout_size).has_point(transform.affine_inverse()*point) and _inside_scene_clips(node,point):
 			hits.append(node)
 	# Native mask geometry is opaque to GDScript. Let stock selection handle
 	# masked branches. Estragon's scroll clipping uses a native Control rect.
@@ -120,7 +120,7 @@ static func _inside_scene_clips(node: CanvasItem, point: Vector2) -> bool:
 	while parent!=null and not parent is Viewport:
 		if parent is Control and parent.clip_contents:
 			var transform: Transform2D = parent.get_global_transform_with_canvas()
-			if is_zero_approx(transform.determinant()) or not Rect2(Vector2.ZERO,parent.size).has_point(transform.affine_inverse()*point): return false
+			if is_zero_approx(transform.x.cross(transform.y)) or not Rect2(Vector2.ZERO,parent.size).has_point(transform.affine_inverse()*point): return false
 		parent = parent.get_parent()
 	return true
 

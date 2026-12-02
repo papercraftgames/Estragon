@@ -292,6 +292,7 @@ func owner_input_probe(scene: Node, card: Node2D) -> void:
 		return
 	var viewport: Control = plugin._layout_selection._viewport.get_ref()
 	var selection := interface.get_selection()
+	var builds: int = plugin.build_count
 	var sibling: Node2D = scene.get_node("Sibling")
 	var free_node: Node2D = scene.get_node("Free")
 	selection.clear()
@@ -361,6 +362,7 @@ func owner_input_probe(scene: Node, card: Node2D) -> void:
 	card.scale = Vector2.ONE
 	await click_canvas(canvas_point(viewport,scene,Vector2(355,180)))
 	check(selection.get_selected_nodes().is_empty(),"stock empty-space deselection works")
+	check(plugin.build_count==builds,"clicks, zoom and pan perform no new builds")
 
 func canvas_mouse(point: Vector2, button: int, pressed: bool, shift := false) -> void:
 	var event := InputEventMouseButton.new()
@@ -483,6 +485,11 @@ func owner_create_dialog(restarted: bool) -> void:
 		if name=="Button":
 			select(node)
 			await until(func(): return inspector_width()!=null,"stock-created Button exposes native Inspector width")
+			inspector_width().property_changed.emit("width",90.0,"",false)
+			await until(func(): return node.get("layout_size").x==90,"stock-created Button width is editable")
+			interface.get_selection().clear()
+			await click_canvas(canvas_point(viewport,node,node.get("layout_size")*0.6))
+			await until(func(): return interface.get_selection().get_selected_nodes()==[node],"real interior click selects the stock-created Button")
 	var history_service := plugin.get_undo_redo()
 	var edits := history_service.get_history_undo_redo(history_service.get_object_history_id(scene))
 	if not created.is_empty():
