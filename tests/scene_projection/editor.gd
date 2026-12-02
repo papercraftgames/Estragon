@@ -245,10 +245,11 @@ func native_authoring(restarted: bool) -> void:
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var outline_pixels := 0
-	for y in range(image.get_height()):
+	for y in range(6,image.get_height()):
 		for x in range(image.get_width()):
-			if image.get_pixel(x,y).is_equal_approx(Color("#75e5bc")): outline_pixels += 1
-	check(outline_pixels>=150,"built-in 2D viewport rendered the real overlay ("+str(outline_pixels)+" pixels)")
+			if image.get_pixel(x,y).is_equal_approx(Color("#75e5bc")) and image.get_pixel(x,y-6).is_equal_approx(Color("#434d81")):
+				outline_pixels += 1
+	check(outline_pixels>=100,"built-in 2D viewport outline aligns with the native card ("+str(outline_pixels)+" pixels)")
 	image.save_png("res://native-authoring.png")
 	var before := scene.get_instance_id()
 	check(interface.save_scene()==OK,"stock save persists native layout Inspector values")

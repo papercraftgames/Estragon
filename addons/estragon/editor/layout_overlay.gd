@@ -30,13 +30,14 @@ func _disconnect() -> void:
 	node.visibility_changed.disconnect(_redraw)
 	node.tree_exiting.disconnect(_target_exiting)
 
-func refresh(_scene: Node = null) -> void:
+func refresh() -> void:
+	if _plugin==null: return
 	_disconnect()
 	var selected := _selection.get_selected_nodes()
 	var root := _plugin.get_editor_interface().get_edited_scene_root()
 	if root != null and selected.size()==1:
 		var node = selected[0]
-		if node is Component and node.is_inside_tree() and (node==root or node.owner!=null and root.is_ancestor_of(node)):
+		if node is Component and node.is_inside_tree() and node.get_viewport()==root.get_viewport() and (node==root or node.owner!=null and root.is_ancestor_of(node)):
 			_target = weakref(node)
 			node.layout_applied.connect(_layout_applied)
 			node.visibility_changed.connect(_redraw)
@@ -45,7 +46,7 @@ func refresh(_scene: Node = null) -> void:
 
 func _target_exiting() -> void:
 	_disconnect()
-	_redraw()
+	refresh.call_deferred()
 
 func _layout_applied(_size: Vector2) -> void:
 	_redraw()
@@ -58,7 +59,9 @@ func geometry() -> Dictionary:
 	if node==null or not node.is_visible_in_tree() or node.get_layout_root()==null: return {}
 	var size: Vector2 = node.layout_size
 	if size.x<=0 or size.y<=0: return {}
-	var transform: Transform2D = node.get_global_transform_with_canvas()
+	# Godot applies the 2D editor camera through the viewport’s global
+	# canvas transform, outside the item’s own canvas transform.
+	var transform: Transform2D = node.get_viewport().get_global_canvas_transform()*node.get_global_transform_with_canvas()
 	var corners := PackedVector2Array([
 		transform.origin, transform*Vector2(size.x,0), transform*size,
 		transform*Vector2(0,size.y), transform.origin,

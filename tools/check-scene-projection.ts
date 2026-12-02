@@ -63,6 +63,9 @@ for (const selection of options.engines) {
             delete box.env.E08_NEGATIVE;
         }
         if (editor) {
+            const settings = path.join(box.project, '.godot/editor');
+            fs.mkdirSync(settings, {recursive: true});
+            fs.writeFileSync(path.join(settings, 'project_metadata.cfg'), '[game_view]\nembed_on_play=false\nmake_floating_on_play=false\n');
             box.env.E08_EDITOR_PROOF = '1';
             fs.appendFileSync(path.join(box.project, 'project.godot'), '\n[editor_plugins]\nenabled=PackedStringArray("res://' + addon + '/editor/plugin.cfg", "res://tests/scene_projection/plugin.cfg")\n[editor]\nrun/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3"\n');
             for (const name of ['editor', 'editor-restart']) {

@@ -153,8 +153,8 @@ func _forward_canvas_force_draw_over_viewport(overlay: Control) -> void:
 	_layout_overlay.draw(overlay)
 
 
-func _scene_context_changed(root: Node) -> void:
-	_layout_overlay.refresh(root)
+func _scene_context_changed(_root: Node) -> void:
+	_layout_overlay.refresh()
 	if _services != null: _services.invalidate()
 
 
