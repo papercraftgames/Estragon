@@ -393,7 +393,8 @@ func _apply(desired: Element, record: Mounted) -> void:
 	# no probe instances. Later first ownership preserves preexisting native state.
 	for key in desired.properties:
 		if not record.defaults.has(key):
-			record.defaults[key] = node.get(key)
+			var visibility_owner = _visibility_owner(node) if key=="visible" else null
+			record.defaults[key] = visibility_owner.authored_visibility(node) if visibility_owner!=null else node.get(key)
 			# An unattached native Node starts unnamed, but set_name rejects empty
 			# names after attachment. Restore its native class label instead;
 			# Godot retains authority over sibling-name uniqueness.
@@ -653,12 +654,15 @@ func _order(children: Array, parent: Node) -> void:
 				if Profile.is_enabled(): Profile.add("moves")
 		anchor = actual
 
+func _visibility_owner(node: Node):
+	if not node is CanvasItem: return null
+	var parent: Node = Hosts.projected_parent(node)
+	if parent==null: parent = node.get_parent()
+	return parent._get_layout_coordinator() if parent!=null and parent.has_method("_get_layout_coordinator") else null
+
 func _set_native_property(node: Node, key: String, value) -> void:
-	if key=="visible" and node is CanvasItem:
-		var parent: Node = Hosts.projected_parent(node)
-		if parent==null: parent = node.get_parent()
-		if parent!=null and parent.has_method("_get_layout_coordinator"):
-			if parent._get_layout_coordinator().set_omitted_visibility(node,value): return
+	var owner = _visibility_owner(node) if key=="visible" else null
+	if owner!=null and owner.set_omitted_visibility(node,value): return
 	node.set(key,value)
 
 func _grid_config(desired: Element) -> Dictionary:

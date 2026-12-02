@@ -18,7 +18,7 @@ layout const <Dashboard columns={1} rows={[40,100,40]}>
 		{"min": 600, "template": "Action Action, 40\nBody ., 100\n\\ 1fr 120"}
 	]
 }
-@bindable var details_visible: bool = true
+@bindable var details_props: Dictionary = {}
 @bindable var title: String = "Native action"
 var clicks: int = 0
 func click() -> void: clicks += 1
@@ -32,6 +32,6 @@ func build_view() -> Element:
 				<Rect area="First" name="First" background_color="#7f9dc0" />
 				<Rect area="Second" name="Second" background_color="#deb36e" />
 			</Grid>
-			<NativeButton area="Details" key="details" name="Details" text="Details" toggle_mode={true} visible={self.details_visible} />
+			<NativeButton area="Details" key="details" name="Details" text="Details" toggle_mode={true} {...self.details_props} />
 		</Dashboard>
 	</Entry2D>

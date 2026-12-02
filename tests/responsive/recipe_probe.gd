@@ -50,6 +50,9 @@ func run(tree: SceneTree, negative: bool = false) -> bool:
 	check(grid.get_content_rect().size.x==400 and action.position==Vector2(170,10) and details.size.x==400,"inclusive 400 threshold moves Action and spans Details")
 	check(body.layout_size.x==160 and first.position==Vector2.ZERO,"nested Grid uses its own 160-wide allocation")
 	click(tree,action)
+	if negative:
+		await RenderingServer.frame_post_draw
+		tree.root.get_texture().get_image().save_png("res://recipe-medium.png")
 	details.grab_focus()
 	check(details.has_focus(),"native Control receives focus in active region")
 
@@ -88,14 +91,14 @@ func run(tree: SceneTree, negative: bool = false) -> bool:
 		host.recipe = original
 		await settle(tree)
 		check(not details.visible,"restored recipe omits area again")
-		host.details_visible = false
+		host.details_props = {"visible":false}
 		await settle(tree)
 		tree.root.size = Vector2i(500,260)
 		await settle(tree)
 		check(not details.visible,"authored visibility changes made while omitted survive reappearance")
-		host.details_visible = true
+		host.details_props = {}
 		await settle(tree)
-		check(details.visible and details.size.x==400,"subsequent authored visibility restores native allocation")
+		check(details.visible and details.size.x==400,"clearing a late visibility spread restores the authored default")
 	tree.root.size = Vector2i(350,260)
 	await settle(tree)
 	check(details.visible and details.button_pressed and details.position==Vector2(10,150),"optional Control reappears with retained native state")
@@ -124,9 +127,10 @@ func definition_and_pack(recipe: Dictionary) -> void:
 	native.areas = base.areas
 	native.responsive = base.responsive
 	var packed := PackedScene.new()
-	var saved := packed.pack(native)==OK
+	var filename := "res://packed-recipe.tscn"
+	var saved := packed.pack(native)==OK and ResourceSaver.save(packed,filename)==OK
 	if saved:
-		var restored = packed.instantiate()
+		var restored = load(filename).instantiate()
 		check(restored.responsive==base.responsive and restored.areas==base.areas,"native PackedScene restores base before recipes")
 		restored.free()
 	else: check(false,"native recipe packs")

@@ -18,6 +18,8 @@ var _queued: bool = false
 var _viewport: Viewport
 var _root_offset := Vector3.ZERO
 var _placing := false
+# Keep omitted children in the model so all recipes retain the same placement
+# indices. Native visibility suppresses drawing and GUI input for the subtree.
 var _omitted_children := {}
 var _updating_omissions := false
 var context_owner: WeakRef
@@ -167,6 +169,10 @@ func _release_omission(id: int) -> void:
 	if found!=null: found.model._arrange_dirty = true
 	child.visible = entry[1]
 
+func authored_visibility(child: CanvasItem) -> bool:
+	var entry: Array = _omitted_children.get(child.get_instance_id(),[])
+	return child.visible if entry.is_empty() else entry[1]
+
 func set_omitted_visibility(child: CanvasItem, value: bool) -> bool:
 	var entry: Array = _omitted_children.get(child.get_instance_id(),[])
 	if entry.is_empty(): return false
@@ -192,6 +198,8 @@ func _set_grid_omissions(areas: Dictionary) -> void:
 		_release_omission(id)
 		changed = true
 	_updating_omissions = false
+	# Visibility callbacks may fire during arrange. Reconcile participation only
+	# after the core has finished walking its current child slots.
 	if changed: _sync.call_deferred()
 
 func grid_placements() -> Array:

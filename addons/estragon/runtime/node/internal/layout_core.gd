@@ -46,6 +46,7 @@ var placement: Dictionary = {}
 var grid_config: Dictionary = {}
 var grid_definition: Dictionary = {}
 var active_grid: Dictionary = {}
+var _recipe_extent := -INF
 var _had_grid_omissions := false
 var policy_result: Dictionary = {}
 var strategy := "stack"
@@ -497,17 +498,24 @@ func _prepare_grid() -> void:
 	for child in _flow_children(): placements.append(child.placement)
 	if grid_definition.get("source_placements",[])!=placements or grid_definition.is_empty():
 		grid_definition = GridDefinition.configuration(grid_config,placements)
+		_recipe_extent = -INF
 		grid_definition.source_placements = placements.duplicate(true)
 		if grid_definition.has("error"): push_error("Estragon Grid: "+grid_definition.error+"; previous native slots retained")
 
-func dimension_budget(reference: Vector3) -> Vector3:
+func _select_grid(reference: Vector3) -> void:
+	var extent: float = reference[grid_definition.recipe_axis] if grid_definition.has("recipe_axis") else -1.0
+	if extent==_recipe_extent: return
+	_recipe_extent = extent
+	active_grid = GridDefinition.select(grid_definition,reference)
+
+func dimension_budget(reference: Vector3, recipe_basis = null) -> Vector3:
 	if not dimension_budget_enabled or transparent or strategy in ["wrap","none"]: return reference
 	var result := reference
 	var counts := Vector2i.ONE
 	if strategy=="grid":
 		_prepare_grid()
 		if grid_definition.has("error"): return reference
-		active_grid = GridDefinition.select(grid_definition,reference)
+		_select_grid(reference if recipe_basis==null else recipe_basis)
 		counts = Vector2i(active_grid.columns.size(),active_grid.rows.size())
 	elif axis<2: counts[axis] = flow_indices.size()
 	var context := [reference,physical_gaps,counts]
@@ -522,13 +530,13 @@ func dimension_budget(reference: Vector3) -> Vector3:
 func _main_gap() -> float:
 	return physical_gaps[axis] if axis<2 else gap
 
-func _grid(items: Array, content: Vector3) -> Dictionary:
+func _grid(items: Array, content: Vector3, recipe_basis = null) -> Dictionary:
 	_prepare_grid()
 	if grid_definition.has("error"):
 		# Native children may exceed an explicitly bounded grid after direct edits.
 		# Reject the layout as a whole, preserving the previous allocated slots.
 		return {"error":grid_definition.error,"extent":measured,"slots":slots}
-	active_grid = GridDefinition.select(grid_definition,content)
+	_select_grid(content if recipe_basis==null else recipe_basis)
 	if not _reported_unanchored:
 		for index in range(2):
 			for track in active_grid.columns if index==0 else active_grid.rows:
@@ -651,7 +659,7 @@ func _grid_track_definite(item_index: int, axis_index: int, basis: Vector3) -> b
 	# Do not rescan every sibling for each child's two authority checks.
 	if grid_definition.is_empty():
 		_prepare_grid()
-		active_grid = GridDefinition.select(grid_definition,basis)
+		_select_grid(basis)
 	item_index = flow_slots.get(item_index,-1)
 	if grid_definition.has("error") or item_index<0 or item_index>=active_grid.get("placements",[]).size(): return false
 	var rect = active_grid.placements[item_index]
@@ -909,7 +917,14 @@ func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
 			push_warning("Estragon explicit main-axis dimension overrides grow; use auto height/width on a remaining-space Spacer")
 	# Assigned content is authoritative, including grow allocations. Resolve the
 	# immediate children against this box before measuring their slots.
-	var budget := dimension_budget(reference)
+	var recipe_basis := reference
+	if strategy=="grid" and grid_config.get("responsive",{})!={}:
+		for index in range(2):
+			# A scroll maximum can bound percentage layout without supplying
+			# independent allocation. Keep intrinsic recipe selection stable.
+			if requested[index]<0 and edge_extent[index]<0 and external_axes[index]==0:
+				recipe_basis[index] = -1
+	var budget := dimension_budget(reference,recipe_basis)
 	for child in children:
 		_prepare_child(child,reference,budget,content)
 		child.measure()
@@ -935,7 +950,7 @@ func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
 	else:
 		slots = StackPolicy.slots(items,layout_content,axis,_main_gap(),policy)
 	if strategy=="grid":
-		policy_result = _grid(items,reference)
+		policy_result = _grid(items,reference,recipe_basis)
 		if policy_result.has("error"): return
 		slots = policy_result.slots
 	var omitted: Dictionary = active_grid.get("omitted",{}) if strategy=="grid" else {}
