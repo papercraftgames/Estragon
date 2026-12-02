@@ -35,7 +35,7 @@ The Counter fixture starts from the authoritative example with installed-path im
 
 The editor profile covers the original plain-save/dependency-completion sequence; repeated GGX restore/removal; native cached Element identity/source/path and unchanged Counter source/code/maps/UID/cache; base/derived root-import ownership; explicit alias rejection/acceptance; invalid unsaved sibling blocking current/main Play and preserving artifacts/timestamp/cache; repaired actual Counter input updating retained native Nodes; disable/re-enable; actual native editor/game captures and restart/main Play. Exact two expected build-callback errors are bracketed and counted; any other native error fails the collector.
 
-`bun install --frozen-lockfile`, `bun run check`: typecheck and 30 policy tests pass. `auditNativeSource()`:454 canonical active scripts/UIDs. Full tracked audit: 467 unique UID pairs; 71 regenerated maps match source and generated code hashes; unchanged existing UIDs/Assets. `git diff --check` passes. Audit/static evidence is source-qualified separately from final runtime where applicable.
+`bun install --frozen-lockfile`, `bun run check`: typecheck and 30 policy tests pass. `auditNativeSource()`:454 canonical active scripts/UIDs. Full tracked audit: 467 unique UID pairs; 71 regenerated maps match source and generated code hashes; unchanged existing UIDs/Assets. `git diff d22c728 --check -- . ':!tests/element_path/evidence'` passes for source/docs. Raw stock-engine logs are preserved byte-for-byte, including engine-emitted whitespace that a whole-diff whitespace check reports. Audit/static evidence is source-qualified separately from final runtime where applicable.
 
 ## Evidence and limits
 
