@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {driveFocus} from './editor-focus-driver.ts';
-import {ROOT,parseCLI,newSandbox,runCommand,writeJSON,sha256,indexProject,gitHead,gitDirty} from './compat-kit.ts';
+import {ROOT,parseCLI,newSandbox,runCommand,writeJSON,sha256,indexProject,gitHead,gitDirty,ERROR} from './compat-kit.ts';
 import {buttonImportsPackage} from './button-imports-package.ts';
 const formatting=process.argv.includes('--format'),formatSavedOnly=process.argv.includes('--format-saved-only'),elementPath=process.argv.includes('--element-path');
 if(formatSavedOnly&&!formatting)throw Error('--format-saved-only requires --format');
@@ -23,9 +23,22 @@ for(const selection of options.engines){
  try{
   async function run(name:string,args:string[],marker?:string,env=box.env){
    const logFile=path.join(out,name+'.log');
-   const result=await runCommand(args,name==='install'?box.project:box.workspace,env,logFile,marker,{timeout:name==='editor'?600000:120000,abortOnError:true});
+   const editing=name.startsWith('editor'),expected=elementPath&&editing;
+   const result=await runCommand(args,name==='install'?box.project:box.workspace,env,logFile,marker,{timeout:editing?600000:120000,abortOnError:!expected,expectedErrors:expected});
+   if(expected){
+    let bracket=false,starts=0,count=0;const unexpected:string[]=[];
+    for(const line of fs.readFileSync(logFile,'utf8').split(/\r?\n/)){
+     if(line==='E247_EXPECTED_PLAY_REJECTION_BEGIN'){bracket=true;starts++;}
+     else if(line==='E247_EXPECTED_PLAY_REJECTION_END')bracket=false;
+     else if(ERROR.test(line)){
+      if(bracket&&line==='ERROR: An EditorPlugin build callback failed.')count++;
+      else unexpected.push(line);
+     }
+    }
+    if(bracket||starts!==(name==='editor'?2:0)||count!==starts||unexpected.length){result.status='FAIL';result.reason='Unexpected lifecycle diagnostics '+JSON.stringify({bracket,starts,count,unexpected});}
+   }
    results[name]=result;writeJSON(path.join(out,'results.json'),results);process.stdout.write(fs.readFileSync(logFile,'utf8'));
-   if(name==='editor'&&fs.existsSync(path.join(box.project,'edit-perf.json')))fs.copyFileSync(path.join(box.project,'edit-perf.json'),path.join(out,'interactions.json'));
+   if(editing&&fs.existsSync(path.join(box.project,'edit-perf.json')))fs.copyFileSync(path.join(box.project,'edit-perf.json'),path.join(out,name==='editor'?'interactions.json':'restart-interactions.json'));
    if(result.status!=='PASS')throw Error(name+' failed '+JSON.stringify(result));
   }
   fs.mkdirSync(box.project,{recursive:true});writeJSON(path.join(box.project,'package.json'),{name:'editor-performance-consumer',private:true,packageManager:'yarn@1.22.22'});
@@ -47,6 +60,29 @@ for(const selection of options.engines){
   }
   fs.mkdirSync(path.join(box.project,'app'),{recursive:true});
   let counter=fs.readFileSync(path.join(ROOT,'examples/counter/Counter.gogo'),'utf8').replaceAll('../../../addons/estragon','../../'+addon);
+  if(elementPath){
+   counter=counter.replace('write_proof.call_deferred()','_e247_proof.call_deferred()')+`
+func _e247_proof() -> void:
+    for frame in range(12): await get_tree().process_frame
+    var retained = ui
+    var button = ui.get_node("Panel/Actions/Increment")
+    var point = button.get_global_transform_with_canvas() * (button.layout_size * 0.5)
+    for down in [true,false]:
+        var event = InputEventMouseButton.new()
+        event.position = point
+        event.button_index = MOUSE_BUTTON_LEFT
+        event.pressed = down
+        Input.parse_input_event(event)
+        for frame in range(4): await get_tree().process_frame
+    await RenderingServer.frame_post_draw
+    get_viewport().get_texture().get_image().save_png("res://element-path-game.png")
+    var file = FileAccess.open("res://.godot/c3-play.json",FileAccess.WRITE)
+    file.store_string(JSON.stringify({"count":count,"text":ui.get_node("Panel/Count").text,"native":ui.get_layout_root()==ui,"retained":ui==retained and ui.get_node("Panel/Actions/Increment")==button}))
+    file.close()
+`;
+   fs.mkdirSync(path.join(box.project,'app/generated'),{recursive:true});
+   fs.copyFileSync(path.join(ROOT,'examples/counter/generated/Counter.gd.uid'),path.join(box.project,'app/generated/Counter.gd.uid'));
+  }
   fs.writeFileSync(path.join(box.project,'app/Counter.gogo'),counter);
   const large='extends Node2D\nconst Element = preload("res://'+addon+'/runtime/composition/element.gd")\nconst Entry = preload("res://'+addon+'/runtime/node/estragon_2d.gd")\nconst Text = preload("res://'+addon+'/runtime/node/text.gd")\n@bindable var count: int = 0\nfunc increment(): count += 1\nfunc helper(value: String) -> String: return value\nfunc build_view() -> Element:\n    return <Entry direction="column">\n'+Array.from({length:elementPath?1:240},(_,i)=>'        <Text name="Row'+i+'" text={str(self.count)} />').join('\n')+'\n    </Entry>\n';
   fs.writeFileSync(path.join(box.project,'app/Large.gogo'),large);
@@ -63,15 +99,23 @@ for(const selection of options.engines){
   writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv,baseline,disabled,focus,formatting,element_path:elementPath,format_saved_only:formatSavedOnly,control_gd:controlGd,driver_source:gitHead(),reference_package:reference??null,fixtures:{counter_sha256:sha256(path.join(box.project,'app/Counter.gogo')),large_sha256:sha256(path.join(box.project,'app/Large.gogo')),large_bytes:Buffer.byteLength(large),large_lines:large.split('\n').length}});
   results.import=await indexProject(box,box.project,path.join(out,'import.log'),['--audio-driver','Dummy']);writeJSON(path.join(out,'results.json'),results);if(results.import.status!=='PASS')throw Error('Import failed');
   fs.appendFileSync(path.join(box.project,'project.godot'),'\n[editor_plugins]\nenabled=PackedStringArray('+(disabled?'':'"res://'+addon+'/editor/plugin.cfg", ')+ '"res://tests/'+(elementPath?'element_path':formatting?'editor_format_performance':focus?'editor_refocus':'editor_performance')+'/plugin.cfg")\n');
+  if(elementPath){
+   box.env.ESTRAGON_C3_PROOF='1';
+   fs.mkdirSync(path.join(box.project,'.godot/editor'),{recursive:true});
+   fs.writeFileSync(path.join(box.project,'.godot/editor/project_metadata.cfg'),'[game_view]\nembed_on_play=false\nmake_floating_on_play=false\n');
+   fs.appendFileSync(path.join(box.project,'project.godot'),'\n[editor]\nrun/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3"\n');
+  }
   box.env.EDIT_PERF_ASSERT=baseline?'0':'1';box.env.EDIT_PERF_DISABLED=disabled?'1':'0';box.env.EDIT_PERF_KEYS_ONLY=keysOnly?'1':'0';box.env.EDIT_FOCUS_GD_ONLY=controlGd?'1':'0';box.env.EDIT_FORMAT_SAVED_ONLY=formatSavedOnly?'1':'0';
   const abortFocus=new AbortController();
   const controller=focus?driveFocus(box.project,out,abortFocus.signal):null;
   if(controller)void controller.catch(()=>{});
   try{
   await run('editor',[box.binary,'--audio-driver','Dummy','--path',box.project,'--rendering-method','gl_compatibility','--rendering-driver','opengl3','--editor'],'EDIT_PERF_EDITOR_OK');
+  if(elementPath)await run('editor-restart',[box.binary,'--audio-driver','Dummy','--path',box.project,'--rendering-method','gl_compatibility','--rendering-driver','opengl3','--editor'],'EDIT_PERF_EDITOR_OK');
   if(controller)await controller;
   }finally{abortFocus.abort();}
-  fs.copyFileSync(path.join(box.project,'edit-perf.json'),path.join(out,'interactions.json'));
+  if(!elementPath)fs.copyFileSync(path.join(box.project,'edit-perf.json'),path.join(out,'interactions.json'));
+  if(elementPath&&fs.existsSync(path.join(box.project,'element-path-game.png')))fs.copyFileSync(path.join(box.project,'element-path-game.png'),path.join(out,'game.png')); 
   if(fs.existsSync(path.join(box.project,'edit-perf-editor.png')))fs.copyFileSync(path.join(box.project,'edit-perf-editor.png'),path.join(out,'editor.png'));
   if(!reference&&(gitHead()!==packed.manifest.sourceHead||gitDirty()))throw Error('Source changed during acceptance');
   for(const [file,hash]of Object.entries(packed.manifest.files))if(sha256(path.join(box.project,'node_modules/@papercraftgames/estragon',file))!==hash)throw Error('Installed byte changed '+file);
