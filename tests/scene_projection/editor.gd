@@ -6,6 +6,7 @@ var failed := false
 var checks := 0
 var timer: Timer
 var home: Node
+var authoring_save_result := -1
 const HOME := "res://app/Home.gogo"
 const SETTINGS := "res://app/Settings.gogo"
 const OUTPUT := "res://app/generated/Settings.gd"
@@ -259,8 +260,9 @@ func native_authoring(restarted: bool) -> void:
 	check(outline_pixels>=100,"built-in 2D viewport outline aligns with the native card ("+str(outline_pixels)+" pixels)")
 	image.save_png("res://native-authoring.png")
 	var before := scene.get_instance_id()
-	check(interface.save_scene()==OK,"stock save persists native layout Inspector values")
-	interface.call_deferred("reload_scene_from_path",AUTHORING)
+	_save_and_reload_authoring.call_deferred()
+	if not await until(func(): return authoring_save_result>=0,"stock save finishes"): return
+	check(authoring_save_result==OK,"stock save persists native layout Inspector values")
 	await get_tree().create_timer(0.25).timeout
 	if await until(func(): return interface.get_edited_scene_root()!=null and interface.get_edited_scene_root().get_instance_id()!=before,"stock reload replaces the native scene instance"):
 		scene = interface.get_edited_scene_root()
@@ -269,3 +271,9 @@ func native_authoring(restarted: bool) -> void:
 		await until(func(): return bounds_match(Vector2(165,62)),"reopened scene shows saved native bounds")
 		check(scene.get_child_count()==3 and reloaded.owner==scene and reloaded.get("width")==165,"scene reload preserves authored children without persisting the overlay")
 	check(source_snapshot()==source,"native viewport and Inspector operations do not write Gogo or generated artifacts")
+
+func _save_and_reload_authoring() -> void:
+	# Godot 4.0 processes progress signals during save. Keep that native call
+	# outside a coroutine resumed by one of those same signals.
+	authoring_save_result = interface.save_scene()
+	if authoring_save_result==OK: interface.call_deferred("reload_scene_from_path",AUTHORING)
