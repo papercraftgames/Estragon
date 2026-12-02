@@ -3,7 +3,6 @@ extends RefCounted
 ## The stock canvas receives every event. Only an unclaimed stationary click
 ## in Select mode can select a scene-owned Estragon rectangle on release.
 const Component = preload("../runtime/node/component_2d.gd")
-const Pointer = preload("../runtime/node/internal/pointer_2d.gd")
 var _editor: EditorInterface
 var _viewport: WeakRef
 var _tool: WeakRef
@@ -100,12 +99,23 @@ static func _collect(node: Node, root: Node, point: Vector2, hits: Array[Node2D]
 	if node!=root and node.owner!=root and (node.owner==null or not root.is_editable_instance(node.owner)): return
 	if node is Component and node.get_layout_root()!=null:
 		var transform: Transform2D = node.get_global_transform_with_canvas()
-		if not is_zero_approx(transform.determinant()) and Rect2(Vector2.ZERO,node.layout_size).has_point(transform.affine_inverse()*point) and Pointer.inside_clips(node,point,false):
+		if not is_zero_approx(transform.determinant()) and Rect2(Vector2.ZERO,node.layout_size).has_point(transform.affine_inverse()*point) and _inside_scene_clips(node,point):
 			hits.append(node)
 	# Native mask geometry is opaque to GDScript. Let stock selection handle
 	# masked branches. Estragon's scroll clipping uses a native Control rect.
 	if node is CanvasItem and node.clip_children!=CanvasItem.CLIP_CHILDREN_DISABLED: return
 	for child in node.get_children(): _collect(child,root,point,hits)
+
+static func _inside_scene_clips(node: CanvasItem, point: Vector2) -> bool:
+	var parent := node.get_parent()
+	# The edited scene lives inside a viewport embedded in editor UI. Those
+	# outer Control clips are in editor coordinates and are handled by Godot.
+	while parent!=null and not parent is Viewport:
+		if parent is Control and parent.clip_contents:
+			var transform: Transform2D = parent.get_global_transform_with_canvas()
+			if is_zero_approx(transform.determinant()) or not Rect2(Vector2.ZERO,parent.size).has_point(transform.affine_inverse()*point): return false
+		parent = parent.get_parent()
+	return true
 
 static func _draws_above(candidate: Node2D, other: Node2D) -> bool:
 	if candidate==other: return false

@@ -296,9 +296,6 @@ func owner_input_probe(scene: Node, card: Node2D) -> void:
 	var free_node: Node2D = scene.get_node("Free")
 	selection.clear()
 	await get_tree().process_frame
-	var hit_list: Array[Node2D] = []
-	plugin._layout_selection._collect(scene,scene,card.get_global_transform_with_canvas()*Vector2(70,30),hit_list)
-	print("EDIT02_PICK ",hit_list," position=",card.position," owner=",card.owner," root clip=",scene.clip_children)
 	await click_canvas(canvas_point(viewport,card,Vector2(70,30)))
 	check(selection.get_selected_nodes()==[card] and bounds_match(Vector2(120,62)),"real empty-selection interior click opens the native Card Inspector and bounds "+str(selection.get_selected_nodes())+" "+str(plugin._layout_overlay.geometry()))
 	await click_canvas(canvas_point(viewport,sibling,Vector2(36,34)))
@@ -403,8 +400,8 @@ func dialog_search(dialog: Window, label: String) -> Array[TreeItem]:
 	search.text_changed.emit(label)
 	await get_tree().process_frame
 	for tree in dialog.find_children("*","Tree",true,false):
-		var found := result_rows(tree.get_root(),label)
-		if not found.is_empty(): return found
+		var root: TreeItem = tree.get_root()
+		if root!=null and root.get_text(0) in ["Node","CanvasItem"]: return result_rows(root,label)
 	return []
 
 func canvas_create_menu() -> PopupMenu:
@@ -413,8 +410,7 @@ func canvas_create_menu() -> PopupMenu:
 	return null
 
 func close_dialog(dialog: Window) -> void:
-	dialog.canceled.emit()
-	dialog.hide()
+	dialog.get_cancel_button().pressed.emit()
 
 func owner_create_dialog(restarted: bool) -> void:
 	var before := source_snapshot()
