@@ -431,6 +431,8 @@ func owner_create_dialog(restarted: bool) -> void:
 	var before := source_snapshot()
 	var scene := interface.get_edited_scene_root()
 	select(scene)
+	var viewport: Control = plugin._layout_selection._viewport.get_ref()
+	if not restarted: await owner_canvas_create(scene,viewport)
 	if not await until(func(): return add_node_button()!=null,"stock Scene dock add button found"): return
 	add_node_button().pressed.emit()
 	if not await until(func(): return stock_dialog()!=null,"stock Create Node dialog opens"): return
@@ -451,18 +453,6 @@ func owner_create_dialog(restarted: bool) -> void:
 		check(instance.get_children().any(func(node): return node.get_script()==Catalog.named("Button").script and node.owner==instance),"restart reloads a stock-created Button with installed Script and owner")
 		instance.free()
 		return
-	var viewport: Control = plugin._layout_selection._viewport.get_ref()
-	await canvas_mouse(canvas_point(viewport,scene,Vector2(255,88)),MOUSE_BUTTON_RIGHT,true)
-	if await until(func(): return canvas_create_menu()!=null,"right click opens stock Add Node Here menu"):
-		var menu := canvas_create_menu()
-		menu.id_pressed.emit(menu.get_item_id(0))
-		menu.hide()
-		if await until(func(): return stock_dialog()!=null,"stock Create New CanvasItem dialog opens"):
-			dialog = stock_dialog()
-			check((await dialog_search(dialog,"EstragonButton")).size()==1,"stock CanvasItem dialog finds installed EstragonButton")
-			check((await dialog_search(dialog,"EstragonOption")).is_empty(),"CanvasItem filter excludes the concrete native Node Option")
-			close_dialog(dialog)
-	await canvas_mouse(canvas_point(viewport,scene,Vector2(255,88)),MOUSE_BUTTON_RIGHT,false)
 	var created: Array[Node] = []
 	for name in ["Button","Text","Input","Box","Grid","Entry2D","Entry3D","Option"]:
 		var item := Catalog.named(name)
@@ -519,3 +509,19 @@ func owner_create_dialog(restarted: bool) -> void:
 		dialog = stock_dialog()
 		check((await dialog_search(dialog,"EstragonButton")).size()==1,"re-enabled plugin restores one Button entry")
 		close_dialog(dialog)
+
+func owner_canvas_create(scene: Node, viewport: Control) -> void:
+	var point := canvas_point(viewport,scene,Vector2(255,88))
+	await canvas_motion(point,Vector2.ZERO,0)
+	await canvas_mouse(point,MOUSE_BUTTON_RIGHT,true)
+	if await until(func(): return canvas_create_menu()!=null,"right click opens stock Add Node Here menu"):
+		var menu := canvas_create_menu()
+		menu.id_pressed.emit(menu.get_item_id(0))
+		menu.hide()
+		if await until(func(): return stock_dialog()!=null,"stock Create New CanvasItem dialog opens"):
+			var dialog := stock_dialog()
+			check((await dialog_search(dialog,"EstragonButton")).size()==1,"stock CanvasItem dialog finds installed EstragonButton")
+			check((await dialog_search(dialog,"EstragonOption")).is_empty(),"CanvasItem filter excludes the concrete native Node Option")
+			close_dialog(dialog)
+	await canvas_mouse(point,MOUSE_BUTTON_RIGHT,false)
+	await get_tree().create_timer(0.2).timeout
