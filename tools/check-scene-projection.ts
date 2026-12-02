@@ -71,7 +71,8 @@ for (const selection of options.engines) {
             box.env.E08_EDITOR_PROOF = '1';
             fs.appendFileSync(path.join(box.project, 'project.godot'), '\n[editor_plugins]\nenabled=PackedStringArray("res://' + addon + '/editor/plugin.cfg", "res://tests/scene_projection/plugin.cfg")\n[editor]\nrun/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3"\n');
             for (const name of ['editor', 'editor-restart']) {
-                await run(name, [...args, ...graphics, '--editor', 'res://app/NativeAuthoring.tscn'], 'E08_EDITOR_OK', box.env, true);
+                const scene = name === 'editor-restart' ? 'SavedAuthoring' : 'NativeAuthoring';
+                await run(name, [...args, ...graphics, '--editor', 'res://app/' + scene + '.tscn'], 'E08_EDITOR_OK', box.env, true);
             }
         }
         for (const [file, hash] of Object.entries(packed.manifest.files)) {
