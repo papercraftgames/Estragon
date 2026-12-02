@@ -1,0 +1,231 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EL02_EDITOR_CHECK GOGO01 authenticated authored tab: true
+EL02_EDITOR_CHECK GOGO01 production Gogo highlighter: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Box in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 property exact span: width in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "100%" in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: > in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Header in <Header name=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in <Header name=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Input in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Side> in <Side><Input: true
+EL02_EDITOR_CHECK GOGO01 property exact span: value in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: { in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: } in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Side> in <Side><Input: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "Say hi" in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 string exact span: Hello 世界 😀 in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Button> in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Button in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "Second" in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 property exact span: background_color in background_color="#123456": true
+EL02_EDITOR_CHECK GOGO01 string exact span: "#123456" in background_color="#123456": true
+EL02_EDITOR_CHECK GOGO01 comment exact span: <!-- multiline markup comment: "quote" <Box> in <!-- multiline: true
+EL02_EDITOR_CHECK GOGO01 comment exact span: remains comment 世界 --> in remains comment: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Text in {<Text text="nested": true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in {<Text text="nested": true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Text in {self.items.map: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in {self.items.map: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: } in } />: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in } />: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Content> in </Content>: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Body> in </Body>: true
+EL02_EDITOR_CHECK GOGO01 native delegation matches engine capability: true
+EL02_EDITOR_CHECK GOGO01 all GGX punctuation/quotes owned by overlay: []: true
+EL02_EDITOR_CHECK GOGO01 GGX spans erase interior native runs while preserving exterior runs: true
+EL02_EDITOR_CHECK GOGO01 native TextEdit receives color runs in increasing insertion order: true
+EL02_EDITOR_CHECK GOGO01 native preview excludes markup strings/punctuation: true
+EL02_EDITOR_CHECK GOGO01 markup quote opening/value/closing are masked at exact columns: true
+EL02_EDITOR_CHECK GOGO01 native preview masks opening-tag ending: true
+EL02_EDITOR_CHECK GOGO01 native preview masks expression-closing boundary: true
+EL02_EDITOR_CHECK GOGO01 native preview retains embedded strings/comments: true
+EL02_EDITOR_CHECK GOGO01 native GDScript colors equal stock editor: func ordinary: true
+EL02_EDITOR_CHECK GOGO01 native GDScript colors equal stock editor: # ordinary GDScript: true
+EL02_EDITOR_CHECK GOGO01 native GDScript colors equal stock editor: return "ordinary string": true
+EL02_EDITOR_CHECK GOGO01 native GDScript colors equal stock editor: var after:: true
+EL02_EDITOR_CHECK GOGO01 native GDScript colors equal stock editor: var escaped:: true
+EL02_EDITOR_CHECK GOGO01 embedded expression retains native GDScript colors: true
+EL02_EDITOR_CHECK GOGO01 warm highlights reuse native and lexical caches: true
+EL02_EDITOR_CHECK GOGO01 highlight requests never parse/compile/analyze source: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "changed 世界" in <Box width="changed: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Button in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 incremental edit rescans only changed lexical suffix: true
+EL02_EDITOR_CHECK GOGO01 native undo restores exact source: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Box in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "100%" in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "changed 世界" in <Box width="changed: true
+EL02_EDITOR_CHECK GOGO01 real native format modifies indentation: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Box in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 property exact span: width in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "100%" in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: > in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Header in <Header name=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in <Header name=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Input in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Side> in <Side><Input: true
+EL02_EDITOR_CHECK GOGO01 property exact span: value in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: { in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: } in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Side> in <Side><Input: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "Say hi" in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 string exact span: Hello 世界 😀 in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Button> in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Button in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "Second" in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 property exact span: background_color in background_color="#123456": true
+EL02_EDITOR_CHECK GOGO01 string exact span: "#123456" in background_color="#123456": true
+EL02_EDITOR_CHECK GOGO01 comment exact span: <!-- multiline markup comment: "quote" <Box> in <!-- multiline: true
+EL02_EDITOR_CHECK GOGO01 comment exact span: remains comment 世界 --> in remains comment: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Text in {<Text text="nested": true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in {<Text text="nested": true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Text in {self.items.map: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in {self.items.map: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: } in } />: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in } />: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Content> in </Content>: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Body> in </Body>: true
+EL02_EDITOR_CHECK GOGO01 format still emits one logical revision: true
+EL02_EDITOR_CHECK GOGO01 warm native no-op format preserves exact cache: true
+EL02_EDITOR_CHECK GOGO01 format/highlighting never auto-saves: true
+EL02_EDITOR_CHECK GOGO01 one undo restores pre-format text: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Button in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Body> in </Body>: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "Say \"hi\"" in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Button in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 unsupported literal escapes retain native formatter refusal: true
+EL02_EDITOR_CHECK GOGO01 repair clears incomplete/escaped-literal diagnostics: true
+EL02_EDITOR_CHECK GOGO01 active highlighter retains actual native EditorSettings identity: true
+EL02_EDITOR_CHECK GOGO01 active GGX palette uses requested native tag preference: true
+EL02_EDITOR_CHECK GOGO01 custom native theme retains requested color: text_editor/theme/highlighting/user_type_color: true
+EL02_EDITOR_CHECK GOGO01 custom native theme retains requested color: text_editor/theme/highlighting/member_variable_color: true
+EL02_EDITOR_CHECK GOGO01 custom native theme retains requested color: text_editor/theme/highlighting/string_color: true
+EL02_EDITOR_CHECK GOGO01 custom native theme retains requested color: text_editor/theme/highlighting/symbol_color: true
+EL02_EDITOR_CHECK GOGO01 custom native theme retains requested color: text_editor/theme/highlighting/comment_color: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Box in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 property exact span: width in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "100%" in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: > in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Header in <Header name=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in <Header name=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Input in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Side> in <Side><Input: true
+EL02_EDITOR_CHECK GOGO01 property exact span: value in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: { in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: } in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Side> in <Side><Input: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "Say hi" in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 string exact span: Hello 世界 😀 in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Button> in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Button in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "Second" in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 property exact span: background_color in background_color="#123456": true
+EL02_EDITOR_CHECK GOGO01 string exact span: "#123456" in background_color="#123456": true
+EL02_EDITOR_CHECK GOGO01 comment exact span: <!-- multiline markup comment: "quote" <Box> in <!-- multiline: true
+EL02_EDITOR_CHECK GOGO01 comment exact span: remains comment 世界 --> in remains comment: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Text in {<Text text="nested": true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in {<Text text="nested": true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Text in {self.items.map: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in {self.items.map: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: } in } />: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in } />: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Content> in </Content>: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Body> in </Body>: true
+EL02_EDITOR_CHECK GOGO01 actual rendered glyph uses requested native theme color: Box: true
+EL02_EDITOR_CHECK GOGO01 actual rendered glyph uses requested native theme color: Input: true
+EL02_EDITOR_CHECK GOGO01 actual rendered glyph uses requested native theme color: Text: true
+EL02_EDITOR_CHECK GOGO01 actual rendered glyph uses requested native theme color: value: true
+EL02_EDITOR_CHECK GOGO01 rendered custom native theme capture: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Box in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "100%" in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 rendered default native theme capture: true
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EL02_GAME {"clicks":2,"identity":true,"ok":true,"selected":false}
+EL02_EDITOR_CHECK main actual rendered layout game and native input at two sizes: true
+EL02_EDITOR_CHECK one discoverable native Project Tools menu command: true
+EL02_EDITOR_CHECK native menu formats current unsaved GGX buffer: true
+EL02_EDITOR_CHECK native menu retains selection and caret row: true
+EL02_EDITOR_CHECK native editor retains dirty state: true
+EL02_EDITOR_CHECK format does not save or mutate generated code/maps/UID/timestamp: true
+EL02_EDITOR_CHECK menu formatting is one native undo: true
+EL02_EDITOR_CHECK native redo restores formatting: true
+EL02_EDITOR_CHECK Ctrl+I repeat has no undo mutation: true
+EL02_EDITOR_CHECK Cmd/Meta+I uses actual focused native input path: true
+EL02_EDITOR_CHECK Ctrl+I honors configured tabs: true
+EL02_EDITOR_CHECK native buffer indentation width respected: true
+EL02_EDITOR_CHECK invalid intermediate source safely refused with diagnostic: true
+EDIT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:73:5: Expected </Entry2D>, found </Wrong>
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:274)
+         [1] _compile_profiled (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:233)
+         [2] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:217)
+         [3] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:208)
+         [4] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:187)
+         [5] run (res://tests/formatting/editor.gd:108)
+         [6] shortcut (res://tests/formatting/editor.gd:20)
+         [7] wait (res://tests/layouts/editor.gd:17)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/formatting/editor.gd:108)
+       [1] shortcut (res://tests/formatting/editor.gd:20)
+       [2] wait (res://tests/layouts/editor.gd:17)
+EL02_EDITOR_CHECK current malformed formatted buffer blocks stale Play: true
+EL02_EDITOR_CHECK current rejected Play preserves generated code/maps/UID/timestamp/cache: true
+EDIT01_EXPECTED_PLAY_REJECTION_END
+EDIT01_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Layouts.gogo:73:5: Expected </Entry2D>, found </Wrong>
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _show_report (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:274)
+         [1] _compile_profiled (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:233)
+         [2] _compile (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:217)
+         [3] _build_sources (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:208)
+         [4] _build (res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.gd:187)
+         [5] run (res://tests/formatting/editor.gd:107)
+         [6] wait (res://tests/layouts/editor.gd:17)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:7679)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tests/formatting/editor.gd:107)
+       [1] wait (res://tests/layouts/editor.gd:17)
+EL02_EDITOR_CHECK main malformed formatted buffer blocks stale Play: true
+EL02_EDITOR_CHECK main rejected Play preserves generated code/maps/UID/timestamp/cache: true
+EDIT01_EXPECTED_PLAY_REJECTION_END
+EL02_EDITOR_CHECK multiple authored tabs format only active buffer: true
+EL02_EDITOR_CHECK ordinary GDScript tab untouched: true
+EL02_EDITOR_CHECK generated GDScript tab untouched: true
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EL02_GAME {"clicks":2,"identity":true,"ok":true,"selected":false}
+EL02_EDITOR_CHECK current actual rendered layout game and native input at two sizes: true
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EL02_GAME {"clicks":2,"identity":true,"ok":true,"selected":false}
+EL02_EDITOR_CHECK main actual rendered layout game and native input at two sizes: true
+EL02_EDITOR_CHECK save/Play publishes latest formatted unsaved authored source: true
+EL02_EDITOR_CHECK formatted source maps and stable authored UID after Play: true
+EL02_EDITOR_CHECK disable removes native menu action: true
+EL02_EDITOR_CHECK reenable installs exactly one menu action: true
+EDIT01_EDITOR_ASSERTIONS 168 failed=false
+EDIT01_EDITOR_OK

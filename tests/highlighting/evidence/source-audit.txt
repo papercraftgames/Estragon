@@ -1,0 +1,5 @@
+issue209-review-highlight: every stage PASS; all addon hashes match; source 56dff3479ca0ccf6553983d670610d167bcef4e1
+issue209-final-performance: every stage PASS; all addon hashes match; source 56dff3479ca0ccf6553983d670610d167bcef4e1
+issue209-final-interactions: every stage PASS; all addon hashes match; source 56dff3479ca0ccf6553983d670610d167bcef4e1
+466 paired unique script UIDs
+Final tested addon, fixture and collector sources byte-identical to 56dff3479ca0ccf6553983d670610d167bcef4e1; documentation/evidence only afterwards.

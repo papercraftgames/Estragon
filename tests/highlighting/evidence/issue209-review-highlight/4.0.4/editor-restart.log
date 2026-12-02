@@ -1,0 +1,57 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+EL02_EDITOR_CHECK GOGO01 authenticated authored tab: true
+EL02_EDITOR_CHECK GOGO01 production Gogo highlighter: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Box in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 property exact span: width in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "100%" in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: > in <Box width="100%">: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Header in <Header name=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in <Header name=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Input in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Side> in <Side><Input: true
+EL02_EDITOR_CHECK GOGO01 property exact span: value in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: { in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: } in <Input value=: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Side> in <Side><Input: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "Say hi" in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 string exact span: Hello 世界 😀 in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Button> in <Button name="Say: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Button in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "Second" in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in <Button text="Second: true
+EL02_EDITOR_CHECK GOGO01 property exact span: background_color in background_color="#123456": true
+EL02_EDITOR_CHECK GOGO01 string exact span: "#123456" in background_color="#123456": true
+EL02_EDITOR_CHECK GOGO01 comment exact span: <!-- multiline markup comment: "quote" <Box> in <!-- multiline: true
+EL02_EDITOR_CHECK GOGO01 comment exact span: remains comment 世界 --> in remains comment: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Text in {<Text text="nested": true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in {<Text text="nested": true
+EL02_EDITOR_CHECK GOGO01 tag exact span: <Text in {self.items.map: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in {self.items.map: true
+EL02_EDITOR_CHECK GOGO01 expression exact span: } in } />: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: /> in } />: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Content> in </Content>: true
+EL02_EDITOR_CHECK GOGO01 tag exact span: </Body> in </Body>: true
+EL02_EDITOR_CHECK GOGO01 native delegation matches engine capability: true
+EL02_EDITOR_CHECK GOGO01 all GGX punctuation/quotes owned by overlay: []: true
+EL02_EDITOR_CHECK GOGO01 GGX spans erase interior native runs while preserving exterior runs: true
+EL02_EDITOR_CHECK GOGO01 native TextEdit receives color runs in increasing insertion order: true
+EL02_EDITOR_CHECK GOGO01 keyword exact span: func in func ordinary: true
+EL02_EDITOR_CHECK GOGO01 comment exact span: # ordinary GDScript must retain its own native theme in # ordinary GDScript: true
+EL02_EDITOR_CHECK GOGO01 type exact span: String in var after:: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "after markup" in var after:: true
+EL02_EDITOR_CHECK GOGO01 string exact span: "escaped \"quotes\"" in var escaped:: true
+EL02_EDITOR_CHECK GOGO01 warm highlights reuse native and lexical caches: true
+EL02_EDITOR_CHECK GOGO01 highlight requests never parse/compile/analyze source: true
+EL02_EDITOR_CHECK restart restores command and idempotent saved buffer: true
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+EL02_GAME {"clicks":2,"identity":true,"ok":true,"selected":false}
+Running: /tmp/estragon-native-pRzlVI/godot --path /tmp/estragon-native-pRzlVI/project --remote-debug tcp://127.0.0.1:6007 --editor-pid 6842 --position 320,272 res://app/Layouts.tscn --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3
+EL02_EDITOR_CHECK main actual rendered layout game and native input at two sizes: true
+EDIT01_EDITOR_ASSERTIONS 45 failed=false
+EDIT01_EDITOR_OK

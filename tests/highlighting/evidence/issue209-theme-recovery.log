@@ -1,0 +1,18 @@
+yarn node v1.22.22
+file:///repo/tools/check-formatting.ts:81
+   if(map.sourceContent!==fs.readFileSync(path.join(box.project,'app/Highlight.gogo'),'utf8')||map.generatedHash!==sha256(generated)||map.sourceName!=='app/Highlight.gogo')throw Error('Stale highlighting fixture map');
+                                                                                                                                                                                  ^
+
+Error: Stale highlighting fixture map
+    at file:///repo/tools/check-formatting.ts:81:179
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.22.2
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.
+error Command failed.
+Exit code: 1
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types tools/check-formatting.ts --highlight --highlight-only --engine 4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64 --output /evidence/issue209-theme-recovery
+Directory: /repo
+Output:
+
