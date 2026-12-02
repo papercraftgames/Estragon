@@ -109,8 +109,11 @@ func emit() -> MappedWriter:
 		if _module.composition: _writer.append(_module.indentation+"preload("+_resource(State)+").lifecycle(self, _gogo_what)\n")
 		if _module.data_shape: _writer.append(_module.indentation+"if _gogo_what==NOTIFICATION_PREDELETE: preload("+_resource(Data)+").prune()\n")
 	if not _factories.is_empty():
+		# A removed inner class clears its Script-valued constants from the
+		# 4.0 GDScript cache. Keep the shared import on the surviving root
+		# Script so dropping all GGX factories cannot evict Element's identity.
+		_writer.append("\nconst "+_element_class+" = preload("+_resource(Element)+")\n",_factories[0].root.span)
 		_writer.append("\n\nclass " + _factory_class + ":", _factories[0].root.span)
-		_writer.append("\n"+_module.indentation+"const "+_element_class+" = preload("+_resource(Element)+")\n")
 	# Calls in argument expressions may append additional factories.
 	var index: int = 0
 	while index < _factories.size():
