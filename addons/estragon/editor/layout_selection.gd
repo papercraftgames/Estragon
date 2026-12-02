@@ -14,7 +14,7 @@ func start(editor: EditorInterface) -> void:
 
 func stop() -> void:
 	var viewport = _viewport.get_ref() if _viewport!=null else null
-	if viewport!=null and viewport.gui_input.is_connected(_input): viewport.gui_input.disconnect(_input)
+	if viewport!=null: _unbind(viewport)
 	_viewport = null
 	_tool = null
 	_editor = null
@@ -23,7 +23,7 @@ func stop() -> void:
 func bind_viewport(viewport: Control) -> void:
 	if _editor==null or _viewport!=null and _viewport.get_ref()==viewport: return
 	var previous = _viewport.get_ref() if _viewport!=null else null
-	if previous!=null and previous.gui_input.is_connected(_input): previous.gui_input.disconnect(_input)
+	if previous!=null: _unbind(previous)
 	_viewport = weakref(viewport)
 	_tool = null
 	_cancel()
@@ -42,6 +42,11 @@ func bind_viewport(viewport: Control) -> void:
 	if matches.size()!=1: return
 	_tool = weakref(matches[0])
 	viewport.gui_input.connect(_input)
+	viewport.mouse_exited.connect(_cancel)
+
+func _unbind(viewport: Control) -> void:
+	if viewport.gui_input.is_connected(_input): viewport.gui_input.disconnect(_input)
+	if viewport.mouse_exited.is_connected(_cancel): viewport.mouse_exited.disconnect(_cancel)
 
 func _cancel() -> void:
 	_gesture.clear()
@@ -82,7 +87,9 @@ func _complete(gesture: Dictionary, serial: int) -> void:
 	if root==null or gesture.root.get_ref()!=root or gesture.canvas!=root.get_viewport().get_global_canvas_transform(): return
 	var selection := _editor.get_selection()
 	if not selection.get_selected_nodes().is_empty(): return
-	var point: Vector2 = gesture.canvas.affine_inverse()*gesture.point
+	var canvas: Transform2D = gesture.canvas
+	if is_zero_approx(canvas.determinant()): return
+	var point: Vector2 = canvas.affine_inverse()*gesture.point
 	var hits: Array[Node2D] = []
 	_collect(root,root,point,hits)
 	if hits.is_empty(): return
@@ -104,7 +111,7 @@ static func _collect(node: Node, root: Node, point: Vector2, hits: Array[Node2D]
 	# Native mask geometry is opaque to GDScript. Let stock selection handle
 	# masked branches. Estragon's scroll clipping uses a native Control rect.
 	if node is CanvasItem and node.clip_children!=CanvasItem.CLIP_CHILDREN_DISABLED: return
-	for child in node.get_children(): _collect(child,root,point,hits)
+	for child in node.get_children(true): _collect(child,root,point,hits)
 
 static func _inside_scene_clips(node: CanvasItem, point: Vector2) -> bool:
 	var parent := node.get_parent()

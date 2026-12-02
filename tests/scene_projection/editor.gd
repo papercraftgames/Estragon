@@ -328,6 +328,10 @@ func owner_input_probe(scene: Node, card: Node2D) -> void:
 	await click_canvas(overlap)
 	check(selection.get_selected_nodes()==[card],"locked overlapping child is skipped")
 	sibling.remove_meta("_edit_lock_")
+	sibling.set_meta("_edit_group_",true)
+	await click_canvas(overlap)
+	check(selection.get_selected_nodes()==[card],"grouped branch is left to native selection without an interior fallback")
+	sibling.remove_meta("_edit_group_")
 	sibling.hide()
 	await click_canvas(overlap)
 	check(selection.get_selected_nodes()==[card],"hidden overlapping child is skipped")
@@ -337,6 +341,12 @@ func owner_input_probe(scene: Node, card: Node2D) -> void:
 	card.scale = Vector2(0.85,1.2)
 	await get_tree().create_timer(0.15).timeout
 	var transform := card.get_viewport().get_global_canvas_transform()
+	var pan_at := canvas_point(viewport,card,Vector2(65,31))
+	await canvas_mouse(pan_at,MOUSE_BUTTON_MIDDLE,true)
+	await canvas_motion(pan_at+Vector2(35,24),Vector2(35,24),MOUSE_BUTTON_MASK_MIDDLE)
+	await canvas_mouse(pan_at+Vector2(35,24),MOUSE_BUTTON_MIDDLE,false)
+	check(card.get_viewport().get_global_canvas_transform()!=transform and selection.get_selected_nodes()==[card],"middle-button pan changes only the native camera")
+	transform = card.get_viewport().get_global_canvas_transform()
 	await canvas_mouse(canvas_point(viewport,card,Vector2(55,24)),MOUSE_BUTTON_WHEEL_UP,true)
 	await until(func(): return card.get_viewport().get_global_canvas_transform()!=transform,"stock wheel changes the editor canvas zoom")
 	await click_canvas(canvas_point(viewport,card,Vector2(69,31)))
@@ -363,17 +373,20 @@ func canvas_mouse(point: Vector2, button: int, pressed: bool, shift := false) ->
 	Input.flush_buffered_events()
 	await get_tree().process_frame
 
+func canvas_motion(point: Vector2, delta: Vector2, mask: int) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	motion.global_position = point
+	motion.relative = delta
+	motion.button_mask = mask
+	Input.parse_input_event(motion)
+	Input.flush_buffered_events()
+	await get_tree().process_frame
+
 func click_canvas(point: Vector2, drag := Vector2.ZERO, shift := false) -> void:
 	await canvas_mouse(point,MOUSE_BUTTON_LEFT,true,shift)
 	if drag!=Vector2.ZERO:
-		var motion := InputEventMouseMotion.new()
-		motion.position = point+drag
-		motion.global_position = motion.position
-		motion.relative = drag
-		motion.button_mask = MOUSE_BUTTON_MASK_LEFT
-		Input.parse_input_event(motion)
-		Input.flush_buffered_events()
-		await get_tree().process_frame
+		await canvas_motion(point+drag,drag,MOUSE_BUTTON_MASK_LEFT)
 	await canvas_mouse(point+drag,MOUSE_BUTTON_LEFT,false,shift)
 	await get_tree().process_frame
 
