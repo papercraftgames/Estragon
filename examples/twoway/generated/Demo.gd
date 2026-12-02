@@ -139,10 +139,10 @@ func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
     if _gogo_what==NOTIFICATION_PREDELETE: preload("../../../addons/estragon/runtime/data/state.tres").prune()
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-    const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
     static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: _GogoProject_0.Model) -> _GogoElement_0:
         var _gogo_element_0 := _GogoElement_0.new(_GogoProject_0, {"name": "First", "model": _gogo_value_1}, {}, [], "examples/twoway/Demo.gogo:17:24", _gogo_value_0, true)

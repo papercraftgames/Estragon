@@ -17,10 +17,10 @@ const _GOGO_RENDER_FUNCTIONS_a6e4eef21bad2300 = {
 func _notification(_gogo_what: int) -> void:
 	preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-	const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
 	static func _gogo_build_0(_gogo_value_0: Callable) -> _GogoElement_0:
 		var _gogo_element_1 := _GogoElement_0.new(_GogoImport_0, {"text": "Exit"}, {"pressed": _gogo_value_0}, [], "examples/nested_layout/Settings.gogo:8:15", null, false)

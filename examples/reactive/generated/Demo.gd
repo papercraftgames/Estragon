@@ -78,10 +78,10 @@ const _GOGO_BINDABLE_PROPERTIES_fef0071616b06981 = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-    const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
     static func _gogo_build_0(
         _gogo_value_0: Vector2,

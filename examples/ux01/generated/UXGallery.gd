@@ -109,10 +109,10 @@ const _GOGO_BINDABLE_PROPERTIES_8649457af7ae8c14 = {
 func _notification(_gogo_what: int) -> void:
 	preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-	const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
 	static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: Vector2, _gogo_value_2: Callable) -> _GogoElement_0:
 		var _gogo_element_0 := _GogoElement_0.new(NativeButton, {"name": "NativeRow", "custom_minimum_size": _gogo_value_1}, {"pressed": _gogo_value_2}, [], "examples/ux01/UXGallery.gogo:20:22", _gogo_value_0, true)

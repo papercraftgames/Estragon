@@ -36,10 +36,10 @@ const _GOGO_BINDABLE_PROPERTIES_2fb3a1be98b94ed2 = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-    const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
     static func _gogo_build_0(_gogo_value_0: String, _gogo_value_1: Callable) -> _GogoElement_0:
         var _gogo_element_0 := _GogoElement_0.new(_GogoImport_0, {"name": "Action", "width": "90px", "height": "32px", "padding": "0px", "text": _gogo_value_0}, {"pressed": _gogo_value_1}, [], "examples/constraint_layout/Row.gogo:12:12", null, false)

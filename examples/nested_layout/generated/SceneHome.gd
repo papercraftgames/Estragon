@@ -16,10 +16,10 @@ const _GOGO_RENDER_FUNCTIONS_d256c3ed8686c698 = {
 func _notification(_gogo_what: int) -> void:
 	preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-	const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
 	static func _gogo_build_0(_gogo_value_0: Vector2, _gogo_value_1: Variant, _gogo_value_2: Variant) -> _GogoElement_0:
 		var _gogo_element_2 := _GogoElement_0.new(Text, {"text": "Hello World!"}, {}, [], "examples/nested_layout/SceneHome.gogo:9:4", null, false)

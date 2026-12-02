@@ -16,6 +16,10 @@ var own: String = "end":
 func build_view() -> Element:
 	return _GogoFactories_0._gogo_build_0((self.own))
 
+const _GOGO_DATA_TYPES_0f2986b6b5ce412d = {"own": TYPE_STRING,}
+
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_0f2986b6b5ce412d = {
 "ordinary": [],
 "reactive": ["build_view"]
@@ -27,10 +31,10 @@ const _GOGO_BINDABLE_PROPERTIES_0f2986b6b5ce412d = {
 func _notification(_gogo_what: int) -> void:
 	preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-	const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
 	static func _gogo_build_0(_gogo_value_0: String) -> _GogoElement_0:
 		var _gogo_element_1 := _GogoElement_0.new(Rect, {"width": "20px", "height": "20px", "background_color": "#ffc65c"}, {}, [], "examples/alignment/NestedAlignment.gogo:8:3", null, false)

@@ -20,10 +20,10 @@ const _GogoProject_0 = preload("Flow.gd")
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-    const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
     static func _gogo_build_0() -> _GogoElement_0:
         var _gogo_element_1 := _GogoElement_0.new(_GogoProject_0, {"name": "Nested"}, {}, [], "examples/constraint_layout/Header.gogo:9:69", null, false)

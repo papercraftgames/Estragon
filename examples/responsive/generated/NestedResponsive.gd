@@ -8,6 +8,8 @@ func pressed() -> void: clicks += 1
 func build_view() -> Element:
 	return _GogoFactories_0._gogo_build_0((true), (pressed), (pressed))
 
+signal render_complete
+
 const _GOGO_RENDER_FUNCTIONS_bfbe39799fc3148d = {
 "ordinary": ["pressed"],
 "reactive": ["build_view"]
@@ -16,10 +18,10 @@ const _GOGO_RENDER_FUNCTIONS_bfbe39799fc3148d = {
 func _notification(_gogo_what: int) -> void:
 	preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-	const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
 	static func _gogo_build_0(_gogo_value_0: bool, _gogo_value_1: Callable, _gogo_value_2: Callable) -> _GogoElement_0:
 		var _gogo_element_1 := _GogoElement_0.new(Text, {"text": "Nested", "width": "96px", "height": "26px"}, {}, [], "examples/responsive/NestedResponsive.gogo:10:3", null, false)

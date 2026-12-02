@@ -97,7 +97,12 @@ func _e247_proof() -> void:
   fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="EDIT-PERF isolated editor"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:['app']});
   writeJSON(path.join(out,'provenance.json'),{...packed.manifest,engine:box.version,binary_sha256:box.inputHash,command:process.argv,baseline,disabled,focus,formatting,element_path:elementPath,format_saved_only:formatSavedOnly,control_gd:controlGd,driver_source:gitHead(),reference_package:reference??null,fixtures:{counter_sha256:sha256(path.join(box.project,'app/Counter.gogo')),large_sha256:sha256(path.join(box.project,'app/Large.gogo')),large_bytes:Buffer.byteLength(large),large_lines:large.split('\n').length}});
+  if(elementPath){
+   fs.mkdirSync(path.join(box.project,'tests/native_compiler'),{recursive:true});
+   for(const name of ['frontend.gd','frontend.gd.uid'])fs.writeFileSync(path.join(box.project,'tests/native_compiler',name),fs.readFileSync(path.join(ROOT,'tests/native_compiler',name),'utf8').replaceAll('res://addons/estragon','res://'+addon));
+  }
   results.import=await indexProject(box,box.project,path.join(out,'import.log'),['--audio-driver','Dummy']);writeJSON(path.join(out,'results.json'),results);if(results.import.status!=='PASS')throw Error('Import failed');
+  if(elementPath)await run('frontend',[box.binary,'--headless','--path',box.project,'--script','res://tests/native_compiler/frontend.gd'],'NATIVE_FRONTEND_OK');
   fs.appendFileSync(path.join(box.project,'project.godot'),'\n[editor_plugins]\nenabled=PackedStringArray('+(disabled?'':'"res://'+addon+'/editor/plugin.cfg", ')+ '"res://tests/'+(elementPath?'element_path':formatting?'editor_format_performance':focus?'editor_refocus':'editor_performance')+'/plugin.cfg")\n');
   if(elementPath){
    box.env.ESTRAGON_C3_PROOF='1';
@@ -115,7 +120,7 @@ func _e247_proof() -> void:
   if(controller)await controller;
   }finally{abortFocus.abort();}
   if(!elementPath)fs.copyFileSync(path.join(box.project,'edit-perf.json'),path.join(out,'interactions.json'));
-  if(elementPath&&fs.existsSync(path.join(box.project,'element-path-game.png')))fs.copyFileSync(path.join(box.project,'element-path-game.png'),path.join(out,'game.png')); 
+  if(elementPath&&fs.existsSync(path.join(box.project,'element-path-game.png')))fs.copyFileSync(path.join(box.project,'element-path-game.png'),path.join(out,'game.png'));
   if(fs.existsSync(path.join(box.project,'edit-perf-editor.png')))fs.copyFileSync(path.join(box.project,'edit-perf-editor.png'),path.join(out,'editor.png'));
   if(!reference&&(gitHead()!==packed.manifest.sourceHead||gitDirty()))throw Error('Source changed during acceptance');
   for(const [file,hash]of Object.entries(packed.manifest.files))if(sha256(path.join(box.project,'node_modules/@papercraftgames/estragon',file))!==hash)throw Error('Installed byte changed '+file);

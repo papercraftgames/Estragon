@@ -29,10 +29,10 @@ const _GOGO_BINDABLE_PROPERTIES_6fd729170aeab802 = {
 func _notification(_gogo_what: int) -> void:
 	preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-	const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
 	static func _gogo_build_0(_gogo_value_0: String) -> _GogoElement_0:
 		var _gogo_element_0 := _GogoElement_0.new(Text, {"text": _gogo_value_0}, {}, [], "examples/button_imports/TypedButton.gogo:7:9", null, false)

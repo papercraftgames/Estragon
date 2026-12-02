@@ -42,10 +42,10 @@ const _GOGO_BINDABLE_PROPERTIES_948001d21efcee9c = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-    const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
     static func _gogo_build_0(_gogo_value_0: Variant, _gogo_value_1: Variant) -> _GogoElement_0:
         var _gogo_element_0 := _GogoElement_0.new(_GogoImport_0, {"name": "Button", "x": _gogo_value_0, "y": _gogo_value_1, "width": "110px", "height": "40px", "text": "Badge"}, {}, [], "examples/geometry/Badge.gogo:7:12", null, false)

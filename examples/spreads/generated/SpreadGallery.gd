@@ -77,16 +77,20 @@ func button_values() -> Dictionary:
 func build_view() -> Element:
 	return _GogoFactories_0._gogo_build_0(
 		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot(self.panel)),
-		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/spreads/SpreadGallery.gogo:1720", emphasis, [], func(): emphasis()) as Dictionary))),
+		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/spreads/SpreadGallery.gogo:1736", emphasis, [], func(): emphasis()) as Dictionary))),
 		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot({"text":"Ordinary dictionaries, native properties", "color":Color("#ffc65c")})),
-		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/spreads/SpreadGallery.gogo:1945", button_values, [], func(): button_values()) as Dictionary))),
+		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot((preload("../../../addons/estragon/runtime/composition/state.tres").call_at("examples/spreads/SpreadGallery.gogo:1961", button_values, [], func(): button_values()) as Dictionary))),
 		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot({"text":"Enabled", "min_width":"120px", "min_height":"36px"})),
 		(preload("../../../addons/estragon/runtime/composition/binding.gd").new(self, func(_gogo_root): return _gogo_root if _gogo_root != null else null, "enabled", func(_gogo_source, _gogo_edit: bool): _gogo_source.enabled = _gogo_edit, "self.enabled", (self.enabled) if self != null else null)),
 		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot({"text":"Native Button", "pressed":native_pressed})),
 		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot({"width":"100%", "height":"12px", "background_color":"#355e92"})),
 		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot({"caption":"Nested spread, retained native nodes"})),
-		(preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/spreads/SpreadGallery.gogo:2360", "extra", func(_gogo_mount_key): return _GogoFactories_0._gogo_build_1((preload("../../../addons/estragon/runtime/composition/element.gd").snapshot({"text":"Explicit key + spread"})))) if self.show_extra else null)
+		(preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/spreads/SpreadGallery.gogo:2376", "extra", func(_gogo_mount_key): return _GogoFactories_0._gogo_build_1((preload("../../../addons/estragon/runtime/composition/element.gd").snapshot({"text":"Explicit key + spread"})))) if self.show_extra else null)
 	)
+
+const _GOGO_DATA_TYPES_41d4e9792a603555 = {"panel": TYPE_DICTIONARY,"action": TYPE_DICTIONARY,"enabled": TYPE_BOOL,"alternate": TYPE_BOOL,"show_extra": TYPE_BOOL,}
+
+signal render_complete
 
 const _GOGO_RENDER_FUNCTIONS_41d4e9792a603555 = {
 "ordinary": ["pressed", "alternate_pressed", "native_pressed", "requires_argument", "emphasis", "button_values"],
@@ -105,10 +109,10 @@ const _GogoProject_0 = preload("NestedSpread.gd")
 func _notification(_gogo_what: int) -> void:
 	preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-	const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
 	static func _gogo_build_0(
 		_gogo_value_0: Variant,
@@ -144,7 +148,7 @@ class _GogoFactories_0:
 		var _gogo_element_1 := _GogoElement_0.new(VBox, {}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_element_5, _gogo_element_6, _gogo_element_7, _gogo_value_9], "examples/spreads/SpreadGallery.gogo:29:3", null, false)
 		_gogo_element_1.expand([["name", "Panel", "examples/spreads/SpreadGallery.gogo:29:9"], ["width", "100%", "examples/spreads/SpreadGallery.gogo:29:22"], [null, _gogo_value_0, "examples/spreads/SpreadGallery.gogo:29:35"], ["padding", "16px", "examples/spreads/SpreadGallery.gogo:29:51"], [null, _gogo_value_1, "examples/spreads/SpreadGallery.gogo:29:66"]])
 		_gogo_element_1.resolve_bindings()
-		var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"name": "UI", "width": "100%", "height": "100%", "padding": "12px", "background_color": "#171b24"}, {}, [_gogo_element_1], "examples/spreads/SpreadGallery.gogo:28:9", null, false)
+		var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"direction": "row", "name": "UI", "width": "100%", "height": "100%", "padding": "12px", "background_color": "#171b24"}, {}, [_gogo_element_1], "examples/spreads/SpreadGallery.gogo:28:9", null, false)
 		_gogo_element_0.resolve_bindings()
 		return _gogo_element_0
 
