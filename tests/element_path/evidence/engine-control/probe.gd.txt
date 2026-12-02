@@ -1,0 +1,16 @@
+extends SceneTree
+const API=preload("library.gd")
+func _initialize():
+    var path="res://library.gd"
+    var script=load("res://host.gd")
+    print("E247_BEFORE ",(API as Script).get_instance_id()," ",(API as Script).resource_path," ",ResourceLoader.has_cached(path))
+    script.source_code="extends Node2D\nvar plain: int = 247\n"
+    print("E247_RELOAD ",script.reload(true))
+    print("E247_AFTER ",(API as Script).get_instance_id()," ",(API as Script).resource_path," ",ResourceLoader.has_cached(path)," ",load(path)==API)
+    var imported=GDScript.new()
+    imported.source_code='extends RefCounted\nconst API=preload("res://library.gd")\n'
+    print("E247_PRELOAD ",imported.reload()," ",(API as Script).resource_path," ",load(path)==API)
+    var inherited=GDScript.new()
+    inherited.source_code='extends "res://library.gd"\n'
+    print("E247_EXTENDS ",inherited.reload()," ",(API as Script).resource_path," ",load(path)==API)
+    quit()

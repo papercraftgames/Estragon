@@ -1,0 +1,25 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+E247_TRACE initial {"builds":2,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":-9223370591547893135,"element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK canonical Element begins at actual installed path: true
+EDIT_PERF_CHECK save removes every GGX import from sibling: true
+E247_TRACE after-plain-save {"builds":3,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":-9223370591547893135,"element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK Element path retained after complete GGX dependency removal: true
+EDIT_PERF_CHECK native completion reads unsaved dependency after GGX removal: true
+E247_TRACE after-dependency-completion {"builds":3,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":-9223370591547893135,"element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK Element path retained through dependency completion: true
+E247_TRACE after-repair {"builds":3,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":-9223370591547893135,"element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK unchanged Counter remains valid after sibling turns plain: true
+EDIT_PERF_CHECK Counter authored bytes remain unchanged: true
+E247_TRACE after-sibling-build {"builds":4,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":-9223370591547893135,"element_path":"","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK canonical native cached Script identity is unchanged: false
+E247_TRACE after-cached-lookup {"builds":4,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":-9223370591547893135,"element_path":"","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Counter.gogo:16:22: GGX build_view return type must preload composition/element.gd
+     at: push_warning (core/variant/variant_utility.cpp:923)
+EDIT_PERF_CHECK addon re-enable validates unchanged Counter: false
+E247_TRACE after-reenable {"builds":1,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":-9223370591547893135,"element_path":"","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK actual native editor dependency-removal capture: true

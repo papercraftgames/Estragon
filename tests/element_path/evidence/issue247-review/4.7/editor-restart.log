@@ -1,0 +1,25 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+E247_TRACE initial {"builds":1,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370400757377704","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK surviving root owns private shared Element import: true
+EDIT_PERF_CHECK disposable inner factory has no Script-valued Element constant: true
+EDIT_PERF_CHECK base and derived GGX retain distinct private imports: true
+EDIT_PERF_CHECK restart validates saved plain sibling and unchanged Counter: true
+E247_TRACE after-restart {"builds":2,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370400757377704","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK after-restart retains canonical native Element identity: true
+EDIT_PERF_CHECK after-restart leaves shared Element source unchanged: true
+EDIT_PERF_CHECK after-restart retains generated Counter Script identity: true
+EDIT_PERF_CHECK after-restart retains Counter artifact bytes : true
+EDIT_PERF_CHECK after-restart retains Counter artifact bytes .map.json: true
+EDIT_PERF_CHECK after-restart retains Counter artifact bytes .uid: true
+EDIT_PERF_CHECK after-restart leaves Counter authored bytes unchanged: true
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+EDIT_PERF_CHECK main native input updates retained Counter: true
+EDIT_PERF_EDITOR_OK

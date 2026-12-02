@@ -1,0 +1,5 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+ 
+ERROR: valid lexical/native expression: [<RefCounted#-9223371963571894841>]
+   at: push_error (core/variant/variant_utility.cpp:903)
+NATIVE_FRONTEND_ASSERTIONS 67 failures=1

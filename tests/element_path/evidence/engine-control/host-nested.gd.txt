@@ -1,0 +1,5 @@
+extends Node2D
+class Factories:
+    const API=preload("library.gd")
+    static func value():return API.value()
+func value():return Factories.value()

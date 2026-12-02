@@ -1,0 +1,24 @@
+extends SceneTree
+const Compiler=preload("res://addons/estragon/compiler/compiler.gd")
+func _initialize():
+    var entries=JSON.parse_string(FileAccess.get_file_as_string("/evidence/issue247-generate-list.json"))
+    var scope=preload("res://addons/estragon/compiler/project_sources.gd").new(ProjectSettings.globalize_path("res://"))
+    scope.discover()
+    var failed=false
+    for item in entries:
+        var local_scope=preload("res://addons/estragon/compiler/project_sources.gd").new(ProjectSettings.globalize_path("res://"))
+        local_scope.discovered=true
+        local_scope.visit(ProjectSettings.globalize_path("res://"+item.source.get_base_dir()))
+        var result=Compiler.compile(FileAccess.get_file_as_string("res://"+item.source),item.source,"res://"+item.output,local_scope)
+        if not result.ok:
+            for diagnostic in result.diagnostics: print("GENERATE_FAIL ",diagnostic.format())
+            failed=true
+            continue
+        var code=FileAccess.open("res://"+item.output,FileAccess.WRITE)
+        code.store_string(result.code)
+        code.close()
+        var map=FileAccess.open("res://"+item.map,FileAccess.WRITE)
+        map.store_string(result.source_map.serialize())
+        map.close()
+    print("GENERATE_247 ",entries.size()," failed=",failed)
+    quit(1 if failed else 0)
