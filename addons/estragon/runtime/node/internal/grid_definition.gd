@@ -58,6 +58,7 @@ static func normalize(columns, rows, areas: Array = [], placements: Array = []) 
 	if positioned.has("error"): return positioned
 	return {"columns":cols.tracks,"rows":lines.tracks,"areas":matrix,"bounds":bounds,"placements":positioned.placements}
 
+const CONFIG := ["columns","rows","areas","template","responsive","horizontal_align","vertical_align"]
 const PLACEMENT := ["area","row","column","row_span","column_span"]
 static func marked(script) -> bool:
 	while script is Script:
@@ -107,7 +108,7 @@ static func resolve(columns = null, rows = null, areas: Array = [], text: String
 	canonical.implicit_rows = implicit
 	return canonical
 
-static func place(values: Array, columns: int, rows: int, bounds: Dictionary, implicit: bool) -> Dictionary:
+static func place(values: Array, columns: int, rows: int, bounds: Dictionary, implicit: bool, omitted: Dictionary = {}) -> Dictionary:
 	var normalized: Array = []
 	normalized.resize(values.size())
 	var occupied := {}
@@ -120,6 +121,7 @@ static func place(values: Array, columns: int, rows: int, bounds: Dictionary, im
 		var rect := {"row":placement.get("row",0),"column":placement.get("column",0),"row_span":placement.get("row_span",1),"column_span":placement.get("column_span",1)}
 		if placement.has("area"):
 			if placement.size()!=1: return {"error":"area conflicts with explicit row/column placement","item":index}
+			if placement.area is String and omitted.has(placement.area): continue
 			if not placement.area is String or not bounds.has(placement.area): return {"error":"unknown placement area: "+str(placement.area),"item":index}
 			rect = bounds[placement.area].duplicate()
 		for key in rect:
@@ -132,7 +134,7 @@ static func place(values: Array, columns: int, rows: int, bounds: Dictionary, im
 			row_count = maxi(row_count,rect.row+rect.row_span)
 	# All authored cells are reserved before any automatic item is considered.
 	for index in range(values.size()):
-		if normalized[index]!=null: continue
+		if normalized[index]!=null or omitted.has(values[index].get("area")): continue
 		var rect := {"row":0,"column":0,"row_span":values[index].get("row_span",1),"column_span":values[index].get("column_span",1)}
 		var found := false
 		for row in range(256 if implicit else rows):
@@ -161,7 +163,72 @@ static func configuration(values: Dictionary, placements: Array = []) -> Diction
 	for key in ["horizontal_align","vertical_align"]:
 		if values.get(key,"stretch") not in ["start","center","end","stretch"]: return {"error":key+" requires start, center, end or stretch","field":key}
 	if not values.get("areas",[]) is Array or not values.get("template","") is String: return {"error":"areas requires Array and template requires String"}
-	return resolve(values.get("columns"),values.get("rows"),values.get("areas",[]),values.get("template",""),placements)
+	var base := resolve(values.get("columns"),values.get("rows"),values.get("areas",[]),values.get("template",""),placements)
+	if base.has("error"): return base
+	var recipe = values.get("responsive",{})
+	if not recipe is Dictionary: return _recipe_error("requires a Dictionary")
+	if recipe.is_empty(): return base
+	for field in recipe:
+		if field not in ["axis","variants","optional_areas"]: return _recipe_error("unknown field "+str(field))
+	var axis = recipe.get("axis","width")
+	if axis not in ["width","height"]: return _recipe_error("axis requires width or height")
+	var optional = recipe.get("optional_areas",[])
+	if not optional is Array: return _recipe_error("optional_areas requires an Array of base area names")
+	var optional_names := {}
+	for name in optional:
+		if not name is String or not base.bounds.has(name) or optional_names.has(name):
+			return _recipe_error("optional_areas requires unique base area names")
+		optional_names[name] = true
+	var variants = recipe.get("variants")
+	if not variants is Array or variants.is_empty(): return _recipe_error("variants requires a nonempty Array")
+	var choices: Array = []
+	var previous := -1.0
+	for index in range(variants.size()):
+		var entry = variants[index]
+		var label := "variant "+str(index+1)+": "
+		if not entry is Dictionary or entry.size()!=2 or not entry.get("template") is String:
+			return _recipe_error(label+"requires min and template")
+		var threshold = entry.get("min")
+		if not (threshold is int or threshold is float) or not is_finite(float(threshold)) or threshold<0 or threshold<=previous:
+			return _recipe_error(label+"min must be finite, nonnegative and strictly increasing")
+		previous = float(threshold)
+		var raw := template(entry.template)
+		if raw.has("error"): return _recipe_error(label+raw.error)
+		var alternate := normalize(raw.columns,raw.rows,raw.areas)
+		if alternate.has("error"): return _recipe_error(label+alternate.error)
+		var omitted := {}
+		for name in alternate.bounds:
+			if not base.bounds.has(name): return _recipe_error(label+"unknown base area '"+name+"'")
+		for name in base.bounds:
+			if alternate.bounds.has(name): continue
+			if not optional_names.has(name): return _recipe_error(label+"missing required area '"+name+"'")
+			omitted[name] = true
+		var occupied := place(placements,alternate.columns.size(),alternate.rows.size(),alternate.bounds,false,omitted)
+		if occupied.has("error"):
+			return {"error":label+occupied.error,"field":"responsive","item":occupied.item}
+		alternate.placements = occupied.placements
+		alternate.omitted = omitted
+		choices.append({"min":previous,"definition":alternate})
+	base.recipe_axis = 0 if axis=="width" else 1
+	base.variants = choices
+	return base
+
+static func _recipe_error(message: String) -> Dictionary:
+	return {"error":"responsive Grid: "+message,"field":"responsive"}
+
+static func select(definition: Dictionary, reference: Vector3) -> Dictionary:
+	if not definition.has("variants"): return definition
+	var extent: float = reference[definition.recipe_axis]
+	var selected := definition
+	for choice in definition.variants:
+		if extent<choice.min: break
+		selected = choice.definition
+	return selected
+
+static func definitions(base: Dictionary) -> Array:
+	var result := [base]
+	for choice in base.get("variants",[]): result.append(choice.definition)
+	return result
 
 static func component(script) -> bool:
 	while script is Script:

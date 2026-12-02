@@ -18,6 +18,10 @@ var _queued: bool = false
 var _viewport: Viewport
 var _root_offset := Vector3.ZERO
 var _placing := false
+# Keep omitted children in the model so all recipes retain the same placement
+# indices. Native visibility suppresses drawing and GUI input for the subtree.
+var _omitted_children := {}
+var _updating_omissions := false
 var context_owner: WeakRef
 var geometry_source := ""
 var _last_context: Array = []
@@ -34,6 +38,7 @@ func _init(host: Node, dimension: int, mode: int = Mode.PROOF) -> void:
 	model.invalidated.connect(_invalidated)
 	model.placed.connect(_place)
 	model.arranged.connect(_arranged)
+	model.grid_omissions.connect(_set_grid_omissions)
 	model.intrinsic_requested.connect(_measure_intrinsic)
 
 func parent_coordinator():
@@ -101,6 +106,7 @@ func start() -> void:
 
 func stop() -> void:
 	active = false
+	for id in _omitted_children.keys(): _release_omission(id)
 	CompositionHosts.remove_application(self)
 	var host: Node = _host.get_ref()
 	if _mode == Mode.CONTROL:
@@ -141,27 +147,91 @@ func _child_entered(child: Node) -> void:
 
 func _child_exiting(child: Node) -> void:
 	if child is Control: CompositionHosts.block_control(child)
+	_release_omission(child.get_instance_id())
 	_sync()
 
 func order_moved() -> void:
 	var parent = parent_coordinator()
 	if parent != null: parent._sync()
 
-func _sync() -> void:
-	if not active or _mode == Mode.CONTROL: return
-	var values: Array = []
-	var host: Node = _host.get_ref()
+func _logical_children(host: Node) -> Array:
 	var children: Array = (host._layout_children() if host.has_method("_layout_children") else host.get_children()) if _mode != Mode.COMPOSITION else []
 	if _mode == Mode.COMPOSITION and managed_root != null and managed_root.get_ref() != null: children.append(managed_root.get_ref())
-	children = CompositionHosts.children(host,children)
+	return CompositionHosts.children(host,children)
+
+func _release_omission(id: int) -> void:
+	var entry: Array = _omitted_children.get(id,[])
+	if entry.is_empty(): return
+	_omitted_children.erase(id)
+	var child = entry[0].get_ref()
+	if child==null: return
+	var found = participant(child)
+	if found!=null: found.model._arrange_dirty = true
+	child.visible = entry[1]
+
+func is_grid_omitted(child: Node) -> bool:
+	return not _omitted_children.is_empty() and _omitted_children.has(child.get_instance_id())
+
+func authored_visibility(child: CanvasItem) -> bool:
+	var entry: Array = _omitted_children.get(child.get_instance_id(),[])
+	return child.visible if entry.is_empty() else entry[1]
+
+func set_omitted_visibility(child: CanvasItem, value: bool) -> bool:
+	var entry: Array = _omitted_children.get(child.get_instance_id(),[])
+	if entry.is_empty(): return false
+	entry[1] = value
+	return true
+
+func _set_grid_omissions(areas: Dictionary) -> void:
+	var host: Node = _host.get_ref()
+	var retained := {}
+	var changed := false
+	_updating_omissions = true
+	if not areas.is_empty():
+		for child in _logical_children(host):
+			if not child is CanvasItem or not areas.has(CompositionHosts.get_placement(child).get("area")): continue
+			var id: int = child.get_instance_id()
+			retained[id] = true
+			if not _omitted_children.has(id):
+				_omitted_children[id] = [weakref(child),child.visible]
+				changed = true
+			child.hide()
+	for id in _omitted_children.keys():
+		if retained.has(id): continue
+		_release_omission(id)
+		changed = true
+	_updating_omissions = false
+	# Visibility callbacks may fire during arrange. Reconcile participation only
+	# after the core has finished walking its current child slots.
+	if changed: _sync.call_deferred()
+
+func grid_placements() -> Array:
+	var values: Array = []
+	for child in model.children:
+		if model.participates(child): values.append(child.placement)
+	return values
+
+func _sync() -> void:
+	if not active or _mode == Mode.CONTROL or _updating_omissions: return
+	var values: Array = []
+	var host: Node = _host.get_ref()
+	var children := _logical_children(host)
+	for id in _omitted_children.keys():
+		if not children.has(_omitted_children[id][0].get_ref()): _release_omission(id)
 	for child in children:
 		# Native child-entered signals can precede internal-child bookkeeping.
 		# Runtime GUI endpoints/decorations never become layout participants.
 		if host.has_method("_composition_is_private") and host._composition_is_private(child): continue
-		if _dimension==2 and child is CanvasItem and not child.is_visible_in_tree(): continue
+		var omitted := is_grid_omitted(child)
+		if omitted and child.visible:
+			_updating_omissions = true
+			set_omitted_visibility(child,true)
+			child.hide()
+			_updating_omissions = false
+		if not omitted and _dimension==2 and child is CanvasItem and not child.is_visible_in_tree(): continue
 		var found = participant(child,true)
 		if found != null and found._mode != Mode.ENTRY:
-			if _dimension==2 and not found.participates(): continue
+			if not omitted and _dimension==2 and not found.participates(): continue
 			found.model.set_placement(CompositionHosts.get_placement(child))
 			values.append(found.model)
 	var participation_changed := model.children != values

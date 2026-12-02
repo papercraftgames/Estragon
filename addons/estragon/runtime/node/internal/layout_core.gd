@@ -12,6 +12,7 @@ const Profile = preload("../../composition/profile.tres")
 signal invalidated
 signal placed(offset)
 signal arranged(size)
+signal grid_omissions(areas)
 signal intrinsic_requested(content_width)
 var width_dependent := false
 var length_specs: Dictionary = {}
@@ -44,6 +45,9 @@ var requested := Vector3(-1, -1, -1)
 var placement: Dictionary = {}
 var grid_config: Dictionary = {}
 var grid_definition: Dictionary = {}
+var active_grid: Dictionary = {}
+var _recipe_extent := -INF
+var _had_grid_omissions := false
 var policy_result: Dictionary = {}
 var strategy := "stack"
 # Viewport decoration; never replaces Stack/Wrap/Grid.
@@ -233,10 +237,11 @@ func set_strategy(value: String, content_alignment: String = "start", config: Di
 	if value=="grid":
 		var parsed:=GridDefinition.configuration(config,[])
 		if not parsed.has("error"):
-			for index in range(2):
-				for track in parsed.columns if index==0 else parsed.rows:
-					application_tracks=application_tracks or track.get("application",false)
-					if track.get("application",false) and track.unit=="%": _application_policy_axes[index]=1
+			for definition in GridDefinition.definitions(parsed):
+				for index in range(2):
+					for track in definition.columns if index==0 else definition.rows:
+						application_tracks=application_tracks or track.get("application",false)
+						if track.get("application",false) and track.unit=="%": _application_policy_axes[index]=1
 	_application_axes=Length.dependencies(length_specs,axis)[2]+application_style_axes+_application_policy_axes
 	grid_definition = {}
 	strategy = value
@@ -493,17 +498,25 @@ func _prepare_grid() -> void:
 	for child in _flow_children(): placements.append(child.placement)
 	if grid_definition.get("source_placements",[])!=placements or grid_definition.is_empty():
 		grid_definition = GridDefinition.configuration(grid_config,placements)
+		_recipe_extent = -INF
 		grid_definition.source_placements = placements.duplicate(true)
 		if grid_definition.has("error"): push_error("Estragon Grid: "+grid_definition.error+"; previous native slots retained")
 
-func dimension_budget(reference: Vector3) -> Vector3:
+func _select_grid(reference: Vector3) -> void:
+	var extent: float = reference[grid_definition.recipe_axis] if grid_definition.has("recipe_axis") else -1.0
+	if extent==_recipe_extent: return
+	_recipe_extent = extent
+	active_grid = GridDefinition.select(grid_definition,reference)
+
+func dimension_budget(reference: Vector3, recipe_basis = null) -> Vector3:
 	if not dimension_budget_enabled or transparent or strategy in ["wrap","none"]: return reference
 	var result := reference
 	var counts := Vector2i.ONE
 	if strategy=="grid":
 		_prepare_grid()
 		if grid_definition.has("error"): return reference
-		counts = Vector2i(grid_definition.columns.size(),grid_definition.rows.size())
+		_select_grid(reference if recipe_basis==null else recipe_basis)
+		counts = Vector2i(active_grid.columns.size(),active_grid.rows.size())
 	elif axis<2: counts[axis] = flow_indices.size()
 	var context := [reference,physical_gaps,counts]
 	if _budget_context==context: return _budget
@@ -517,19 +530,20 @@ func dimension_budget(reference: Vector3) -> Vector3:
 func _main_gap() -> float:
 	return physical_gaps[axis] if axis<2 else gap
 
-func _grid(items: Array, content: Vector3) -> Dictionary:
+func _grid(items: Array, content: Vector3, recipe_basis = null) -> Dictionary:
 	_prepare_grid()
 	if grid_definition.has("error"):
 		# Native children may exceed an explicitly bounded grid after direct edits.
 		# Reject the layout as a whole, preserving the previous allocated slots.
 		return {"error":grid_definition.error,"extent":measured,"slots":slots}
+	_select_grid(content if recipe_basis==null else recipe_basis)
 	if not _reported_unanchored:
 		for index in range(2):
-			for track in grid_definition.columns if index==0 else grid_definition.rows:
+			for track in active_grid.columns if index==0 else active_grid.rows:
 				if track.unit=="%" and content[index]<0:
 					_reported_unanchored = true
 					push_warning("Estragon Grid percentage track has no definite content reference and resolves to zero")
-	return GridPolicy.layout(items,grid_definition,content,physical_gaps,alignment,viewport_size,Vector2(application_reference.x,application_reference.y))
+	return GridPolicy.layout(items,active_grid,content,physical_gaps,alignment,viewport_size,Vector2(application_reference.x,application_reference.y))
 
 # Allocation-dependent measurement is a bounded second pass in this same core.
 # Only independently assigned axes may supply a basis; auto cycles stay absent.
@@ -627,6 +641,7 @@ func overflow_extent() -> Vector3:
 	var result := size
 	for index in range(3): result[index] = maxf(result[index],natural_extent[index])
 	for child in children:
+		if _grid_omits(child): continue
 		var extent: Vector3 = child.offset+child.overflow_extent()+trailing(child.margin)
 		for index in range(3):
 			if index<2 and child.application_position[index]>0: continue
@@ -642,11 +657,14 @@ func _slots(items: Array, content: Vector3, definite: Vector3) -> Array:
 func _grid_track_definite(item_index: int, axis_index: int, basis: Vector3) -> bool:
 	# measure()/arrange() refresh placements once before walking child slots.
 	# Do not rescan every sibling for each child's two authority checks.
-	if grid_definition.is_empty(): _prepare_grid()
+	if grid_definition.is_empty():
+		_prepare_grid()
+		_select_grid(basis)
 	item_index = flow_slots.get(item_index,-1)
-	if grid_definition.has("error") or item_index<0 or item_index>=grid_definition.placements.size(): return false
-	var rect: Dictionary = grid_definition.placements[item_index]
-	var tracks: Array = grid_definition.columns if axis_index==0 else grid_definition.rows
+	if grid_definition.has("error") or item_index<0 or item_index>=active_grid.get("placements",[]).size(): return false
+	var rect = active_grid.placements[item_index]
+	if rect==null: return false
+	var tracks: Array = active_grid.columns if axis_index==0 else active_grid.rows
 	var start: int = rect.column if axis_index==0 else rect.row
 	var span: int = rect.column_span if axis_index==0 else rect.row_span
 	for index in range(start,start+span):
@@ -732,6 +750,7 @@ func measure() -> Vector3:
 			var allocations := _slots(items,basis,definite)
 			if allocations.size()==flow_indices.size():
 				for slot_index in range(flow_indices.size()):
+					if allocations[slot_index].is_empty(): continue
 					var index: int = flow_indices[slot_index]
 					var authority := _authority(children[index],items[slot_index],basis,index)
 					children[index].measure_allocated(allocations[slot_index].extent,authority)
@@ -763,7 +782,7 @@ func measure() -> Vector3:
 		var basis := _content_basis()
 		var budget := dimension_budget(basis)
 		for child in children:
-			if child.position_owned==Vector3.ZERO and child.application_branch_axes==Vector3.ZERO: continue
+			if _grid_omits(child) or child.position_owned==Vector3.ZERO and child.application_branch_axes==Vector3.ZERO: continue
 			_prepare_child(child,basis,budget,final_content)
 			child.measure()
 		natural=_natural_size()
@@ -786,11 +805,15 @@ func _natural_preference() -> Vector3:
 		if edge_extent[index]>=0 and requested[index]<0: result[index] = natural_extent[index]
 	return constrain(result)
 
+func _grid_omits(child) -> bool:
+	return strategy=="grid" and active_grid.get("omitted",{}).has(child.placement.get("area"))
+
 func _measure_local_bounds(independent_allocations: Dictionary) -> void:
 	_local_bounds = Vector3.ZERO
 	if not dimension_budget_enabled: return
 	for child_index in range(children.size()):
 		var child = children[child_index]
+		if _grid_omits(child): continue
 		if not (child.positioned(0) and child.application_position.x==0 or child.positioned(1) and child.application_position.y==0): continue
 		var preferred: Vector3 = child._natural_preference()
 		var fixed: Vector3 = independent_allocations.get(child_index,Vector3(-1,-1,-1))
@@ -832,9 +855,9 @@ func _natural_size() -> Vector3:
 
 # An auto axis cannot be a reference to its own descendants. Fill allocations
 # ignore this model's intrinsic extent and can inherit an independent basis.
-func independent_axis(index: int) -> bool:
+func independent_axis(index: int, allow_scroll_cap := true) -> bool:
 	if requested[index] >= 0 or edge_extent[index]>=0 or _external_axes[index] > 0: return true
-	if index<2 and scroll_axes[index]>0 and maximum()[index]>=0: return true
+	if allow_scroll_cap and index<2 and scroll_axes[index]>0 and maximum()[index]>=0: return true
 	var parent = _parent.get_ref() if _parent != null else null
 	if parent == null: return false
 	var allocated := not positioned(index) and (grow>0 or fill[index]>0)
@@ -894,7 +917,13 @@ func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
 			push_warning("Estragon explicit main-axis dimension overrides grow; use auto height/width on a remaining-space Spacer")
 	# Assigned content is authoritative, including grow allocations. Resolve the
 	# immediate children against this box before measuring their slots.
-	var budget := dimension_budget(reference)
+	var recipe_basis := reference
+	if strategy=="grid" and grid_config.get("responsive",{})!={}:
+		for index in range(2):
+			# A scroll maximum can bound percentage layout without supplying
+			# independent allocation. Keep intrinsic recipe selection stable.
+			if not independent_axis(index,false): recipe_basis[index] = -1
+	var budget := dimension_budget(reference,recipe_basis)
 	for child in children:
 		_prepare_child(child,reference,budget,content)
 		child.measure()
@@ -920,15 +949,22 @@ func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
 	else:
 		slots = StackPolicy.slots(items,layout_content,axis,_main_gap(),policy)
 	if strategy=="grid":
-		policy_result = _grid(items,reference)
+		policy_result = _grid(items,reference,recipe_basis)
 		if policy_result.has("error"): return
 		slots = policy_result.slots
+	var omitted: Dictionary = active_grid.get("omitted",{}) if strategy=="grid" else {}
+	if not omitted.is_empty() or _had_grid_omissions:
+		_had_grid_omissions = not omitted.is_empty()
+		grid_omissions.emit(omitted)
 	var allocated_slots := slots
 	slots = []
 	for index in range(children.size()):
 		var child = children[index]
 		var slot_index: int = flow_slots.get(index,-1)
 		var slot: Dictionary
+		if _grid_omits(child):
+			slots.append({})
+			continue
 		if slot_index>=0: slot = allocated_slots[slot_index].duplicate()
 		else:
 			child._clear_allocation(Vector3.ZERO)
@@ -966,6 +1002,7 @@ func arrange(available: Vector3, external_axes: Vector3 = Vector3.ZERO) -> void:
 func content_extent() -> Vector2:
 	var extent := Vector3.ZERO
 	for child in children:
+		if _grid_omits(child): continue
 		var end: Vector3 = child.offset+child.overflow_extent()+trailing(child.margin)-leading(padding+border)
 		for index in range(2):
 			if child.application_position[index]==0: extent[index] = maxf(extent[index],end[index])

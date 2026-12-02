@@ -1,6 +1,6 @@
 extends RefCounted
 const GridDefinition = preload("../node/internal/grid_definition.gd")
-const GRID_CONFIG := ["columns","rows","areas","template","horizontal_align","vertical_align"]
+const GRID_CONFIG := GridDefinition.CONFIG
 const GeometryContract = preload("../node/internal/geometry_contract.gd")
 const StackContract = preload("../node/internal/stack_contract.gd")
 const VisualStyle = preload("../node/internal/visual_style_2d.gd")
@@ -393,7 +393,8 @@ func _apply(desired: Element, record: Mounted) -> void:
 	# no probe instances. Later first ownership preserves preexisting native state.
 	for key in desired.properties:
 		if not record.defaults.has(key):
-			record.defaults[key] = node.get(key)
+			var visibility_owner = _visibility_owner(node) if key=="visible" else null
+			record.defaults[key] = visibility_owner.authored_visibility(node) if visibility_owner!=null else node.get(key)
 			# An unattached native Node starts unnamed, but set_name rejects empty
 			# names after attachment. Restore its native class label instead;
 			# Godot retains authority over sibling-name uniqueness.
@@ -455,7 +456,7 @@ func _apply(desired: Element, record: Mounted) -> void:
 		if geometry_api and key in GeometryContract.FIELDS: continue
 		if scroll and key=="scroll_offset": continue
 		if numeric and key in preload("../node/internal/numeric_contract.gd").FIELDS: continue
-		if (not stack or key not in ["direction","horizontal_align","vertical_align"]) and (not grid or key not in GRID_CONFIG): node.set(key,resets[key])
+		if (not stack or key not in ["direction","horizontal_align","vertical_align"]) and (not grid or key not in GRID_CONFIG): _set_native_property(node,key,resets[key])
 		writes += 1
 		if Profile.is_enabled(): Profile.add("property_writes")
 	# An omitted previously declared border side removes that local override;
@@ -486,7 +487,7 @@ func _apply(desired: Element, record: Mounted) -> void:
 		if not record.properties.has(key) or not is_same(record.properties[key],desired.properties[key]) or key=="value" and Binding.declared(node.get_script(),"value",typeof(desired.properties[key])) and not is_same(node.get(key),desired.properties[key]):
 			if key=="value" and VisualStyle.marked(desired.type,"ESTRAGON_RADIO"): node._apply_radio_identity(desired.properties[key])
 			elif key=="value" and VisualStyle.marked(desired.type,"ESTRAGON_OPTION"): node._apply_option_identity(desired.properties[key])
-			elif not stack or key not in ["direction","horizontal_align","vertical_align"]: node.set(key,desired.properties[key])
+			elif not stack or key not in ["direction","horizontal_align","vertical_align"]: _set_native_property(node,key,desired.properties[key])
 			writes += 1
 			if Profile.is_enabled(): Profile.add("property_writes")
 	# Apply the effective authored offset after geometry/axis flags. A dirty
@@ -653,8 +654,19 @@ func _order(children: Array, parent: Node) -> void:
 				if Profile.is_enabled(): Profile.add("moves")
 		anchor = actual
 
+func _visibility_owner(node: Node):
+	if not node is CanvasItem: return null
+	var parent: Node = Hosts.projected_parent(node)
+	if parent==null: parent = node.get_parent()
+	return parent._get_layout_coordinator() if parent!=null and parent.has_method("_get_layout_coordinator") else null
+
+func _set_native_property(node: Node, key: String, value) -> void:
+	var owner = _visibility_owner(node) if key=="visible" else null
+	if owner!=null and owner.set_omitted_visibility(node,value): return
+	node.set(key,value)
+
 func _grid_config(desired: Element) -> Dictionary:
-	var result := {"columns":null,"rows":null,"areas":[],"template":"","horizontal_align":"stretch","vertical_align":"stretch"}
+	var result := {"columns":null,"rows":null,"areas":[],"template":"","responsive":{},"horizontal_align":"stretch","vertical_align":"stretch"}
 	for key in GRID_CONFIG:
 		if desired.properties.has(key): result[key] = desired.properties[key]
 	return result
@@ -697,7 +709,7 @@ func _geometry_grid_root(desired, values: Dictionary, parent: Node) -> Dictionar
 		var sibling = containing.participant(item)
 		if sibling==proxy:
 			if not GeometryContract.detached(values): placements.append(placement)
-		elif sibling!=null and sibling.participates() and not (sibling.model.positioned(0) and sibling.model.positioned(1)):
+		elif sibling!=null and (sibling.participates() or containing.is_grid_omitted(item)) and containing.model.participates(sibling.model):
 			placements.append(Hosts.get_placement(item))
 	return GridDefinition.configuration(containing.model.grid_config,placements)
 
@@ -887,7 +899,9 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 				var proxy = Hosts.find(old.node.get_ref()) if old!=null else null
 				# A fresh opaque host has no compatible root yet. Its computation
 				# validates actual flow participation before mounting that root.
-				if proxy==null or not proxy.participates() or proxy.model.position_owned==Vector3(1,1,0): continue
+				if proxy==null or proxy.model.position_owned==Vector3(1,1,0): continue
+				var containing = proxy.parent_coordinator()
+				if not proxy.participates() and (containing==null or not containing.is_grid_omitted(old.node.get_ref())): continue
 			if GeometryContract.marked(child.type) and GeometryContract.detached(_geometry_values(child,grid_matches[desired.children.find(child)])):
 				var problem := GeometryContract.error(_geometry_values(child,grid_matches[desired.children.find(child)]),child.placement)
 				if not problem.is_empty(): return _invalid_attribute(child,problem.field,problem.error)
@@ -902,9 +916,10 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 	if GridDefinition.marked(desired.type) and not placement_scope and not GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D"):
 		var config := GridDefinition.configuration(_grid_config(desired),[])
 		if not config.has("error"):
-			for axis in ["columns","rows"]:
-				for track in config[axis]:
-					if track.get("application",false): return _invalid_attribute(desired,axis,"application tracks require a containing Entry")
+			for definition in GridDefinition.definitions(config):
+				for axis in ["columns","rows"]:
+					for track in definition[axis]:
+						if track.get("application",false): return _invalid_attribute(desired,axis if definition==config else "responsive","application tracks require a containing Entry")
 	if VisualStyle.rect_conflict(desired.type,desired.properties.keys()):
 		validation_error = desired.location("fill")+": Rect fill and background_color conflict; previous tree retained"
 		return false

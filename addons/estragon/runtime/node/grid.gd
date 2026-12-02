@@ -4,7 +4,7 @@ extends "box.gd"
 ## Native 2D parent-owned track layout, using the shared mathematical core.
 const ESTRAGON_GRID := true
 const Definition = preload("internal/grid_definition.gd")
-const CONFIG := ["columns","rows","areas","template","horizontal_align","vertical_align"]
+const CONFIG := Definition.CONFIG
 var _committing := false
 var columns: Variant = null:
 	set(value):
@@ -30,6 +30,13 @@ var template: String = "":
 		if not _committing and not _accept("template",value): return
 		template = value
 		if not _committing: _changed()
+# Storage follows the base template fields in the property list.
+var responsive: Dictionary = {}:
+	set(value):
+		if responsive==value: return
+		if not _committing and not _accept("responsive",value): return
+		responsive = value.duplicate(true)
+		if not _committing: _changed()
 func _init() -> void:
 	_policy_commit = true
 	direction = "grid"
@@ -37,22 +44,22 @@ func _init() -> void:
 	vertical_align = "stretch"
 	_policy_commit = false
 func _config() -> Dictionary:
-	return {"columns":columns,"rows":rows,"areas":areas,"template":template,"horizontal_align":horizontal_align,"vertical_align":vertical_align}
+	return {"columns":columns,"rows":rows,"areas":areas,"template":template,"responsive":responsive,"horizontal_align":horizontal_align,"vertical_align":vertical_align}
 func _accept(key: String, value) -> bool:
 	var config := _config()
 	config[key] = value
 	if direction!="grid":
 		config.horizontal_align = "stretch"
 		config.vertical_align = "stretch"
-	var placements: Array = []
-	for child in _get_layout_coordinator().model.children: placements.append(child.placement)
+	var placements: Array = _get_layout_coordinator().grid_placements()
 	var parsed := Definition.configuration(config,placements if direction=="grid" else [])
 	if not parsed.has("error") and is_inside_tree() and not Engine.is_editor_hint() and layout.scope_root()==null:
-		for axis in ["columns","rows"]:
-			for track in parsed[axis]:
-				if track.get("application",false):
-					push_error("Estragon Grid: application tracks require a containing Entry")
-					return false
+		for definition in Definition.definitions(parsed):
+			for axis in ["columns","rows"]:
+				for track in definition[axis]:
+					if track.get("application",false):
+						push_error("Estragon Grid: application tracks require a containing Entry")
+						return false
 	if parsed.has("error"): push_error("Estragon Grid: "+parsed.error)
 	return not parsed.has("error")
 # Whole-description preflight validated the final config and all placements.
@@ -80,4 +87,5 @@ func _get_property_list() -> Array[Dictionary]:
 	for key in ["columns","rows"]: result.append({"name":key,"type":TYPE_NIL,"usage":PROPERTY_USAGE_DEFAULT|PROPERTY_USAGE_NIL_IS_VARIANT})
 	result.append({"name":"areas","type":TYPE_ARRAY,"usage":PROPERTY_USAGE_DEFAULT})
 	result.append({"name":"template","type":TYPE_STRING,"hint":PROPERTY_HINT_MULTILINE_TEXT,"usage":PROPERTY_USAGE_DEFAULT})
+	result.append({"name":"responsive","type":TYPE_DICTIONARY,"usage":PROPERTY_USAGE_DEFAULT})
 	return result

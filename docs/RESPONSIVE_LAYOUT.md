@@ -215,3 +215,63 @@ Native Controls continue to contribute `get_combined_minimum_size()` through the
 ## LAYOUT-02C — local containment without new flow slots
 
 [#241](ABSOLUTE_POSITIONING.md#intrinsic-containment-of-local-geometry--layout-02c-241) includes independently measurable local positioned bounds by maximum in every auto 2D parent policy. Positional @ alone excludes that axis; scalar app dimensions/margins remain ordinary contributors. This does not add flow children, gaps, Wrap lines or Grid reservations, change dimension budgets, or turn parent-derived paired/stretch allocations into natural floors. Independent fixed-track constraints and dependent cross measurement stay in the existing bounded pass. Final percentage/paired references preserve explicit overflow without solving an equation; explicit/externally allocated viewport sizes, min/max, gutters and scrolling retain authority.
+
+## Container-responsive named areas
+
+LAYOUT-03 [#207](https://github.com/papercraftgames/Estragon/issues/207) adds the
+Grid property `responsive`. The ordinary Grid definition is the base recipe.
+An alternate supplies a compact `template` with its own named areas and tracks.
+This also works on Grid presets declared with `layout const` or `layout var`.
+
+```gogo
+layout const <Dashboard columns={1} rows={[40, 100, 40]}>
+    <Action />
+    <Body />
+    <Details />
+</Dashboard>
+
+# The parent allocates this Dashboard's width through grow.
+func view():
+    return <Dashboard grow={1.0} padding="10px" responsive={{
+        "axis": "width",
+        "optional_areas": ["Details"],
+        "variants": [
+            {"min": 400, "template": "Body Action, 100\nDetails Details, 40\n\\ 160 1fr"},
+            {"min": 600, "template": "Action Action, 40\nBody ., 100\n\\ 1fr 120"}
+        ]
+    }}>
+        <Action key="action" />
+        <Body />
+        <Details key="details" />
+    </Dashboard>
+```
+
+- `axis` defaults to `"width"` and also accepts `"height"`. The last variant
+  whose `min` is at most the independently allocated content extent wins.
+  Thresholds are finite nonnegative numbers in logical pixels, and must appear
+  in strictly increasing order. Equality selects that variant. Duplicate
+  thresholds reject. Set `responsive={}` to restore the base definition alone.
+- Selection uses the content box after padding, border and enabled scrollbar
+  gutters and before track gaps, track minima or overflow. A definite zero
+  can select a zero threshold. An intrinsic axis or a capacity ceiling alone
+  selects the base, even if the base's natural size exceeds a breakpoint.
+  Selection has no hysteresis and does not feed the selected tracks' natural
+  size back into the breakpoint axis. Nested Grids select from their own
+  independent allocations, including stretch in independently sized cells.
+- Each alternate may rearrange and span the base's area names. It must include
+  every required name and may omit only names listed in `optional_areas`.
+  An omitted child contributes no slot, gap or overflow. The coordinator hides
+  its retained native subtree, so Godot removes it from GUI hit testing and
+  focus. It restores authored visibility on reappearance. Native node IDs,
+  keys and ordinary state survive. Native focus follows Godot's visibility
+  behavior and must be acquired again after reappearance.
+- Every variant is validated, including inactive ones. Invalid matrices,
+  thresholds or names report the authored `responsive` location. Overlapping
+  or out-of-range child placements report the responsible child. Automatic
+  and numeric placements must fit every variant. A failed GGX update preserves
+  the previous complete tree and repairs through the normal reactive path.
+  Native setters snapshot the assigned dictionary. Set the base before
+  assigning the recipe when configuring a native Grid directly.
+- Resizing uses the existing coalesced measure/arrange pass. It does not
+  reexecute the Gogo view. Row and column mode retain the configuration for
+  later Grid use and restore any previously omitted children.

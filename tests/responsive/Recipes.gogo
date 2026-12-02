@@ -1,0 +1,37 @@
+extends Node2D
+const Element = preload("../../../addons/estragon/runtime/composition/element.gd")
+const Entry2D = preload("../../../addons/estragon/runtime/node/estragon_2d.gd")
+const Grid = preload("../../../addons/estragon/runtime/node/grid.gd")
+const Rect = preload("../../../addons/estragon/runtime/node/rect.gd")
+const NativeButton = preload("../../godot_button.gd")
+
+layout const <Dashboard columns={1} rows={[40,100,40]}>
+	<Action />
+	<Body />
+	<Details />
+</Dashboard>
+
+@bindable var recipe: Dictionary = {
+	"optional_areas": ["Details"],
+	"variants": [
+		{"min": 400, "template": "Body Action, 100\nDetails Details, 40\n\\ 160 1fr"},
+		{"min": 600, "template": "Action Action, 40\nBody ., 100\n\\ 1fr 120"}
+	]
+}
+@bindable var details_props: Dictionary = {}
+@bindable var title: String = "Native action"
+var clicks: int = 0
+func click() -> void: clicks += 1
+func build_view() -> Element:
+	return <Entry2D name="Entry" direction="row" width="100%" height="100%" vertical_align="start" background_color="#171b24">
+		<Rect width="80px" height="180px" background_color="#34516a" />
+		<Dashboard name="Dashboard" grow={1.0} padding="10px" background_color="#252b38" responsive={self.recipe}>
+			<NativeButton area="Action" key="action" name="Action" text={self.title} pressed={click} />
+			<Grid area="Body" name="Body" rows={[40,40]} areas={["First","Second"]}
+					responsive={{"variants":[{"min":260,"template":"Second First, 40\n\\ 1fr 1fr"}]}}>
+				<Rect area="First" name="First" background_color="#7f9dc0" />
+				<Rect area="Second" name="Second" background_color="#deb36e" />
+			</Grid>
+			<NativeButton area="Details" key="details" name="Details" text="Details" toggle_mode={true} {...self.details_props} />
+		</Dashboard>
+	</Entry2D>
