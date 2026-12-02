@@ -26,6 +26,8 @@ func bind_viewport(viewport: Control) -> void:
 	var previous = _viewport.get_ref() if _viewport!=null else null
 	if previous!=null and previous.gui_input.is_connected(_input): previous.gui_input.disconnect(_input)
 	_viewport = weakref(viewport)
+	_tool = null
+	_cancel()
 	var canvas := viewport.get_parent()
 	while canvas!=null and canvas.get_class()!="CanvasItemEditor": canvas = canvas.get_parent()
 	if canvas==null: return
@@ -35,7 +37,7 @@ func bind_viewport(viewport: Control) -> void:
 	for button in canvas.find_children("*","Button",true,false):
 		if not button.toggle_mode or button.shortcut==null: continue
 		for event in button.shortcut.get_meta("original",[]):
-			if event is InputEventKey and event.keycode==KEY_Q and not _modified(event):
+			if event is InputEventKey and (event.keycode==KEY_Q or event.physical_keycode==KEY_Q) and not _modified(event):
 				matches.append(button)
 				break
 	if matches.size()!=1: return

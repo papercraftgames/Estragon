@@ -279,7 +279,15 @@ func canvas_point(viewport: Control, item: CanvasItem, local: Vector2) -> Vector
 	return viewport.get_global_transform_with_canvas()*(item.get_viewport().get_global_canvas_transform()*(item.get_global_transform_with_canvas()*local))
 
 func owner_input_probe(scene: Node, card: Node2D) -> void:
-	if not await until(func(): return plugin._layout_selection._tool!=null,"stock canvas Select control is available"): return
+	if not await until(func(): return plugin._layout_selection._tool!=null,"stock canvas Select control is available"):
+		var control = plugin._layout_selection._viewport.get_ref() if plugin._layout_selection._viewport!=null else null
+		while control!=null:
+			print("EDIT02_CANVAS_ANCESTOR ",control.get_class()," ",control.name)
+			if control.get_class()=="CanvasItemEditor":
+				for button in control.find_children("*","Button",true,false):
+					if button.shortcut!=null: print("EDIT02_SHORTCUT ",button.shortcut.resource_name," ",button.shortcut.get_meta("original",[])," ",button.shortcut.events)
+			control = control.get_parent()
+		return
 	var viewport: Control = plugin._layout_selection._viewport.get_ref()
 	var selection := interface.get_selection()
 	var sibling: Node2D = scene.get_node("Sibling")
