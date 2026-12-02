@@ -1,0 +1,7 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+GENERATE_FAIL examples/alignment/AlignmentGallery.gogo [<RefCounted#-9223371694633119536>]
+GENERATE_FAIL examples/proportions/Layout.gogo [<RefCounted#-9223346137748974076>]
+GENERATE_FAIL examples/responsive/ResponsiveGallery.gogo [<RefCounted#-9223343384792380279>]
+GENERATE_FAIL examples/spreads/SpreadGallery.gogo [<RefCounted#-9223342386581579450>]
+GENERATE_247 91 failed=true

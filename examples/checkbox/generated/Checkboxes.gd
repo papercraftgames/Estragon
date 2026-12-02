@@ -105,13 +105,13 @@ const _GOGO_BINDABLE_PROPERTIES_770127f043a1791d = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_770127f043a1791d = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-    const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
 
-
-    static func _gogo_build_0(_gogo_value_0: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Checkbox, {"name": "Parameter", "value": _gogo_value_0}, {}, [], "examples/checkbox/Checkboxes.gogo:19:12", "parameter", true)
+    static func _gogo_build_0(_gogo_value_0: Variant) -> _GogoElement_770127f043a1791d:
+        var _gogo_element_0 := _GogoElement_770127f043a1791d.new(Checkbox, {"name": "Parameter", "value": _gogo_value_0}, {}, [], "examples/checkbox/Checkboxes.gogo:19:12", "parameter", true)
         _gogo_element_0.origins["value"] = "examples/checkbox/Checkboxes.gogo:19:55"
         _gogo_element_0.resolve_bindings()
         _gogo_element_0.set_text_body([["Parameter path", "examples/checkbox/Checkboxes.gogo:19:73"]])
@@ -125,20 +125,20 @@ class _GogoFactories_0:
         _gogo_value_3: Variant,
         _gogo_value_4: Variant,
         _gogo_value_5: bool
-    ) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(Text, {"text": _gogo_value_0, "font_size": _gogo_value_1}, {}, [], "examples/checkbox/Checkboxes.gogo:23:9", null, false)
+    ) -> _GogoElement_770127f043a1791d:
+        var _gogo_element_1 := _GogoElement_770127f043a1791d.new(Text, {"text": _gogo_value_0, "font_size": _gogo_value_1}, {}, [], "examples/checkbox/Checkboxes.gogo:23:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_2 := _GogoElement_0.new(HBox, {"name": "Rows", "gap": "12px", "width": "360px", "wrap": true}, {}, [_gogo_value_3], "examples/checkbox/Checkboxes.gogo:31:9", null, false)
+        var _gogo_element_2 := _GogoElement_770127f043a1791d.new(HBox, {"name": "Rows", "gap": "12px", "width": "360px", "wrap": true}, {}, [_gogo_value_3], "examples/checkbox/Checkboxes.gogo:31:9", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_4 := _GogoElement_0.new(Checkbox, {"name": "GridCheck"}, {}, [], "examples/checkbox/Checkboxes.gogo:35:13", null, false)
+        var _gogo_element_4 := _GogoElement_770127f043a1791d.new(Checkbox, {"name": "GridCheck"}, {}, [], "examples/checkbox/Checkboxes.gogo:35:13", null, false)
         _gogo_element_4.resolve_bindings()
         _gogo_element_4.set_text_body([["Grid natural size", "examples/checkbox/Checkboxes.gogo:35:40"]])
-        var _gogo_element_5 := _GogoElement_0.new(Checkbox, {"name": "Disabled", "disabled": true, "value": _gogo_value_5}, {}, [], "examples/checkbox/Checkboxes.gogo:36:13", null, false)
+        var _gogo_element_5 := _GogoElement_770127f043a1791d.new(Checkbox, {"name": "Disabled", "disabled": true, "value": _gogo_value_5}, {}, [], "examples/checkbox/Checkboxes.gogo:36:13", null, false)
         _gogo_element_5.resolve_bindings()
         _gogo_element_5.set_text_body([["Disabled square", "examples/checkbox/Checkboxes.gogo:36:61"]])
-        var _gogo_element_3 := _GogoElement_0.new(Grid, {"name": "Grid", "columns": _gogo_value_4, "column_gap": "12px"}, {}, [_gogo_element_4, _gogo_element_5], "examples/checkbox/Checkboxes.gogo:34:9", null, false)
+        var _gogo_element_3 := _GogoElement_770127f043a1791d.new(Grid, {"name": "Grid", "columns": _gogo_value_4, "column_gap": "12px"}, {}, [_gogo_element_4, _gogo_element_5], "examples/checkbox/Checkboxes.gogo:34:9", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "width": "100%", "height": "100%", "direction": "column", "gap": "12px", "padding": "20px", "background_color": "#172332"}, {}, [_gogo_element_1, _gogo_value_2, _gogo_element_2, _gogo_element_3], "examples/checkbox/Checkboxes.gogo:22:12", null, false)
+        var _gogo_element_0 := _GogoElement_770127f043a1791d.new(Entry, {"name": "UI", "width": "100%", "height": "100%", "direction": "column", "gap": "12px", "padding": "20px", "background_color": "#172332"}, {}, [_gogo_element_1, _gogo_value_2, _gogo_element_2, _gogo_element_3], "examples/checkbox/Checkboxes.gogo:22:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
@@ -151,50 +151,50 @@ class _GogoFactories_0:
         _gogo_value_4: bool,
         _gogo_value_5: Variant,
         _gogo_value_6: Variant
-    ) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(Checkbox, {"name": "Bound", "value": _gogo_value_0}, {"pressed": _gogo_value_1}, [], "examples/checkbox/Checkboxes.gogo:25:13", null, false)
+    ) -> _GogoElement_770127f043a1791d:
+        var _gogo_element_1 := _GogoElement_770127f043a1791d.new(Checkbox, {"name": "Bound", "value": _gogo_value_0}, {"pressed": _gogo_value_1}, [], "examples/checkbox/Checkboxes.gogo:25:13", null, false)
         _gogo_element_1.origins["value"] = "examples/checkbox/Checkboxes.gogo:25:36"
         _gogo_element_1.resolve_bindings()
         _gogo_element_1.set_text_body([["Checkbox square and label", "examples/checkbox/Checkboxes.gogo:25:83"]])
-        var _gogo_element_2 := _GogoElement_0.new(Toggle, {"name": "Toggle", "value": _gogo_value_2}, {}, [], "examples/checkbox/Checkboxes.gogo:26:13", null, false)
+        var _gogo_element_2 := _GogoElement_770127f043a1791d.new(Toggle, {"name": "Toggle", "value": _gogo_value_2}, {}, [], "examples/checkbox/Checkboxes.gogo:26:13", null, false)
         _gogo_element_2.origins["value"] = "examples/checkbox/Checkboxes.gogo:26:35"
         _gogo_element_2.resolve_bindings()
         _gogo_element_2.set_text_body([["Toggle shares the model", "examples/checkbox/Checkboxes.gogo:26:59"]])
-        var _gogo_element_3 := _GogoElement_0.new(Checkbox, {"name": "Snapshot", "value": _gogo_value_3}, {}, [], "examples/checkbox/Checkboxes.gogo:27:13", null, false)
+        var _gogo_element_3 := _GogoElement_770127f043a1791d.new(Checkbox, {"name": "Snapshot", "value": _gogo_value_3}, {}, [], "examples/checkbox/Checkboxes.gogo:27:13", null, false)
         _gogo_element_3.resolve_bindings()
         _gogo_element_3.set_text_body([["One-way local snapshot", "examples/checkbox/Checkboxes.gogo:27:55"]])
-        var _gogo_element_4 := _GogoElement_0.new(Checkbox, {}, {}, [], "examples/checkbox/Checkboxes.gogo:28:13", null, false)
+        var _gogo_element_4 := _GogoElement_770127f043a1791d.new(Checkbox, {}, {}, [], "examples/checkbox/Checkboxes.gogo:28:13", null, false)
         _gogo_element_4.expand([["name", "Computed", "examples/checkbox/Checkboxes.gogo:28:23"], ["value", _gogo_value_4, "examples/checkbox/Checkboxes.gogo:28:39"], [null, _gogo_value_5, "examples/checkbox/Checkboxes.gogo:28:67"]])
         _gogo_element_4.resolve_bindings()
         _gogo_element_4.set_text_body([["One-way computed expression", "examples/checkbox/Checkboxes.gogo:28:83"]])
-        var _gogo_element_0 := _GogoElement_0.new(VBox, {"name": "Controls", "gap": "10px"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_value_6], "examples/checkbox/Checkboxes.gogo:24:10", null, false)
+        var _gogo_element_0 := _GogoElement_770127f043a1791d.new(VBox, {"name": "Controls", "gap": "10px"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_value_6], "examples/checkbox/Checkboxes.gogo:24:10", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_3(_gogo_value_0: bool) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Checkbox, {"name": "B", "value": _gogo_value_0}, {}, [], "examples/checkbox/Checkboxes.gogo:32:16", "b", true)
+    static func _gogo_build_3(_gogo_value_0: bool) -> _GogoElement_770127f043a1791d:
+        var _gogo_element_0 := _GogoElement_770127f043a1791d.new(Checkbox, {"name": "B", "value": _gogo_value_0}, {}, [], "examples/checkbox/Checkboxes.gogo:32:16", "b", true)
         _gogo_element_0.resolve_bindings()
         _gogo_element_0.set_text_body([["Second", "examples/checkbox/Checkboxes.gogo:32:56"]])
         return _gogo_element_0
 
 
-    static func _gogo_build_4() -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Checkbox, {"name": "A"}, {}, [], "examples/checkbox/Checkboxes.gogo:32:74", "a", true)
+    static func _gogo_build_4() -> _GogoElement_770127f043a1791d:
+        var _gogo_element_0 := _GogoElement_770127f043a1791d.new(Checkbox, {"name": "A"}, {}, [], "examples/checkbox/Checkboxes.gogo:32:74", "a", true)
         _gogo_element_0.resolve_bindings()
         _gogo_element_0.set_text_body([["First", "examples/checkbox/Checkboxes.gogo:32:101"]])
         return _gogo_element_0
 
 
-    static func _gogo_build_5() -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Checkbox, {"name": "A"}, {}, [], "examples/checkbox/Checkboxes.gogo:32:141", "a", true)
+    static func _gogo_build_5() -> _GogoElement_770127f043a1791d:
+        var _gogo_element_0 := _GogoElement_770127f043a1791d.new(Checkbox, {"name": "A"}, {}, [], "examples/checkbox/Checkboxes.gogo:32:141", "a", true)
         _gogo_element_0.resolve_bindings()
         _gogo_element_0.set_text_body([["First", "examples/checkbox/Checkboxes.gogo:32:168"]])
         return _gogo_element_0
 
 
-    static func _gogo_build_6(_gogo_value_0: bool) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Checkbox, {"name": "B", "value": _gogo_value_0}, {}, [], "examples/checkbox/Checkboxes.gogo:32:185", "b", true)
+    static func _gogo_build_6(_gogo_value_0: bool) -> _GogoElement_770127f043a1791d:
+        var _gogo_element_0 := _GogoElement_770127f043a1791d.new(Checkbox, {"name": "B", "value": _gogo_value_0}, {}, [], "examples/checkbox/Checkboxes.gogo:32:185", "b", true)
         _gogo_element_0.resolve_bindings()
         _gogo_element_0.set_text_body([["Second", "examples/checkbox/Checkboxes.gogo:32:225"]])
         return _gogo_element_0

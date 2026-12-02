@@ -87,19 +87,19 @@ const _GOGO_BINDABLE_PROPERTIES_42c469322dc6e198 = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_42c469322dc6e198 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-    const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
 
-
-    static func _gogo_build_0(_gogo_value_0: Callable) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(_GogoImport_0, {"name": "First", "text": "Estragon Button", "width": "300px"}, {"pressed": _gogo_value_0}, [], "examples/focus/Focus.gogo:19:12", "first", true)
+    static func _gogo_build_0(_gogo_value_0: Callable) -> _GogoElement_42c469322dc6e198:
+        var _gogo_element_0 := _GogoElement_42c469322dc6e198.new(_GogoImport_0, {"name": "First", "text": "Estragon Button", "width": "300px"}, {"pressed": _gogo_value_0}, [], "examples/focus/Focus.gogo:19:12", "first", true)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_1(_gogo_value_0: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Toggle, {"name": "Toggle", "text": "Estragon Toggle", "width": "300px", "value": _gogo_value_0}, {}, [], "examples/focus/Focus.gogo:21:12", "toggle", true)
+    static func _gogo_build_1(_gogo_value_0: Variant) -> _GogoElement_42c469322dc6e198:
+        var _gogo_element_0 := _GogoElement_42c469322dc6e198.new(Toggle, {"name": "Toggle", "text": "Estragon Toggle", "width": "300px", "value": _gogo_value_0}, {}, [], "examples/focus/Focus.gogo:21:12", "toggle", true)
         _gogo_element_0.origins["value"] = "examples/focus/Focus.gogo:21:84"
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
@@ -112,19 +112,19 @@ class _GogoFactories_0:
         _gogo_value_3: Vector2,
         _gogo_value_4: Callable,
         _gogo_value_5: int
-    ) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(Text, {"text": _gogo_value_0, "font_size": _gogo_value_1}, {}, [], "examples/focus/Focus.gogo:24:9", null, false)
+    ) -> _GogoElement_42c469322dc6e198:
+        var _gogo_element_1 := _GogoElement_42c469322dc6e198.new(Text, {"text": _gogo_value_0, "font_size": _gogo_value_1}, {}, [], "examples/focus/Focus.gogo:24:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(_GogoImport_0, {"name": "Disabled", "text": "Disabled — skipped by Tab", "disabled": true, "width": "300px"}, {}, [], "examples/focus/Focus.gogo:27:13", null, false)
+        var _gogo_element_3 := _GogoElement_42c469322dc6e198.new(_GogoImport_0, {"name": "Disabled", "text": "Disabled — skipped by Tab", "disabled": true, "width": "300px"}, {}, [], "examples/focus/Focus.gogo:27:13", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_4 := _GogoElement_0.new(NativeButton, {"name": "Native", "text": "Godot native Button", "custom_minimum_size": _gogo_value_3}, {"pressed": _gogo_value_4}, [], "examples/focus/Focus.gogo:28:13", null, false)
+        var _gogo_element_4 := _GogoElement_42c469322dc6e198.new(NativeButton, {"name": "Native", "text": "Godot native Button", "custom_minimum_size": _gogo_value_3}, {"pressed": _gogo_value_4}, [], "examples/focus/Focus.gogo:28:13", null, false)
         _gogo_element_4.resolve_bindings()
-        var _gogo_element_5 := _GogoElement_0.new(TextDelegate, {"name": "Prototype", "width": "360px", "height": "44px"}, {}, [], "examples/focus/Focus.gogo:29:13", null, false)
+        var _gogo_element_5 := _GogoElement_42c469322dc6e198.new(TextDelegate, {"name": "Prototype", "width": "360px", "height": "44px"}, {}, [], "examples/focus/Focus.gogo:29:13", null, false)
         _gogo_element_5.resolve_bindings()
-        var _gogo_element_2 := _GogoElement_0.new(VBox, {"name": "Actions", "gap": "8px"}, {}, [_gogo_value_2, _gogo_element_3, _gogo_element_4, _gogo_element_5], "examples/focus/Focus.gogo:25:9", null, false)
+        var _gogo_element_2 := _GogoElement_42c469322dc6e198.new(VBox, {"name": "Actions", "gap": "8px"}, {}, [_gogo_value_2, _gogo_element_3, _gogo_element_4, _gogo_element_5], "examples/focus/Focus.gogo:25:9", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_6 := _GogoElement_0.new(Text, {"text": "The text delegate is a bounded prototype, not Input.", "font_size": _gogo_value_5}, {}, [], "examples/focus/Focus.gogo:31:9", null, false)
+        var _gogo_element_6 := _GogoElement_42c469322dc6e198.new(Text, {"text": "The text delegate is a bounded prototype, not Input.", "font_size": _gogo_value_5}, {}, [], "examples/focus/Focus.gogo:31:9", null, false)
         _gogo_element_6.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "width": "100%", "height": "100%", "direction": "column", "gap": "12px", "padding": "20px", "background_color": "#172332"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_6], "examples/focus/Focus.gogo:23:12", null, false)
+        var _gogo_element_0 := _GogoElement_42c469322dc6e198.new(Entry, {"name": "UI", "width": "100%", "height": "100%", "direction": "column", "gap": "12px", "padding": "20px", "background_color": "#172332"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_6], "examples/focus/Focus.gogo:23:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

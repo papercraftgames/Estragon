@@ -1,0 +1,50 @@
+yarn node v1.22.22
+yarn add v1.22.22
+info No lockfile found.
+(node:10944) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[1/4] Resolving packages...
+[2/4] Fetching packages...
+[3/4] Linking dependencies...
+[4/4] Building fresh packages...
+warning Ignored scripts due to flag.
+success Saved lockfile.
+success Saved 1 new dependency.
+info Direct dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+info All dependencies
+└─ @papercraftgames/estragon@0.0.0-dev
+Done in 0.79s.
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+E247_TRACE initial {"builds":2,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK surviving root owns private shared Element import: true
+EDIT_PERF_CHECK disposable inner factory has no Script-valued Element constant: true
+EDIT_PERF_CHECK canonical Element begins at actual installed path: true
+EDIT_PERF_CHECK save removes every GGX import from sibling: true
+E247_TRACE after-plain-save {"builds":3,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK Element path retained after complete GGX dependency removal: true
+EDIT_PERF_CHECK native completion reads unsaved dependency after GGX removal: true
+E247_TRACE after-dependency-completion {"builds":3,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK Element path retained through dependency completion: true
+file:///repo/tools/check-editor-performance.ts:42
+   if(result.status!=='PASS')throw Error(name+' failed '+JSON.stringify(result));
+                                   ^
+
+Error: editor failed {"status":"FAIL","command":["/tmp/estragon-native-u78gdI/godot","--audio-driver","Dummy","--path","/tmp/estragon-native-u78gdI/project","--rendering-method","gl_compatibility","--rendering-driver","opengl3","--editor"],"exit_code":null,"timeout":false,"aborted_on_error":false,"seconds":32.23,"godot_pid":11352,"log":"editor.log","diagnostics":["     at: _editor_init (modules/gltf/register_types.cpp:70)"],"reason":"Unexpected lifecycle diagnostics {\"bracket\":false,\"starts\":0,\"count\":0,\"unexpected\":[]}"}
+    at run (file:///repo/tools/check-editor-performance.ts:42:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///repo/tools/check-editor-performance.ts:113:3
+
+Node.js v24.22.2
+info Visit https://yarnpkg.com/en/docs/cli/node for documentation about this command.
+error Command failed.
+Exit code: 1
+Command: /usr/local/bin/node
+Arguments: --experimental-strip-types tools/check-editor-performance.ts --element-path --engine 4.0.4=/evidence/engine404/Godot_v4.0.4-stable_linux.x86_64 --output /evidence/issue247-expanded-dev
+Directory: /repo
+Output:
+

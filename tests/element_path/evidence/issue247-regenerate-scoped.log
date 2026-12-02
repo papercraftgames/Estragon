@@ -1,0 +1,7 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+
+GENERATE_FAIL examples/alignment/AlignmentGallery.gogo:38:5: Unknown Node GGX component "NestedAlignment"; use a native class or explicit preload alias
+GENERATE_FAIL examples/proportions/Layout.gogo:12:6: Ambiguous project Gogo component Header: examples/constraint_layout/Header.gogo, examples/layouts/Header.gogo; select a source with an explicit uniquely named preload alias
+GENERATE_FAIL examples/responsive/ResponsiveGallery.gogo:39:6: Unknown Node GGX component "NestedResponsive"; use a native class or explicit preload alias
+GENERATE_FAIL examples/spreads/SpreadGallery.gogo:35:5: Unknown Node GGX component "NestedSpread"; use a native class or explicit preload alias
+GENERATE_247 91 failed=true

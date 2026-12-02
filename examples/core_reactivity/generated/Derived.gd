@@ -46,10 +46,10 @@ const _GOGO_BINDABLE_PROPERTIES_ef9ffda749d2bdcd = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_ef9ffda749d2bdcd = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-    const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
     static func _gogo_build_0(
         _gogo_value_0: String,
@@ -58,15 +58,15 @@ class _GogoFactories_0:
         _gogo_value_3: String,
         _gogo_value_4: Variant,
         _gogo_value_5: Variant
-    ) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(ViewText, {"name": "Tick", "text": _gogo_value_0}, {}, [], "examples/core_reactivity/Derived.gogo:16:9", null, false)
+    ) -> _GogoElement_ef9ffda749d2bdcd:
+        var _gogo_element_1 := _GogoElement_ef9ffda749d2bdcd.new(ViewText, {"name": "Tick", "text": _gogo_value_0}, {}, [], "examples/core_reactivity/Derived.gogo:16:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_2 := _GogoElement_0.new(ViewText, {"name": "Explicit", "text": _gogo_value_1}, {}, [], "examples/core_reactivity/Derived.gogo:17:9", null, false)
+        var _gogo_element_2 := _GogoElement_ef9ffda749d2bdcd.new(ViewText, {"name": "Explicit", "text": _gogo_value_1}, {}, [], "examples/core_reactivity/Derived.gogo:17:9", null, false)
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(ViewText, {"name": "Normal", "text": _gogo_value_2}, {}, [], "examples/core_reactivity/Derived.gogo:18:9", null, false)
+        var _gogo_element_3 := _GogoElement_ef9ffda749d2bdcd.new(ViewText, {"name": "Normal", "text": _gogo_value_2}, {}, [], "examples/core_reactivity/Derived.gogo:18:9", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_4 := _GogoElement_0.new(ViewText, {"name": "Hidden", "text": _gogo_value_3}, {}, [], "examples/core_reactivity/Derived.gogo:19:9", null, false)
+        var _gogo_element_4 := _GogoElement_ef9ffda749d2bdcd.new(ViewText, {"name": "Hidden", "text": _gogo_value_3}, {}, [], "examples/core_reactivity/Derived.gogo:19:9", null, false)
         _gogo_element_4.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(ViewBox, {"name": "Inherited", "direction": "column"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_value_4, _gogo_value_5], "examples/core_reactivity/Derived.gogo:15:12", null, false)
+        var _gogo_element_0 := _GogoElement_ef9ffda749d2bdcd.new(ViewBox, {"name": "Inherited", "direction": "column"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_value_4, _gogo_value_5], "examples/core_reactivity/Derived.gogo:15:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

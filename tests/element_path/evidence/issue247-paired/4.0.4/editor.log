@@ -1,0 +1,105 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+WARNING: Blend file import is enabled in the project settings, but no Blender path is configured in the editor settings. Blend files will not be imported.
+     at: _editor_init (modules/gltf/register_types.cpp:70)
+E247_TRACE initial {"builds":2,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK surviving root owns private shared Element import: true
+EDIT_PERF_CHECK disposable inner factory has no Script-valued Element constant: true
+EDIT_PERF_CHECK base and derived GGX retain distinct private imports: true
+EDIT_PERF_CHECK canonical Element begins at actual installed path: true
+EDIT_PERF_CHECK save removes every GGX import from sibling: true
+E247_TRACE after-plain-save {"builds":3,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK Element path retained after complete GGX dependency removal: true
+EDIT_PERF_CHECK native completion reads unsaved dependency after GGX removal: true
+E247_TRACE after-dependency-completion {"builds":3,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK Element path retained through dependency completion: true
+E247_TRACE after-repair {"builds":3,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK unchanged Counter remains valid after sibling turns plain: true
+EDIT_PERF_CHECK Counter authored bytes remain unchanged: true
+E247_TRACE after-sibling-build {"builds":4,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK canonical native cached Script identity is unchanged: true
+E247_TRACE after-cached-lookup {"builds":4,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK restore GGX sibling cycle 0: true
+E247_TRACE ggx-cycle-0 {"builds":5,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK ggx-cycle-0 retains canonical native Element identity: true
+EDIT_PERF_CHECK ggx-cycle-0 leaves shared Element source unchanged: true
+EDIT_PERF_CHECK ggx-cycle-0 retains generated Counter Script identity: true
+EDIT_PERF_CHECK ggx-cycle-0 retains Counter artifact bytes : true
+EDIT_PERF_CHECK ggx-cycle-0 retains Counter artifact bytes .map.json: true
+EDIT_PERF_CHECK ggx-cycle-0 retains Counter artifact bytes .uid: true
+EDIT_PERF_CHECK ggx-cycle-0 leaves Counter authored bytes unchanged: true
+EDIT_PERF_CHECK remove every GGX dependency cycle 0: true
+E247_TRACE plain-cycle-0 {"builds":6,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK plain-cycle-0 retains canonical native Element identity: true
+EDIT_PERF_CHECK plain-cycle-0 leaves shared Element source unchanged: true
+EDIT_PERF_CHECK plain-cycle-0 retains generated Counter Script identity: true
+EDIT_PERF_CHECK plain-cycle-0 retains Counter artifact bytes : true
+EDIT_PERF_CHECK plain-cycle-0 retains Counter artifact bytes .map.json: true
+EDIT_PERF_CHECK plain-cycle-0 retains Counter artifact bytes .uid: true
+EDIT_PERF_CHECK plain-cycle-0 leaves Counter authored bytes unchanged: true
+EDIT_PERF_CHECK restore GGX sibling cycle 1: true
+E247_TRACE ggx-cycle-1 {"builds":7,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK ggx-cycle-1 retains canonical native Element identity: true
+EDIT_PERF_CHECK ggx-cycle-1 leaves shared Element source unchanged: true
+EDIT_PERF_CHECK ggx-cycle-1 retains generated Counter Script identity: true
+EDIT_PERF_CHECK ggx-cycle-1 retains Counter artifact bytes : true
+EDIT_PERF_CHECK ggx-cycle-1 retains Counter artifact bytes .map.json: true
+EDIT_PERF_CHECK ggx-cycle-1 retains Counter artifact bytes .uid: true
+EDIT_PERF_CHECK ggx-cycle-1 leaves Counter authored bytes unchanged: true
+EDIT_PERF_CHECK remove every GGX dependency cycle 1: true
+E247_TRACE plain-cycle-1 {"builds":8,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK plain-cycle-1 retains canonical native Element identity: true
+EDIT_PERF_CHECK plain-cycle-1 leaves shared Element source unchanged: true
+EDIT_PERF_CHECK plain-cycle-1 retains generated Counter Script identity: true
+EDIT_PERF_CHECK plain-cycle-1 retains Counter artifact bytes : true
+EDIT_PERF_CHECK plain-cycle-1 retains Counter artifact bytes .map.json: true
+EDIT_PERF_CHECK plain-cycle-1 retains Counter artifact bytes .uid: true
+EDIT_PERF_CHECK plain-cycle-1 leaves Counter authored bytes unchanged: true
+EDIT_PERF_CHECK wrong or missing explicit Element alias remains rejected: true
+EDIT_PERF_CHECK wrong or missing explicit Element alias remains rejected: true
+EDIT_PERF_CHECK valid renamed lexical Element alias remains accepted: true
+EDIT_PERF_CHECK pack native Counter scene: true
+ERROR: Condition "name.is_empty()" is true.
+   at: set_name (scene/main/node.cpp:910)
+E247_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Large.gogo:4:12: Unclosed GDScript delimiter; expected )
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+EDIT_PERF_CHECK current invalid sibling blocks stale Counter Play: true
+EDIT_PERF_CHECK current rejection preserves code/maps/UID/timestamp/cache: true
+E247_EXPECTED_PLAY_REJECTION_END
+E247_EXPECTED_PLAY_REJECTION_BEGIN
+WARNING: Estragon: Gogo compilation failed; Play blocked.
+app/Large.gogo:4:12: Unclosed GDScript delimiter; expected )
+     at: push_warning (core/variant/variant_utility.cpp:923)
+ERROR: An EditorPlugin build callback failed.
+   at: call_build (editor/editor_node.cpp:6553)
+EDIT_PERF_CHECK main invalid sibling blocks stale Counter Play: true
+EDIT_PERF_CHECK main rejection preserves code/maps/UID/timestamp/cache: true
+E247_EXPECTED_PLAY_REJECTION_END
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+Running: /tmp/estragon-native-vOilfD/godot --path /tmp/estragon-native-vOilfD/project --remote-debug tcp://127.0.0.1:6007 --editor-pid 12926 --position 64,188 res://app/Counter.tscn --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3
+EDIT_PERF_CHECK current native input updates retained Counter: true
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+ 
+Running: /tmp/estragon-native-vOilfD/godot --path /tmp/estragon-native-vOilfD/project --remote-debug tcp://127.0.0.1:6007 --editor-pid 12926 --position 64,188 res://app/Counter.tscn --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3
+EDIT_PERF_CHECK main native input updates retained Counter: true
+EDIT_PERF_CHECK repaired Play retains generated Script/UID: true
+E247_TRACE after-play {"builds":12,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK after-play retains canonical native Element identity: true
+EDIT_PERF_CHECK after-play leaves shared Element source unchanged: true
+EDIT_PERF_CHECK after-play retains generated Counter Script identity: true
+EDIT_PERF_CHECK after-play retains Counter artifact bytes : true
+EDIT_PERF_CHECK after-play retains Counter artifact bytes .map.json: true
+EDIT_PERF_CHECK after-play retains Counter artifact bytes .uid: true
+EDIT_PERF_CHECK after-play leaves Counter authored bytes unchanged: true
+EDIT_PERF_CHECK addon re-enable validates unchanged Counter: true
+E247_TRACE after-reenable {"builds":1,"cached":true,"canonical":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","element_id":"-9223370591547893135","element_path":"res://node_modules/@papercraftgames/estragon/addons/estragon/runtime/composition/element.gd","source_hash":"540695b9d478ac5e51048617121404b6929261fc676e6031a60fdb07dde706fa"}
+EDIT_PERF_CHECK actual native editor dependency-removal capture: true
+EDIT_PERF_EDITOR_OK

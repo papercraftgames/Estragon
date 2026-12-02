@@ -100,9 +100,13 @@ func build_view() -> Element:
 		(preload("../../../addons/estragon/runtime/composition/element.gd").snapshot(self.placement)),
 		(3),
 		(native_pressed),
-		(preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/responsive/ResponsiveGallery.gogo:2780", "extra", func(_gogo_mount_key): return _GogoFactories_0._gogo_build_2()) if self.show_extra else null),
+		(preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/responsive/ResponsiveGallery.gogo:2796", "extra", func(_gogo_mount_key): return _GogoFactories_0._gogo_build_2()) if self.show_extra else null),
 		(get_children())
 	)
+
+const _GOGO_DATA_TYPES_c0ecc4494879e4a2 = {"order": TYPE_ARRAY,"show_extra": TYPE_BOOL,"enabled": TYPE_BOOL,"grid_props": TYPE_DICTIONARY,"header_props": TYPE_DICTIONARY,"placement": TYPE_DICTIONARY,}
+
+signal render_complete
 
 const _GOGO_RENDER_FUNCTIONS_c0ecc4494879e4a2 = {
 "ordinary": ["pressed", "native_pressed", "edited"],
@@ -122,18 +126,18 @@ const _GogoProject_0 = preload("NestedResponsive.gd")
 func _notification(_gogo_what: int) -> void:
 	preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_c0ecc4494879e4a2 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-	const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
 	static func _gogo_build_0(
 		_gogo_value_0: Variant,
 		_gogo_value_1: StringName,
 		_gogo_value_2: String,
 		_gogo_value_3: Callable
-	) -> _GogoElement_0:
-		var _gogo_element_0 := _GogoElement_0.new(_GogoImport_0, {"name": _gogo_value_1, "text": _gogo_value_2, "width": "120px", "height": "36px"}, {"pressed": _gogo_value_3}, [], "examples/responsive/ResponsiveGallery.gogo:25:9", _gogo_value_0, true)
+	) -> _GogoElement_c0ecc4494879e4a2:
+		var _gogo_element_0 := _GogoElement_c0ecc4494879e4a2.new(_GogoImport_0, {"name": _gogo_value_1, "text": _gogo_value_2, "width": "120px", "height": "36px"}, {"pressed": _gogo_value_3}, [], "examples/responsive/ResponsiveGallery.gogo:25:9", _gogo_value_0, true)
 		_gogo_element_0.resolve_bindings()
 		return _gogo_element_0
 
@@ -151,46 +155,46 @@ class _GogoFactories_0:
 		_gogo_value_9: Callable,
 		_gogo_value_10: Variant,
 		_gogo_value_11: Variant
-	) -> _GogoElement_0:
-		var _gogo_element_2 := _GogoElement_0.new(Text, {"text": "Responsive Wrap + Grid", "color": _gogo_value_0}, {}, [], "examples/responsive/ResponsiveGallery.gogo:29:4", null, false)
+	) -> _GogoElement_c0ecc4494879e4a2:
+		var _gogo_element_2 := _GogoElement_c0ecc4494879e4a2.new(Text, {"text": "Responsive Wrap + Grid", "color": _gogo_value_0}, {}, [], "examples/responsive/ResponsiveGallery.gogo:29:4", null, false)
 		_gogo_element_2.resolve_bindings()
-		var _gogo_element_3 := _GogoElement_0.new(HBox, {"name": "Cards", "width": "100%", "wrap": _gogo_value_1, "gap": "10px", "row_gap": "12px", "horizontal_align": "space-between", "vertical_align": "center"}, {}, [_gogo_value_2], "examples/responsive/ResponsiveGallery.gogo:30:4", null, false)
+		var _gogo_element_3 := _GogoElement_c0ecc4494879e4a2.new(HBox, {"name": "Cards", "width": "100%", "wrap": _gogo_value_1, "gap": "10px", "row_gap": "12px", "horizontal_align": "space-between", "vertical_align": "center"}, {}, [_gogo_value_2], "examples/responsive/ResponsiveGallery.gogo:30:4", null, false)
 		_gogo_element_3.resolve_bindings()
-		var _gogo_element_5 := _GogoElement_0.new(NativeButton, {}, {}, [], "examples/responsive/ResponsiveGallery.gogo:34:5", null, false)
+		var _gogo_element_5 := _GogoElement_c0ecc4494879e4a2.new(NativeButton, {}, {}, [], "examples/responsive/ResponsiveGallery.gogo:34:5", null, false)
 		_gogo_element_5.expand([["name", "Header", "examples/responsive/ResponsiveGallery.gogo:34:19"], ["area", "header", "examples/responsive/ResponsiveGallery.gogo:34:33"], ["text", "Native tracks", "examples/responsive/ResponsiveGallery.gogo:34:47"], [null, _gogo_value_4, "examples/responsive/ResponsiveGallery.gogo:34:68"]])
 		_gogo_element_5.resolve_bindings()
-		var _gogo_element_7 := _GogoElement_0.new(Toggle, {"name": "Enabled", "text": "Enabled", "value": _gogo_value_5}, {}, [], "examples/responsive/ResponsiveGallery.gogo:36:6", null, false)
+		var _gogo_element_7 := _GogoElement_c0ecc4494879e4a2.new(Toggle, {"name": "Enabled", "text": "Enabled", "value": _gogo_value_5}, {}, [], "examples/responsive/ResponsiveGallery.gogo:36:6", null, false)
 		_gogo_element_7.origins["value"] = "examples/responsive/ResponsiveGallery.gogo:36:44"
 		_gogo_element_7.resolve_bindings()
-		var _gogo_element_8 := _GogoElement_0.new(NativeButton, {"name": "Native", "text": "Native Control"}, {"pressed": _gogo_value_6}, [], "examples/responsive/ResponsiveGallery.gogo:37:6", null, false)
+		var _gogo_element_8 := _GogoElement_c0ecc4494879e4a2.new(NativeButton, {"name": "Native", "text": "Native Control"}, {"pressed": _gogo_value_6}, [], "examples/responsive/ResponsiveGallery.gogo:37:6", null, false)
 		_gogo_element_8.resolve_bindings()
-		var _gogo_element_6 := _GogoElement_0.new(VBox, {"name": "Sidebar", "area": "sidebar", "gap": "8px"}, {}, [_gogo_element_7, _gogo_element_8], "examples/responsive/ResponsiveGallery.gogo:35:5", null, false)
+		var _gogo_element_6 := _GogoElement_c0ecc4494879e4a2.new(VBox, {"name": "Sidebar", "area": "sidebar", "gap": "8px"}, {}, [_gogo_element_7, _gogo_element_8], "examples/responsive/ResponsiveGallery.gogo:35:5", null, false)
 		_gogo_element_6.origins["area"] = "examples/responsive/ResponsiveGallery.gogo:35:26"
 		_gogo_element_6.resolve_bindings()
-		var _gogo_element_9 := _GogoElement_0.new(_GogoProject_0, {}, {}, [], "examples/responsive/ResponsiveGallery.gogo:39:5", null, false)
+		var _gogo_element_9 := _GogoElement_c0ecc4494879e4a2.new(_GogoProject_0, {}, {}, [], "examples/responsive/ResponsiveGallery.gogo:39:5", null, false)
 		_gogo_element_9.expand([["name", "Main", "examples/responsive/ResponsiveGallery.gogo:39:23"], [null, _gogo_value_7, "examples/responsive/ResponsiveGallery.gogo:39:35"]])
 		_gogo_element_9.resolve_bindings()
-		var _gogo_element_4 := _GogoElement_0.new(Grid, {}, {}, [_gogo_element_5, _gogo_element_6, _gogo_element_9], "examples/responsive/ResponsiveGallery.gogo:33:4", null, false)
+		var _gogo_element_4 := _GogoElement_c0ecc4494879e4a2.new(Grid, {}, {}, [_gogo_element_5, _gogo_element_6, _gogo_element_9], "examples/responsive/ResponsiveGallery.gogo:33:4", null, false)
 		_gogo_element_4.expand([["name", "Named", "examples/responsive/ResponsiveGallery.gogo:33:10"], ["width", "100%", "examples/responsive/ResponsiveGallery.gogo:33:23"], ["gap", "10px", "examples/responsive/ResponsiveGallery.gogo:33:36"], ["padding", "10px", "examples/responsive/ResponsiveGallery.gogo:33:47"], ["border_width", "2px", "examples/responsive/ResponsiveGallery.gogo:33:62"], ["border_color", "#8295bc", "examples/responsive/ResponsiveGallery.gogo:33:81"], ["background_color", "#252b38", "examples/responsive/ResponsiveGallery.gogo:33:104"], [null, _gogo_value_3, "examples/responsive/ResponsiveGallery.gogo:33:131"]])
 		_gogo_element_4.resolve_bindings()
-		var _gogo_element_11 := _GogoElement_0.new(Rect, {"name": "One", "height": "20px", "background_color": "#477dbb"}, {}, [], "examples/responsive/ResponsiveGallery.gogo:42:5", null, false)
+		var _gogo_element_11 := _GogoElement_c0ecc4494879e4a2.new(Rect, {"name": "One", "height": "20px", "background_color": "#477dbb"}, {}, [], "examples/responsive/ResponsiveGallery.gogo:42:5", null, false)
 		_gogo_element_11.resolve_bindings()
-		var _gogo_element_12 := _GogoElement_0.new(Rect, {"name": "Two", "height": "28px", "background_color": "#ffc65c"}, {}, [], "examples/responsive/ResponsiveGallery.gogo:43:5", null, false)
+		var _gogo_element_12 := _GogoElement_c0ecc4494879e4a2.new(Rect, {"name": "Two", "height": "28px", "background_color": "#ffc65c"}, {}, [], "examples/responsive/ResponsiveGallery.gogo:43:5", null, false)
 		_gogo_element_12.resolve_bindings()
-		var _gogo_element_13 := _GogoElement_0.new(Rect, {"name": "Three", "height": "20px", "background_color": "#477dbb"}, {}, [], "examples/responsive/ResponsiveGallery.gogo:44:5", null, false)
+		var _gogo_element_13 := _GogoElement_c0ecc4494879e4a2.new(Rect, {"name": "Three", "height": "20px", "background_color": "#477dbb"}, {}, [], "examples/responsive/ResponsiveGallery.gogo:44:5", null, false)
 		_gogo_element_13.resolve_bindings()
-		var _gogo_element_14 := _GogoElement_0.new(NativeButton, {"name": "Fourth", "text": "Native cell"}, {"pressed": _gogo_value_9}, [], "examples/responsive/ResponsiveGallery.gogo:45:5", null, false)
+		var _gogo_element_14 := _GogoElement_c0ecc4494879e4a2.new(NativeButton, {"name": "Fourth", "text": "Native cell"}, {"pressed": _gogo_value_9}, [], "examples/responsive/ResponsiveGallery.gogo:45:5", null, false)
 		_gogo_element_14.resolve_bindings()
-		var _gogo_element_10 := _GogoElement_0.new(Grid, {"name": "Automatic", "columns": _gogo_value_8, "width": "100%", "gap": "10px", "background_color": "#30394d"}, {}, [_gogo_element_11, _gogo_element_12, _gogo_element_13, _gogo_element_14, _gogo_value_10, _gogo_value_11], "examples/responsive/ResponsiveGallery.gogo:41:4", null, false)
+		var _gogo_element_10 := _GogoElement_c0ecc4494879e4a2.new(Grid, {"name": "Automatic", "columns": _gogo_value_8, "width": "100%", "gap": "10px", "background_color": "#30394d"}, {}, [_gogo_element_11, _gogo_element_12, _gogo_element_13, _gogo_element_14, _gogo_value_10, _gogo_value_11], "examples/responsive/ResponsiveGallery.gogo:41:4", null, false)
 		_gogo_element_10.resolve_bindings()
-		var _gogo_element_1 := _GogoElement_0.new(VBox, {"name": "Content", "width": "100%", "gap": "12px", "horizontal_align": "stretch"}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_element_10], "examples/responsive/ResponsiveGallery.gogo:28:3", null, false)
+		var _gogo_element_1 := _GogoElement_c0ecc4494879e4a2.new(VBox, {"name": "Content", "width": "100%", "gap": "12px", "horizontal_align": "stretch"}, {}, [_gogo_element_2, _gogo_element_3, _gogo_element_4, _gogo_element_10], "examples/responsive/ResponsiveGallery.gogo:28:3", null, false)
 		_gogo_element_1.resolve_bindings()
-		var _gogo_element_0 := _GogoElement_0.new(Entry2D, {"name": "UI", "width": "100%", "height": "100%", "padding": "12px", "background_color": "#171b24"}, {}, [_gogo_element_1], "examples/responsive/ResponsiveGallery.gogo:27:9", null, false)
+		var _gogo_element_0 := _GogoElement_c0ecc4494879e4a2.new(Entry2D, {"direction": "row", "name": "UI", "width": "100%", "height": "100%", "padding": "12px", "background_color": "#171b24"}, {}, [_gogo_element_1], "examples/responsive/ResponsiveGallery.gogo:27:9", null, false)
 		_gogo_element_0.resolve_bindings()
 		return _gogo_element_0
 
 
-	static func _gogo_build_2() -> _GogoElement_0:
-		var _gogo_element_0 := _GogoElement_0.new(Text, {"name": "Extra", "text": "Row 2"}, {}, [], "examples/responsive/ResponsiveGallery.gogo:46:6", "extra", true)
+	static func _gogo_build_2() -> _GogoElement_c0ecc4494879e4a2:
+		var _gogo_element_0 := _GogoElement_c0ecc4494879e4a2.new(Text, {"name": "Extra", "text": "Row 2"}, {}, [], "examples/responsive/ResponsiveGallery.gogo:46:6", "extra", true)
 		_gogo_element_0.resolve_bindings()
 		return _gogo_element_0

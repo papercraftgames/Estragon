@@ -43,12 +43,12 @@ const _GOGO_BINDABLE_PROPERTIES_94c18c773c8d006d = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_94c18c773c8d006d = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-    const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
 
-
-    static func _gogo_build_0(_gogo_value_0: String) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Text, {"name": "ChildView", "text": _gogo_value_0}, {}, [], "examples/conditional/Child.gogo:8:12", null, false)
+    static func _gogo_build_0(_gogo_value_0: String) -> _GogoElement_94c18c773c8d006d:
+        var _gogo_element_0 := _GogoElement_94c18c773c8d006d.new(Text, {"name": "ChildView", "text": _gogo_value_0}, {}, [], "examples/conditional/Child.gogo:8:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0

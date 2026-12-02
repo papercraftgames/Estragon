@@ -163,10 +163,10 @@ const _GOGO_BINDABLE_PROPERTIES_17bfe61b55ef6118 = {
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)
 
+const _GogoElement_17bfe61b55ef6118 = preload("../../../addons/estragon/runtime/composition/element.gd")
+
 
 class _GogoFactories_0:
-    const _GogoElement_0 = preload("../../../addons/estragon/runtime/composition/element.gd")
-
 
     static func _gogo_build_0(
         _gogo_value_0: Variant,
@@ -175,8 +175,8 @@ class _GogoFactories_0:
         _gogo_value_3: String,
         _gogo_value_4: bool,
         _gogo_value_5: Variant
-    ) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(Radio, {}, {}, [], "examples/radio/Radios.gogo:28:12", _gogo_value_0, true)
+    ) -> _GogoElement_17bfe61b55ef6118:
+        var _gogo_element_0 := _GogoElement_17bfe61b55ef6118.new(Radio, {}, {}, [], "examples/radio/Radios.gogo:28:12", _gogo_value_0, true)
         _gogo_element_0.expand([["name", _gogo_value_1, "examples/radio/Radios.gogo:28:33"], ["value", _gogo_value_2, "examples/radio/Radios.gogo:28:57"], ["text", _gogo_value_3, "examples/radio/Radios.gogo:28:73"], ["disabled", _gogo_value_4, "examples/radio/Radios.gogo:28:91"], [null, _gogo_value_5, "examples/radio/Radios.gogo:28:116"]])
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
@@ -193,62 +193,62 @@ class _GogoFactories_0:
         _gogo_value_7: Callable,
         _gogo_value_8: Callable,
         _gogo_value_9: String
-    ) -> _GogoElement_0:
-        var _gogo_element_1 := _GogoElement_0.new(Text, {"text": "Radio choices — one String value", "font_size": _gogo_value_0}, {}, [], "examples/radio/Radios.gogo:33:9", null, false)
+    ) -> _GogoElement_17bfe61b55ef6118:
+        var _gogo_element_1 := _GogoElement_17bfe61b55ef6118.new(Text, {"text": "Radio choices — one String value", "font_size": _gogo_value_0}, {}, [], "examples/radio/Radios.gogo:33:9", null, false)
         _gogo_element_1.resolve_bindings()
-        var _gogo_element_2 := _GogoElement_0.new(_GogoImport_1, {"name": "Before", "value": _gogo_value_1, "width": "240px"}, {}, [], "examples/radio/Radios.gogo:34:9", null, false)
+        var _gogo_element_2 := _GogoElement_17bfe61b55ef6118.new(_GogoImport_1, {"name": "Before", "value": _gogo_value_1, "width": "240px"}, {}, [], "examples/radio/Radios.gogo:34:9", null, false)
         _gogo_element_2.origins["value"] = "examples/radio/Radios.gogo:34:30"
         _gogo_element_2.resolve_bindings()
-        var _gogo_element_5 := _GogoElement_0.new(Radio, {"name": "X", "value": "x"}, {}, [], "examples/radio/Radios.gogo:40:17", null, false)
+        var _gogo_element_5 := _GogoElement_17bfe61b55ef6118.new(Radio, {"name": "X", "value": "x"}, {}, [], "examples/radio/Radios.gogo:40:17", null, false)
         _gogo_element_5.resolve_bindings()
         _gogo_element_5.set_text_body([["North", "examples/radio/Radios.gogo:40:43"]])
-        var _gogo_element_6 := _GogoElement_0.new(Radio, {"name": "Y", "value": "y"}, {}, [], "examples/radio/Radios.gogo:41:17", null, false)
+        var _gogo_element_6 := _GogoElement_17bfe61b55ef6118.new(Radio, {"name": "Y", "value": "y"}, {}, [], "examples/radio/Radios.gogo:41:17", null, false)
         _gogo_element_6.resolve_bindings()
         _gogo_element_6.set_text_body([["South", "examples/radio/Radios.gogo:41:43"]])
-        var _gogo_element_7 := _GogoElement_0.new(Radio, {"name": "Z", "value": "z", "disabled": true}, {}, [], "examples/radio/Radios.gogo:42:17", null, false)
+        var _gogo_element_7 := _GogoElement_17bfe61b55ef6118.new(Radio, {"name": "Z", "value": "z", "disabled": true}, {}, [], "examples/radio/Radios.gogo:42:17", null, false)
         _gogo_element_7.resolve_bindings()
         _gogo_element_7.set_text_body([["Disabled", "examples/radio/Radios.gogo:42:52"]])
-        var _gogo_element_4 := _GogoElement_0.new(RadioGroup, {"name": "Column", "gap": "6px", "value": _gogo_value_4}, {}, [_gogo_element_5, _gogo_element_6, _gogo_element_7], "examples/radio/Radios.gogo:39:13", null, false)
+        var _gogo_element_4 := _GogoElement_17bfe61b55ef6118.new(RadioGroup, {"name": "Column", "gap": "6px", "value": _gogo_value_4}, {}, [_gogo_element_5, _gogo_element_6, _gogo_element_7], "examples/radio/Radios.gogo:39:13", null, false)
         _gogo_element_4.origins["value"] = "examples/radio/Radios.gogo:39:49"
         _gogo_element_4.resolve_bindings()
-        var _gogo_element_3 := _GogoElement_0.new(Grid, {"name": "Grid", "columns": _gogo_value_2, "width": "100%", "column_gap": "20px"}, {}, [_gogo_value_3, _gogo_element_4], "examples/radio/Radios.gogo:35:9", null, false)
+        var _gogo_element_3 := _GogoElement_17bfe61b55ef6118.new(Grid, {"name": "Grid", "columns": _gogo_value_2, "width": "100%", "column_gap": "20px"}, {}, [_gogo_value_3, _gogo_element_4], "examples/radio/Radios.gogo:35:9", null, false)
         _gogo_element_3.resolve_bindings()
-        var _gogo_element_10 := _GogoElement_0.new(Radio, {"name": "A", "value": "a"}, {}, [], "examples/radio/Radios.gogo:47:17", null, false)
+        var _gogo_element_10 := _GogoElement_17bfe61b55ef6118.new(Radio, {"name": "A", "value": "a"}, {}, [], "examples/radio/Radios.gogo:47:17", null, false)
         _gogo_element_10.resolve_bindings()
         _gogo_element_10.set_text_body([["One-way snapshot: Build", "examples/radio/Radios.gogo:47:43"]])
-        var _gogo_element_11 := _GogoElement_0.new(Radio, {"name": "B", "value": "b"}, {}, [], "examples/radio/Radios.gogo:48:17", null, false)
+        var _gogo_element_11 := _GogoElement_17bfe61b55ef6118.new(Radio, {"name": "B", "value": "b"}, {}, [], "examples/radio/Radios.gogo:48:17", null, false)
         _gogo_element_11.resolve_bindings()
         _gogo_element_11.set_text_body([["One-way snapshot: Explore", "examples/radio/Radios.gogo:48:43"]])
-        var _gogo_element_12 := _GogoElement_0.new(Radio, {"name": "C", "value": "c"}, {}, [], "examples/radio/Radios.gogo:49:17", null, false)
+        var _gogo_element_12 := _GogoElement_17bfe61b55ef6118.new(Radio, {"name": "C", "value": "c"}, {}, [], "examples/radio/Radios.gogo:49:17", null, false)
         _gogo_element_12.resolve_bindings()
         _gogo_element_12.set_text_body([["One-way snapshot: Repair", "examples/radio/Radios.gogo:49:43"]])
-        var _gogo_element_9 := _GogoElement_0.new(RadioGroup, {"name": "Snapshot", "value": _gogo_value_5, "gap": "8px"}, {}, [_gogo_element_10, _gogo_element_11, _gogo_element_12], "examples/radio/Radios.gogo:46:13", null, false)
+        var _gogo_element_9 := _GogoElement_17bfe61b55ef6118.new(RadioGroup, {"name": "Snapshot", "value": _gogo_value_5, "gap": "8px"}, {}, [_gogo_element_10, _gogo_element_11, _gogo_element_12], "examples/radio/Radios.gogo:46:13", null, false)
         _gogo_element_9.resolve_bindings()
-        var _gogo_element_8 := _GogoElement_0.new(VBox, {"name": "Scroll", "height": "80px", "width": "100%", "vertical_scroll": true, "padding": "4px", "border_width": "1px", "border_color": "#777777"}, {}, [_gogo_element_9], "examples/radio/Radios.gogo:45:9", null, false)
+        var _gogo_element_8 := _GogoElement_17bfe61b55ef6118.new(VBox, {"name": "Scroll", "height": "80px", "width": "100%", "vertical_scroll": true, "padding": "4px", "border_width": "1px", "border_color": "#777777"}, {}, [_gogo_element_9], "examples/radio/Radios.gogo:45:9", null, false)
         _gogo_element_8.resolve_bindings()
-        var _gogo_element_13 := _GogoElement_0.new(Checkbox, {"name": "After", "value": _gogo_value_6}, {}, [], "examples/radio/Radios.gogo:52:9", null, false)
+        var _gogo_element_13 := _GogoElement_17bfe61b55ef6118.new(Checkbox, {"name": "After", "value": _gogo_value_6}, {}, [], "examples/radio/Radios.gogo:52:9", null, false)
         _gogo_element_13.origins["value"] = "examples/radio/Radios.gogo:52:32"
         _gogo_element_13.resolve_bindings()
         _gogo_element_13.set_text_body([["Other shared focus stop", "examples/radio/Radios.gogo:52:50"]])
-        var _gogo_element_14 := _GogoElement_0.new(_GogoImport_0, {"name": "Reset"}, {"pressed": _gogo_value_7}, [], "examples/radio/Radios.gogo:53:9", null, false)
+        var _gogo_element_14 := _GogoElement_17bfe61b55ef6118.new(_GogoImport_0, {"name": "Reset"}, {"pressed": _gogo_value_7}, [], "examples/radio/Radios.gogo:53:9", null, false)
         _gogo_element_14.resolve_bindings()
         _gogo_element_14.set_text_body([["Reset from model", "examples/radio/Radios.gogo:53:51"]])
-        var _gogo_element_15 := _GogoElement_0.new(_GogoImport_0, {"name": "Replace"}, {"pressed": _gogo_value_8}, [], "examples/radio/Radios.gogo:54:9", null, false)
+        var _gogo_element_15 := _GogoElement_17bfe61b55ef6118.new(_GogoImport_0, {"name": "Replace"}, {"pressed": _gogo_value_8}, [], "examples/radio/Radios.gogo:54:9", null, false)
         _gogo_element_15.resolve_bindings()
         _gogo_element_15.set_text_body([["Replace source", "examples/radio/Radios.gogo:54:55"]])
-        var _gogo_element_16 := _GogoElement_0.new(Text, {"text": _gogo_value_9}, {}, [], "examples/radio/Radios.gogo:55:9", null, false)
+        var _gogo_element_16 := _GogoElement_17bfe61b55ef6118.new(Text, {"text": _gogo_value_9}, {}, [], "examples/radio/Radios.gogo:55:9", null, false)
         _gogo_element_16.resolve_bindings()
-        var _gogo_element_17 := _GogoElement_0.new(_GogoImport_2, {"name": "Native", "text": "Native Godot Button"}, {}, [], "examples/radio/Radios.gogo:56:9", null, false)
+        var _gogo_element_17 := _GogoElement_17bfe61b55ef6118.new(_GogoImport_2, {"name": "Native", "text": "Native Godot Button"}, {}, [], "examples/radio/Radios.gogo:56:9", null, false)
         _gogo_element_17.resolve_bindings()
-        var _gogo_element_18 := _GogoElement_0.new("LineEdit", {"name": "NativeEdit", "text": "Foreign native LineEdit"}, {}, [], "examples/radio/Radios.gogo:57:9", null, false)
+        var _gogo_element_18 := _GogoElement_17bfe61b55ef6118.new("LineEdit", {"name": "NativeEdit", "text": "Foreign native LineEdit"}, {}, [], "examples/radio/Radios.gogo:57:9", null, false)
         _gogo_element_18.resolve_bindings()
-        var _gogo_element_0 := _GogoElement_0.new(Entry, {"name": "UI", "width": "100%", "height": "100%", "direction": "column", "padding": "16px", "gap": "12px", "background_color": "#202020"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3, _gogo_element_8, _gogo_element_13, _gogo_element_14, _gogo_element_15, _gogo_element_16, _gogo_element_17, _gogo_element_18], "examples/radio/Radios.gogo:32:12", null, false)
+        var _gogo_element_0 := _GogoElement_17bfe61b55ef6118.new(Entry, {"name": "UI", "width": "100%", "height": "100%", "direction": "column", "padding": "16px", "gap": "12px", "background_color": "#202020"}, {}, [_gogo_element_1, _gogo_element_2, _gogo_element_3, _gogo_element_8, _gogo_element_13, _gogo_element_14, _gogo_element_15, _gogo_element_16, _gogo_element_17, _gogo_element_18], "examples/radio/Radios.gogo:32:12", null, false)
         _gogo_element_0.resolve_bindings()
         return _gogo_element_0
 
 
-    static func _gogo_build_2(_gogo_value_0: Variant, _gogo_value_1: Variant, _gogo_value_2: Variant) -> _GogoElement_0:
-        var _gogo_element_0 := _GogoElement_0.new(RadioGroup, {}, {}, [_gogo_value_2], "examples/radio/Radios.gogo:36:14", null, false)
+    static func _gogo_build_2(_gogo_value_0: Variant, _gogo_value_1: Variant, _gogo_value_2: Variant) -> _GogoElement_17bfe61b55ef6118:
+        var _gogo_element_0 := _GogoElement_17bfe61b55ef6118.new(RadioGroup, {}, {}, [_gogo_value_2], "examples/radio/Radios.gogo:36:14", null, false)
         _gogo_element_0.origins["value"] = "examples/radio/Radios.gogo:36:69"
         _gogo_element_0.expand([["name", "Row", "examples/radio/Radios.gogo:36:26"], ["direction", "row", "examples/radio/Radios.gogo:36:37"], ["wrap", true, "examples/radio/Radios.gogo:36:53"], ["gap", "12px", "examples/radio/Radios.gogo:36:58"], ["value", _gogo_value_0, "examples/radio/Radios.gogo:36:69"], [null, _gogo_value_1, "examples/radio/Radios.gogo:36:95"]])
         _gogo_element_0.resolve_bindings()

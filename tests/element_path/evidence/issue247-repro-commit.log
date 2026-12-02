@@ -1,0 +1,5 @@
+[codex/issue-247 5121c6d] Reproduce Element Script identity across complete GGX dependency removal
+ 4 files changed, 90 insertions(+), 6 deletions(-)
+ create mode 100644 tests/element_path/editor.gd
+ create mode 100644 tests/element_path/editor.gd.uid
+ create mode 100644 tests/element_path/plugin.cfg
