@@ -84,7 +84,7 @@ for (const selection of options.engines) {
             for (const name of fs.readdirSync(box.project).filter(n => n.endsWith('.png') || n === 'geometry.json')) {
                 fs.copyFileSync(path.join(box.project, name), path.join(out, name));
             }
-            for (const name of ['Reload.tscn', 'app/Home.tscn', 'app/NativeAuthoring.tscn', '.godot/e08-game.json']) {
+            for (const name of ['Reload.tscn', 'app/Home.tscn', 'app/SavedAuthoring.tscn', '.godot/e08-game.json']) {
                 const file = path.join(box.project, name);
                 if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, path.basename(name) + '.txt'));
             }

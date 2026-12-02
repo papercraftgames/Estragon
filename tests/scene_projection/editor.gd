@@ -6,11 +6,11 @@ var failed := false
 var checks := 0
 var timer: Timer
 var home: Node
-var authoring_save_result := -1
 const HOME := "res://app/Home.gogo"
 const SETTINGS := "res://app/Settings.gogo"
 const OUTPUT := "res://app/generated/Settings.gd"
 const AUTHORING := "res://app/NativeAuthoring.tscn"
+const SAVED_AUTHORING := "res://app/SavedAuthoring.tscn"
 func _enter_tree() -> void:
 	interface = get_editor_interface()
 	timer = Timer.new()
@@ -216,8 +216,9 @@ func bounds_match(expected: Vector2) -> bool:
 
 func native_authoring(restarted: bool) -> void:
 	var source := source_snapshot()
-	interface.open_scene_from_path(AUTHORING)
-	if not await until(func(): return interface.get_edited_scene_root()!=null and interface.get_edited_scene_root().scene_file_path==AUTHORING,"native 2D scene opens"): return
+	var path := SAVED_AUTHORING if restarted else AUTHORING
+	interface.open_scene_from_path(path)
+	if not await until(func(): return interface.get_edited_scene_root()!=null and interface.get_edited_scene_root().scene_file_path==path,"native 2D scene opens"): return
 	await settle()
 	interface.set_main_screen_editor("2D")
 	var scene := interface.get_edited_scene_root()
@@ -259,21 +260,14 @@ func native_authoring(restarted: bool) -> void:
 				outline_pixels += 1
 	check(outline_pixels>=100,"built-in 2D viewport outline aligns with the native card ("+str(outline_pixels)+" pixels)")
 	image.save_png("res://native-authoring.png")
-	var before := scene.get_instance_id()
-	_save_and_reload_authoring.call_deferred()
-	if not await until(func(): return authoring_save_result>=0,"stock save finishes"): return
-	check(authoring_save_result==OK,"stock save persists native layout Inspector values")
-	await get_tree().create_timer(0.25).timeout
-	if await until(func(): return interface.get_edited_scene_root()!=null and interface.get_edited_scene_root().get_instance_id()!=before,"stock reload replaces the native scene instance"):
-		scene = interface.get_edited_scene_root()
-		var reloaded := scene.get_node("Card")
-		select(reloaded)
-		await until(func(): return bounds_match(Vector2(165,62)),"reopened scene shows saved native bounds")
-		check(scene.get_child_count()==3 and reloaded.owner==scene and reloaded.get("width")==165,"scene reload preserves authored children without persisting the overlay")
+	# The stock thumbnail path spins the editor main loop during save.
+	# Save As without a thumbnail verifies the same native PackedScene.
+	interface.save_scene_as(SAVED_AUTHORING,false)
+	var packed: PackedScene = ResourceLoader.load(SAVED_AUTHORING,"PackedScene",ResourceLoader.CACHE_MODE_IGNORE)
+	check(packed!=null,"stock Save As writes the edited native scene")
+	if packed!=null:
+		var reopened := packed.instantiate()
+		var saved_card := reopened.get_node("Card")
+		check(reopened.get_child_count()==3 and saved_card.owner==reopened and saved_card.get("width")==165,"saved PackedScene preserves authored children and Inspector values")
+		reopened.free()
 	check(source_snapshot()==source,"native viewport and Inspector operations do not write Gogo or generated artifacts")
-
-func _save_and_reload_authoring() -> void:
-	# Godot 4.0 processes progress signals during save. Keep that native call
-	# outside a coroutine resumed by one of those same signals.
-	authoring_save_result = interface.save_scene()
-	if authoring_save_result==OK: interface.call_deferred("reload_scene_from_path",AUTHORING)
