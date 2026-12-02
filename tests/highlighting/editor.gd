@@ -192,7 +192,10 @@ func proof():
         requested[key]=Color.from_hsv(float(index)/keys.size(),0.7,0.9)
         prefs.set_setting(key,requested[key])
     await wait(0.8)
-    highlighter.update_cache()
+    highlighter=buffer.syntax_highlighter
+    highlighter.clear_highlighting_cache()
+    expect(highlighter.settings==prefs,"active highlighter retains actual native EditorSettings identity")
+    expect(highlighter.color("tag")==requested["text_editor/theme/highlighting/user_type_color"],"active GGX palette uses requested native tag preference")
     for key in requested:expect(prefs.get_setting(key)==requested[key],"custom native theme retains requested color: "+key)
     boundaries(buffer)
     await get_tree().process_frame
@@ -207,6 +210,11 @@ func proof():
     buffer.queue_redraw();await RenderingServer.frame_post_draw
     expect(get_tree().root.get_texture().get_image().save_png("res://highlight-default-theme.png")==OK,"rendered default native theme capture")
     Profile.set_enabled(false)
+    if OS.get_environment("GOGO_HIGHLIGHT_ONLY")=="1":
+        prefs.set_setting("text_editor/behavior/indent/type",1)
+        prefs.set_setting("text_editor/behavior/indent/size",4)
+        buffer.indent_use_spaces=true;buffer.indent_size=4
+        expect(plugin._build_sources(),"explicit fixture cleanup save validates current native maps")
     store_highlights("highlight-results.json",warm)
 func run():
     if not await until(ready,"installed addon ready"):finish();return
