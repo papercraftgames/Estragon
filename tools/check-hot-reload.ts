@@ -61,8 +61,12 @@ for (const engine of options.engines) {
                     if (large) {
                         const entry = `const Column = preload("res://${addon}/runtime/node/vbox.gd")\n`;
                         code = code.replace('static func caption()', entry + '\nstatic func caption()');
-                        const rows = Array.from({length: 120}, (_, index) => `\t\t<Text name="Row${index}" text="Row ${index}" />`);
-                        code = code.replace(/\treturn (<Text .*\/>)/, (_, text) => ['\treturn <Column>', '\t\t' + text, ...rows, '\t</Column>'].join('\n'));
+                        code = code.replace(/\treturn (<Text .*\/>)/, (_, text) => [
+                            '\tvar rows: Array = []',
+                            '\tfor index in range(120):',
+                            '\t\trows.append(<Text name={"Row" + str(index)} text={"Row " + str(index)} />)',
+                            '\treturn <Column>', '\t\t' + text, '\t\t{rows}', '\t</Column>',
+                        ].join('\n'));
                     }
                 }
                 if (selection==='product' && file==='Host.gogo') {
