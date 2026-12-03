@@ -5,10 +5,12 @@ import { ROOT, gitHead, gitDirty, parseCLI, newSandbox, indexProject, runCommand
 import { buttonImportsPackage } from './button-imports-package.ts';
 
 const modes = ['stock', 'retained', 'fresh', 'literal'];
+const large = process.argv.includes('--large');
 const modeIndex = process.argv.indexOf('--mode');
 const mode = modeIndex === -1 ? null : process.argv[modeIndex + 1];
-if (modeIndex !== -1 && !modes.includes(mode ?? '')) throw Error('Expected --mode stock, retained, fresh or literal');
-const options = parseCLI(process.argv.slice(2).filter((_, index) => modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2)));
+if (modeIndex !== -1 && ![...modes,'product'].includes(mode ?? '')) throw Error('Unknown probe mode');
+if (large && mode!=='product') throw Error('--large requires --mode product');
+const options = parseCLI(process.argv.slice(2).filter((arg, index) => arg!=='--large' && (modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2))));
 if (process.platform !== 'linux') throw Error('Use the approved Linux engines');
 const addon = 'node_modules/@papercraftgames/estragon/addons/estragon';
 const driver = 'tests/hot_reload';
@@ -38,7 +40,16 @@ for (const engine of options.engines) {
             for (const file of fs.readdirSync(path.join(ROOT, driver))) {
                 const directory = path.join(box.project, file.endsWith('.gogo') ? 'app' : driver);
                 fs.mkdirSync(directory, { recursive: true });
-                const code = fs.readFileSync(path.join(ROOT, driver, file), 'utf8').replaceAll('res://addons/estragon', 'res://' + addon);
+                let code = fs.readFileSync(path.join(ROOT, driver, file), 'utf8').replaceAll('res://addons/estragon', 'res://' + addon);
+                if (selection==='product' && file==='Leaf.gogo') {
+                    code = code.replace('width={160.0}', 'width={160.0} background_color="#112233"');
+                    if (large) {
+                        const entry = `const Column = preload("res://${addon}/runtime/node/vbox.gd")\n`;
+                        code = code.replace('static func caption()', entry + '\nstatic func caption()');
+                        const rows = Array.from({length: 120}, (_, index) => `\t\t<Text name="Row${index}" text="Row ${index}" />`);
+                        code = code.replace(/\treturn (<Text .*\/>)/, (_, text) => ['\treturn <Column>', '\t\t' + text, ...rows, '\t</Column>'].join('\n'));
+                    }
+                }
                 fs.writeFileSync(path.join(directory, file), code);
             }
             writeJSON(path.join(box.project, 'gogo.config.json'), { version: 1, source_roots: ['app'] });

@@ -61,7 +61,9 @@ func _exit_tree() -> void:
 	if EngineDebugger.has_capture("hot01"): EngineDebugger.unregister_message_capture("hot01")
 
 func capture(message: String, data: Array) -> bool:
-	if message!="probe" or data.size()!=1 or not data[0] in ["stock","reload","refresh","exercise","replace","continuation"]: return false
+	if message!="probe" or data.size()!=1: return false
+	var allowed := ["observe","exercise","continuation"] if OS.get_environment("HOT01_MODE")=="product" else ["stock","reload","refresh","exercise","replace","continuation"]
+	if not data[0] in allowed: return false
 	run_probe.call_deferred(data[0])
 	return true
 
@@ -95,18 +97,21 @@ func run_probe(label: String) -> void:
 		EngineDebugger.send_message("hot01:result",[{"label":label,"value":observed}])
 		return
 	await frames(5)
-	await reply(label, label in ["stock","refresh","replace","exercise"],errors)
+	await reply(label, label in ["stock","refresh","replace","exercise","observe"],errors)
 
 func state() -> Dictionary:
 	var input := editor()
 	var binding = mounted_edit()
 	var ui := host.get_node("UI")
+	var leaf_text = ui.find_child("LeafText",true,false)
 	return {"pid":OS.get_process_id(),"host":str(host.get_instance_id()),"input":str(input_node().get_instance_id()),
 		"native_input":str(input.get_instance_id()),"button":str(ui.get_node("Action").get_instance_id()),
 		"leaf":str(ui.get_node("Leaf").get_instance_id()),"binding":str(binding.get_instance_id()),
 		"same_binding":binding.get_instance_id()==before_binding,"listeners":input_node().get_signal_connection_list("value_changed").size(),
 		"value":host.value,"page":host.page,"focus":input.has_focus(),"caret":input.caret_column,"count":host.pressed_count,
-		"base_call":host.message(),"host_call":host.host_revision(),"helper":ui.get_node("Greeting").text,"leaf_text":ui.get_node("Leaf/LeafText").text}
+		"base_call":host.message(),"host_call":host.host_revision(),"helper":ui.get_node("Greeting").text,
+		"leaf_text":leaf_text.text,"leaf_width":leaf_text.width,"leaf_background":leaf_text.background_color,
+		"leaf_rows":leaf_text.get_parent().get_child_count()}
 
 func checkpoint(label: String) -> void:
 	await RenderingServer.frame_post_draw

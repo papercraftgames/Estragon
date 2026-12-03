@@ -75,6 +75,7 @@ func save_edit(path: String, replacement: Array) -> bool:
 	return await wait_for(func(): return FileAccess.get_file_as_string(path)==code.text,"stock Script File > Save writes Gogo")
 
 func request(session: EditorDebuggerSession, label: String, may_fail := false) -> Dictionary:
+	bridge.responses.erase(label)
 	session.send_message("hot01:probe",[label])
 	var deadline := Time.get_ticks_msec()+9000
 	while Time.get_ticks_msec()<deadline:
@@ -97,6 +98,12 @@ func run() -> void:
 	if not await wait_for(addon_ready,"direct-Yarn addon completes startup",45000):
 		if addon!=null: print("HOT01_BUILD ",addon.last_report)
 		finish(); return
+	if mode=="product":
+		await production()
+		finish(); return
+	# Historical probes explicitly exercise native Script reload, independently
+	# of the production path which keeps running Scripts intact.
+	if addon.get("_live_view")!=null: addon._live_view.set_enabled(false)
 	check(set_sync(mode=="stock"),"stock Sync Script Changes setting selected in isolated editor")
 	interface.play_main_scene()
 	if not await wait_for(func(): return not bridge.ready.is_empty(),"local game establishes native debugger session",20000): finish(); return
@@ -146,3 +153,61 @@ func run() -> void:
 	interface.stop_playing_scene()
 	await wait_for(func(): return not session.is_active(),"stop clears the native debugger session")
 	finish()
+
+func save_revision(path: String, old: String, new: String, revision: int) -> bool:
+	var start := Time.get_ticks_msec()
+	if not await save_edit(path,[old,new]): return false
+	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View revision %d applied"%revision),"automatic production revision %d acknowledged"%revision): return false
+	result.samples.append({"milliseconds":Time.get_ticks_msec()-start,"work":addon._live_view.last_result.duplicate()})
+	return true
+
+func production() -> void:
+	var native_sync := action(get_tree().root,"Synchronize Script Changes")
+	check(set_sync(true),"start with stock Script synchronization enabled")
+	interface.play_main_scene()
+	if not await wait_for(func(): return not bridge.ready.is_empty(),"local game establishes its observer session",40000): return
+	if not await wait_for(func(): return "connected" in addon._live_view.status,"addon pairs local Play automatically"):
+		print("HOT01_PRODUCTION_STATUS ",addon._live_view.status)
+		return
+	var session := bridge.get_session(bridge.ready.session)
+	var before: Dictionary = bridge.ready.state
+	result.before = before
+	result.samples = []
+	check(before.value=="Typxed" and before.page==3 and before.focus and before.caret==4,"native input and navigation before live changes")
+	check(not native_sync.menu.is_item_checked(native_sync.index),"stock sync paused before accepted Gogo saves")
+	var leaf := "res://app/Leaf.gogo"
+	if not await save_revision(leaf,"Leaf one","Leaf two",1): check(false,"first literal revision completes"); return
+	if not await save_revision(leaf,"160.0","210.0",2): check(false,"length revision completes"); return
+	if not await save_revision(leaf,"#112233","#557799",3): check(false,"style revision completes"); return
+	var after := await request(session,"observe")
+	result.after = after
+	check(after.get("leaf_text")=="Leaf two" and after.get("leaf_width")==210.0 and after.get("leaf_background")=="#557799","saved imported view updates text, style and width")
+	for key in ["pid","host","input","native_input","button","leaf","value","page","focus","caret","listeners","binding"]:
+		check(after.has(key) and after[key]==before[key],"live revision retains "+key)
+	var exercise := await request(session,"exercise")
+	result.exercise = exercise
+	check(exercise.get("value")=="Typxzed" and exercise.get("count")==1 and exercise.get("listeners")==1,"input and named handler work once after repeated live updates")
+	var continuation := await request(session,"continuation")
+	check(continuation.get("value")==43 and not session.is_breaked(),"unchanged application-owned captured Callable remains executable")
+	var revision: int = addon._live_view._serial
+	check(await save_edit(leaf,["Leaf two","Leaf two"]),"stock Script save repeats the same bytes")
+	await get_tree().create_timer(0.8).timeout
+	check(addon._live_view._serial==revision,"unchanged save sends no revision")
+	if not await save_edit(leaf,["<Text","<"]): check(false,"invalid source save occurs"); return
+	await wait_for(func(): return not addon.last_report.ok,"invalid Gogo build rejects")
+	check((await request(session,"observe")).get("leaf_text")=="Leaf two" and addon._live_view._serial==revision,"invalid source leaves the last accepted game view")
+	if not await save_revision(leaf,'< name="LeafText" text="Leaf two"','<Text name="LeafText" text="Leaf fix"',4): check(false,"repair replaces the invalid save"); return
+	if not await save_edit(leaf,["Import one","Import unsupported"]): check(false,"ordinary method change saved"); return
+	await wait_for(func(): return "restart required" in addon._live_view.status,"ordinary method change requires restart")
+	check((await request(session,"observe")).get("leaf_text")=="Leaf fix" and addon._live_view._serial==4,"unsupported change never mutates the running game")
+	interface.stop_playing_scene()
+	await wait_for(func(): return not session.is_active() and addon._live_view._token.is_empty(),"stop clears the active pairing")
+	check(native_sync.menu.is_item_checked(native_sync.index),"stock Script synchronization restored")
+	addon._live_view.set_enabled(false)
+	bridge.ready.clear()
+	interface.play_current_scene()
+	await wait_for(func(): return not bridge.ready.is_empty(),"ordinary debug Play works after opt-out and restart",40000)
+	check(addon._live_view._token.is_empty(),"opt-out launches without a live pairing")
+	if not bridge.ready.is_empty():
+		check(bridge.ready.state.pid!=before.pid and bridge.ready.state.leaf_text=="Leaf fix","restart sees latest successfully compiled project")
+	interface.stop_playing_scene()
