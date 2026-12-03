@@ -52,7 +52,7 @@ Godot 4.0 clones highlighters without constructor arguments; authentication expl
 
 Disable removes the tool action/dialogs, completion handlers and owned gutters, restoring each CodeEdit's prior completion settings. Multiple visible/previously associated Gogo tabs and project restart are covered by focused editor tests. The text-file extension preference is global and persists after disabling; preserve existing values and never erase user preferences.
 
-Native GGX builds at startup before scene restoration. Isolated preflight is unavailable on 4.0.4; mandatory actual-path validation and rollback remain. Running-app hot reload/new inherited defaults are not promised. Managed GGX canvas preview and debugger remapping remain future work. Persistent native scenes use [stock Godot tools](#edit-02--native-scenes-after-prototype-retirement).
+Native GGX builds at startup before scene restoration. Isolated preflight is unavailable on 4.0.4; mandatory actual-path validation and rollback remain. Builds publish validated generated source for the next Play. Running-game hot reload remains a target, with current native limits recorded in [HOT-01](evidence/HOT01_NATIVE_FEASIBILITY.md). Debugger remapping remains future work. Persistent native scenes use [stock Godot tools](#edit-02--native-scenes-after-prototype-retirement).
 
 ## Focused verification
 
@@ -204,9 +204,5 @@ GGX and can place persistent authored children through explicit
 `{get_children()}` [borrowing](SCENE_CHILDREN.md), which preserves their native
 parent, owner and identity.
 
-The future visual editor direction is to project Gogo-authored GGX into
-Godot's 2D viewport, Scene dock and Inspector, with intentional edits applied
-to the source. That requires a separate architecture and feasibility
-milestone. See [ADR-0032](DECISIONS.md#adr-0032--retire-scene-owned-visual-authoring)
-and the [historical prototype](evidence/EDIT02_NATIVE_AUTHORING.md) and
+The [code-first live preview decision](DECISIONS.md#adr-0033--gogo-live-preview-uses-the-running-game) supersedes the visual editor proposal recorded in ADR-0032. See the [historical prototype](evidence/EDIT02_NATIVE_AUTHORING.md) and
 [follow-up](evidence/EDIT02_NATIVE_USABILITY.md) evidence.
