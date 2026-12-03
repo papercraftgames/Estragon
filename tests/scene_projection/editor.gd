@@ -481,8 +481,11 @@ func owner_create_dialog(restarted: bool) -> void:
 			node.set("y",80.0)
 			await until(func(): return node.get("layout_size")==Vector2(90,44),"stock-created Button has editable arranged dimensions")
 			interface.get_selection().clear()
-			await click_canvas(canvas_point(viewport,node,node.get("layout_size")*0.6))
-			await until(func(): return interface.get_selection().get_selected_nodes()==[node],"real interior click selects the visibly sized stock-created Button")
+			await get_tree().create_timer(0.25).timeout
+			var point := canvas_point(viewport,node,node.get("layout_size")*0.6)
+			await canvas_motion(point,Vector2.ZERO,0)
+			await click_canvas(point)
+			check(interface.get_selection().get_selected_nodes()==[node],"real interior click selects the visibly sized stock-created Button "+str(interface.get_selection().get_selected_nodes())+" "+str(point))
 	var history_service := plugin.get_undo_redo()
 	var edits := history_service.get_history_undo_redo(history_service.get_object_history_id(scene))
 	if not created.is_empty():
@@ -490,7 +493,7 @@ func owner_create_dialog(restarted: bool) -> void:
 		check(edits.undo() and last.get_parent()==null and edits.redo() and last.get_parent()==scene and last.owner==scene,"stock create Undo/Redo restores same node and scene owner")
 	interface.save_scene_as("res://app/CreatedCatalog.tscn",false)
 	var packed := ResourceLoader.load("res://app/CreatedCatalog.tscn","PackedScene",ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
-	check(packed!=null and packed.get_state().get_node_count()>=3+created.size(),"stock-created native library scene saves and reloads")
+	check(packed!=null and packed.get_state().get_node_count()>=4+created.size(),"stock-created native library scene saves and reloads")
 	check(source_snapshot()==before,"real viewport and stock catalog operations leave Gogo artifacts unchanged")
 	select(scene)
 	await settle()
