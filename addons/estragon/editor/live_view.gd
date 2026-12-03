@@ -25,21 +25,37 @@ var _sync_menu: PopupMenu
 var _sync_id := -1
 var _restore_sync := false
 var _changing_sync := false
+var _retired := false
+var _blocked := false
 
 func configure(editor: EditorInterface, timer: Timer) -> void:
 	_editor = editor
 	_launch_timer = timer
-	_launch_timer.timeout.connect(stop)
+	_launch_timer.timeout.connect(_launch_expired)
 	enabled = bool(editor.get_editor_settings().get_project_metadata("estragon",PREFERENCE,true))
 
 func set_enabled(value: bool) -> void:
 	enabled = value
 	_editor.get_editor_settings().set_project_metadata("estragon",PREFERENCE,value)
-	if not enabled: stop()
+	if not enabled:
+		if _session!=null and _session.is_active():
+			# Keep native synchronization paused until this game stops. Its
+			# original Scripts still own Callables, even after opting out.
+			_retired = true
+			_queued = null
+			_session.send_message(Live.CHANNEL+":stop",[_token])
+		else: stop()
 	_set_status("Live View enabled for the next local Play." if value else "Live View disabled.")
 
 func wants_metadata() -> bool:
-	return enabled and (preparing or not _token.is_empty())
+	return enabled and not _retired and (preparing or not _token.is_empty())
+
+func waiting_for_game() -> bool:
+	return not _token.is_empty() and _session==null
+
+func _launch_expired() -> void:
+	stop()
+	_set_status("Live View unavailable because local Play did not connect.")
 
 func launch(report: Dictionary) -> void:
 	if not enabled or report.get("live",{}).is_empty(): return
@@ -93,26 +109,30 @@ func _capture(message: String, data: Array, id: int) -> bool:
 	if message!=Live.CHANNEL+":applied" or data.size()!=3 or get_session(id)!=_session or data[1]!=_serial or not _in_flight or not data[2] is Dictionary: return false
 	_in_flight = false
 	last_result = data[2]
+	if _retired: return true
 	if last_result.get("rejected",0)>0:
 		_set_status("Live View revision %d was rejected by the running layout. The previous literals were restored."%_serial)
 	else:
 		_applied = _sent
-		_set_status("Live View revision %d applied (%d views, %d property writes)."%[_serial,last_result.get("renders",0),last_result.get("writes",0)])
+		if not _blocked: _set_status("Live View revision %d applied (%d views, %d property writes)."%[_serial,last_result.get("renders",0),last_result.get("writes",0)])
 	_deliver()
 	return true
 
 func accept(report: Dictionary) -> void:
-	if _token.is_empty(): return
+	if _token.is_empty() or _retired: return
 	if not report.ok:
 		_queued = null
+		_blocked = true
 		_set_status("Live View kept the last valid revision. Fix the Gogo build errors.")
 		return
 	if not report.get("changed",[]).any(func(path): return str(path).ends_with(".gd")): return
 	var revision = _changes(report.get("live",{}))
 	if revision==null:
 		_queued = null
+		_blocked = true
 		_set_status("Live View: restart required for this edit. The running game kept its last accepted revision.")
 		return
+	_blocked = false
 	_queued = revision
 	_deliver()
 
@@ -137,7 +157,7 @@ func _changes(compiled: Dictionary):
 	return changes
 
 func _deliver() -> void:
-	if _queued==null or _session==null or not _session.is_active() or _in_flight or _session.is_breaked(): return
+	if _queued==null or _retired or _session==null or not _session.is_active() or _in_flight or _session.is_breaked(): return
 	var revision: Dictionary = _queued
 	_queued = null
 	if revision==_applied:
@@ -174,7 +194,11 @@ func _toggle_sync() -> void:
 func _sync_selected(id: int) -> void:
 	if id!=_sync_id or _changing_sync: return
 	_restore_sync = false
-	stop.call_deferred()
+	_end_for_native_sync.call_deferred()
+
+func _end_for_native_sync() -> void:
+	stop()
+	_set_status("Live View stopped because Godot Script synchronization was changed. Restart Play to reconnect.")
 
 func stop() -> void:
 	_clear_environment()
@@ -187,6 +211,8 @@ func stop() -> void:
 	_applied = {}
 	_sent = {}
 	_baseline = {}
+	_retired = false
+	_blocked = false
 	if _launch_timer!=null: _launch_timer.stop()
 	if is_instance_valid(_sync_menu):
 		if _sync_menu.id_pressed.is_connected(_sync_selected): _sync_menu.id_pressed.disconnect(_sync_selected)

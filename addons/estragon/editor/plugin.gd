@@ -17,6 +17,7 @@ const LiveView = preload("live_view.gd")
 var _live_view: LiveView
 var _live_status: Label
 var _gogo_panel: VBoxContainer
+var _waiting_saved_build := false
 var _scene_components: RefCounted
 var _services: Node
 var _navigation: RefCounted
@@ -188,6 +189,9 @@ func _save_external_data() -> void:
 
 func _compile_saved() -> void:
 	if _active and not _play_save_failed:
+		if _live_view.waiting_for_game():
+			_waiting_saved_build = true
+			return
 		if _filesystem_busy() or not _apply_extension_setting():
 			_schedule()
 			return
@@ -303,6 +307,9 @@ func _show_report() -> void:
 func _live_view_status(message: String) -> void:
 	_live_status.text = message
 	_live_status.visible = not message.is_empty()
+	if _waiting_saved_build and not _live_view.waiting_for_game():
+		_waiting_saved_build = false
+		_schedule()
 	if "restart required" in message or "unavailable" in message or "could not guard" in message:
 		make_bottom_panel_item_visible(_gogo_panel)
 

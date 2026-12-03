@@ -11,6 +11,7 @@ var active := false
 var _attempted := false
 var _token := ""
 var _revision := 0
+var _mismatched := false
 var _manager: WeakRef
 
 func start(manager: Resource) -> void:
@@ -44,6 +45,7 @@ func _apply(revision: int, replacement: Dictionary) -> void:
 	var manager = _manager.get_ref()
 	if manager==null: return
 	_revision = revision
+	_mismatched = false
 	var previous := overrides
 	var affected: Dictionary = manager.refresh_live_view(replacement)
 	_ack.call_deferred(revision,affected,previous)
@@ -53,6 +55,7 @@ func _ack(revision: int, affected: Dictionary, previous: Dictionary) -> void:
 	var manager = _manager.get_ref()
 	if manager==null: return
 	var result: Dictionary = manager.live_view_result(affected)
+	if _mismatched: result.rejected += 1
 	if result.rejected>0:
 		manager.refresh_live_view(previous)
 		_report.call_deferred(revision,result)
@@ -81,6 +84,7 @@ func properties_for(script, site: String, props: Dictionary) -> Dictionary:
 		if name=="@rows": continue
 		var pair: Array = update.values[name]
 		if props.has(name) and is_same(props[name],pair[0]): result[name] = pair[1]
+		elif not props.has(name) or not is_same(props[name],pair[1]): _mismatched = true
 	return result
 
 func rows_for(script, site: String, children: Array) -> Array:
@@ -89,11 +93,15 @@ func rows_for(script, site: String, children: Array) -> Array:
 	if update.script!=script.resource_path or not update.values.has("@rows"): return children
 	var versions: Array = update.values["@rows"]
 	var original: Array = versions[0]
-	if children.size()!=original.size(): return children
+	if children.size()!=original.size():
+		_mismatched = true
+		return children
 	var known := {}
 	for index in range(children.size()):
 		var child = children[index]
-		if child==null or not child.keyed or child.key!=original[index][0] or child.properties!=original[index][1]: return children
+		if child==null or not child.keyed or child.key!=original[index][0] or child.properties!=original[index][1]:
+			_mismatched = true
+			return children
 		known[child.key] = child
 	var prototype = children[0]
 	var result := []
