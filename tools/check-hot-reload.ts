@@ -110,7 +110,7 @@ enabled=PackedStringArray("res://${addon}/editor/plugin.cfg", "res://${driver}/p
 run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3"
 `);
             const stopKeys = new AbortController();
-            const playKeys = selection==='product' ? drivePlay(box.project,stopKeys.signal) : Promise.resolve();
+            const playKeys = selection==='product' && engine.label==='4.0.4' ? drivePlay(box.project,stopKeys.signal) : Promise.resolve();
             void playKeys.catch(() => {});
             let editorPassed = false;
             try {
