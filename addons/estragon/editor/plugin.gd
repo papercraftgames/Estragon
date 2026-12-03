@@ -62,7 +62,7 @@ func _enter_tree() -> void:
 	_highlighter_association = HighlighterAssociation.new()
 	_navigation = Navigation.new(_interface)
 	_generated_editors = GeneratedEditors.new(self,_navigation,_highlighter_association)
-	_highlighter_association.associated.connect(BufferGuard.reconcile)
+	_highlighter_association.associated.connect(_reconcile_buffer)
 	_highlighter_association.associated.connect(_generated_editors.attach)
 	_services = Services.new(_interface,_navigation)
 	add_child(_services)
@@ -190,6 +190,9 @@ func _save_external_data() -> void:
 	if Profile.is_enabled(): Profile.add("plugin.save_external_data")
 	_schedule()
 
+
+func _reconcile_buffer(editor: ScriptEditorBase, code: TextEdit, path: String) -> void:
+	BufferGuard.reconcile(editor,code,path)
 
 func _compile_saved() -> void:
 	if _active and not _play_save_failed:
