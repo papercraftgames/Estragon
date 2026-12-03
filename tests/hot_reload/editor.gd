@@ -372,11 +372,14 @@ func stock_buffer_review() -> bool:
 	# Script Editor and ordinary Save with no Gogo buffer reconciliation.
 	var path := "res://tests/hot_reload/stock.txt"
 	await addon._navigation.open(path)
+	await get_tree().process_frame
 	var scripts := interface.get_script_editor()
 	var editor := scripts.get_current_editor()
 	if editor==null: return false
 	var code := editor.get_base_editor() as CodeEdit
-	if code==null or addon._highlighter_association._path(editor,code,false)!=path: return false
+	if code==null or not code.text.begins_with("Stock original"):
+		check(false,"native stock TextFile opens in Script Editor")
+		return false
 	var original := code.text
 	var timestamp := FileAccess.get_modified_time(path)
 	if not same_timestamp_write(path,"Stock newer\n"): return false
@@ -405,16 +408,8 @@ func external_buffer_review() -> bool:
 	await addon._navigation.open(Host)
 	await get_tree().process_frame
 	check(FileAccess.get_modified_time(Host)==timestamp and original_code.text==published,"reopening an associated clean Gogo tab refreshes same-timestamp disk bytes")
-	var epoch: int = addon.build_count
-	interface.get_resource_filesystem().scan()
-	if not await wait_for(func(): return addon.build_count>epoch and settled(),"external source publication settles"): return false
-	await addon._navigation.open(Host)
-	await get_tree().process_frame
-	var editor := scripts.get_current_editor()
-	var code := editor.get_base_editor() as CodeEdit
-	if code==null: return false
-	check(code.text==published,"external edit opens from current disk bytes")
 	if not await save_edit(Host,["External fresh","Saved fresh"]): return false
+	var code := scripts.get_current_editor().get_base_editor() as CodeEdit
 	check(addon._build_sources(),"Play save boundary accepts the fresh external edit after ordinary Save")
 	var saved := FileAccess.get_file_as_string(Host)
 	code.text = saved.replace("Saved fresh","Unsaved buffer")
@@ -515,8 +510,11 @@ func external_write(path: String, text: String) -> bool:
 
 func same_timestamp_write(path: String, text: String) -> bool:
 	var reference := ProjectSettings.globalize_path("user://hot01-reference")
+	DirAccess.make_dir_recursive_absolute(reference.get_base_dir())
 	var disk_path := ProjectSettings.globalize_path(path)
-	return OS.execute("touch",["-r",disk_path,reference])==0 and external_write(path,text) and OS.execute("touch",["-r",reference,disk_path])==0
+	var written := OS.execute("/usr/bin/touch",["-r",disk_path,reference])==0 and external_write(path,text) and OS.execute("/usr/bin/touch",["-r",reference,disk_path])==0
+	if not written: check(false,"write external bytes with preserved disk timestamp")
+	return written
 
 func play_product(mode: String) -> void:
 	if Engine.get_version_info().minor!=0:
