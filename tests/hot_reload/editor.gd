@@ -68,11 +68,12 @@ func save_edit(path: String, replacement: Array) -> bool:
 	var code := script_editor.get_base_editor() as CodeEdit
 	if code==null or addon._highlighter_association._path(script_editor,code,false)!=path: return false
 	if not code.text.contains(replacement[0]): return false
-	code.text = code.text.replace(replacement[0],replacement[1])
+	var expected := code.text.replace(replacement[0],replacement[1])
+	code.text = expected
 	var item := action(scripts,"Save","Save All")
 	if item.is_empty(): return false
 	item.menu.id_pressed.emit(item.menu.get_item_id(item.index))
-	return await wait_for(func(): return FileAccess.get_file_as_string(path)==code.text,"stock Script File > Save writes Gogo")
+	return await wait_for(func(): return FileAccess.get_file_as_string(path)==expected,"stock Script File > Save writes Gogo")
 
 func request(session: EditorDebuggerSession, label: String, may_fail := false) -> Dictionary:
 	bridge.responses.erase(label)
@@ -170,7 +171,8 @@ func production() -> void:
 	interface.get_editor_settings().set_setting("text_editor/behavior/files/auto_reload_scripts_on_external_change",true)
 	var native_sync := action(get_tree().root,"Synchronize Script Changes")
 	check(set_sync(true),"start with stock Script synchronization enabled")
-	interface.play_main_scene.call_deferred()
+	await get_tree().create_timer(0.2).timeout
+	interface.play_main_scene()
 	if not await wait_for(func(): return not bridge.ready.is_empty(),"local game establishes its observer session",40000): return
 	if not await wait_for(func(): return "connected" in addon._live_view.status,"addon pairs local Play automatically"):
 		print("HOT01_PRODUCTION_STATUS ",addon._live_view.status)
@@ -207,16 +209,6 @@ func production() -> void:
 	check(exercise.get("value")=="Typxzed" and exercise.get("count")==1 and exercise.get("listeners")==1,"input and named handler work once after repeated live updates")
 	var continuation := await request(session,"continuation")
 	check(continuation.get("value")==43 and not session.is_breaked(),"unchanged application-owned captured Callable remains executable")
-	# Stage an external save and use Godot's normal filesystem notification.
-	var updated_host := FileAccess.get_file_as_string(Host).replace(reordered_rows,beta+separator+gamma)
-	var file := FileAccess.open(Host,FileAccess.WRITE)
-	file.store_string(updated_host)
-	file.close()
-	interface.get_resource_filesystem().scan()
-	await wait_for(func(): return addon._live_view.status.begins_with("Live View revision 6 applied"),"external saved removal is acknowledged")
-	var removed := await request(session,"observe")
-	result.removed = removed
-	check(rows_after.size()==3 and removed.get("rows")==rows_after.slice(0,2),"removed keyed Text row frees without replacing the retained rows")
 	var revision: int = addon._live_view._serial
 	check(await save_edit(leaf,["Leaf two","Leaf two"]),"stock Script save repeats the same bytes")
 	await get_tree().create_timer(0.8).timeout
@@ -229,10 +221,23 @@ func production() -> void:
 	await wait_for(func(): return not addon.last_report.ok,"invalid Gogo build rejects")
 	check((await request(session,"observe")).get("leaf_text")=="Leaf two" and addon._live_view._serial==revision,"invalid source leaves the last accepted game view")
 	check(FileAccess.get_file_as_bytes(leaf_script)==bytes and FileAccess.get_file_as_bytes(leaf_script+".map.json")==map and load(leaf_script)==native_before,"invalid save preserves published GDScript, map and native Script identity")
-	if not await save_revision(session,leaf,'<MissingHotComponent name="LeafText" text="Leaf two"','<Text name="LeafText" text="Leaf fix"',7): check(false,"repair replaces the invalid save"); return
+	if not await save_revision(session,leaf,'<MissingHotComponent name="LeafText" text="Leaf two"','<Text name="LeafText" text="Leaf fix"',6): check(false,"repair replaces the invalid save"); return
 	if not await save_edit(leaf,["Import one","Import unsupported"]): check(false,"ordinary method change saved"); return
 	await wait_for(func(): return "restart required" in addon._live_view.status,"ordinary method change requires restart")
-	check((await request(session,"observe")).get("leaf_text")=="Leaf fix" and addon._live_view._serial==7,"unsupported change never mutates the running game")
+	check((await request(session,"observe")).get("leaf_text")=="Leaf fix" and addon._live_view._serial==6,"unsupported change never mutates the running game")
+	# Restore the unsupported portion and remove a row through the existing
+	# native external-source notification path.
+	for path in [leaf,Host]:
+		var source := FileAccess.get_file_as_string(path)
+		var updated := source.replace("Import unsupported","Import one") if path==leaf else source.replace(reordered_rows,beta+separator+gamma)
+		var file := FileAccess.open(path,FileAccess.WRITE)
+		file.store_string(updated)
+		file.close()
+	interface.get_resource_filesystem().scan()
+	await wait_for(func(): return addon._live_view.status.begins_with("Live View revision 7 applied"),"external saved removal is acknowledged")
+	var removed := await request(session,"observe")
+	result.removed = removed
+	check(rows_after.size()==3 and removed.get("rows")==rows_after.slice(0,2),"removed keyed Text row frees without replacing the retained rows")
 	interface.stop_playing_scene()
 	await wait_for(func(): return not session.is_active() and addon._live_view._token.is_empty(),"stop clears the active pairing")
 	check(native_sync.menu.is_item_checked(native_sync.index),"stock Script synchronization restored")
@@ -240,7 +245,8 @@ func production() -> void:
 	bridge.ready.clear()
 	interface.open_scene_from_path("res://tests/hot_reload/game.tscn")
 	if not await wait_for(func(): return interface.get_edited_scene_root()!=null,"native current scene opens"): return
-	interface.play_current_scene.call_deferred()
+	await get_tree().create_timer(0.2).timeout
+	interface.play_current_scene()
 	await wait_for(func(): return not bridge.ready.is_empty(),"ordinary debug Play works after opt-out and restart",40000)
 	check(addon._live_view._token.is_empty(),"opt-out launches without a live pairing")
 	if not bridge.ready.is_empty():
