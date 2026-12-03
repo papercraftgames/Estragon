@@ -1,6 +1,6 @@
 # Estragon work status and session handoff
 
-> **HOT-01 #259 — Production implementation:** [Gogo Live View](EDITOR.md#gogo-live-view) updates the local running game after accepted saves on official Linux 4.0.4 and pinned 4.7. The same addon path supports bounded presentation literals and keyed Text rows while retaining live Scripts. [Production evidence](evidence/HOT01_PRODUCTION.md) and the live issue and PR track review and merge.
+> **HOT-01 #259 — Revised production review:** [Gogo Live View](EDITOR.md#gogo-live-view) refreshes compatible GGX render bodies against retained application Scripts. Warm saves reuse unaffected compiler results and retain actual-path native validation. [Revised evidence](evidence/HOT01_REFRESH_BOUNDARIES.md) and the live issue and PR record verified scope and remaining limits. The owner controls merge.
 
 > **EDIT-02 #208:** The [scene-owned visual-authoring prototype is retired](DECISIONS.md#adr-0032--retire-scene-owned-visual-authoring). Stock Godot editing, native Gogo component attachment and explicit scene-child borrowing remain supported. PRs #256 and #257 are [historical prototype evidence](evidence/EDIT02_NATIVE_USABILITY.md). [Paired retirement verification](evidence/EDIT02_RETIREMENT.md). The live issue and retirement PR track owner review and merge.
 

@@ -655,15 +655,26 @@ scene instances, model and navigation state, keyed nodes, and native focus
 and caret. This supersedes ADR-0032's proposed visual editor. Normal native
 scene editing and borrowing continue after prototype retirement.
 
-HOT-01 ships a shared presentation-data path on official Linux 4.0.4 and
-pinned Linux 4.7. The compiler records a bounded edit contract alongside
-the existing successful build report. The local debugger delivers accepted
-revisions to the game for that Play launch. The runtime decorates Element
-creation and schedules affected computations through the existing manager.
-Both engines retain the existing live Scripts and application Callables.
+Revised HOT-01 uses stable authored source and named render methods as
+refresh boundaries. The compiler retains the ordinary native method on the
+application Script and emits a dispatch point for local Play. A successful
+saved build can supply a fresh, detached native implementation for a GGX
+body or preset default method. The replacement uses the same emitted
+Element factories and binding closures. It receives the retained native
+receiver and arguments. The addon validates it at the local revision path in
+the editor and the game. The paired debugger sends a revision and artifact
+digests. The game keeps launch Scripts and their Callables resident.
 
-Supported edits cover native widget presentation literals and bounded keyed
-Text rows. The editor requires a restart for edits outside that contract,
-including general executable body and schema changes. Local pairing pauses
-Godot’s stock script synchronization for the duration of the run.
-[Usage and limits](EDITOR.md#gogo-live-view) · [Production evidence](evidence/HOT01_PRODUCTION.md) · [Historical native feasibility](evidence/HOT01_NATIVE_FEASIBILITY.md)
+The editor compares each candidate against its launch contract and maps
+resolved dependencies back to their retained modules. An incompatible
+dependency blocks its consumers. An independent compatible boundary can
+advance while another stays on its last acknowledged revision. The
+composition manager prepares affected mounted roots before committing their
+descriptions. It uses the existing preflight, render cache, reconciliation,
+binding and layout machinery.
+
+Warm saves reuse exact successful compiler results outside the affected
+closure. Actual-path native validation still runs before publication, since
+the tested Script API exposes no reliable validated-generation witness.
+Explicit Play compiles and validates the project from a fresh snapshot.
+[Usage and limits](EDITOR.md#gogo-live-view) · [Revised evidence](evidence/HOT01_REFRESH_BOUNDARIES.md) · [Original production evidence](evidence/HOT01_PRODUCTION.md) · [Native feasibility](evidence/HOT01_NATIVE_FEASIBILITY.md)
