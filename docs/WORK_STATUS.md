@@ -1,5 +1,7 @@
 # Estragon work status and session handoff
 
+> **HOT-01 #259 — Native feasibility:** The [accepted code-first direction](DECISIONS.md#adr-0033--gogo-live-preview-uses-the-running-game) targets the actual running debug game. [Native evidence and owner decision](evidence/HOT01_NATIVE_FEASIBILITY.md). The issue remains open for the production implementation.
+
 > **EDIT-02 #208:** The [scene-owned visual-authoring prototype is retired](DECISIONS.md#adr-0032--retire-scene-owned-visual-authoring). Stock Godot editing, native Gogo component attachment and explicit scene-child borrowing remain supported. PRs #256 and #257 are [historical prototype evidence](evidence/EDIT02_NATIVE_USABILITY.md). [Paired retirement verification](evidence/EDIT02_RETIREMENT.md). The live issue and retirement PR track owner review and merge.
 
 > **LAYOUT-03 #207:** [Container-responsive Grid recipes](RESPONSIVE_LAYOUT.md#container-responsive-named-areas) select from independent content width or height and retain native children across area moves, spans and omissions. See the live issue and review PR for verification and merge status.

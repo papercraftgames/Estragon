@@ -643,4 +643,23 @@ The future visual editor would use Gogo source as the authority for GGX.
 Native Godot viewport, Scene dock and Inspector projections would map
 intentional edits back to Gogo source. Identity across multiple GGX-containing
 functions, repeated instances and imported definitions requires a separate
-architecture and feasibility milestone. EDIT-02 delivers the removal.
+architecture and feasibility milestone. EDIT-02 delivered the removal. ADR-0033 supersedes the visual editor proposal.
+
+
+## ADR-0033 — Gogo live preview uses the running game
+
+Accepted by the owner in [HOT-01 #259](https://github.com/papercraftgames/Estragon/issues/259).
+The code-first workflow targets saved Gogo edits during a local Godot debug
+Play session. Live preview is the running game. It should retain compatible
+scene instances, model and navigation state, keyed nodes, and native focus
+and caret. This supersedes ADR-0032's proposed visual editor. Normal native
+scene editing and borrowing continue after prototype retirement.
+
+The target reuses the existing validated publication path and reactive
+scheduler. A running session may consume a revision only after acceptance
+of the whole build. Its native edit classes and restart requirements must
+follow evidence from the supported engines.
+
+[HOT-01 feasibility evidence](evidence/HOT01_NATIVE_FEASIBILITY.md) documents
+the native reload boundary and the remaining decision. State-preserving
+Gogo hot reload remains unavailable in the addon.

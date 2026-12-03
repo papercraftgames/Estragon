@@ -1,0 +1,15 @@
+extends Node2D
+
+@bindable var value: String = "Start"
+@bindable var page: int = 0
+var pressed_count: int = 0
+
+func message() -> String:
+	return "Base one"
+
+func pressed() -> void:
+	pressed_count += 1
+
+func make_continuation() -> Callable:
+	var original_page := page
+	return func(): return original_page + 40

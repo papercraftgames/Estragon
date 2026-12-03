@@ -1,0 +1,27 @@
+extends "Base.gd"
+
+const Element = preload("res://addons/estragon/runtime/composition/element.gd")
+const Entry = preload("res://addons/estragon/runtime/node/estragon_2d.gd")
+const Text = preload("res://addons/estragon/runtime/node/text.gd")
+const Input = preload("res://addons/estragon/runtime/node/input.gd")
+const Action = preload("res://addons/estragon/runtime/node/button.gd")
+const Leaf = preload("Leaf.gd")
+
+func make_local_continuation() -> Callable:
+	var original_page := page
+	return func(): return original_page + 40
+
+func host_revision() -> String:
+	return "Host one"
+
+func helper() -> Element:
+	return <Text name="Greeting" text={self.message() + " / " + Leaf.caption() + " / Host one"} />
+
+func build_view() -> Element:
+	return <Entry name="UI" direction="column" width={400.0} gap={4.0}>
+		{self.helper()}
+		<Text name="Page" text={"Page " + str(self.page)} />
+		<Input key="edit" name="Edit" value={self.value} height={45.0} />
+		<Action key="action" name="Action" text="Apply" pressed={self.pressed} />
+		<Leaf key="leaf" name="Leaf" />
+	</Entry>
