@@ -54,7 +54,6 @@ func start() -> void:
 	replace.title = "Replace attached script?"
 	replace.confirmed.connect(_replace_confirmed)
 	plugin.add_child(replace)
-
 static func _res(path: String) -> String:
 	return path if path.begins_with("res://") else "res://"+path
 static func source_for(script: Script) -> String:

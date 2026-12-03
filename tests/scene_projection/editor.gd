@@ -311,17 +311,19 @@ func canvas_input(scene: Node, viewport: Control, stage: String) -> void:
 	await click_canvas(canvas_point(viewport,scene,Vector2(315,145)))
 	check(selection.get_selected_nodes().is_empty(),stage+" stock empty-space click clears selection")
 	select(card)
-	await get_tree().process_frame
-	await RenderingServer.frame_post_draw
+	await get_tree().create_timer(0.15).timeout
+	RenderingServer.force_draw(false)
 	var image := get_viewport().get_texture().get_image()
 	var card_pixels := 0
 	var overlay_pixels := 0
+	var card_color := Color("#434d81")
+	var retired_color := Color("#75e5bc")
 	var region := Rect2i(viewport.get_global_rect()).intersection(Rect2i(Vector2i.ZERO,image.get_size()))
 	for y in range(region.position.y,region.end.y):
 		for x in range(region.position.x,region.end.x):
 			var pixel := image.get_pixel(x,y)
-			if pixel.is_equal_approx(Color("#434d81")): card_pixels += 1
-			if pixel.is_equal_approx(Color("#75e5bc")): overlay_pixels += 1
+			if pixel.is_equal_approx(card_color): card_pixels += 1
+			if pixel.is_equal_approx(retired_color): overlay_pixels += 1
 	check(card_pixels>100 and overlay_pixels==0,stage+" native Card is rendered without the retired outline ("+str(card_pixels)+", "+str(overlay_pixels)+")")
 	if stage in ["enabled","restart"]: image.save_png("res://native-authoring-"+stage+".png")
 

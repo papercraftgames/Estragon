@@ -139,7 +139,7 @@ func prove_saved_authoring() -> void:
 	var card = entry.get_node("Card")
 	var sibling = entry.get_node("Sibling")
 	var image := root.get_texture().get_image()
-	var center: Vector2i = card.get_global_transform_with_canvas()*(card.layout_size/2.0)
+	var center := Vector2i(card.get_global_transform_with_canvas()*(card.layout_size/2.0))
 	var rendered := Rect2i(Vector2i.ZERO,image.get_size()).has_point(center) and image.get_pixelv(center).is_equal_approx(Color("#434d81"))
 	var ok: bool = rendered and card.width==165 and card.layout_size==Vector2(165,62) and card.position==Vector2(10,10) and sibling.position==Vector2(183,10) and card.owner==entry and entry.get_child_count()==3
 	print("E08_SAVED_SCENE_CHECK saved Card renders with runtime layout and persistent ownership: ",ok)
