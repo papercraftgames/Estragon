@@ -395,19 +395,20 @@ func stock_buffer_review() -> bool:
 func external_buffer_review() -> bool:
 	var scripts := interface.get_script_editor()
 	await addon._navigation.open(Host)
-	await get_tree().process_frame
-	var original_editor := scripts.get_current_editor()
-	if original_editor==null: return false
-	var original_code := original_editor.get_base_editor() as CodeEdit
 	var original := FileAccess.get_file_as_string(Host)
-	if original_code==null or original_code.text!=original: return false
+	if not await wait_for(func():
+		var editor := scripts.get_current_editor()
+		return editor!=null and editor.get_base_editor() is CodeEdit and editor.get_base_editor().text==original,
+		"native Host tab opens with current disk text"): return false
+	var original_editor := scripts.get_current_editor()
+	var original_code := original_editor.get_base_editor() as CodeEdit
 	await addon._navigation.open("res://app/Lazy.gogo")
 	var published := original.replace("After pause","External fresh")
 	var timestamp := FileAccess.get_modified_time(Host)
 	if not same_timestamp_write(Host,published): return false
 	await addon._navigation.open(Host)
-	await get_tree().process_frame
-	check(FileAccess.get_modified_time(Host)==timestamp and original_code.text==published,"reopening an associated clean Gogo tab refreshes same-timestamp disk bytes")
+	if not await wait_for(func(): return FileAccess.get_modified_time(Host)==timestamp and original_code.text==published,
+		"reopening an associated clean Gogo tab refreshes same-timestamp disk bytes"): return false
 	if not await save_edit(Host,["External fresh","Saved fresh"]): return false
 	var code := scripts.get_current_editor().get_base_editor() as CodeEdit
 	check(addon._build_sources(),"Play save boundary accepts the fresh external edit after ordinary Save")
