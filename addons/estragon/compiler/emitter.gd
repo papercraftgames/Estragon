@@ -279,8 +279,8 @@ func _factory(factory: Factory) -> void:
 func _line(text: String, span: Model.Span, indentation: String) -> void:
 	_writer.append(indentation + text + "\n", span)
 
-func _description(node: Model.Component, indentation: String) -> String:
-	if _collect_live: LiveLiterals.collect(_file,node,live_sites)
+func _description(node: Model.Component, indentation: String, collect_sites := true) -> String:
+	var grouped := _collect_live and collect_sites and LiveLiterals.collect(_file,node,live_sites)
 	var variable := "_gogo_element_%d" % _variable
 	while _module.identifiers.has(variable): variable += "_"
 	_variable += 1
@@ -304,7 +304,7 @@ func _description(node: Model.Component, indentation: String) -> String:
 		target.append(_string(attribute.name)+": "+value)
 	var children := PackedStringArray()
 	for child in node.children:
-		children.append(_arguments[child].name if child is Model.GdExpression else _description(child,indentation))
+		children.append(_arguments[child].name if child is Model.GdExpression else _description(child,indentation,collect_sites and not grouped))
 	var native_type := _string(node.runtime_class) if ClassDB.class_exists(node.runtime_class) else node.runtime_class
 	if node.preset!=null: native_type = "preload("+_resource(Preset)+").type_of("+_arguments[node.preset_expression].name+")"
 	_line("var %s := %s.new(%s, {%s}, {%s}, [%s], %s, %s, %s)" % [variable,_element_class,native_type,", ".join(props),", ".join(events),", ".join(children),_string("%s:%d:%d" % [_file.name,node.span.start.line,node.span.start.column]),key,keyed],node.span,indentation)

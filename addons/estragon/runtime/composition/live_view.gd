@@ -75,6 +75,27 @@ func properties_for(script, site: String, props: Dictionary) -> Dictionary:
 	if update.script!=script.resource_path: return props
 	var result := props.duplicate()
 	for name in update.values:
+		if name=="@rows": continue
 		var pair: Array = update.values[name]
 		if props.has(name) and is_same(props[name],pair[0]): result[name] = pair[1]
+	return result
+
+func rows_for(script, site: String, children: Array) -> Array:
+	if children.is_empty() or not overrides.has(site) or not script is Script: return children
+	var update: Dictionary = overrides[site]
+	if update.script!=script.resource_path or not update.values.has("@rows"): return children
+	var versions: Array = update.values["@rows"]
+	var original: Array = versions[0]
+	if children.size()!=original.size(): return children
+	var known := {}
+	for index in range(children.size()):
+		var child = children[index]
+		if child==null or not child.keyed or child.key!=original[index][0] or child.properties!=original[index][1]: return children
+		known[child.key] = child
+	var prototype = children[0]
+	var result := []
+	for row in versions[1]:
+		var previous = known.get(row[0])
+		var location: String = previous.source if previous!=null else site
+		result.append(prototype.get_script().new(prototype.type,row[1].duplicate(),{},[],location,row[0],true))
 	return result

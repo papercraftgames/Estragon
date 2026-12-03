@@ -79,7 +79,7 @@ func _init(native_type: Variant = null, props: Dictionary = {}, events: Dictiona
 	type = native_type
 	properties = LiveView.properties_for(native_type,location,props) if LiveView.active or not LiveView.overrides.is_empty() else props
 	handlers = events
-	children = descendants
+	children = LiveView.rows_for(native_type,location,descendants) if not LiveView.overrides.is_empty() else descendants
 	source = location
 
 # Called after ordered explicit/spread attributes, before desired-tree preflight.

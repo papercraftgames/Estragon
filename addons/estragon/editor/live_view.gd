@@ -129,7 +129,7 @@ func _changes(compiled: Dictionary):
 		for index in range(before.sites.size()):
 			var old: Dictionary = before.sites[index]
 			var incoming: Dictionary = next.sites[index]
-			if is_same(old.value,incoming.value): continue
+			if old.value==incoming.value: continue
 			different = true
 			if not changes.has(old.site): changes[old.site] = {"script":old.script,"values":{}}
 			changes[old.site].values[old.name] = [old.value,incoming.value]

@@ -9,19 +9,49 @@ const Length = preload("../runtime/node/internal/length.gd")
 const WIDGETS := ["text.gd","input.gd","button.gd","rect.gd","box.gd","hbox.gd","vbox.gd","estragon_2d.gd"]
 const SIZES := ["width","height","padding","gap","border_width"]
 
-static func collect(file, node: Model.Component, sites: Array[Dictionary]) -> void:
+static func collect(file, node: Model.Component, sites: Array[Dictionary]) -> bool:
 	var script := node.runtime_script
 	var library := (Visual as Script).resource_path.get_base_dir().get_base_dir()
-	if script.get_base_dir()!=library or not script.get_file() in WIDGETS or node.preset!=null: return
+	if script.get_base_dir()!=library or not script.get_file() in WIDGETS or node.preset!=null: return false
 	for attribute in node.attributes:
-		if attribute.kind=="spread": return
+		if attribute.kind=="spread": return false
+	var location := "%s:%d:%d"%[file.name,node.span.start.line,node.span.start.column]
 	for attribute in node.attributes:
 		if attribute.kind!="property": continue
 		var name := attribute.name
 		var value = _value(file,attribute.value)
 		if value==null or not _valid(name,value,script.get_file()): continue
 		sites.append({"span":attribute.value.span,"name":name,"script":script,"value":value,
-			"site":"%s:%d:%d"%[file.name,node.span.start.line,node.span.start.column]})
+			"site":location})
+	var rows := _text_rows(file,node,library)
+	if rows.is_empty(): return false
+	var span = file.span(node.children.front().span.start.index,node.children.back().span.end.index)
+	sites.append({"span":span,"name":"@rows","script":script,"value":rows,"site":location})
+	return true
+
+static func _text_rows(file, node: Model.Component, library: String) -> Array:
+	if not node.runtime_script.get_file() in ["box.gd","hbox.gd","vbox.gd","estragon_2d.gd"]: return []
+	var rows: Array = []
+	var keys := {}
+	var names := {}
+	for child in node.children:
+		if not child is Model.Component or child.runtime_script!=library.path_join("text.gd") or child.preset!=null or not child.children.is_empty() or not child.text_body.is_empty(): return []
+		var props := {}
+		var key := ""
+		for attribute in child.attributes:
+			var value = _value(file,attribute.value)
+			if attribute.kind=="key" and value is String:
+				key = value
+			elif attribute.kind=="property" and attribute.name=="name" and value is String and value.validate_node_name()==value:
+				props.name = value
+			elif attribute.kind=="property" and value!=null and _valid(attribute.name,value,"text.gd"):
+				props[attribute.name] = value
+			else: return []
+		if key.is_empty() or keys.has(key) or props.get("name","").is_empty() or names.has(props.name): return []
+		keys[key] = true
+		names[props.name] = true
+		rows.append([key,props])
+	return rows
 
 static func _value(file, value: Model.SyntaxNode):
 	if value is Model.Literal: return value.value
