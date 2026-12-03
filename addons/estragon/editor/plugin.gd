@@ -14,8 +14,6 @@ const Navigation = preload("navigation.gd")
 const NewScript = preload("new_script.gd")
 const SceneComponents = preload("scene_components.gd")
 var _scene_components: RefCounted
-var _layout_overlay = preload("layout_overlay.gd").new()
-var _layout_selection = preload("layout_selection.gd").new()
 var _services: Node
 var _navigation: RefCounted
 var _new_script: RefCounted
@@ -98,8 +96,6 @@ func _enter_tree() -> void:
 	_interface.get_resource_filesystem().filesystem_changed.connect(_filesystem_changed)
 	_interface.get_resource_filesystem().sources_changed.connect(_sources_changed)
 	scene_changed.connect(_scene_context_changed)
-	_layout_selection.start(_interface)
-	_layout_overlay.start(self,_interface.get_selection())
 	resource_saved.connect(_resource_saved)
 	_interface.get_script_editor().editor_script_changed.connect(_script_changed)
 	# Native GGX with explicit imports can build before the editor restores
@@ -151,13 +147,7 @@ func _filesystem_changed() -> void:
 	_schedule()
 
 
-func _forward_canvas_force_draw_over_viewport(overlay: Control) -> void:
-	_layout_selection.bind_viewport(overlay)
-	_layout_overlay.draw(overlay)
-
-
 func _scene_context_changed(_root: Node) -> void:
-	_layout_overlay.refresh()
 	if _services != null: _services.invalidate()
 
 
@@ -287,8 +277,6 @@ func _show_report() -> void:
 func _exit_tree() -> void:
 	_active = false
 	if scene_changed.is_connected(_scene_context_changed): scene_changed.disconnect(_scene_context_changed)
-	_layout_selection.stop()
-	_layout_overlay.stop()
 	remove_tool_menu_item("Attach/Change Gogo Component…")
 	remove_tool_menu_item("Add Gogo Component…")
 	if _scene_components != null: _scene_components.stop(); _scene_components = null

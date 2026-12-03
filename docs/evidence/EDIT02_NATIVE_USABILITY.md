@@ -1,6 +1,6 @@
 # EDIT-02 native authoring usability follow-up
 
-[Updated issue #208](https://github.com/papercraftgames/Estragon/issues/208) · [Authoring contract](../EDITOR.md#selecting-arranged-components-and-creating-widgets)
+**Historical evidence.** The current [EDIT-02 retirement decision](../DECISIONS.md#adr-0032--retire-scene-owned-visual-authoring) supersedes this prototype and its acceptance. The commands and results below describe the original source revisions.
 
 The installed-addon fixture drives actual 2D canvas input. It checks initial
 interior selection, Inspector and outline, parent and sibling selection,

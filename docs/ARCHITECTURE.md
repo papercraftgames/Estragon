@@ -8,6 +8,8 @@ Gogo is GDScript-like source with GGX expression islands. The bundled lexical pa
 
 Every GGX expression returns an Element description, including helpers/lambdas. A typed `build_view() -> Element` with an explicit Element preload alias is the automatic host entry. Native class tags and ordinary explicit imports resolve normally; E07 also resolves unique project-authored Gogo tag names through the shared source scope and mapped private native Script imports. There is no reserved short-tag mapping or runtime change. Named handler/Callable attributes connect native signals; no inline anonymous event declarations. Every hierarchy item derives from Node and attaches through inherited void Node.add_child. Resources and RefCounted data models remain values, not an alternate UI hierarchy.
 
+The [EDIT-02 decision](DECISIONS.md#adr-0032--retire-scene-owned-visual-authoring) retires the scene-owned visual-authoring prototype. Native scenes still use Godot ownership and Inspector properties, with explicit scene-child borrowing during Play. Visual projection and editing of Gogo source would require a separate milestone.
+
 ## One reactive manager
 
 Typed Gogo `@bindable` setters publish native per-field signals. Class scope expands eligible owned fields through the same lowering; initialization, reference equality, inheritance and rejected accessor forms are documented in [BINDABLE_PROPERTIES](BINDABLE_PROPERTIES.md). Dynamic getter reads during composition determine weak subscriptions. Relevant signals coalesce affected function executions; no per-frame rerender or manual invalidation is required.
