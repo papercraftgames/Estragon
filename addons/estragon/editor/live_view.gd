@@ -250,10 +250,8 @@ func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Di
 	var host := "res://"+output
 	var script := load(host) as GDScript
 	var artifact := Live.artifact(_token,serial,output)
-	var source := "extends RefCounted\nconst _LiveHost = preload("+JSON.stringify(host)+")\n"
+	var source := "extends RefCounted\n"
 	var fragment_methods := {}
-	for constant in module.constants:
-		source += "const "+constant+" = _LiveHost."+constant+"\n"
 	var factories := ""
 	for name in names:
 		var method: Dictionary = module.methods[name]
@@ -262,13 +260,13 @@ func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Di
 		var body := _transpose(method,script)
 		if body.has("error"): return {"error":"%s:%d: %s"%[module.source,method.line,body.error]}
 		var args: String = method.parameter_code
-		if not method.is_static: args = "_live_receiver: _LiveHost"+("" if args.strip_edges().is_empty() else ", "+args)
+		if not method.is_static: args = "_live_receiver: Variant"+("" if args.strip_edges().is_empty() else ", "+args)
 		var entry: String = "_live_"+name
 		fragment_methods[method.id] = entry
 		source += "\nstatic func "+entry+"("+args+"):"+body.code
 		factories += method.factories
 	if not factories.is_empty(): source += "\nclass "+module.factory+":"+factories
-	var code := _absolute_preloads(source, host)
+	var code := _absolute_preloads(_inline_script_values(source,host,module.constants), host)
 	if DirAccess.make_dir_recursive_absolute(artifact.get_base_dir())!=OK:
 		return {"error":module.source+": cannot create the local revision cache"}
 	var file := FileAccess.open(artifact,FileAccess.WRITE)
@@ -322,6 +320,45 @@ func _transpose(method: Dictionary, script: Script) -> Dictionary:
 			if following=="=" and previous in ["{",","]: continue
 			edits.append([token.span.start.index,token.span.start.index,members[name]+"."])
 	return {"code":_edit(body,edits)}
+
+## Godot 4.0 drops cache paths for Script-valued class constants when
+## their owning Script is released. The retained host already owns these
+## constants. Reference them in native bytecode instead of adding new owners.
+func _inline_script_values(code: String, host: String, constants: Array) -> String:
+	var syntax := Boundaries.tokens(code)
+	var edits := []
+	var receiver := "preload("+JSON.stringify(host)+")"
+	for index in range(syntax.size()):
+		var token = syntax[index]
+		if token.kind!="identifier": continue
+		var previous: String = syntax[index-1].text if index>0 else ""
+		if previous==".": continue
+		if token.text=="_LiveHost":
+			edits.append([token.span.start.index,token.span.end.index,receiver])
+		elif token.text in constants:
+			# Generated factory returns are Element descriptions. Authored typed
+			# script parameters/locals still need a representable detached scope.
+			if previous=="->" and token.text.begins_with("_GogoElement_"):
+				edits.append([token.span.start.index,token.span.end.index,"RefCounted"])
+			elif previous=="as" and _generated_render_cast(syntax,index):
+				# The original emitted call was checked against the retained
+				# method's native return contract during saved publication.
+				edits.append([syntax[index-1].span.start.index,token.span.end.index,""])
+			else:
+				edits.append([token.span.start.index,token.span.end.index,receiver+"."+token.text])
+	return _edit(code,edits)
+
+func _generated_render_cast(syntax: Array, index: int) -> bool:
+	if index<3 or syntax[index-2].text!=")": return false
+	var depth := 1
+	var opening := index-3
+	while opening>=0 and depth>0:
+		if syntax[opening].text==")": depth += 1
+		if syntax[opening].text=="(": depth -= 1
+		if depth==0: break
+		opening -= 1
+	# The emitter wraps call_at/method_at in a pair of parentheses.
+	return opening>=0 and opening+6<index and syntax[opening+1].text=="preload" and syntax[opening+5].text=="." and syntax[opening+6].text in ["call_at","method_at","base_at"]
 
 func _absolute_preloads(code: String, host: String) -> String:
 	var edits := []
