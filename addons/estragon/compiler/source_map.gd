@@ -109,5 +109,5 @@ func insert_generated(insertions: Array) -> void:
 			index += 1
 		_length += edit.at-cursor
 		append(edit.text,edit.original)
-		cursor = edit.at
+		cursor = edit.get("skip",edit.at)
 	finish()

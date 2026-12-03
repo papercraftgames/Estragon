@@ -4,7 +4,6 @@ extends RefCounted
 ## GGX operands and factories, so ordinary GDScript remains part of the ABI.
 const Source = preload("source.gd")
 const Lexer = preload("lexer.gd")
-const Live = preload("../runtime/composition/live_view.tres")
 
 static func tokens(text: String) -> Array:
 	var lexer := Lexer.new(Source.new(text))
@@ -35,10 +34,16 @@ static func describe(writer, islands: Array, factories: Array, factory_class: St
 	var semantic: String = writer.semantic_code()
 	var syntax := tokens(code)
 	var headers := []
+	var root_statements := []
+	var depth := 0
 	var constants := [element_class]
 	for i in range(syntax.size() - 2):
 		var token = syntax[i]
-		if token.span.start.column != 1: continue
+		var at_root: bool = depth==0 and token.span.start.column==1
+		if token.text in ["(", "[", "{"]: depth += 1
+		if token.text in [")", "]", "}"]: depth -= 1
+		if not at_root: continue
+		root_statements.append(i)
 		if token.text == "const":
 			if not str(syntax[i+1].text).begins_with("_GOGO_") and syntax[i+1].text != element_class:
 				constants.append(syntax[i+1].text)
@@ -47,7 +52,7 @@ static func describe(writer, islands: Array, factories: Array, factory_class: St
 	var masks := []
 	var inserts := []
 	for i in headers:
-		_method(code, semantic, syntax, i, islands, factories, methods, masks, inserts, writer.source, indentation)
+		_method(code, semantic, syntax, root_statements, i, islands, factories, methods, masks, inserts, writer.source, indentation)
 	for factory in factories:
 		if not factory.get("owned", false): continue
 		masks.append([factory.start, factory.end, "\n"])
@@ -63,7 +68,7 @@ static func describe(writer, islands: Array, factories: Array, factory_class: St
 	return {"contract": signature(shell), "methods": methods, "constants": constants,
 		"factory": factory_class, "indent": indentation, "source": writer.source.name, "code": writer.code.sha256_text()}
 
-static func _method(code: String, semantic: String, syntax: Array, start: int, islands: Array, factories: Array, methods: Dictionary, masks: Array, inserts: Array, source, indentation: String) -> void:
+static func _method(code: String, semantic: String, syntax: Array, root_statements: Array, start: int, islands: Array, factories: Array, methods: Dictionary, masks: Array, inserts: Array, source, indentation: String) -> void:
 	var index := start
 	var is_static: bool = syntax[index].text == "static"
 	if is_static: index += 1
@@ -96,8 +101,8 @@ static func _method(code: String, semantic: String, syntax: Array, start: int, i
 	if return_hint == "void" or syntax[colon].text != ":" or colon+1 >= syntax.size(): return
 	var from: int = syntax[colon].span.end.index
 	var to := code.length()
-	for following in range(colon+1, syntax.size()):
-		if syntax[following].span.start.column != 1: continue
+	for following in root_statements:
+		if following <= colon: continue
 		to = syntax[following].span.start.index
 		break
 	var local := []
@@ -119,7 +124,7 @@ static func _method(code: String, semantic: String, syntax: Array, start: int, i
 	for island in local: masks.append([island.start,island.end])
 	var family: String = source.name + "::" + name
 	var id := JSON.stringify(family)
-	var transport := JSON.stringify(Source.relative_path(source.generated_path().get_base_dir(), Live.resource_path))
+	var transport := JSON.stringify(Source.relative_path(source.generated_path().get_base_dir(), (Lexer as Script).resource_path.get_base_dir().get_base_dir().path_join("runtime/composition/live_view.tres")))
 	var dispatch := "\n" + indentation + "if preload(" + transport + ").has_implementation(" + id + "):"
 	var arguments := PackedStringArray(parameters)
 	if not is_static: arguments.insert(0, "self")
@@ -128,7 +133,8 @@ static func _method(code: String, semantic: String, syntax: Array, start: int, i
 	# here even for typed methods, whose original body still gets validated.
 	dispatch += "\n" + indentation.repeat(2) + "return " + call
 	if inline: dispatch += "\n" + indentation
-	inserts.append({"at":from, "text":dispatch, "original":source.span(local[0].authored_start)})
-	methods[name] = {"id": family, "parameters":parameters, "parameter_code":code.substr(syntax[index+2].span.end.index,syntax[end].span.start.index-syntax[index+2].span.end.index), "static":is_static, "body":body,
+	inserts.append({"at":from, "skip":syntax[colon+1].span.start.index if inline else from,
+		"text":dispatch, "original":source.span(local[0].authored_start)})
+	methods[name] = {"id": family, "parameters":parameters, "parameter_code":code.substr(syntax[index+2].span.end.index,syntax[end].span.start.index-syntax[index+2].span.end.index), "is_static":is_static, "body":body,
 		"factories":factory_code, "fingerprint":signature(semantics),
 		"line":source.position(local[0].authored_start).line}

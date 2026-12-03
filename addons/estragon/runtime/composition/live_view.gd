@@ -63,8 +63,13 @@ func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 		touched[family] = true
 	for module in modules:
 		var entry: Dictionary = modules[module]
-		if not ResourceLoader.has_cached("res://"+module):
+		var receiver_path: String = "res://"+module
+		if not ResourceLoader.has_cached(receiver_path):
 			_report(revision,{"rejected":1,"reason":"The running game has no retained Script for "+module})
+			return
+		var receiver := ResourceLoader.load(receiver_path,"GDScript") as GDScript
+		if receiver==null or receiver.source_code.sha256_text()!=entry.receiver:
+			_report(revision,{"rejected":1,"reason":"The running Script differs from the launch contract for "+module})
 			return
 		var path := artifact(_token,revision,module)
 		var bytes := FileAccess.get_file_as_bytes(path)

@@ -233,7 +233,7 @@ func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Di
 		var body := _transpose(method,script)
 		if body.has("error"): return {"error":"%s:%d: %s"%[module.source,method.line,body.error]}
 		var args: String = method.parameter_code
-		if not method.static: args = "_live_receiver: _LiveHost"+("" if args.strip_edges().is_empty() else ", "+args)
+		if not method.is_static: args = "_live_receiver: _LiveHost"+("" if args.strip_edges().is_empty() else ", "+args)
 		var entry: String = "_live_"+name
 		fragment_methods[method.id] = entry
 		source += "\nstatic func "+entry+"("+args+"):"+body.code
@@ -253,7 +253,7 @@ func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Di
 		DirAccess.remove_absolute(artifact)
 		return {"error":"%s:%d: native compiler rejected the detached render implementation"%[module.source,module.methods[names[0]].line]}
 	_artifacts.append(artifact)
-	return {"digest":code.sha256_text(),"methods":fragment_methods}
+	return {"digest":code.sha256_text(),"receiver":_baseline[output].code,"methods":fragment_methods}
 
 func _transpose(method: Dictionary, script: Script) -> Dictionary:
 	var native := script.get_instance_base_type()
