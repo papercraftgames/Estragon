@@ -334,7 +334,7 @@ func review_corrections(session: EditorDebuggerSession, leaf: String, before: Di
 	if not await coalesced_review(session): return false
 	if not await paused_review(session): return false
 	if Engine.get_version_info().minor==7 and not await stock_buffer_review(): return false
-	return await external_buffer_review()
+	return await external_buffer_review(session)
 
 func coalesced_review(session: EditorDebuggerSession) -> bool:
 	var scripts := interface.get_script_editor()
@@ -393,7 +393,7 @@ func stock_buffer_review() -> bool:
 	check(FileAccess.get_file_as_string(path)==original,"stock Save can overwrite newer same-timestamp TextFile bytes")
 	return true
 
-func external_buffer_review() -> bool:
+func external_buffer_review(session: EditorDebuggerSession) -> bool:
 	var scripts := interface.get_script_editor()
 	await addon._navigation.open(Host)
 	var original := FileAccess.get_file_as_string(Host)
@@ -411,8 +411,17 @@ func external_buffer_review() -> bool:
 	if not await wait_for(func(): return FileAccess.get_modified_time(Host)==timestamp and original_code.text==published,
 		"reopening an associated clean Gogo tab refreshes same-timestamp disk bytes"): return false
 	if not await save_edit(Host,["External fresh","Saved fresh"]): return false
+	interface.stop_playing_scene()
+	if not await wait_for(func(): return not session.is_active() and addon._live_view._token.is_empty(),"stop clears the previous Play session"): return false
+	bridge.ready.clear()
+	interface.open_scene_from_path("res://tests/hot_reload/game.tscn")
+	if not await wait_for(func(): return interface.get_edited_scene_root()!=null,"current scene opens after the external edit"): return false
+	await play_product("current")
+	if not await wait_for(func(): return not bridge.ready.is_empty(),"fresh Current Play starts after ordinary Save",40000): return false
+	check(bridge.ready.state.caption=="Saved fresh","native Current Play renders the source saved after reopening")
+	await addon._navigation.open(Host)
 	var code := scripts.get_current_editor().get_base_editor() as CodeEdit
-	check(addon._build_sources(),"Play save boundary accepts the fresh external edit after ordinary Save")
+	if code==null: return false
 	var saved := FileAccess.get_file_as_string(Host)
 	code.text = saved.replace("Saved fresh","Unsaved buffer")
 	var dirty := code.text
