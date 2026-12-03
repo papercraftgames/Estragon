@@ -129,7 +129,7 @@ func _flush() -> void:
 	var prepared := _prepare()
 	if not prepared.is_empty(): _commit(prepared)
 
-func _prepare() -> Dictionary:
+func _prepare(emit_error := true) -> Dictionary:
 	var owner = host.get_ref()
 	var manager = state.get_ref()
 	if disposed or not active or owner == null or not owner.is_inside_tree() or manager == null:
@@ -169,7 +169,7 @@ func _prepare() -> Dictionary:
 		var repair_reads := committed_reads.duplicate()
 		repair_reads.merge(reads,true)
 		_subscribe(repair_reads)
-		push_error(validation_error if not validation_error.is_empty() else "Invalid composition output or foreign boundary conflict; previous tree retained")
+		if emit_error: push_error(validation_error if not validation_error.is_empty() else "Invalid composition output or foreign boundary conflict; previous tree retained")
 		return {}
 	return {"owner":owner,"desired":desired,"reads":reads,"started":started}
 
@@ -217,7 +217,7 @@ func prepare_live_view() -> Dictionary:
 	render_cache = preload("render_cache.gd").new()
 	cache_observers = {}
 	live_sites = {}
-	return {"previous":previous,"prepared":_prepare()}
+	return {"previous":previous,"prepared":_prepare(false)}
 
 func cancel_live_view(previous: Dictionary) -> void:
 	_subscribe(previous.subscriptions)
