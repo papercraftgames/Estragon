@@ -5,6 +5,7 @@ const ResourcePaths := ["res://app/generated/Base.gd","res://app/generated/Leaf.
 var host: Node2D
 var code: Array[Script] = []
 var before_binding: int
+var continuation: Callable
 
 func _ready() -> void:
 	if not EngineDebugger.is_active():
@@ -52,6 +53,7 @@ func start() -> void:
 	await type("x")
 	await frames(4)
 	before_binding = mounted_edit().get_instance_id()
+	continuation = host.make_continuation()
 	EngineDebugger.register_message_capture("hot01",capture)
 	await reply("ready",false)
 
@@ -59,7 +61,7 @@ func _exit_tree() -> void:
 	if EngineDebugger.has_capture("hot01"): EngineDebugger.unregister_message_capture("hot01")
 
 func capture(message: String, data: Array) -> bool:
-	if message!="probe" or data.size()!=1 or not data[0] in ["stock","reload","refresh","exercise","replace"]: return false
+	if message!="probe" or data.size()!=1 or not data[0] in ["stock","reload","refresh","exercise","replace","continuation"]: return false
 	run_probe.call_deferred(data[0])
 	return true
 
@@ -85,8 +87,13 @@ func run_probe(label: String) -> void:
 		await checkpoint("before-input")
 		await type("z")
 		host.get_node("UI/Action").pressed.emit()
+	elif label=="continuation":
+		await checkpoint("before-continuation")
+		var observed = continuation.call()
+		EngineDebugger.send_message("hot01:result",[{"label":label,"value":observed}])
+		return
 	await frames(5)
-	await reply(label, label=="stock" or label=="refresh" or label=="replace",errors)
+	await reply(label, label in ["stock","refresh","replace","exercise"],errors)
 
 func state() -> Dictionary:
 	var input := editor()
@@ -97,7 +104,7 @@ func state() -> Dictionary:
 		"leaf":str(ui.get_node("Leaf").get_instance_id()),"binding":str(binding.get_instance_id()),
 		"same_binding":binding.get_instance_id()==before_binding,"listeners":input_node().get_signal_connection_list("value_changed").size(),
 		"value":host.value,"page":host.page,"focus":input.has_focus(),"caret":input.caret_column,"count":host.pressed_count,
-		"base_call":host.message(),"helper":ui.get_node("Greeting").text,"leaf_text":ui.get_node("Leaf/LeafText").text}
+		"base_call":host.message(),"host_call":host.host_revision(),"helper":ui.get_node("Greeting").text,"leaf_text":ui.get_node("Leaf/LeafText").text}
 
 func checkpoint(label: String) -> void:
 	await RenderingServer.frame_post_draw

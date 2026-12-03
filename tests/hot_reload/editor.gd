@@ -96,19 +96,27 @@ func run() -> void:
 	var session := bridge.get_session(bridge.ready.session)
 	result.before = bridge.ready.state
 	check(session.is_active() and result.before.value=="Typxed" and result.before.focus and result.before.page==3 and result.before.listeners==1,"live input writes model and caret, navigation and binding exist before edit")
+	var saved_at := Time.get_ticks_msec()
 	var old := FileAccess.get_file_as_string(Published)
 	var good := await save_edit(Host,["Host one","Host two"])
 	check(good,"native Gogo editor saves a literal-only render helper edit")
 	if not good: finish(); return
 	if not await wait_for(func(): return addon.last_report.ok and FileAccess.get_file_as_string(Published)!=old and FileAccess.get_file_as_string(Published).contains("Host two"),"saved literal is published by the normal addon path"): finish(); return
+	result.publish_ms = Time.get_ticks_msec()-saved_at
 	if mode=="stock":
 		result.after = await request(session,"stock")
 	else:
+		for change in [["Base","Base one","Base two"],["Leaf"," one"," two"]]:
+			if not await save_edit("res://app/"+change[0]+".gogo",[change[1],change[2]]):
+				check(false,"stock editor saves "+change[0]); finish(); return
+			var output_path: String = "res://app/generated/"+change[0]+".gd"
+			if not await wait_for(func(): return addon.last_report.ok and FileAccess.get_file_as_string(output_path).contains(change[2]),"dependency publishes "+change[0]): finish(); return
 		result.reload = await request(session,"reload")
 		check(result.reload.get("reload_errors",[])==[OK,OK,OK],"targeted keep-state native reload accepts existing generated Base, import and Host")
 		if mode=="fresh": result.after = await request(session,"replace")
 		else: result.after = await request(session,"refresh")
-		check(result.after.get("helper","").ends_with("Host two"),"existing scheduler paints the edited helper")
+		check(result.after.get("helper","")=="Base two / Import two / Host two" and result.after.get("leaf_text","")=="Leaf two","existing scheduler paints changed helper, inherited body and imported view")
+	result.observed_ms = Time.get_ticks_msec()-saved_at
 	var after: Dictionary = result.after
 	for key in ["pid","host","input","native_input","button","leaf","value","page","focus","caret","listeners"]:
 		check(after.has(key) and after[key]==result.before[key],"before/after retains "+key)
@@ -118,6 +126,9 @@ func run() -> void:
 		result.input_worked = str(result.exercise.value).contains("z") and result.exercise.count==1 and result.exercise.listeners==1
 	else:
 		result.input_worked = false
+	if mode=="fresh" and result.input_worked:
+		result.continuation = await request(session,"continuation",true)
+		result.continuation_session_active = session.is_active()
 	print("HOT01_OBSERVATION ",JSON.stringify(result))
 	interface.stop_playing_scene()
 	await wait_for(func(): return not session.is_active(),"stop clears the native debugger session")

@@ -9,3 +9,7 @@ func message() -> String:
 
 func pressed() -> void:
 	pressed_count += 1
+
+func make_continuation() -> Callable:
+	var original_page := page
+	return func(): return original_page + 40
