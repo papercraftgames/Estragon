@@ -45,6 +45,7 @@ func _component(node: Model.Component) -> void:
 	var resolved: Dictionary = node.preset.resolved if node.preset!=null else resolver.resolve(node.name, node.name_span)
 	if resolved.is_empty(): return
 	node.runtime_class = resolved.get("project_alias",resolved.get("runtime_alias",resolved.get("native_alias",node.name)))
+	if resolved.script!=null: node.runtime_script = resolved.script.resource_path
 	var properties: Dictionary = {}
 	var signals: Dictionary = {}
 	for property in ClassDB.class_get_property_list(resolved.native): properties[property.name] = property

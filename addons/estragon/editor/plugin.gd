@@ -13,6 +13,10 @@ const Services = preload("language_services.gd")
 const Navigation = preload("navigation.gd")
 const NewScript = preload("new_script.gd")
 const SceneComponents = preload("scene_components.gd")
+const LiveView = preload("live_view.gd")
+var _live_view: LiveView
+var _live_status: Label
+var _gogo_panel: VBoxContainer
 var _scene_components: RefCounted
 var _services: Node
 var _navigation: RefCounted
@@ -86,13 +90,28 @@ func _enter_tree() -> void:
 	_timer.wait_time = 0.4
 	_timer.timeout.connect(_compile_saved)
 	add_child(_timer)
+	var live_timer := Timer.new()
+	live_timer.one_shot = true
+	add_child(live_timer)
+	_live_view = LiveView.new()
+	_live_view.configure(_interface,live_timer)
+	add_debugger_plugin(_live_view)
+	add_tool_menu_item("Toggle Gogo Live View",_toggle_live_view)
+	_gogo_panel = VBoxContainer.new()
+	_live_status = Label.new()
+	_live_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_live_status.hide()
+	_gogo_panel.add_child(_live_status)
+	_live_view.status_changed.connect(_live_view_status)
 	_diagnostics = RichTextLabel.new()
 	_diagnostics.name = "EstragonDiagnostics"
 	_diagnostics.custom_minimum_size = Vector2(0, 120)
 	_diagnostics.selection_enabled = true
 	_diagnostics.bbcode_enabled = true
 	_diagnostics.meta_clicked.connect(_diagnostic_clicked)
-	add_control_to_bottom_panel(_diagnostics, "Gogo")
+	_diagnostics.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_gogo_panel.add_child(_diagnostics)
+	add_control_to_bottom_panel(_gogo_panel, "Gogo")
 	_interface.get_resource_filesystem().filesystem_changed.connect(_filesystem_changed)
 	_interface.get_resource_filesystem().sources_changed.connect(_sources_changed)
 	scene_changed.connect(_scene_context_changed)
@@ -184,9 +203,15 @@ func _compile_saved() -> void:
 
 
 func _build() -> bool:
-	if not _build_sources(): return false
+	_live_view.stop()
+	_live_view.preparing = true
+	var built := _build_sources()
+	_live_view.preparing = false
+	if not built: return false
 	var problem: String = _scene_components.validate_scenes()
-	if problem.is_empty(): return true
+	if problem.is_empty():
+		_live_view.launch(last_report)
+		return true
 	last_report.ok = false
 	last_report.diagnostics.append(problem)
 	_show_report()
@@ -225,7 +250,7 @@ func _compile_profiled() -> bool:
 	_building = true
 	build_count += 1
 	var before: Dictionary = _background.begin()
-	last_report = BuildService.run_build("res://",_background.retired(before),_dependency_tokens)
+	last_report = BuildService.run_build("res://",_background.retired(before),_dependency_tokens,_live_view.wants_metadata())
 	_background.accept(before,last_report)
 	var refresh_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	_scene_components.refresh(last_report)
@@ -264,18 +289,34 @@ func _diagnostic_link(record: Dictionary) -> void:
 func _diagnostic_clicked(record: Variant) -> void:
 	if record is Dictionary: _services.navigate(record)
 func _show_report() -> void:
+	if _live_view!=null: _live_view.accept(last_report)
 	_services.report_build(last_report)
 	_diagnostics.text = "Gogo build succeeded." if last_report.ok else "\n\n".join(PackedStringArray(last_report.diagnostics))
 	if not last_report.get("source_diagnostics",[]).is_empty():
 		_diagnostics.clear()
 		for record in last_report.source_diagnostics: _diagnostic_link(record)
 	if not last_report.ok:
-		make_bottom_panel_item_visible(_diagnostics)
+		make_bottom_panel_item_visible(_gogo_panel)
 		push_warning("Estragon: Gogo compilation failed; Play blocked.\n" + _diagnostics.text)
 
 
+func _live_view_status(message: String) -> void:
+	_live_status.text = message
+	_live_status.visible = not message.is_empty()
+	if "restart required" in message or "unavailable" in message or "could not guard" in message:
+		make_bottom_panel_item_visible(_gogo_panel)
+
+func _toggle_live_view() -> void:
+	_live_view.set_enabled(not _live_view.enabled)
+	make_bottom_panel_item_visible(_gogo_panel)
+
 func _exit_tree() -> void:
 	_active = false
+	if _live_view!=null:
+		_live_view.stop()
+		remove_debugger_plugin(_live_view)
+		_live_view = null
+	remove_tool_menu_item("Toggle Gogo Live View")
 	if scene_changed.is_connected(_scene_context_changed): scene_changed.disconnect(_scene_context_changed)
 	remove_tool_menu_item("Attach/Change Gogo Component…")
 	remove_tool_menu_item("Add Gogo Component…")
@@ -322,11 +363,13 @@ func _exit_tree() -> void:
 		_interface.get_script_editor().unregister_syntax_highlighter(_highlighter)
 	_highlighter = null
 	if _diagnostics != null:
-		remove_control_from_bottom_panel(_diagnostics)
-		_diagnostics.free()
+		remove_control_from_bottom_panel(_gogo_panel)
+		_gogo_panel.free()
 		_diagnostics = null
+		_gogo_panel = null
+		_live_status = null
 	_interface = null
 
 func _format_report(report: Dictionary) -> void:
 	_typing_report(report.diagnostics,report.message)
-	if not report.ok and _diagnostics!=null: make_bottom_panel_item_visible(_diagnostics)
+	if not report.ok and _diagnostics!=null: make_bottom_panel_item_visible(_gogo_panel)

@@ -81,6 +81,7 @@ class Component extends SyntaxNode:
 	var name: String
 	var name_span: Span
 	var runtime_class: String
+	var runtime_script: String
 	var preset: Preset
 	var preset_expression: GdExpression
 	var attributes: Array[Attribute] = []

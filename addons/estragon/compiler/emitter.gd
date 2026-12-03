@@ -10,6 +10,7 @@ const Collection = preload("../runtime/data/array_collection.gd")
 const Model = preload("model.gd")
 const Source = preload("source.gd")
 const MappedWriter = preload("source_map.gd")
+const LiveLiterals = preload("live_literals.gd")
 
 class Argument extends RefCounted:
 	var spread := false
@@ -37,8 +38,10 @@ var _variable: int = 0
 var _factory_class: String
 var _element_class: String
 var _id_owner := "_gogo_id_owner"
+var live_sites: Array[Dictionary] = []
+var _collect_live := false
 
-func _init(module: Model.Module, file: Source) -> void:
+func _init(module: Model.Module, file: Source, collect_live := false) -> void:
 	# Paths are relative to the actual generated file, derived from installed Resources.
 	# Pathless in-memory callers use the project root, as native GDScript does.
 	_output_directory = file.generated_path().get_base_dir()
@@ -46,6 +49,7 @@ func _init(module: Model.Module, file: Source) -> void:
 	_module = module
 	_file = file
 	_writer = MappedWriter.new(file)
+	_collect_live = collect_live
 	# Explicit class lookup avoids old native lambda resolution of bare static
 	# methods. Arguments still use ordinary typed calls in authored scope.
 	var index := 0
@@ -276,6 +280,7 @@ func _line(text: String, span: Model.Span, indentation: String) -> void:
 	_writer.append(indentation + text + "\n", span)
 
 func _description(node: Model.Component, indentation: String) -> String:
+	if _collect_live: LiveLiterals.collect(_file,node,live_sites)
 	var variable := "_gogo_element_%d" % _variable
 	while _module.identifiers.has(variable): variable += "_"
 	_variable += 1
