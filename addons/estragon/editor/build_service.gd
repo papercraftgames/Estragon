@@ -101,7 +101,8 @@ func _run(retired: Array = []) -> Dictionary:
 	for source in sources:
 		var key := _resource_path(source)
 		var previous: Dictionary = _memo.get("entries",{}).get(key,{})
-		if reuse and not invalid.has(key) and _native_metadata_current(previous):
+		var reusable: bool = reuse and not invalid.has(key) and _native_metadata_current(previous)
+		if reusable:
 			_report.work.reused += 1
 			entries[key] = previous
 		else:
@@ -116,7 +117,7 @@ func _run(retired: Array = []) -> Dictionary:
 				for diagnostic in result.diagnostics: _fail_source(diagnostic)
 				continue
 			entries[key] = {"result":result,"reads":_scope().reads,"native":_scope().native_reads,"observed":_scope().observed}
-		compiled.append({"source":source,"output":output_for(source),"result":entries[key].result})
+		compiled.append({"source":source,"output":output_for(source),"result":entries[key].result,"entry":entries[key],"reused":reusable})
 	if not _report.diagnostics.is_empty(): return _report
 
 	_report.work.read = _scope().texts.size()
@@ -343,8 +344,16 @@ func _validation_order(compiled: Array[Dictionary]) -> Array[Dictionary]:
 	var by_path: Dictionary = {}
 	for item in compiled:
 		by_path[_resource_path(item.output)] = item
-		item.dependency_locations = {}
-		item.dependencies = Dependencies.paths(item.result.code, _resource_path(item.output),item.dependency_locations,false,_dependency_tokens)
+				# Reused output has the same path and native class/UID environment.
+		# Keep its exact graph edges and original diagnostic positions.
+		if item.reused and item.entry.has("dependencies"):
+			item.dependency_locations = item.entry.dependency_locations
+			item.dependencies = item.entry.dependencies
+		else:
+			item.dependency_locations = {}
+			item.dependencies = Dependencies.paths(item.result.code,_resource_path(item.output),item.dependency_locations,false,_dependency_tokens)
+			item.entry.dependencies = item.dependencies
+			item.entry.dependency_locations = item.dependency_locations
 	var ordered: Array[Dictionary] = []
 	var visited: Dictionary = {}
 	for item in compiled: _visit_dependencies(_resource_path(item.output),item,by_path,visited,[],ordered)
