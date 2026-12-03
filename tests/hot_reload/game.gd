@@ -53,7 +53,7 @@ func start() -> void:
 	await type("x")
 	await frames(4)
 	before_binding = mounted_edit().get_instance_id()
-	continuation = host.make_local_continuation() if OS.get_environment("HOT01_MODE")=="literal" else host.make_continuation()
+	continuation = host.make_local_continuation() if OS.get_environment("HOT01_MODE") in ["literal","product"] else host.make_continuation()
 	EngineDebugger.register_message_capture("hot01",capture)
 	await reply("ready",false)
 
@@ -110,7 +110,8 @@ func state() -> Dictionary:
 		for row in ui.get_node("Rows").get_children():
 			if not row.is_queued_for_deletion(): rows.append([str(row.name),str(row.get_instance_id())])
 	if OS.get_environment("HOT01_MODE")=="product" and State.get("live_view")!=null:
-		live = {"active":State.live_view.active,"sites":State.records[ui.get_node("Leaf").get_instance_id()].live_sites.keys(),"patches":State.live_view.overrides}
+		var view = State.get("live_view")
+		live = {"active":view.active,"sites":State.records[ui.get_node("Leaf").get_instance_id()].live_sites.keys(),"patches":view.overrides.duplicate(true)}
 	return {"pid":OS.get_process_id(),"host":str(host.get_instance_id()),"input":str(input_node().get_instance_id()),
 		"native_input":str(input.get_instance_id()),"button":str(ui.get_node("Action").get_instance_id()),
 		"leaf":str(ui.get_node("Leaf").get_instance_id()),"binding":str(binding.get_instance_id()),

@@ -3,7 +3,7 @@ extends Resource
 const Cache = preload("render_cache.gd")
 const Element = preload("element.gd")
 const Profile = preload("profile.tres")
-var live_view := preload("live_view.tres")
+var live_view = preload("live_view.tres")
 ## Framework-owned shared scope stack; never stored on application objects.
 var scopes: Array = []
 var invocations: Array = []

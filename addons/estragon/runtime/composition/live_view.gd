@@ -68,6 +68,9 @@ func _stop() -> void:
 	_manager = null
 	if EngineDebugger.has_capture(CHANNEL): EngineDebugger.unregister_message_capture(CHANNEL)
 
+func decorating() -> bool:
+	return collecting or not overrides.is_empty()
+
 func properties_for(script, site: String, props: Dictionary) -> Dictionary:
 	if collecting and script is Script and not site.is_empty(): tracking[site] = true
 	if not overrides.has(site) or not script is Script: return props
