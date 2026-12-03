@@ -13,6 +13,8 @@ var _attempted := false
 var _token := ""
 var _revision := 0
 var _manager: WeakRef
+var _frame_revision := 0
+var _frame_committed_at := 0
 
 static func artifact(token: String, revision: int, module: String) -> String:
 	return DIRECTORY + token + "/" + str(revision) + "-" + module.sha256_text() + ".gd"
@@ -63,12 +65,15 @@ func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 		touched[family] = true
 	for module in modules:
 		var entry: Dictionary = modules[module]
+		if not module is String or module.is_absolute_path() or module.simplify_path()!=module or not module.ends_with(".gd") or module.get_base_dir().get_file()!="generated":
+			_report(revision,{"rejected":1,"reason":"Invalid compiler output identity"})
+			return
 		var receiver_path: String = "res://"+module
 		if not ResourceLoader.has_cached(receiver_path):
 			_report(revision,{"rejected":1,"reason":"The running game has no retained Script for "+module})
 			return
 		var receiver := ResourceLoader.load(receiver_path,"GDScript") as GDScript
-		if receiver==null or receiver.source_code.sha256_text()!=entry.receiver:
+		if receiver==null or receiver.source_code.replace("\r\n","\n").sha256_text()!=entry.receiver:
 			_report(revision,{"rejected":1,"reason":"The running Script differs from the launch contract for "+module})
 			return
 		var path := artifact(_token,revision,module)
@@ -98,6 +103,11 @@ func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 	result.native_load_us = loaded-started
 	result.render_commit_us = Time.get_ticks_usec()-loaded
 	if result.rejected > 0: implementations = previous
+	elif result.renders > 0 and DisplayServer.get_name()!="headless":
+		_frame_revision = revision
+		_frame_committed_at = Time.get_ticks_usec()
+		if not RenderingServer.frame_post_draw.is_connected(_shown):
+			RenderingServer.frame_post_draw.connect(_shown,Object.CONNECT_ONE_SHOT)
 	_report(revision,result)
 
 static func _digest(bytes: PackedByteArray) -> String:
@@ -109,8 +119,13 @@ static func _digest(bytes: PackedByteArray) -> String:
 func _report(revision: int, result: Dictionary) -> void:
 	if active and revision==_revision: EngineDebugger.send_message(CHANNEL+":applied",[_token,revision,result])
 
+func _shown() -> void:
+	if active and _frame_revision==_revision:
+		EngineDebugger.send_message(CHANNEL+":shown",[_token,_revision,Time.get_ticks_usec()-_frame_committed_at])
+
 func _stop() -> void:
 	active = false
+	if RenderingServer.frame_post_draw.is_connected(_shown): RenderingServer.frame_post_draw.disconnect(_shown)
 	_token = ""
 	_manager = null
 	if EngineDebugger.has_capture(CHANNEL): EngineDebugger.unregister_message_capture(CHANNEL)

@@ -93,7 +93,7 @@ func commit_live_view(changed: Dictionary) -> Dictionary:
 			affected.append(record)
 	affected.sort_custom(_parent_first)
 	var pending_views := []
-	var result := {"hosts":affected.size(),"renders":0,"writes":0,"created":0,"rejected":0}
+	var result := {"hosts":affected.size(),"renders":0,"writes":0,"created":0,"freed":0,"rejected":0}
 	for record in affected:
 		var candidate: Dictionary = record.prepare_live_view()
 		pending_views.append([record,candidate])
@@ -109,10 +109,12 @@ func commit_live_view(changed: Dictionary) -> Dictionary:
 		if record.disposed or not record.active: continue
 		var previous_writes: int = record.writes
 		var allocations: int = record.allocations
+		var frees: int = record.frees
 		record._commit(pair[1].prepared)
 		result.renders += 1
 		result.writes += record.writes-previous_writes
 		result.created += record.allocations-allocations
+		result.freed += record.frees-frees
 	return result
 
 # A function is the reactive unit. Ordinary bodies run behind an observation

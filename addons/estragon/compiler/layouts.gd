@@ -18,6 +18,7 @@ var resolver
 var tokens: Array = []
 var scopes: Array = [{"start":0,"end":0,"indent":0,"parent":-1}]
 var symbols: Array = []
+var _layout_declarations: Dictionary = {}
 func _init(source) -> void: file = source
 func apply(value) -> void:
 	module = value
@@ -149,8 +150,12 @@ func _binding(node, groups: Array, layout, scope: int, root: bool):
 	binding.mutable = layout.mutable
 	binding.exported = layout.exported
 	binding.groups = groups
-	# Reserve immediately; the pending bindings are not yet lookup-visible.
-	binding.symbol = "_GogoLayout_"+str(module.identifiers.size())
+	# Bind private state and its default method to the declared layout/area.
+	# Adding identifiers in an unrelated GGX operand must preserve that identity.
+	var identity: String = JSON.stringify([layout.root.name,node.name])
+	var occurrence: int = _layout_declarations.get(identity,0)
+	_layout_declarations[identity] = occurrence+1
+	binding.symbol = "_GogoLayout_"+identity.sha256_text().substr(0,12)+"_"+str(occurrence)
 	while module.identifiers.has(binding.symbol): binding.symbol += "_"
 	module.identifiers.append(binding.symbol)
 	if layout.exported and (ClassDB.class_exists(node.name) or resolver.globals.has(node.name)):

@@ -12,7 +12,7 @@ func _ready() -> void:
 	if not packaged and not EngineDebugger.is_active():
 		get_tree().quit(2)
 		return
-	get_tree().create_timer(130.0).timeout.connect(get_tree().quit.bind(3))
+	get_tree().create_timer(240.0 if OS.get_environment("HOT01_REVISED")=="1" else 130.0).timeout.connect(get_tree().quit.bind(3))
 	for path in ResourcePaths:
 		code.append(load(path))
 	host = code.back().new()

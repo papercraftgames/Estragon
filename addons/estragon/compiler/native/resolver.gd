@@ -148,7 +148,7 @@ func _script(name: String, path: String, span: Model.Span, check_constructor: bo
 	if source_only and FileAccess.file_exists(path): return _gogo(name,path,path,span,check_constructor)
 	if not ResourceLoader.exists(path, "GDScript"): return _fail("GGX script import not found: " + path, span)
 	var script = load(path)
-	if project!=null and script is GDScript: project.native_reads[path] = weakref(script)
+	if project!=null and script is GDScript: project.native_reads[path] = script
 	# CACHE_MODE_IGNORE still changes GDScript's internal cache on tested Godot.
 	# Never mutate an application's live Script during metadata analysis.
 	if script is GDScript and script.source_code.replace("\r\n","\n") != FileAccess.get_file_as_string(path).replace("\r\n","\n"):

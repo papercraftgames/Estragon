@@ -169,7 +169,9 @@ func save_revision(session: EditorDebuggerSession, path: String, old: String, ne
 	var timing: Dictionary = addon.last_report.get("timing",{}).duplicate()
 	var frame := await request(session,"observe")
 	if frame.is_empty(): return false
-	result.samples.append({"commit_ms":committed,"frame_ms":Time.get_ticks_msec()-start,"build":build,"timing":timing,"work":addon._live_view.last_result.duplicate()})
+	var work: Dictionary = addon._live_view.last_result.duplicate()
+	var shown: int = work.get("draw_observed_at_ms",0)
+	result.samples.append({"commit_ms":committed,"frame_ms":Time.get_ticks_msec()-start,"draw_ms":shown-start if shown>0 else null,"build":build,"timing":timing,"work":work})
 	return true
 
 func production() -> void:
@@ -195,6 +197,9 @@ func production() -> void:
 		check((await request(session,"observe")).get("body")=="Body one","the actual game retains the old text body")
 		return
 	var leaf := "res://app/Leaf.gogo"
+	if OS.get_environment("HOT01_SCALING")=="1":
+		await measure_scaling(session,leaf)
+		return
 	if not await save_revision(session,Host,"Host caption one","Host caption two",1): check(false,"Host literal revision completes"); return
 	check((await request(session,"observe")).get("caption")=="Host caption two","single literal on the Callable-owning Host visibly updates")
 	if not await save_revision(session,leaf,"Leaf one","Leaf two",2): check(false,"imported literal revision completes"); return
@@ -255,7 +260,10 @@ func production() -> void:
 	var removed := await request(session,"observe")
 	result.removed = removed
 	check(rows_after.size()==3 and removed.get("rows")==rows_after.slice(0,2),"removed keyed Text row frees without replacing the retained rows")
-	if OS.get_environment("HOT01_REVISED")=="1" and not await revised(session): return
+	if OS.get_environment("HOT01_REVISED")=="1":
+		var passed: bool = await revised(session)
+		check(passed,"all revised authored edit stages complete")
+		if not passed: return
 	interface.stop_playing_scene()
 	await wait_for(func(): return not session.is_active() and addon._live_view._token.is_empty(),"stop clears the active pairing")
 	check(native_sync.menu.is_item_checked(native_sync.index),"stock Script synchronization restored")
@@ -263,13 +271,25 @@ func production() -> void:
 	bridge.ready.clear()
 	interface.open_scene_from_path("res://tests/hot_reload/game.tscn")
 	if not await wait_for(func(): return interface.get_edited_scene_root()!=null,"native current scene opens"): return
+	var play_at := Time.get_ticks_msec()
 	await play_product("current")
 	await wait_for(func(): return not bridge.ready.is_empty(),"ordinary debug Play works after opt-out and restart",40000)
+	result.warm_play_ready_ms = Time.get_ticks_msec()-play_at
 	check(addon._live_view._token.is_empty(),"opt-out launches without a live pairing")
 	if not bridge.ready.is_empty():
 		check(bridge.ready.state.pid!=before.pid and bridge.ready.state.leaf_text=="Leaf fix","restart sees latest successfully compiled project")
 	interface.stop_playing_scene()
 
+func measure_scaling(session: EditorDebuggerSession, leaf: String) -> void:
+	var previous := "Leaf one"
+	for index in range(6):
+		var updated := "Measured label "+str(index)
+		if not await save_revision(session,leaf,previous,updated,index+1):
+			check(false,"scaling sample applies")
+			return
+		previous = updated
+	var frame := await request(session,"observe")
+	check(frame.get("leaf_text")==previous,"scaling edits reach the rendered game")
 func revised(session: EditorDebuggerSession) -> bool:
 	var revision: int = addon._live_view._serial
 	var unrelated := int(OS.get_environment("HOT01_UNAFFECTED"))
@@ -300,6 +320,51 @@ func revised(session: EditorDebuggerSession) -> bool:
 	if not await wait_for(func(): return addon.build_count>epoch and settled(),"comment-only native build completes"): return false
 	check(addon._live_view._serial==serial,"moving authored lines sends no revision")
 	result.revised = reverted
+	if not cold_equivalence(): return false
+	return await reject_multiple_roots(session)
+
+func cold_equivalence() -> bool:
+	var outputs: Array = addon.last_report.outputs.duplicate()
+	var before := {}
+	for output in outputs:
+		var code: String = "res://"+output
+		before[code] = [FileAccess.get_sha256(code),FileAccess.get_sha256(code+".map.json")]
+	var serial: int = addon._live_view._serial
+	if not addon._compile(): return false
+	var equal: bool = addon.last_report.outputs==outputs and addon.last_report.changed.is_empty()
+	for code in before:
+		equal = equal and before[code]==[FileAccess.get_sha256(code),FileAccess.get_sha256(code+".map.json")]
+	check(equal and addon._live_view._serial==serial,"full build agrees with warm GDScript and range maps without refreshing the game")
+	return equal
+
+func reject_multiple_roots(session: EditorDebuggerSession) -> bool:
+	var scripts := interface.get_script_editor()
+	var close_all := action(scripts,"Close All","Close")
+	if close_all.is_empty(): return false
+	close_all.menu.id_pressed.emit(close_all.menu.get_item_id(close_all.index))
+	if not await wait_for(func(): return scripts.get_open_script_editors().is_empty(),"release saved buffers before simultaneous external edits"): return false
+	var leaf := "res://app/Leaf.gogo"
+	var source := FileAccess.get_file_as_string(leaf)
+	var original := FileAccess.get_file_as_string(Host)
+	if not source.contains("210.0"): return false
+	var revision: int = addon._live_view._serial
+	if not external_write(leaf,source.replace("210.0",'str("invalid length")')): return false
+	if not external_write(Host,original.replace("Body one","Candidate body")): return false
+	interface.get_resource_filesystem().scan()
+	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View rejected revision"),"game rejects a late root before committing the valid root"): return false
+	var rejected := await request(session,"observe")
+	check(rejected.get("body")=="Body one" and rejected.get("leaf_width")==210.0,"multi-root rejection retains both old views")
+	if not external_write(leaf,source): return false
+	interface.get_resource_filesystem().scan()
+	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View revision %d applied"%(revision+2)),"repair applies the previously withheld root"): return false
+	check((await request(session,"observe")).get("body")=="Candidate body","last acknowledged revision resumes after preflight failure")
+	return true
+
+func external_write(path: String, text: String) -> bool:
+	var file := FileAccess.open(path,FileAccess.WRITE)
+	if file==null: return false
+	file.store_string(text)
+	file.close()
 	return true
 
 func play_product(mode: String) -> void:

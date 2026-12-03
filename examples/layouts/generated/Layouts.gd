@@ -100,95 +100,95 @@ var show_extra: bool = true:
 var clicks: int = 0
 func clicked(): clicks += 1
 
-var _GogoLayout_43 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0, Callable(self, "_GogoLayout_43_defaults"), {
+var _GogoLayout_503855e2a5de_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0, Callable(self, "_GogoLayout_503855e2a5de_0_defaults"), {
 "areas": ["Top Top Top", "BottomLeft BottomMiddle BottomRight"],
 "columns": 3,
 "direction": "grid",
 "rows": null,
 "template": ""
 }, "examples/layouts/Layouts.gogo:23:15")
-var _GogoLayout_45 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_45_defaults"), {
+var _GogoLayout_8440efc0724d_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_8440efc0724d_0_defaults"), {
 "area": "Top"
 }, "examples/layouts/Layouts.gogo:24:6")
-var _GogoLayout_47 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_47_defaults"), {
+var _GogoLayout_be5b43890e62_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_be5b43890e62_0_defaults"), {
 "area": "BottomLeft"
 }, "examples/layouts/Layouts.gogo:25:6")
-var _GogoLayout_48 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_48_defaults"), {
+var _GogoLayout_c42eb6434ab6_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_c42eb6434ab6_0_defaults"), {
 "area": "BottomMiddle"
 }, "examples/layouts/Layouts.gogo:25:48")
-var _GogoLayout_49 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_49_defaults"), {
+var _GogoLayout_928735565232_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_928735565232_0_defaults"), {
 "area": "BottomRight"
 }, "examples/layouts/Layouts.gogo:25:92")
 
 # This earlier use keeps the original Side with no parent-area placement.
-func original_side(): return _GogoFactories_0._gogo_build_0((_GogoLayout_43))
+func original_side(): return _GogoFactories_0._gogo_build_0((_GogoLayout_503855e2a5de_0))
 
-var _GogoLayout_50 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0, Callable(self, "_GogoLayout_50_defaults"), {
+var _GogoLayout_493fcffa3f55_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0, Callable(self, "_GogoLayout_493fcffa3f55_0_defaults"), {
 "areas": ["Header Header", "Side Body", "Side Footer"],
 "columns": 2,
 "direction": "grid",
 "rows": null,
 "template": ""
 }, "examples/layouts/Layouts.gogo:31:15")
-var _GogoLayout_51 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoProject_2, Callable(self, "_GogoLayout_51_defaults"), {
+var _GogoLayout_d0ee543031b4_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoProject_2, Callable(self, "_GogoLayout_d0ee543031b4_0_defaults"), {
 "area": "Header"
 }, "examples/layouts/Layouts.gogo:32:6")
-var _GogoLayout_53 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_43, Callable(self, "_GogoLayout_53_defaults"), {
+var _GogoLayout_4dc1af58b9ec_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_503855e2a5de_0, Callable(self, "_GogoLayout_4dc1af58b9ec_0_defaults"), {
 "area": "Side"
 }, "examples/layouts/Layouts.gogo:33:6")
-var _GogoLayout_54 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_54_defaults"), {
+var _GogoLayout_81aa4a2902c6_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_81aa4a2902c6_0_defaults"), {
 "area": "Body"
 }, "examples/layouts/Layouts.gogo:33:27")
-var _GogoLayout_55 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_55_defaults"), {
+var _GogoLayout_11e78458d10b_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_11e78458d10b_0_defaults"), {
 "area": "Footer"
 }, "examples/layouts/Layouts.gogo:34:15")
 
-var _GogoLayout_56 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0, Callable(self, "_GogoLayout_56_defaults"), {
+var _GogoLayout_08abe11f88a2_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0, Callable(self, "_GogoLayout_08abe11f88a2_0_defaults"), {
 "areas": ["Shared"],
 "columns": 1,
 "direction": "grid",
 "rows": null,
 "template": ""
 }, "examples/layouts/Layouts.gogo:37:15")
-var _GogoLayout_57 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(Shared, Callable(self, "_GogoLayout_57_defaults"), {
+var _GogoLayout_f1154594251a_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(Shared, Callable(self, "_GogoLayout_f1154594251a_0_defaults"), {
 "area": "Shared"
 }, "examples/layouts/Layouts.gogo:38:6")
 
 func scoped_side():
-    var _GogoLayout_58 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0, func(): return [[]], {
+    var _GogoLayout_61ed5cdfa342_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0, func(): return [[]], {
 "areas": ["Side"],
 "columns": 1,
 "direction": "grid",
 "rows": null,
 "template": ""
 }, "examples/layouts/Layouts.gogo:42:19")
-    var _GogoLayout_59 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_53, func(): return [[["gap", "2px", "examples/layouts/Layouts.gogo:43:15"]]], {
+    var _GogoLayout_569fc38a97cc_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_4dc1af58b9ec_0, func(): return [[["gap", "2px", "examples/layouts/Layouts.gogo:43:15"]]], {
 "area": "Side"
 }, "examples/layouts/Layouts.gogo:43:10")
-    return _GogoFactories_0._gogo_build_1((_GogoLayout_59))
+    return _GogoFactories_0._gogo_build_1((_GogoLayout_569fc38a97cc_0))
 
 func build_view() -> Element:
     return _GogoFactories_0._gogo_build_2(
-        (_GogoLayout_50),
+        (_GogoLayout_493fcffa3f55_0),
         (self.mode),
-        (_GogoLayout_51),
-        (_GogoLayout_53),
+        (_GogoLayout_d0ee543031b4_0),
+        (_GogoLayout_4dc1af58b9ec_0),
         (self.side_mode),
-        (_GogoLayout_45),
-        (_GogoLayout_47),
-        (_GogoLayout_48),
-        (_GogoLayout_49),
-        (_GogoLayout_54),
+        (_GogoLayout_8440efc0724d_0),
+        (_GogoLayout_be5b43890e62_0),
+        (_GogoLayout_c42eb6434ab6_0),
+        (_GogoLayout_928735565232_0),
+        (_GogoLayout_81aa4a2902c6_0),
         (clicked),
         (preload("../../../addons/estragon/runtime/composition/binding.gd").new(self, func(_gogo_root): return _gogo_root if _gogo_root != null else null, "selected", func(_gogo_source, _gogo_edit: bool): _gogo_source.selected = _gogo_edit, "self.selected", (self.selected) if self != null else null)),
-        (_GogoLayout_56),
-        (_GogoLayout_57),
+        (_GogoLayout_08abe11f88a2_0),
+        (_GogoLayout_f1154594251a_0),
         (library.upper),
         (library.lowerLeft),
         (library.lowerRight),
         (preload("../../../addons/estragon/runtime/composition/state.tres").in_slot("examples/layouts/Layouts.gogo:3119", "extra", func(_gogo_mount_key): return _GogoFactories_0._gogo_build_3((preload("../../../addons/estragon/runtime/composition/element.gd").snapshot(self.options)))) if self.show_extra else null),
         (self.borrowed),
-        (_GogoLayout_55)
+        (_GogoLayout_11e78458d10b_0)
     )
 
 const _GOGO_DATA_TYPES_f2fec2704cfba1c7 = {"caption": TYPE_STRING,"tint": TYPE_STRING,"mode": TYPE_STRING,"side_mode": TYPE_STRING,"selected": TYPE_BOOL,"options": TYPE_DICTIONARY,"show_extra": TYPE_BOOL,}
@@ -216,29 +216,29 @@ const _GogoLayout_0_ = preload("../../../addons/estragon/runtime/node/box.gd")
 
 const _GogoProject_2 = preload("Header.gd")
 
-func _GogoLayout_43_defaults(): return [[["gap", "8px", "examples/layouts/Layouts.gogo:23:20"], ["padding", "8px", "examples/layouts/Layouts.gogo:23:30"], ["rows", ["1fr","1fr"], "examples/layouts/Layouts.gogo:23:44"], ["background_color", "#25374c", "examples/layouts/Layouts.gogo:23:65"]]]
+func _GogoLayout_503855e2a5de_0_defaults(): return [[["gap", "8px", "examples/layouts/Layouts.gogo:23:20"], ["padding", "8px", "examples/layouts/Layouts.gogo:23:30"], ["rows", ["1fr","1fr"], "examples/layouts/Layouts.gogo:23:44"], ["background_color", "#25374c", "examples/layouts/Layouts.gogo:23:65"]]]
 
-func _GogoLayout_45_defaults(): return [[["background_color", "#3e6483", "examples/layouts/Layouts.gogo:24:10"]], [], []]
+func _GogoLayout_8440efc0724d_0_defaults(): return [[["background_color", "#3e6483", "examples/layouts/Layouts.gogo:24:10"]], [], []]
 
-func _GogoLayout_47_defaults(): return [[["background_color", "#567953", "examples/layouts/Layouts.gogo:25:17"]]]
+func _GogoLayout_be5b43890e62_0_defaults(): return [[["background_color", "#567953", "examples/layouts/Layouts.gogo:25:17"]]]
 
-func _GogoLayout_48_defaults(): return [[["background_color", "#827044", "examples/layouts/Layouts.gogo:25:61"]]]
+func _GogoLayout_c42eb6434ab6_0_defaults(): return [[["background_color", "#827044", "examples/layouts/Layouts.gogo:25:61"]]]
 
-func _GogoLayout_49_defaults(): return [[["background_color", "#875d61", "examples/layouts/Layouts.gogo:25:104"]]]
+func _GogoLayout_928735565232_0_defaults(): return [[["background_color", "#875d61", "examples/layouts/Layouts.gogo:25:104"]]]
 
-func _GogoLayout_50_defaults(): return [[["gap", "8px", "examples/layouts/Layouts.gogo:31:19"], ["padding", "12px", "examples/layouts/Layouts.gogo:31:29"], ["columns", ["160px","1fr"], "examples/layouts/Layouts.gogo:31:44"], ["rows", ["64px","1fr","48px"], "examples/layouts/Layouts.gogo:31:70"], ["background_color", "#172332", "examples/layouts/Layouts.gogo:31:99"]]]
+func _GogoLayout_493fcffa3f55_0_defaults(): return [[["gap", "8px", "examples/layouts/Layouts.gogo:31:19"], ["padding", "12px", "examples/layouts/Layouts.gogo:31:29"], ["columns", ["160px","1fr"], "examples/layouts/Layouts.gogo:31:44"], ["rows", ["64px","1fr","48px"], "examples/layouts/Layouts.gogo:31:70"], ["background_color", "#172332", "examples/layouts/Layouts.gogo:31:99"]]]
 
-func _GogoLayout_51_defaults(): return [[["padding", "12px", "examples/layouts/Layouts.gogo:32:13"], ["background_color", self.tint, "examples/layouts/Layouts.gogo:32:28"], ["title", self.caption, "examples/layouts/Layouts.gogo:32:57"]], []]
+func _GogoLayout_d0ee543031b4_0_defaults(): return [[["padding", "12px", "examples/layouts/Layouts.gogo:32:13"], ["background_color", self.tint, "examples/layouts/Layouts.gogo:32:28"], ["title", self.caption, "examples/layouts/Layouts.gogo:32:57"]], []]
 
-func _GogoLayout_53_defaults(): return [[["width", "25%", "examples/layouts/Layouts.gogo:33:11"]], []]
+func _GogoLayout_4dc1af58b9ec_0_defaults(): return [[["width", "25%", "examples/layouts/Layouts.gogo:33:11"]], []]
 
-func _GogoLayout_54_defaults(): return [[["padding", "8px", "examples/layouts/Layouts.gogo:33:32"], ["gap", "8px", "examples/layouts/Layouts.gogo:33:46"], ["direction", "column", "examples/layouts/Layouts.gogo:33:56"], ["background_color", "#263544", "examples/layouts/Layouts.gogo:33:75"]]]
+func _GogoLayout_81aa4a2902c6_0_defaults(): return [[["padding", "8px", "examples/layouts/Layouts.gogo:33:32"], ["gap", "8px", "examples/layouts/Layouts.gogo:33:46"], ["direction", "column", "examples/layouts/Layouts.gogo:33:56"], ["background_color", "#263544", "examples/layouts/Layouts.gogo:33:75"]]]
 
-func _GogoLayout_55_defaults(): return [[["padding", "8px", "examples/layouts/Layouts.gogo:34:22"], ["background_color", "#30445b", "examples/layouts/Layouts.gogo:34:36"], [null, preload("../../../addons/estragon/runtime/composition/element.gd").snapshot(self.options), "examples/layouts/Layouts.gogo:34:63"]]]
+func _GogoLayout_11e78458d10b_0_defaults(): return [[["padding", "8px", "examples/layouts/Layouts.gogo:34:22"], ["background_color", "#30445b", "examples/layouts/Layouts.gogo:34:36"], [null, preload("../../../addons/estragon/runtime/composition/element.gd").snapshot(self.options), "examples/layouts/Layouts.gogo:34:63"]]]
 
-func _GogoLayout_56_defaults(): return [[["gap", "4px", "examples/layouts/Layouts.gogo:37:24"], ["columns", 1, "examples/layouts/Layouts.gogo:37:34"], ["rows", ["1fr"], "examples/layouts/Layouts.gogo:37:46"]]]
+func _GogoLayout_08abe11f88a2_0_defaults(): return [[["gap", "4px", "examples/layouts/Layouts.gogo:37:24"], ["columns", 1, "examples/layouts/Layouts.gogo:37:34"], ["rows", ["1fr"], "examples/layouts/Layouts.gogo:37:46"]]]
 
-func _GogoLayout_57_defaults(): return [[]]
+func _GogoLayout_f1154594251a_0_defaults(): return [[]]
 
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)

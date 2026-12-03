@@ -28,27 +28,27 @@ var revision: int = 0:
         preload("../../../addons/estragon/runtime/composition/state.tres").observe(self, &"revision_changed")
         return revision
 
-var _GogoLayout_24 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0, Callable(self, "_GogoLayout_24_defaults"), {
+var _GogoLayout_d012c9ce6856_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0, Callable(self, "_GogoLayout_d012c9ce6856_0_defaults"), {
 "areas": ["Header Header", "Side Body"],
 "columns": 2,
 "direction": "grid",
 "rows": null,
 "template": ""
 }, "examples/proportions/Layout.gogo:11:15")
-var _GogoLayout_26 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_26_defaults"), {
+var _GogoLayout_35fc9c57a646_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_35fc9c57a646_0_defaults"), {
 "area": "Header"
 }, "examples/proportions/Layout.gogo:12:6")
-var _GogoLayout_28 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_28_defaults"), {
+var _GogoLayout_af3b438fbe8c_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_af3b438fbe8c_0_defaults"), {
 "area": "Side"
 }, "examples/proportions/Layout.gogo:13:6")
-var _GogoLayout_29 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_29_defaults"), {
+var _GogoLayout_c913d75022f1_0 = preload("../../../addons/estragon/runtime/composition/preset.gd").new(_GogoLayout_0_, Callable(self, "_GogoLayout_c913d75022f1_0_defaults"), {
 "area": "Body"
 }, "examples/proportions/Layout.gogo:13:15")
 func build_view() -> Element:
     return _GogoFactories_0._gogo_build_0(
-        (_GogoLayout_24),
-        (_GogoLayout_26),
-        (_GogoLayout_28),
+        (_GogoLayout_d012c9ce6856_0),
+        (_GogoLayout_35fc9c57a646_0),
+        (_GogoLayout_af3b438fbe8c_0),
         (self.target),
         (self.revision),
         (self.borrowed)
@@ -73,13 +73,13 @@ const _GogoLayout_0_ = preload("../../../addons/estragon/runtime/node/box.gd")
 
 const _GogoProject_2 = preload("Panel.gd")
 
-func _GogoLayout_24_defaults(): return [[["columns", 2, "examples/proportions/Layout.gogo:11:32"], ["column_gap", "20px", "examples/proportions/Layout.gogo:11:44"], ["row_gap", "12px", "examples/proportions/Layout.gogo:11:62"]]]
+func _GogoLayout_d012c9ce6856_0_defaults(): return [[["columns", 2, "examples/proportions/Layout.gogo:11:32"], ["column_gap", "20px", "examples/proportions/Layout.gogo:11:44"], ["row_gap", "12px", "examples/proportions/Layout.gogo:11:62"]]]
 
-func _GogoLayout_26_defaults(): return [[], []]
+func _GogoLayout_35fc9c57a646_0_defaults(): return [[], []]
 
-func _GogoLayout_28_defaults(): return [[]]
+func _GogoLayout_af3b438fbe8c_0_defaults(): return [[]]
 
-func _GogoLayout_29_defaults(): return [[]]
+func _GogoLayout_c913d75022f1_0_defaults(): return [[]]
 
 func _notification(_gogo_what: int) -> void:
     preload("../../../addons/estragon/runtime/composition/state.tres").lifecycle(self, _gogo_what)

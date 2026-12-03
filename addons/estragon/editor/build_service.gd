@@ -271,7 +271,7 @@ func _native_metadata_current(entry: Dictionary) -> bool:
 			_observed_now[path] = FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "<missing>"
 		if entry.observed[path]!=_observed_now[path]: return false
 	for path in entry.native:
-		var script: Script = entry.native[path].get_ref()
+		var script: Script = entry.native[path]
 		if script==null: return false
 		var id := script.get_instance_id()
 		if not _native_checked.has(id):

@@ -24,6 +24,7 @@ var _applied: Dictionary = {}
 var _sent: Dictionary = {}
 var _rejected: Dictionary = {}
 var _send_started := 0
+var _sent_bytes := 0
 var _sync_menu: PopupMenu
 var _sync_id := -1
 var _restore_sync := false
@@ -112,10 +113,16 @@ func _capture(message: String, data: Array, id: int) -> bool:
 		_set_status("Live View connected. Save Gogo presentation changes to update the running game.")
 		_deliver()
 		return true
+	if message==Live.CHANNEL+":shown" and data.size()==3 and get_session(id)==_session and data[1]==_serial and data[2] is int and not _in_flight:
+		last_result.commit_to_draw_us = data[2]
+		last_result.draw_observed_at_ms = Time.get_ticks_msec()
+		last_result.send_to_draw_observed_us = Time.get_ticks_usec()-_send_started
+		return true
 	if message!=Live.CHANNEL+":applied" or data.size()!=3 or get_session(id)!=_session or data[1]!=_serial or not _in_flight or not data[2] is Dictionary: return false
 	_in_flight = false
 	_clear_artifacts()
 	last_result = data[2]
+	last_result.debugger_bytes = _sent_bytes
 	last_result.debugger_round_trip_us = Time.get_ticks_usec()-_send_started
 	if _retired: return true
 	if last_result.get("rejected",0)>0:
@@ -214,8 +221,10 @@ func _deliver() -> void:
 	_sent = desired
 	_in_flight = true
 	_set_status("Live View applying revision %d."%_serial)
+	var message := [_token,_serial,modules,removed]
+	_sent_bytes = var_to_bytes(message).size()
 	_send_started = Time.get_ticks_usec()
-	_session.send_message(Live.CHANNEL+":apply",[_token,_serial,modules,removed])
+	_session.send_message(Live.CHANNEL+":apply",message)
 
 func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Dictionary:
 	var host := "res://"+output
@@ -253,7 +262,7 @@ func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Di
 		DirAccess.remove_absolute(artifact)
 		return {"error":"%s:%d: native compiler rejected the detached render implementation"%[module.source,module.methods[names[0]].line]}
 	_artifacts.append(artifact)
-	return {"digest":code.sha256_text(),"receiver":_baseline[output].code,"methods":fragment_methods}
+	return {"digest":code.sha256_text(),"receiver":_baseline[output].native_code,"methods":fragment_methods}
 
 func _transpose(method: Dictionary, script: Script) -> Dictionary:
 	var native := script.get_instance_base_type()
