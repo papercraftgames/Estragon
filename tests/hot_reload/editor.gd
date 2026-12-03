@@ -379,11 +379,8 @@ func stock_buffer_review() -> bool:
 	if code==null or addon._highlighter_association._path(editor,code,false)!=path: return false
 	var original := code.text
 	var timestamp := FileAccess.get_modified_time(path)
-	var reference := ProjectSettings.globalize_path("user://hot01-reference")
-	var disk_path := ProjectSettings.globalize_path(path)
-	if OS.execute("touch",["-r",disk_path,reference])!=0: return false
-	if not external_write(path,"Stock newer\n"): return false
-	if OS.execute("touch",["-r",reference,disk_path])!=0: return false
+	if not same_timestamp_write(path,"Stock newer\n"): return false
+	await addon._navigation.open(Host)
 	await addon._navigation.open(path)
 	check(FileAccess.get_modified_time(path)==timestamp and code.text==original,"stock TextFile reopens stale when the disk timestamp is unchanged")
 	var save := action(scripts,"Save","Save All")
@@ -394,9 +391,20 @@ func stock_buffer_review() -> bool:
 
 func external_buffer_review() -> bool:
 	var scripts := interface.get_script_editor()
+	await addon._navigation.open(Host)
+	await get_tree().process_frame
+	var original_editor := scripts.get_current_editor()
+	if original_editor==null: return false
+	var original_code := original_editor.get_base_editor() as CodeEdit
 	var original := FileAccess.get_file_as_string(Host)
+	if original_code==null or original_code.text!=original: return false
+	await addon._navigation.open("res://app/Lazy.gogo")
 	var published := original.replace("After pause","External fresh")
-	if not external_write(Host,published): return false
+	var timestamp := FileAccess.get_modified_time(Host)
+	if not same_timestamp_write(Host,published): return false
+	await addon._navigation.open(Host)
+	await get_tree().process_frame
+	check(FileAccess.get_modified_time(Host)==timestamp and original_code.text==published,"reopening an associated clean Gogo tab refreshes same-timestamp disk bytes")
 	var epoch: int = addon.build_count
 	interface.get_resource_filesystem().scan()
 	if not await wait_for(func(): return addon.build_count>epoch and settled(),"external source publication settles"): return false
@@ -412,7 +420,7 @@ func external_buffer_review() -> bool:
 	code.text = saved.replace("Saved fresh","Unsaved buffer")
 	var dirty := code.text
 	var external := saved.replace("Saved fresh","External conflict")
-	if not external_write(Host,external): return false
+	if not same_timestamp_write(Host,external): return false
 	var allowed: bool = addon._build_sources()
 	check(not allowed and "changed on disk" in str(addon.last_report.diagnostics),"Play save boundary reports dirty conflict")
 	check(code.text==dirty and FileAccess.get_file_as_string(Host)==external,"dirty text and newer disk bytes both survive conflict")
@@ -504,6 +512,11 @@ func external_write(path: String, text: String) -> bool:
 	file.store_string(text)
 	file.close()
 	return true
+
+func same_timestamp_write(path: String, text: String) -> bool:
+	var reference := ProjectSettings.globalize_path("user://hot01-reference")
+	var disk_path := ProjectSettings.globalize_path(path)
+	return OS.execute("touch",["-r",disk_path,reference])==0 and external_write(path,text) and OS.execute("touch",["-r",reference,disk_path])==0
 
 func play_product(mode: String) -> void:
 	if Engine.get_version_info().minor!=0:

@@ -115,10 +115,13 @@ func _capture(message: String, data: Array, id: int) -> bool:
 		_set_status("Live View connected. Save Gogo presentation changes to update the running game.")
 		_deliver()
 		return true
-	if message==Live.CHANNEL+":shown" and data.size()==3 and get_session(id)==_session and data[1]==_serial and data[2] is int and not _in_flight:
-		last_result.commit_to_draw_us = data[2]
-		last_result.draw_observed_at_ms = Time.get_ticks_msec()
-		last_result.send_to_draw_observed_us = Time.get_ticks_usec()-_send_started
+	if message==Live.CHANNEL+":shown" and data.size()==3 and get_session(id)==_session and data[1] is int and data[2] is int:
+		# The previous revision can finish drawing after its ACK triggered the
+		# next send. Consume its frame notification without attributing it anew.
+		if data[1]==_serial and not _in_flight:
+			last_result.commit_to_draw_us = data[2]
+			last_result.draw_observed_at_ms = Time.get_ticks_msec()
+			last_result.send_to_draw_observed_us = Time.get_ticks_usec()-_send_started
 		return true
 	if message!=Live.CHANNEL+":applied" or data.size()!=3 or get_session(id)!=_session or data[1]!=_serial or not _in_flight or not data[2] is Dictionary: return false
 	_in_flight = false

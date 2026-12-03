@@ -219,6 +219,28 @@ compatible changes can apply while another boundary requires a restart.
 Explicit keys retain compatible native instances. A removed key or changed
 node type uses the usual native lifecycle.
 
+Removing an explicit shared paint attribute restores the native value from
+before the attribute took ownership, provided the widget still holds the last
+authored value. A supplying spread still provides its value. Imperative paint
+changes survive omission, and layout and binding fields keep their own rules.
+
+If a screen's launch Script is absent from the running game's resource
+cache, Live View defers that screen and proceeds with eligible independent
+changes. Its first ordinary load can use the latest validated files on disk.
+A Script loaded from a newer disk version needs a Play restart before Live
+View can refresh it against a new launch contract. Reverting its source on
+disk does not replace the already loaded Script. A paused debugger receives
+the latest queued compatible revision on continuation.
+
+Estragon checks saved Gogo bytes when associating a tab, processing observed
+source changes and preparing Play. A clean stale buffer refreshes from disk.
+When Play detects unsaved edits against changed disk bytes, it preserves both
+versions and blocks the build. Copy the unsaved text aside, reopen the disk
+version and merge your edits. Ordinary Save and Save All are native Godot
+commands. Godot can miss an external write with an unchanged timestamp, and
+the addon has no cancellable pre-save hook for those commands. Use the same
+recovery before saving a dirty tab after an external edit.
+
 Saved GDScript and range maps still publish transactionally. The local
 debugger carries accepted revision identifiers and digests for compiler
 artifacts in the project's hidden cache. No loaded application Script is
