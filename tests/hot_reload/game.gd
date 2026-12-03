@@ -6,6 +6,7 @@ var host: Node2D
 var code: Array[Script] = []
 var before_binding: int
 var continuation: Callable
+var lazy: Node
 
 func _ready() -> void:
 	var packaged := OS.get_environment("HOT01_PACK_PROOF")=="1"
@@ -73,7 +74,7 @@ func _exit_tree() -> void:
 
 func capture(message: String, data: Array) -> bool:
 	if message!="probe" or data.size()!=1: return false
-	var allowed := ["observe","exercise","continuation","rewired"] if OS.get_environment("HOT01_MODE")=="product" else ["stock","reload","refresh","exercise","replace","continuation"]
+	var allowed := ["observe","exercise","continuation","rewired","lazy_open"] if OS.get_environment("HOT01_MODE")=="product" else ["stock","reload","refresh","exercise","replace","continuation"]
 	if not data[0] in allowed: return false
 	run_probe.call_deferred(data[0])
 	return true
@@ -98,6 +99,9 @@ func run_probe(label: String) -> void:
 					if child.node.get_ref()==input_node(): child.bindings.erase("value")
 			record.render_cache = preload("res://addons/estragon/runtime/composition/render_cache.gd").new()
 			record.schedule()
+	elif label=="lazy_open":
+		lazy = load("res://app/generated/Lazy.gd").new()
+		add_child(lazy)
 	elif label=="rewired":
 		await type("q")
 	elif label=="exercise":
@@ -127,7 +131,9 @@ func state() -> Dictionary:
 	if OS.get_environment("HOT01_MODE")=="product" and State.get("live_view")!=null:
 		var view = State.get("live_view")
 		live = {"active":view.active,"sites":State.records[ui.get_node("Leaf").get_instance_id()].live_sites.keys(),"patches":view.implementations.keys() if "implementations" in view else view.overrides.keys()}
-	return {"pid":OS.get_process_id(),"host":str(host.get_instance_id()),"input":str(input_node().get_instance_id()),
+	return {"lazy_cached":ResourceLoader.has_cached("res://app/generated/Lazy.gd"),
+		"lazy_text":lazy.find_child("LeafText",true,false).text if is_instance_valid(lazy) else "",
+		"leaf_text_id":str(leaf_text.get_instance_id()),"pid":OS.get_process_id(),"host":str(host.get_instance_id()),"input":str(input_node().get_instance_id()),
 		"native_input":str(input.get_instance_id()),"button":str(ui.get_node("Action").get_instance_id()),
 		"leaf":str(ui.get_node("Leaf").get_instance_id()),"binding":str(binding.get_instance_id()),
 		"same_binding":binding.get_instance_id()==before_binding,"listeners":input_node().get_signal_connection_list("value_changed").size(),

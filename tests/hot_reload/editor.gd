@@ -197,6 +197,9 @@ func production() -> void:
 		check((await request(session,"observe")).get("body")=="Body one","the actual game retains the old text body")
 		return
 	var leaf := "res://app/Leaf.gogo"
+	if OS.get_environment("HOT01_REVIEW")=="1" or OS.get_environment("HOT01_REVIEW_BASELINE")=="1":
+		check(await review_corrections(session,leaf,before),"review sequence completes")
+		return
 	if OS.get_environment("HOT01_SCALING")=="1":
 		await measure_scaling(session,leaf)
 		return
@@ -279,6 +282,34 @@ func production() -> void:
 	if not bridge.ready.is_empty():
 		check(bridge.ready.state.pid!=before.pid and bridge.ready.state.leaf_text=="Leaf fix","restart sees latest successfully compiled project")
 	interface.stop_playing_scene()
+
+func review_corrections(session: EditorDebuggerSession, leaf: String, before: Dictionary) -> bool:
+	var baseline := OS.get_environment("HOT01_REVIEW_BASELINE")=="1"
+	check(not before.lazy_cached,"lazy screen is genuinely absent from the runtime cache")
+	if not await save_revision(session,leaf,' background_color="#112233"',"",1): return false
+	var omitted := await request(session,"observe")
+	var clean_color = load("res://app/generated/Leaf.gd").new()
+	var text_type: Script = clean_color.get_script().get_script_constant_map().Text
+	clean_color.free()
+	var clean: Node = text_type.new()
+	check(omitted.leaf_background!=clean.background_color if baseline else omitted.leaf_background==clean.background_color,
+		"explicit omission retains stale color in baseline or matches native default after correction")
+	clean.free()
+	check(omitted.leaf_text_id==before.leaf_text_id,"omission retains native Text identity")
+	if not await save_edit("res://app/Lazy.gogo",["Lazy one","Lazy two"]): return false
+	if not await wait_for(func(): return ("no retained Script" if baseline else "Lazy.gd") in addon._live_view.status,"unloaded boundary status"): return false
+	var epoch: int = addon._live_view._serial
+	if not await save_edit(Host,["Host caption one","Host caption two"]): return false
+	if baseline:
+		if not await wait_for(func(): return addon._live_view._serial>epoch and "no retained Script" in addon._live_view.status,"unloaded edit poisons next revision on baseline"): return false
+	else:
+		if not await wait_for(func(): return addon._live_view._serial>epoch and addon._live_view.status.contains("applied"),"mounted update advances while lazy screen is deferred"): return false
+	var observed := await request(session,"observe")
+	check(observed.caption==("Host caption one" if baseline else "Host caption two") and not observed.lazy_cached,
+		"mounted screen outcome and no speculative lazy Script load")
+	var loaded := await request(session,"lazy_open")
+	check(loaded.lazy_text=="Lazy two","first ordinary lazy load uses validated disk publication")
+	return true
 
 func measure_scaling(session: EditorDebuggerSession, leaf: String) -> void:
 	var previous := "Leaf one"
