@@ -314,7 +314,8 @@ func review_corrections(session: EditorDebuggerSession, leaf: String, before: Di
 	if not await wait_for(func(): return "differs from the launch contract" in addon._live_view.status,"later edit cannot patch against a newly loaded baseline"): return false
 	check((await request(session,"observe")).lazy_text=="Lazy two","newly loaded screen retains its resident implementation")
 	if not await save_edit("res://app/Lazy.gogo",["Lazy three","Lazy one"]): return false
-	if not await wait_for(settled,"lazy source reversion settles"): return false
+	if not await wait_for(func(): return "Disk is back to the launch version" in addon._live_view.status,"lazy source reversion reports the resident boundary"): return false
+	check((await request(session,"lazy_open")).lazy_text=="Lazy two","revisiting a resident lazy Script after disk reversion keeps its version")
 	var next: int = addon._live_view._serial+1
 	if not await save_revision(session,leaf,'width={160.0}', 'width={160.0} background_color="#335566"',next): return false
 	check((await request(session,"observe")).leaf_background=="#335566","ordinary Save adds explicit paint")

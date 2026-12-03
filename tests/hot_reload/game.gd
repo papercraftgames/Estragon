@@ -100,7 +100,9 @@ func run_probe(label: String) -> void:
 			record.render_cache = preload("res://addons/estragon/runtime/composition/render_cache.gd").new()
 			record.schedule()
 	elif label=="lazy_open":
-		lazy = load("res://app/generated/Lazy.gd").new()
+		var next = load("res://app/generated/Lazy.gd").new()
+		if lazy!=null: lazy.free()
+		lazy = next
 		add_child(lazy)
 	elif label=="paint_imperatively":
 		host.find_child("LeafText",true,false).background_color = "#114455"
