@@ -11,7 +11,7 @@ const SIZES := ["width","height","padding","gap","border_width"]
 
 static func collect(file, node: Model.Component, sites: Array[Dictionary]) -> void:
 	var script := node.runtime_script
-	var library := Visual.resource_path.get_base_dir().get_base_dir()
+	var library := (Visual as Script).resource_path.get_base_dir().get_base_dir()
 	if script.get_base_dir()!=library or not script.get_file() in WIDGETS or node.preset!=null: return
 	for attribute in node.attributes:
 		if attribute.kind=="spread": return
