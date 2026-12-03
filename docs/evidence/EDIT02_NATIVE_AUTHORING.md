@@ -1,6 +1,6 @@
 # EDIT-02 — Native 2D scene authoring evidence
 
-[Issue #208](https://github.com/papercraftgames/Estragon/issues/208) · [Authoring contract](../EDITOR.md#edit-02--native-2d-scene-authoring)
+**Historical evidence.** The current [EDIT-02 retirement decision](../DECISIONS.md#adr-0032--retire-scene-owned-visual-authoring) supersedes this prototype and its acceptance. The commands and results below describe the original source revisions.
 
 The real editor opens a native PackedScene with an Estragon entry, two arranged
 Rects and a plain Node2D. It edits width through the stock Inspector, checks the

@@ -52,7 +52,7 @@ Godot 4.0 clones highlighters without constructor arguments; authentication expl
 
 Disable removes the tool action/dialogs, completion handlers and owned gutters, restoring each CodeEdit's prior completion settings. Multiple visible/previously associated Gogo tabs and project restart are covered by focused editor tests. The text-file extension preference is global and persists after disabling; preserve existing values and never erase user preferences.
 
-Native GGX builds at startup before scene restoration. Isolated preflight is unavailable on 4.0.4; mandatory actual-path validation and rollback remain. Running-app hot reload/new inherited defaults are not promised. Managed GGX canvas preview and debugger remapping remain future work. Scene-owned native 2D components have [arranged viewport bounds](#edit-02--native-2d-scene-authoring).
+Native GGX builds at startup before scene restoration. Isolated preflight is unavailable on 4.0.4; mandatory actual-path validation and rollback remain. Running-app hot reload/new inherited defaults are not promised. Managed GGX canvas preview and debugger remapping remain future work. Persistent native scenes use [stock Godot tools](#edit-02--native-scenes-after-prototype-retirement).
 
 ## Focused verification
 
@@ -182,89 +182,31 @@ Native format actions now reuse exact structural results/tokens and apply one li
 
 Generated GGX factories refer lexically to a private Element preload on the root Script. The private name includes the source-name hash to preserve native inheritance. This avoids Godot4.0.4 evicting shared Element from its Script cache when a removed inner factory owns the preload. A sibling document can remove every GGX expression/import without invalidating unchanged Counter or addon re-enable. Explicit return-alias validation and mandatory transactional actual-path save/Play validation remain unchanged. See [EDITOR-247 native controls, regressions and limits](evidence/EDITOR247_ELEMENT_IDENTITY.md).
 
-## EDIT-02 — Native 2D scene authoring
+## EDIT-02 — Native scenes after prototype retirement
 
-[Issue #208](https://github.com/papercraftgames/Estragon/issues/208)
+[Issue #208](https://github.com/papercraftgames/Estragon/issues/208) retires the
+scene-owned visual-authoring prototype. Godot's stock 2D editor handles picking.
+Create Node lists the native global classes Godot indexes for that dialog and
+eligible project-authored Gogo components. Some installed Scripts with
+relative inheritance can be missing from the native index's Node results.
+Their canonical classes and explicit imports remain usable in code.
 
-**Source of truth is per node.** The saved Godot scene owns its persistent
-hierarchy, native properties, exported Gogo properties, transforms and signal
-connections. Gogo owns authored behavior and the transient nodes declared in
-GGX. Returning a borrowed scene child through `{get_children()}` lets Gogo place
-the existing instance during Play. Its native path, owner and authored scene
-survive. [Borrowing contract](SCENE_CHILDREN.md)
+Existing PackedScenes retain their native nodes, ownership, and authored
+Inspector properties. Native Estragon layout still arranges participating
+nodes under an entry. A parent can reassign a participating child's
+transform, so author persistent placement through its layout position or edge
+properties where applicable. See [position authority](ABSOLUTE_POSITIONING.md).
 
-| Workflow considered | Decision |
-| --- | --- |
-| A. Build the UI from native scene nodes and attach Gogo behavior. | Use this when the scene hierarchy defines the UI. Compose scene-owned Estragon components under an `Estragon2D` entry and edit them with the Scene dock and Inspector. |
-| B. Use Gogo/GGX as the sole view authoring surface. | Edit the `.gogo` source and use Play to inspect the actual managed view. The generated Script remains read-only in the Script Editor. The editor avoids executing application `build_view()` to show an inline preview. |
-| C. Combine authored scene children with Gogo-managed output. | Use explicit borrowing for children that need persistent Godot identity and editor-authored properties. Give each child one source. Use a GGX tag for a transient child or a child expression for an existing native instance. |
+Use **Project > Tools > Attach/Change Gogo Component…** or **Add Gogo
+Component…** for authored Gogo Scripts. Generated Scripts remain read-only in
+the Script Editor. During Play, Gogo creates the transient nodes declared in
+GGX and can place persistent authored children through explicit
+`{get_children()}` [borrowing](SCENE_CHILDREN.md), which preserves their native
+parent, owner and identity.
 
-### What the 2D viewport shows
-
-Select a single visible, scene-owned Estragon 2D component inside an active
-layout entry. Godot's 2D viewport shows its current **Layout bounds** and
-resolved size. **Parent layout** marks a node whose native parent layout
-participates in assigning its rectangle. This outline uses the actual
-arranged size and the native canvas transform. It updates as the Inspector
-changes dimensions, the parent changes allocation, or Undo/Redo restores a
-value. It leaves the stock viewport tools and Scene dock in charge.
-
-An authored width, height, minimum, margin, grow or paired edge value can make
-the final bounds differ from the property you edited. During layout, the
-parent owns assigned positions and can overwrite a manual move. Author
-persistent placement with the component's layout fields (`x`, `y`, or
-the corresponding edges) where applicable, or keep a freely positioned
-native node outside the parent's layout participation. A root independent
-entry can be moved as a scene node. Godot saves the properties present on
-native scene nodes when you save, including arranged transforms written by
-the existing native layout. Treat participating child transforms as
-derived geometry. [Position authority](ABSOLUTE_POSITIONING.md)
-
-Use **Project > Tools > Add Gogo Component…** to place an authored Gogo host
-beside native scene children. Its exported properties remain native
-Inspector entries. Its generated managed children appear during Play.
-Scene edits and the bounds overlay never rewrite Gogo, compiled Scripts or
-source maps. Godot's save, reopen and UndoRedo continue to govern the
-persistent scene. The overlay is editor chrome and creates no scene nodes
-or resources.
-
-### GGX emission
-
-A scene describes an instance graph. GGX can describe behavior, conditions,
-keys, defaults, spreads, dependencies, reusable components and borrowed
-references that a snapshot cannot recover. Source maps identify emitted
-ranges and do not provide a reverse editing model. A deliberate one-way
-authoring export could be worth studying if repetitive native-to-GGX setup
-emerges. Any editable preview or round-trip proposal needs its own owner
-decision on identity, provenance and supported source transformations.
-
-### Selecting arranged components and creating widgets
-
-With the stock **Select** tool active, click inside a visible scene-owned
-Estragon component's resolved rectangle. Godot processes the click first.
-When its own picking finds nothing, Estragon can select the component on
-mouse release and show its native Inspector and existing layout outline.
-This works with an empty selection and uses the same canvas transform as
-the outline, including editor pan and zoom. The fallback uses effective Z
-and scene draw order for overlapping eligible components.
-
-Godot retains first choice for ordinary nodes, transform handles, tools and
-modifier gestures. The fallback only handles plain stationary clicks. Box
-selection, list selection, grouped branches, complex Y-sort/CanvasLayer
-ordering, and custom canvas masks use stock editor behavior. Native Control
-rectangle clipping is respected. The adapter recognizes the stock Select
-button in the two tested engine versions and leaves stock selection in
-charge if that button cannot be identified. Neither engine exposes the
-native C++ rectangle-selection hooks as GDScript overrides.
-
-Use the stock **Add Child Node** or **Add 2D Node Here** dialog and search for
-`EstragonButton`, `EstragonText`, `EstragonInput`, or another canonical name.
-Enable **Show Custom** where the dialog offers that filter. Installed Scripts
-whose indexed ancestry Godot can follow use their native global class entry.
-For a Script whose indexed base is missing, the addon registers one row such
-as **EstragonButton (Estragon)** using its actual installed Script and native
-base. Godot uses the row label for newly created node names. The native
-Script and Gogo class names stay canonical. The standard canvas dialog
-filters to 2D types. The general Node dialog also offers 3D entries and the
-nonvisual `EstragonOption` Node. Keep using the existing Gogo entries for
-project-authored components.
+The future visual editor direction is to project Gogo-authored GGX into
+Godot's 2D viewport, Scene dock and Inspector, with intentional edits applied
+to the source. That requires a separate architecture and feasibility
+milestone. See [ADR-0032](DECISIONS.md#adr-0032--retire-scene-owned-visual-authoring)
+and the [historical prototype](evidence/EDIT02_NATIVE_AUTHORING.md) and
+[follow-up](evidence/EDIT02_NATIVE_USABILITY.md) evidence.

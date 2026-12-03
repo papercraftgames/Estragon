@@ -127,7 +127,30 @@ static func save_authoring_scene() -> bool:
 	entry.free()
 	return ok
 
+func prove_saved_authoring() -> void:
+	var packed := load("res://app/SavedAuthoring.tscn") as PackedScene
+	if packed==null:
+		quit(1)
+		return
+	var entry := packed.instantiate()
+	root.add_child(entry)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var card = entry.get_node("Card")
+	var sibling = entry.get_node("Sibling")
+	var image := root.get_texture().get_image()
+	var center: Vector2i = card.get_global_transform_with_canvas()*(card.layout_size/2.0)
+	var rendered := Rect2i(Vector2i.ZERO,image.get_size()).has_point(center) and image.get_pixelv(center).is_equal_approx(Color("#434d81"))
+	var ok: bool = rendered and card.width==165 and card.layout_size==Vector2(165,62) and card.position==Vector2(10,10) and sibling.position==Vector2(183,10) and card.owner==entry and entry.get_child_count()==3
+	print("E08_SAVED_SCENE_CHECK saved Card renders with runtime layout and persistent ownership: ",ok)
+	image.save_png("res://saved-authoring-game.png")
+	if ok: print("E08_SAVED_SCENE_OK")
+	quit(0 if ok else 1)
+
 func _initialize() -> void:
+	if "--saved-authoring" in OS.get_cmdline_user_args():
+		prove_saved_authoring.call_deferred()
+		return
 	install()
 	var report := Build.run_build()
 	print("E08_BUILD ",JSON.stringify(report))

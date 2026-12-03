@@ -622,3 +622,25 @@ Field defaults are **exactly the declared defaults**. Missing keys simply use de
 - [CORE-02 #200](https://github.com/papercraftgames/Estragon/issues/200): `ArrayCollection`, deep upward change propagation and typed plain-data hydration/`to_data()`.
 - [UI-02 #198](https://github.com/papercraftgames/Estragon/issues/198), [UI-03 #199](https://github.com/papercraftgames/Estragon/issues/199), [UI-04 #202](https://github.com/papercraftgames/Estragon/issues/202), [UI-05 #203](https://github.com/papercraftgames/Estragon/issues/203): implicit two-way property binding without authored `bind:`.
 - The [November 18 baseline](PROJECT_BASELINE_2026-11-18.md), shipped [reactive GGX](REACTIVE_GGX.md), [F05-B Bool binding](TWO_WAY_BINDINGS.md) and original ADR-0016 remain valid **historical/current code evidence**, not proof ADR-0031 has shipped. Use existing issues rather than creating design tickets; keep source maps, official Godot 4.0.4 and pinned 4.7.0 integrated tests, one PR at a time and owner merge.
+
+
+## ADR-0032 — Retire scene-owned visual authoring
+
+Accepted by the owner in [EDIT-02 #208](https://github.com/papercraftgames/Estragon/issues/208).
+After testing the released prototype from PRs #256 and #257, the owner retired
+the layout bounds overlay, rectangular click-selection fallback and built-in
+widget custom-type fallback. The scene-owned workflow made the scene graph a
+parallel visual authoring surface that could not represent Gogo expressions,
+render functions, nested composition or automatic binding faithfully.
+
+PackedScene still persists authored native Nodes, Inspector values and
+ownership. Gogo controls the transient views produced by GGX during Play and
+can explicitly borrow authored scene children. The native layout, shared
+component/import catalog, normal global Script classes and project-authored
+Gogo registration continue to serve those workflows.
+
+The future visual editor would use Gogo source as the authority for GGX.
+Native Godot viewport, Scene dock and Inspector projections would map
+intentional edits back to Gogo source. Identity across multiple GGX-containing
+functions, repeated instances and imported definitions requires a separate
+architecture and feasibility milestone. EDIT-02 delivers the removal.

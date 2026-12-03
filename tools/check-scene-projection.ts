@@ -74,6 +74,7 @@ for (const selection of options.engines) {
                 const scene = name === 'editor-restart' ? 'SavedAuthoring' : 'NativeAuthoring';
                 await run(name, [...args, ...graphics, '--editor', 'res://app/' + scene + '.tscn'], 'E08_EDITOR_OK', box.env, true);
             }
+            await run('saved-scene', [...args, ...graphics, '--script', 'res://tests/scene_projection/build.gd', '--', '--saved-authoring'], 'E08_SAVED_SCENE_OK');
         }
         for (const [file, hash] of Object.entries(packed.manifest.files)) {
             if (sha256(path.join(installed, file)) !== hash) throw Error('Installed bytes/UID changed: ' + file);
@@ -85,7 +86,7 @@ for (const selection of options.engines) {
             for (const name of fs.readdirSync(box.project).filter(n => n.endsWith('.png') || n === 'geometry.json')) {
                 fs.copyFileSync(path.join(box.project, name), path.join(out, name));
             }
-            for (const name of ['Reload.tscn', 'app/Home.tscn', 'app/SavedAuthoring.tscn', 'app/CreatedCatalog.tscn', '.godot/e08-game.json']) {
+            for (const name of ['Reload.tscn', 'app/Home.tscn', 'app/SavedAuthoring.tscn', '.godot/e08-game.json']) {
                 const file = path.join(box.project, name);
                 if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, path.basename(name) + '.txt'));
             }

@@ -9,7 +9,6 @@ var home: Node
 const HOME := "res://app/Home.gogo"
 const SETTINGS := "res://app/Settings.gogo"
 const OUTPUT := "res://app/generated/Settings.gd"
-const Catalog = preload("res://addons/estragon/editor/components.gd")
 const AUTHORING := "res://app/NativeAuthoring.tscn"
 const SAVED_AUTHORING := "res://app/SavedAuthoring.tscn"
 func _enter_tree() -> void:
@@ -30,6 +29,7 @@ func until(condition: Callable, message: String) -> bool:
 	check(false,message)
 	return false
 func find_plugin() -> bool:
+	plugin = null
 	for node in get_tree().root.find_children("*","EditorPlugin",true,false):
 		if node != self and node.get_script()!=null and node.get_script().resource_path=="res://addons/estragon/editor/plugin.gd": plugin = node
 	return plugin != null and plugin.last_report.get("ok",false) and not plugin._extensions_pending
@@ -69,7 +69,6 @@ func run() -> void:
 	await settle()
 	var restarting := FileAccess.file_exists("res://.godot/e08-restart")
 	await native_authoring(restarting)
-	await owner_create_dialog(restarting)
 	interface.open_scene_from_path("res://app/Home.tscn")
 	if not await until(func(): return interface.get_edited_scene_root()!=null and interface.get_edited_scene_root().scene_file_path=="res://app/Home.tscn","native saved host scene opens"): finish(); return
 	await settle()
@@ -129,19 +128,9 @@ func select(node: Node) -> void:
 	interface.get_selection().add_node(node)
 	interface.edit_node(node)
 func author_scene() -> void:
-	var service = plugin._scene_components
 	select(home)
 	await settle()
-	service.choose("add",weakref(home))
-	await until(func(): return service.picker.visible,"native Gogo child picker opens")
-	var selected := -1
-	for index in range(service.list.item_count):
-		if service.list.get_item_metadata(index)==SETTINGS: selected = index
-	check(selected>=0,"Settings authored source offered through existing native scene integration")
-	if selected<0: return
-	service.list.select(selected)
-	service.list.item_selected.emit(selected)
-	service.picker.confirmed.emit()
+	if not await choose_settings("add",home): return
 	await until(func(): return home.has_node("Settings"),"native scene transaction inserts Settings")
 	var settings := home.get_node("Settings")
 	check(settings.get_script()==load(OUTPUT) and settings.owner==home and settings.get_parent()==home,"actual Settings native instance has authored association/owner")
@@ -162,6 +151,10 @@ func author_scene() -> void:
 	undo.add_do_reference(sprite)
 	undo.commit_action()
 	check(sprite.owner==home and sprite.get_parent()==home,"native scene API authors owned Sprite2D alongside Gogo child")
+	if await choose_settings("attach",sprite):
+		if await until(func(): return sprite.get_script()==load(OUTPUT),"Attach Gogo Component applies the generated Script"):
+			check(sprite.owner==home and sprite.get_parent()==home and sprite.get("persisted")==17,"native attachment keeps node identity, owner and exported default")
+			check(history().undo() and sprite.get_script()==null and sprite.owner==home,"undo attachment restores the same unmanaged Sprite2D")
 	undo.create_action("Edit Settings property",UndoRedo.MERGE_DISABLE,home)
 	undo.add_do_property(settings,"persisted",42)
 	undo.add_undo_property(settings,"persisted",17)
@@ -186,6 +179,19 @@ func author_scene() -> void:
 	select(home)
 	await settle()
 	check(interface.save_scene()==OK,"scene saves after delete/undo/redo")
+
+func choose_settings(action: String, target: Node) -> bool:
+	var service = plugin._scene_components
+	service.choose(action,weakref(target))
+	if not await until(func(): return service.picker.visible,"native Gogo "+action+" picker opens"): return false
+	for index in range(service.list.item_count):
+		if service.list.get_item_metadata(index)!=SETTINGS: continue
+		service.list.select(index)
+		service.list.item_selected.emit(index)
+		service.picker.confirmed.emit()
+		return true
+	check(false,"Settings authored source offered for "+action)
+	return false
 
 func source_snapshot() -> Array:
 	var snapshot: Array = []
@@ -212,10 +218,6 @@ func inspector_width() -> EditorProperty:
 		if property.get_edited_property()==&"width" and property.is_visible_in_tree(): return property
 	return null
 
-func bounds_match(expected: Vector2) -> bool:
-	var geometry: Dictionary = plugin._layout_overlay.geometry()
-	return geometry.get("size")==expected and geometry.get("parent_layout",false)
-
 func native_authoring(restarted: bool) -> void:
 	var source := source_snapshot()
 	var path := SAVED_AUTHORING if restarted else AUTHORING
@@ -229,10 +231,9 @@ func native_authoring(restarted: bool) -> void:
 	var free_node: Node2D = scene.get_node("Free")
 	select(card)
 	var width := 165 if restarted else 120
-	await until(func(): return bounds_match(Vector2(width,62)),"real layout rectangle follows the selected native child")
-	if not restarted:
-		await owner_input_probe(scene,card)
-		select(card)
+	if not await until(func(): return card.layout_size==Vector2(width,62),"opened Card has its arranged size"): return
+	await editor_surface(scene,restarted)
+	select(card)
 	check(card.position==Vector2(10,10) and sibling.position==Vector2(width+18,10) and free_node.position==Vector2(24,90),"parent arranges native children while unmanaged transform stays authored")
 	if restarted:
 		check(card.width==165 and card.owner==scene and scene.get_child_count()==3,"restart retains saved Inspector value, owner and native siblings")
@@ -242,29 +243,18 @@ func native_authoring(restarted: bool) -> void:
 	var undo := plugin.get_undo_redo()
 	var edits := undo.get_history_undo_redo(undo.get_object_history_id(scene))
 	inspector_width().property_changed.emit("width",165.0,"",false)
-	await until(func(): return bounds_match(Vector2(165,62)) and sibling.position.x==183,"Inspector resize refreshes the overlay and sibling allocation")
+	await until(func(): return card.layout_size==Vector2(165,62) and sibling.position.x==183,"Inspector resize updates native layout and sibling allocation")
 	check(edits.undo(),"native Inspector history can undo layout width")
-	await until(func(): return bounds_match(Vector2(120,62)) and sibling.position.x==138,"Undo restores arranged width and sibling")
+	await until(func(): return card.layout_size==Vector2(120,62) and sibling.position.x==138,"Undo restores arranged width and sibling")
 	check(edits.redo(),"native Inspector history can redo layout width")
-	await until(func(): return bounds_match(Vector2(165,62)) and sibling.position.x==183,"Redo restores arranged width and sibling")
+	await until(func(): return card.layout_size==Vector2(165,62) and sibling.position.x==183,"Redo restores arranged width and sibling")
 	select(free_node)
-	await until(func(): return plugin._layout_overlay.geometry().is_empty(),"unmanaged selection has no layout overlay")
 	undo.create_action("Move unmanaged node",UndoRedo.MERGE_DISABLE,scene)
 	undo.add_do_property(free_node,"position",Vector2(38,91))
 	undo.add_undo_property(free_node,"position",Vector2(24,90))
 	undo.commit_action()
 	check(free_node.position==Vector2(38,91) and edits.undo() and free_node.position==Vector2(24,90),"native transform is editable and undoable outside layout")
 	select(card)
-	await until(func(): return bounds_match(Vector2(165,62)),"overlay returns to the scene-owned card")
-	await get_tree().create_timer(0.15).timeout
-	var image := get_viewport().get_texture().get_image()
-	var outline_pixels := 0
-	for y in range(6,image.get_height()):
-		for x in range(image.get_width()):
-			if image.get_pixel(x,y).is_equal_approx(Color("#75e5bc")) and image.get_pixel(x,y-6).is_equal_approx(Color("#434d81")):
-				outline_pixels += 1
-	check(outline_pixels>=100,"built-in 2D viewport outline aligns with the native card ("+str(outline_pixels)+" pixels)")
-	image.save_png("res://native-authoring.png")
 	# The stock thumbnail path spins the editor main loop during save.
 	# Save As without a thumbnail verifies the same native PackedScene.
 	interface.save_scene_as(SAVED_AUTHORING,false)
@@ -280,118 +270,60 @@ func native_authoring(restarted: bool) -> void:
 func canvas_point(viewport: Control, item: CanvasItem, local: Vector2) -> Vector2:
 	return viewport.get_global_transform_with_canvas()*(item.get_viewport().get_global_canvas_transform()*(item.get_global_transform_with_canvas()*local))
 
-func owner_input_probe(scene: Node, card: Node2D) -> void:
-	if not await until(func(): return plugin._layout_selection._tool!=null,"stock canvas Select control is available"):
-		var control = plugin._layout_selection._viewport.get_ref() if plugin._layout_selection._viewport!=null else null
-		while control!=null:
-			print("EDIT02_CANVAS_ANCESTOR ",control.get_class()," ",control.name)
-			if control.get_class()=="CanvasItemEditor":
-				for button in control.find_children("*","Button",true,false):
-					if button.shortcut!=null: print("EDIT02_SHORTCUT ",button.shortcut.resource_name," ",button.shortcut.get_meta("original",[])," ",button.shortcut.events)
-			control = control.get_parent()
-		return
-	var viewport: Control = plugin._layout_selection._viewport.get_ref()
-	await owner_canvas_create(scene,viewport)
-	var selection := interface.get_selection()
-	var builds: int = plugin.build_count
-	var sibling: Node2D = scene.get_node("Sibling")
-	var free_node: Node2D = scene.get_node("Free")
-	selection.clear()
-	await get_tree().process_frame
-	await click_canvas(canvas_point(viewport,card,Vector2(70,30)))
-	check(selection.get_selected_nodes()==[card] and bounds_match(Vector2(120,62)),"real empty-selection interior click opens the native Card Inspector and bounds "+str(selection.get_selected_nodes())+" "+str(plugin._layout_overlay.geometry()))
-	await click_canvas(canvas_point(viewport,sibling,Vector2(36,34)))
-	check(selection.get_selected_nodes()==[sibling],"real interior click selects sibling inside a parent "+str(selection.get_selected_nodes()))
-	await click_canvas(canvas_point(viewport,scene,Vector2(245,87)))
-	check(selection.get_selected_nodes()==[scene],"real interior click selects uncovered parent")
-	await click_canvas(canvas_point(viewport,free_node,Vector2.ZERO))
-	check(selection.get_selected_nodes()==[free_node],"stock native Node2D origin selection has precedence")
-	var native := ColorRect.new()
-	native.position = Vector2(27,-76)
-	native.size = Vector2(48,32)
-	free_node.add_child(native)
-	native.owner = scene
-	await click_canvas(canvas_point(viewport,native,Vector2(20,16)))
-	check(selection.get_selected_nodes()==[native],"ordinary Control keeps stock rectangle selection above the layout")
-	selection.clear()
-	native.queue_free()
-	await get_tree().create_timer(0.15).timeout
-	var original_x = sibling.get("x")
-	sibling.set("x",10)
-	await get_tree().create_timer(0.15).timeout
-	var overlap := canvas_point(viewport,card,Vector2(49,34))
-	await click_canvas(overlap)
-	check(selection.get_selected_nodes()==[sibling],"same-Z overlap selects the later rendered sibling")
-	card.z_index = 2
-	await click_canvas(overlap)
-	check(selection.get_selected_nodes()==[card],"effective Z wins overlapping fallback bounds")
-	card.z_index = 0
-	sibling.set_meta("_edit_lock_",true)
-	await click_canvas(overlap)
-	check(selection.get_selected_nodes()==[card],"locked overlapping child is skipped")
-	sibling.remove_meta("_edit_lock_")
-	sibling.set_meta("_edit_group_",true)
-	await click_canvas(overlap)
-	check(selection.get_selected_nodes()==[card],"grouped branch is left to native selection without an interior fallback")
-	sibling.remove_meta("_edit_group_")
-	sibling.hide()
-	await click_canvas(overlap)
-	check(selection.get_selected_nodes()==[card],"hidden overlapping child is skipped")
-	sibling.show()
-	sibling.set("x",original_x)
-	card.rotation = 0.3
-	card.scale = Vector2(0.85,1.2)
-	await get_tree().create_timer(0.15).timeout
-	var transform := card.get_viewport().get_global_canvas_transform()
-	var pan_at := canvas_point(viewport,card,Vector2(65,31))
-	await canvas_mouse(pan_at,MOUSE_BUTTON_MIDDLE,true)
-	await canvas_motion(pan_at+Vector2(35,24),Vector2(35,24),MOUSE_BUTTON_MASK_MIDDLE)
-	await canvas_mouse(pan_at+Vector2(35,24),MOUSE_BUTTON_MIDDLE,false)
-	check(card.get_viewport().get_global_canvas_transform()!=transform and selection.get_selected_nodes()==[card],"middle-button pan changes only the native camera")
-	transform = card.get_viewport().get_global_canvas_transform()
-	await canvas_mouse(canvas_point(viewport,card,Vector2(55,24)),MOUSE_BUTTON_WHEEL_UP,true)
-	await until(func(): return card.get_viewport().get_global_canvas_transform()!=transform,"stock wheel changes the editor canvas zoom")
-	await click_canvas(canvas_point(viewport,card,Vector2(69,31)))
-	check(selection.get_selected_nodes()==[card],"interior click tracks rotated/scaled bounds and edited canvas zoom/pan")
-	var authored_transform := card.transform
-	selection.clear()
-	await click_canvas(canvas_point(viewport,card,Vector2(69,31)),Vector2(36,12))
-	check(selection.get_selected_nodes().is_empty() and card.transform==authored_transform,"drag from interior stays with stock selection and does not move Card")
-	await click_canvas(canvas_point(viewport,card,Vector2(69,31)),Vector2.ZERO,true)
-	check(selection.get_selected_nodes().is_empty(),"modified interior click does not replace stock multiselect")
-	card.rotation = 0.0
-	card.scale = Vector2.ONE
-	await click_canvas(canvas_point(viewport,scene,Vector2(355,180)))
-	check(selection.get_selected_nodes().is_empty(),"stock empty-space deselection works")
-	check(plugin.build_count==builds,"clicks, zoom and pan perform no new builds")
+func canvas_viewport() -> Control:
+	# The stock 2D canvas is focusable, clips its contents and owns its scroll bars.
+	for editor in get_tree().root.find_children("*","CanvasItemEditor",true,false):
+		for control in editor.find_children("*","Control",true,false):
+			if not control.is_visible_in_tree() or not control.clip_contents or control.focus_mode!=Control.FOCUS_ALL: continue
+			if control.find_children("*","HScrollBar",false,false).is_empty(): continue
+			if not control.find_children("*","VScrollBar",false,false).is_empty(): return control
+	return null
 
-func canvas_mouse(point: Vector2, button: int, pressed: bool, shift := false) -> void:
-	var event := InputEventMouseButton.new()
-	event.position = point
-	event.global_position = point
-	event.button_index = button
-	event.pressed = pressed
-	event.shift_pressed = shift
-	Input.parse_input_event(event)
-	Input.flush_buffered_events()
-	await get_tree().process_frame
-
-func canvas_motion(point: Vector2, delta: Vector2, mask: int) -> void:
+func click_canvas(point: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
 	motion.global_position = point
-	motion.relative = delta
-	motion.button_mask = mask
 	Input.parse_input_event(motion)
 	Input.flush_buffered_events()
 	await get_tree().process_frame
+	for pressed in [true,false]:
+		var event := InputEventMouseButton.new()
+		event.position = point
+		event.global_position = point
+		event.button_index = button
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await get_tree().process_frame
 
-func click_canvas(point: Vector2, drag := Vector2.ZERO, shift := false) -> void:
-	await canvas_mouse(point,MOUSE_BUTTON_LEFT,true,shift)
-	if drag!=Vector2.ZERO:
-		await canvas_motion(point+drag,drag,MOUSE_BUTTON_MASK_LEFT)
-	await canvas_mouse(point+drag,MOUSE_BUTTON_LEFT,false,shift)
+func canvas_input(scene: Node, viewport: Control, stage: String) -> void:
+	var card: Node2D = scene.get_node("Card")
+	var free_node: Node2D = scene.get_node("Free")
+	var selection := interface.get_selection()
+	selection.clear()
+	var before := card.transform
+	var interior := canvas_point(viewport,card,Vector2(70,30))
+	check(viewport.get_global_rect().has_point(interior),stage+" Card interior is inside the editor canvas")
+	await click_canvas(interior)
+	check(selection.get_selected_nodes().is_empty() and card.transform==before,stage+" plain interior click leaves stock selection and Card transform alone")
+	await click_canvas(canvas_point(viewport,free_node,Vector2.ZERO))
+	check(selection.get_selected_nodes()==[free_node],stage+" stock Node2D origin is selectable")
+	await click_canvas(canvas_point(viewport,scene,Vector2(315,145)))
+	check(selection.get_selected_nodes().is_empty(),stage+" stock empty-space click clears selection")
+	select(card)
 	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	var card_pixels := 0
+	var overlay_pixels := 0
+	var region := Rect2i(viewport.get_global_rect()).intersection(Rect2i(Vector2i.ZERO,image.get_size()))
+	for y in range(region.position.y,region.end.y):
+		for x in range(region.position.x,region.end.x):
+			var pixel := image.get_pixel(x,y)
+			if pixel.is_equal_approx(Color("#434d81")): card_pixels += 1
+			if pixel.is_equal_approx(Color("#75e5bc")): overlay_pixels += 1
+	check(card_pixels>100 and overlay_pixels==0,stage+" native Card is rendered without the retired outline ("+str(card_pixels)+", "+str(overlay_pixels)+")")
+	if stage in ["enabled","restart"]: image.save_png("res://native-authoring-"+stage+".png")
 
 func stock_dialog() -> Window:
 	for dialog in get_tree().root.find_children("*","CreateDialog",true,false):
@@ -403,21 +335,21 @@ func add_node_button() -> Button:
 		if button.tooltip_text=="Add/Create a New Node." and button.is_visible_in_tree(): return button
 	return null
 
-func result_rows(row: TreeItem, label: String) -> Array[TreeItem]:
-	var rows: Array[TreeItem] = []
-	if row==null: return rows
-	if row.get_text(0) in [label,label+" (Estragon)"] and row.is_selectable(0): rows.append(row)
-	for child in row.get_children(): rows.append_array(result_rows(child,label))
-	return rows
+func result_labels(row: TreeItem) -> Array[String]:
+	var labels: Array[String] = []
+	if row==null: return labels
+	if row.is_selectable(0): labels.append(row.get_text(0))
+	for child in row.get_children(): labels.append_array(result_labels(child))
+	return labels
 
-func dialog_search(dialog: Window, label: String) -> Array[TreeItem]:
+func dialog_search(dialog: Window, query: String) -> Array[String]:
 	var search := dialog.find_children("*","LineEdit",true,false)[0] as LineEdit
-	search.text = label
-	search.text_changed.emit(label)
+	search.text = query
+	search.text_changed.emit(query)
 	await get_tree().process_frame
 	for tree in dialog.find_children("*","Tree",true,false):
 		var root: TreeItem = tree.get_root()
-		if root!=null and root.get_text(0) in ["Node","CanvasItem"]: return result_rows(root,label)
+		if root!=null and root.get_text(0) in ["Node","CanvasItem"]: return result_labels(root)
 	return []
 
 func canvas_create_menu() -> PopupMenu:
@@ -425,14 +357,8 @@ func canvas_create_menu() -> PopupMenu:
 		if menu.visible and menu.item_count>0 and menu.get_item_text(0) in ["Add Node Here","Add 2D Node Here..."]: return menu
 	return null
 
-func close_dialog(dialog: Window) -> void:
-	dialog.get_cancel_button().pressed.emit()
-
-func owner_create_dialog(restarted: bool) -> void:
-	var before := source_snapshot()
-	var scene := interface.get_edited_scene_root()
+func check_create_dialog(scene: Node, viewport: Control, stage: String, enabled: bool) -> void:
 	select(scene)
-	var viewport: Control = plugin._layout_selection._viewport.get_ref()
 	if not await until(func(): return add_node_button()!=null,"stock Scene dock add button found"): return
 	add_node_button().pressed.emit()
 	if not await until(func(): return stock_dialog()!=null,"stock Create Node dialog opens"): return
@@ -440,94 +366,43 @@ func owner_create_dialog(restarted: bool) -> void:
 	for menu in dialog.find_children("*","PopupMenu",true,false):
 		for index in range(menu.item_count):
 			if menu.get_item_text(index)=="Show Custom" and not menu.is_item_checked(index): menu.id_pressed.emit(menu.get_item_id(index))
-	for item in Catalog.ITEMS:
-		if not ClassDB.is_parent_class(item.script.get_instance_base_type(),"Node"): continue
-		var rows := await dialog_search(dialog,item.canonical)
-		check(rows.size()==1,("restart " if restarted else "")+"stock Create Node offers exactly one "+item.canonical+" ("+str(rows.size())+")")
+	var labels := await dialog_search(dialog,"Estragon")
+	check(not labels.any(func(label): return label.ends_with(" (Estragon)")),stage+" stock Create Node has no plugin-added widget rows")
+	check(labels.count("EstragonOption")==1,stage+" indexed EstragonOption keeps its native Node row")
 	var authored := await dialog_search(dialog,"Settings (Gogo Component)")
-	check(authored.size()==1,"project-authored Gogo registration still appears in the stock dialog")
-	close_dialog(dialog)
-	if restarted:
-		var saved := load("res://app/CreatedCatalog.tscn") as PackedScene
-		var instance := saved.instantiate()
-		check(instance.get_children().any(func(node): return node.get_script()==Catalog.named("Button").script and node.owner==instance),"restart reloads a stock-created Button with installed Script and owner")
-		instance.free()
-		return
-	var created: Array[Node] = []
-	for name in ["Button","Text","Input","Box","Grid","Entry2D","Entry3D","Option"]:
-		var item := Catalog.named(name)
-		select(scene)
-		add_node_button().pressed.emit()
-		if not await until(func(): return stock_dialog()!=null,"stock creation opens for "+name): return
-		dialog = stock_dialog()
-		var rows := await dialog_search(dialog,item.canonical)
-		if rows.size()!=1:
-			close_dialog(dialog)
-			continue
-		rows[0].select(0)
-		var count := scene.get_child_count()
-		dialog.get_ok_button().pressed.emit()
-		if not await until(func(): return scene.get_child_count()==count+1,"stock dialog instantiates "+name): continue
-		var node := scene.get_child(-1)
-		check(node.get_script()==item.script and node.owner==scene and node.get_parent()==scene,"installed script/owner/parent for "+name)
-		check(node.get_class()==item.script.get_instance_base_type(),"stock native base for "+name)
-		created.append(node)
-		if name=="Button":
-			select(node)
-			await until(func(): return inspector_width()!=null,"stock-created Button exposes native Inspector width")
-			inspector_width().property_changed.emit("width",90.0,"",false)
-			node.set("height",44.0)
-			node.set("x",110.0)
-			node.set("y",80.0)
-			await until(func(): return node.get("layout_size")==Vector2(90,44),"stock-created Button has editable arranged dimensions")
-			interface.get_selection().clear()
-			await get_tree().create_timer(0.25).timeout
-			var point := canvas_point(viewport,node,node.get("layout_size")*0.6)
-			await canvas_motion(point,Vector2.ZERO,0)
-			await click_canvas(point)
-			check(interface.get_selection().get_selected_nodes()==[node],"real interior click selects the visibly sized stock-created Button "+str(interface.get_selection().get_selected_nodes())+" "+str(point))
-	var history_service := plugin.get_undo_redo()
-	var edits := history_service.get_history_undo_redo(history_service.get_object_history_id(scene))
-	if not created.is_empty():
-		var last := created.back() as Node
-		check(edits.undo() and last.get_parent()==null and edits.redo() and last.get_parent()==scene and last.owner==scene,"stock create Undo/Redo restores same node and scene owner")
-	interface.save_scene_as("res://app/CreatedCatalog.tscn",false)
-	var packed := ResourceLoader.load("res://app/CreatedCatalog.tscn","PackedScene",ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
-	check(packed!=null and packed.get_state().get_node_count()>=4+created.size(),"stock-created native library scene saves and reloads")
-	check(source_snapshot()==before,"real viewport and stock catalog operations leave Gogo artifacts unchanged")
-	select(scene)
-	await settle()
+	check(authored.count("Settings (Gogo Component)")==int(enabled),stage+" project Gogo type follows the existing plugin lifecycle")
+	dialog.get_cancel_button().pressed.emit()
+	await get_tree().process_frame
+	await click_canvas(canvas_point(viewport,scene,Vector2(190,88)),MOUSE_BUTTON_RIGHT)
+	if not await until(func(): return canvas_create_menu()!=null,"right click opens stock canvas context menu"): return
+	var menu := canvas_create_menu()
+	menu.id_pressed.emit(menu.get_item_id(0))
+	menu.hide()
+	if not await until(func(): return stock_dialog()!=null,"stock Create New CanvasItem dialog opens"): return
+	dialog = stock_dialog()
+	labels = await dialog_search(dialog,"Estragon")
+	check(not labels.any(func(label): return label.ends_with(" (Estragon)")),stage+" stock CanvasItem filter has no plugin-added widget rows")
+	check(not labels.has("EstragonOption"),stage+" stock canvas filter excludes native non-CanvasItem Option")
+	dialog.get_cancel_button().pressed.emit()
+	await get_tree().process_frame
+
+func editor_surface(scene: Node, restarted: bool) -> void:
+	if not await until(func(): return canvas_viewport()!=null,"stock canvas viewport is available"): return
+	var viewport := canvas_viewport()
+	var stage := "restart" if restarted else "enabled"
+	var builds: int = plugin.build_count
+	await canvas_input(scene,viewport,stage)
+	await check_create_dialog(scene,viewport,stage,true)
+	check(plugin.build_count==builds,stage+" stock canvas and dialog interactions do not build Gogo")
+	if restarted: return
 	var config: String = plugin.get_script().resource_path.get_base_dir().path_join("plugin.cfg")
 	interface.set_plugin_enabled(config,false)
 	await get_tree().process_frame
 	check(not interface.is_plugin_enabled(config),"stock plugin manager disables Estragon")
-	add_node_button().pressed.emit()
-	if await until(func(): return stock_dialog()!=null,"stock Create Node opens after plugin disable"):
-		dialog = stock_dialog()
-		check((await dialog_search(dialog,"EstragonButton")).is_empty(),"disabled plugin leaves no stale Button fallback")
-		check((await dialog_search(dialog,"EstragonOption")).size()==1,"disabled plugin preserves native global Option")
-		close_dialog(dialog)
+	await canvas_input(scene,viewport,"disabled")
+	await check_create_dialog(scene,viewport,"disabled",false)
 	interface.set_plugin_enabled(config,true)
 	if not await until(find_plugin,"stock plugin manager re-enables installed Estragon"): return
 	await settle()
-	add_node_button().pressed.emit()
-	if await until(func(): return stock_dialog()!=null,"stock Create Node opens after plugin re-enable"):
-		dialog = stock_dialog()
-		check((await dialog_search(dialog,"EstragonButton")).size()==1,"re-enabled plugin restores one Button entry")
-		close_dialog(dialog)
-
-func owner_canvas_create(scene: Node, viewport: Control) -> void:
-	var point := canvas_point(viewport,scene,Vector2(190,88))
-	await canvas_motion(point,Vector2.ZERO,0)
-	await canvas_mouse(point,MOUSE_BUTTON_RIGHT,true)
-	if await until(func(): return canvas_create_menu()!=null,"right click opens stock Add Node Here menu"):
-		var menu := canvas_create_menu()
-		menu.id_pressed.emit(menu.get_item_id(0))
-		menu.hide()
-		if await until(func(): return stock_dialog()!=null,"stock Create New CanvasItem dialog opens"):
-			var dialog := stock_dialog()
-			check((await dialog_search(dialog,"EstragonButton")).size()==1,"stock CanvasItem dialog finds installed EstragonButton")
-			check((await dialog_search(dialog,"EstragonOption")).is_empty(),"CanvasItem filter excludes the concrete native Node Option")
-			close_dialog(dialog)
-	await canvas_mouse(point,MOUSE_BUTTON_RIGHT,false)
-	await get_tree().create_timer(0.2).timeout
+	await canvas_input(scene,viewport,"re-enabled")
+	await check_create_dialog(scene,viewport,"re-enabled",true)
