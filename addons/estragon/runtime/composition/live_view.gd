@@ -65,7 +65,7 @@ func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 		touched[family] = true
 	for module in modules:
 		var entry: Dictionary = modules[module]
-		if not module is String or module.is_absolute_path() or module.simplify_path()!=module or not module.ends_with(".gd") or module.get_base_dir().get_file()!="generated":
+		if not module is String or module.is_absolute_path() or module.begins_with("../") or ":" in module or "\\" in module or module.simplify_path()!=module or not module.ends_with(".gd") or module.get_base_dir().get_file()!="generated":
 			_report(revision,{"rejected":1,"reason":"Invalid compiler output identity"})
 			return
 		var receiver_path: String = "res://"+module
