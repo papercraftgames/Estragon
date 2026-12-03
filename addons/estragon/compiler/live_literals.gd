@@ -60,8 +60,8 @@ static func _value(file, value: Model.SyntaxNode):
 		if text.is_valid_int(): return int(text)
 		if text.is_valid_float(): return float(text)
 		if text.begins_with('"') and text.ends_with('"'):
-			var literal = JSON.parse_string(text)
-			if literal is String: return literal
+			var json := JSON.new()
+			if json.parse(text)==OK and json.data is String: return json.data
 	return null
 
 static func _valid(name: String, value, widget: String) -> bool:

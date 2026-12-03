@@ -118,6 +118,7 @@ func state() -> Dictionary:
 		"same_binding":binding.get_instance_id()==before_binding,"listeners":input_node().get_signal_connection_list("value_changed").size(),
 		"value":host.value,"page":host.page,"focus":input.has_focus(),"caret":input.caret_column,"count":host.pressed_count,
 		"base_call":host.message(),"host_call":host.host_revision(),"helper":ui.get_node("Greeting").text,
+		"caption":ui.get_node("HotCaption").text if ui.has_node("HotCaption") else "",
 		"leaf_text":leaf_text.text,"leaf_width":leaf_text.width,"leaf_background":leaf_text.background_color,
 		"leaf_rows":leaf_text.get_parent().get_child_count(),"rows":rows,"live":live}
 

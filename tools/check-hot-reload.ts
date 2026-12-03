@@ -58,6 +58,7 @@ for (const engine of options.engines) {
                         '\t\t\t<Text key="b" name="B" text="Beta" />',
                         '\t\t</Column>'].join('\n');
                     code = code.replace('\t\t<Leaf key="leaf" name="Leaf" />', '\t\t<Leaf key="leaf" name="Leaf" />\n' + rows);
+                    code = code.replace('\t\t{self.helper()}', '\t\t{self.helper()}\n\t\t<Text name="HotCaption" text="Host caption one" />');
                 }
                 fs.writeFileSync(path.join(directory, file), code);
             }

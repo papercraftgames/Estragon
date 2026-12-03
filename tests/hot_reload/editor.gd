@@ -154,11 +154,14 @@ func run() -> void:
 	await wait_for(func(): return not session.is_active(),"stop clears the native debugger session")
 	finish()
 
-func save_revision(path: String, old: String, new: String, revision: int) -> bool:
+func save_revision(session: EditorDebuggerSession, path: String, old: String, new: String, revision: int) -> bool:
 	var start := Time.get_ticks_msec()
 	if not await save_edit(path,[old,new]): return false
 	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View revision %d applied"%revision),"automatic production revision %d acknowledged"%revision): return false
-	result.samples.append({"milliseconds":Time.get_ticks_msec()-start,"work":addon._live_view.last_result.duplicate()})
+	var committed := Time.get_ticks_msec()-start
+	var frame := await request(session,"observe")
+	if frame.is_empty(): return false
+	result.samples.append({"commit_ms":committed,"frame_ms":Time.get_ticks_msec()-start,"work":addon._live_view.last_result.duplicate()})
 	return true
 
 func production() -> void:
@@ -177,9 +180,11 @@ func production() -> void:
 	check(before.value=="Typxed" and before.page==3 and before.focus and before.caret==4,"native input and navigation before live changes")
 	check(not native_sync.menu.is_item_checked(native_sync.index),"stock sync paused before accepted Gogo saves")
 	var leaf := "res://app/Leaf.gogo"
-	if not await save_revision(leaf,"Leaf one","Leaf two",1): check(false,"first literal revision completes"); return
-	if not await save_revision(leaf,"160.0","210.0",2): check(false,"length revision completes"); return
-	if not await save_revision(leaf,"#112233","#557799",3): check(false,"style revision completes"); return
+	if not await save_revision(session,Host,"Host caption one","Host caption two",1): check(false,"Host literal revision completes"); return
+	check((await request(session,"observe")).get("caption")=="Host caption two","single literal on the Callable-owning Host visibly updates")
+	if not await save_revision(session,leaf,"Leaf one","Leaf two",2): check(false,"imported literal revision completes"); return
+	if not await save_revision(session,leaf,"160.0","210.0",3): check(false,"length revision completes"); return
+	if not await save_revision(session,leaf,"#112233","#557799",4): check(false,"style revision completes"); return
 	var rows_before: Array = before.rows
 	var alpha := '<Text key="a" name="A" text="Alpha" />'
 	var beta := '<Text key="b" name="B" text="Beta" />'
@@ -187,7 +192,7 @@ func production() -> void:
 	var separator := "\n\t\t\t"
 	var original_rows := alpha+separator+beta
 	var reordered_rows := beta+separator+gamma+separator+alpha
-	if not await save_revision(Host,original_rows,reordered_rows,4): check(false,"keyed insertion and reorder complete"); return
+	if not await save_revision(session,Host,original_rows,reordered_rows,5): check(false,"keyed insertion and reorder complete"); return
 	var after := await request(session,"observe")
 	result.after = after
 	var rows_after: Array = after.get("rows",[])
@@ -206,7 +211,7 @@ func production() -> void:
 	file.store_string(updated_host)
 	file.close()
 	interface.get_resource_filesystem().scan()
-	await wait_for(func(): return addon._live_view.status.begins_with("Live View revision 5 applied"),"external saved removal is acknowledged")
+	await wait_for(func(): return addon._live_view.status.begins_with("Live View revision 6 applied"),"external saved removal is acknowledged")
 	var removed := await request(session,"observe")
 	result.removed = removed
 	check(rows_after.size()==3 and removed.get("rows")==rows_after.slice(0,2),"removed keyed Text row frees without replacing the retained rows")
@@ -222,10 +227,10 @@ func production() -> void:
 	await wait_for(func(): return not addon.last_report.ok,"invalid Gogo build rejects")
 	check((await request(session,"observe")).get("leaf_text")=="Leaf two" and addon._live_view._serial==revision,"invalid source leaves the last accepted game view")
 	check(FileAccess.get_file_as_bytes(leaf_script)==bytes and FileAccess.get_file_as_bytes(leaf_script+".map.json")==map and load(leaf_script)==native_before,"invalid save preserves published GDScript, map and native Script identity")
-	if not await save_revision(leaf,'<MissingHotComponent name="LeafText" text="Leaf two"','<Text name="LeafText" text="Leaf fix"',6): check(false,"repair replaces the invalid save"); return
+	if not await save_revision(session,leaf,'<MissingHotComponent name="LeafText" text="Leaf two"','<Text name="LeafText" text="Leaf fix"',7): check(false,"repair replaces the invalid save"); return
 	if not await save_edit(leaf,["Import one","Import unsupported"]): check(false,"ordinary method change saved"); return
 	await wait_for(func(): return "restart required" in addon._live_view.status,"ordinary method change requires restart")
-	check((await request(session,"observe")).get("leaf_text")=="Leaf fix" and addon._live_view._serial==6,"unsupported change never mutates the running game")
+	check((await request(session,"observe")).get("leaf_text")=="Leaf fix" and addon._live_view._serial==7,"unsupported change never mutates the running game")
 	interface.stop_playing_scene()
 	await wait_for(func(): return not session.is_active() and addon._live_view._token.is_empty(),"stop clears the active pairing")
 	check(native_sync.menu.is_item_checked(native_sync.index),"stock Script synchronization restored")
