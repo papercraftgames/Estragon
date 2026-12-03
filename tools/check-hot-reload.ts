@@ -129,6 +129,9 @@ platform="Linux/X11"
 runnable=true
 export_filter="resources"
 export_files=PackedStringArray(${resources.map(name=>JSON.stringify(name)).join(',')})
+include_filter=""
+exclude_filter=""
+export_path=""
 script_export_mode=1
 [preset.0.options]
 binary_format/architecture="x86_64"
