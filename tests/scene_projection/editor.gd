@@ -302,9 +302,9 @@ func canvas_input(scene: Node, viewport: Control, stage: String) -> void:
 	var selection := interface.get_selection()
 	selection.clear()
 	var before := card.transform
-	var interior := canvas_point(viewport,card,Vector2(70,30))
-	check(viewport.get_global_rect().has_point(interior),stage+" Card interior is inside the editor canvas")
-	await click_canvas(interior)
+	var card_point := Vector2(70,30)
+	if not await until(func(): return viewport.get_global_rect().has_point(canvas_point(viewport,card,card_point)),stage+" Card interior enters the visible editor canvas"): return
+	await click_canvas(canvas_point(viewport,card,card_point))
 	check(selection.get_selected_nodes().is_empty() and card.transform==before,stage+" plain interior click leaves stock selection and Card transform alone")
 	await click_canvas(canvas_point(viewport,free_node,Vector2.ZERO))
 	check(selection.get_selected_nodes()==[free_node],stage+" stock Node2D origin is selectable")
@@ -359,15 +359,18 @@ func canvas_create_menu() -> PopupMenu:
 		if menu.visible and menu.item_count>0 and menu.get_item_text(0) in ["Add Node Here","Add 2D Node Here..."]: return menu
 	return null
 
+func show_custom_types(dialog: Window) -> void:
+	for menu in dialog.find_children("*","PopupMenu",true,false):
+		for index in range(menu.item_count):
+			if menu.get_item_text(index)=="Show Custom" and not menu.is_item_checked(index): menu.id_pressed.emit(menu.get_item_id(index))
+
 func check_create_dialog(scene: Node, viewport: Control, stage: String, enabled: bool) -> void:
 	select(scene)
 	if not await until(func(): return add_node_button()!=null,"stock Scene dock add button found"): return
 	add_node_button().pressed.emit()
 	if not await until(func(): return stock_dialog()!=null,"stock Create Node dialog opens"): return
 	var dialog := stock_dialog()
-	for menu in dialog.find_children("*","PopupMenu",true,false):
-		for index in range(menu.item_count):
-			if menu.get_item_text(index)=="Show Custom" and not menu.is_item_checked(index): menu.id_pressed.emit(menu.get_item_id(index))
+	show_custom_types(dialog)
 	var labels := await dialog_search(dialog,"Estragon")
 	check(not labels.any(func(label): return label.ends_with(" (Estragon)")),stage+" stock Create Node has no plugin-added widget rows")
 	check(labels.count("EstragonOption")==1,stage+" indexed EstragonOption keeps its native Node row")
@@ -382,9 +385,11 @@ func check_create_dialog(scene: Node, viewport: Control, stage: String, enabled:
 	menu.hide()
 	if not await until(func(): return stock_dialog()!=null,"stock Create New CanvasItem dialog opens"): return
 	dialog = stock_dialog()
+	show_custom_types(dialog)
 	labels = await dialog_search(dialog,"Estragon")
 	check(not labels.any(func(label): return label.ends_with(" (Estragon)")),stage+" stock CanvasItem filter has no plugin-added widget rows")
 	check(not labels.has("EstragonOption"),stage+" stock canvas filter excludes native non-CanvasItem Option")
+	check((await dialog_search(dialog,"Node2D")).count("Node2D")==1,stage+" stock CanvasItem picker still offers native Node2D")
 	dialog.get_cancel_button().pressed.emit()
 	await get_tree().process_frame
 
