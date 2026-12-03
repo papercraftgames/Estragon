@@ -259,9 +259,10 @@ and on observed source changes. A clean Gogo tab reopens with the current
 disk text, and ordinary Save and the Play build use that text. When the
 buffer is dirty, the pre-Play guard preserves the unsaved text and newer
 disk bytes while reporting the conflict. Godot exposes no cancellable
-addon callback before ordinary Save or Save All. Copy dirty edits aside,
-reopen the newer file and merge before using those commands after an
-external change. [Pinned Godot timestamp detection and reload decision](https://github.com/godotengine/godot/blob/5b4e0cb0f/editor/script/script_editor_plugin.cpp#L803) · [Pinned Godot Save paths](https://github.com/godotengine/godot/blob/5b4e0cb0f/editor/script/script_editor_plugin.cpp#L2417)
+addon callback before ordinary Save, Save All or native save-before-running.
+The native run path invokes autosave before the addon build hook. Copy dirty
+edits aside, reopen the newer file and merge before Save or Play after an
+external change. [Pinned Godot timestamp detection](https://github.com/godotengine/godot/blob/5b4e0cb0f/editor/script/script_editor_plugin.cpp#L803) · [Pinned Godot Save paths](https://github.com/godotengine/godot/blob/5b4e0cb0f/editor/script/script_editor_plugin.cpp#L2417) · [Pinned Godot Run order](https://github.com/godotengine/godot/blob/5b4e0cb0f/editor/run/editor_run_bar.cpp#L318)
 
 ```sh
 # With the native_editor function and engine paths from Reproduction.
@@ -272,13 +273,18 @@ native_editor tools/check-hot-reload.ts --mode product --scaling --unaffected=10
 # At fac79e4, use --review-baseline and pinned 4.7 for the two reproductions.
 ```
 
-The focused run at `c18de00` passed 24 checks on official 4.0.4
+The focused run at `cdb3742` passed 24 checks on official 4.0.4
 (`fc0b241c9`) and 26 on pinned 4.7 (`5b4e0cb0f`), including the
 pinned-only stock TextFile control. The rendered fixture exercised lazy
 first load and revisit, dependent incompatibility and repair, coalesced
-in-flight saves, debugger continuation, same-timestamp Gogo reopening and
-the pre-Play conflict guard. The package SHA-256 was
-`8735c167491e78a5b4a3b20a766c852cd937c9c3607dc39b23ce636f3a145560`.
+in-flight saves, debugger continuation, same-timestamp Gogo reopening,
+ordinary Save followed by native Current Play, and the pre-Play conflict
+guard. The package SHA-256 was
+`fd0034229a9234b0f292c2b6304160bd78689a9675e591bbf535f1ecbae7602c`.
+The unchanged `--revised --unaffected=10` sequence passed 42 checks and
+the exported resource-pack runtime on each engine at `45d50ac`,
+including spread fallback, multi-root preflight and repair, and Current
+Play after opting out.
 
 The graph stage previously shared a 128-entry lexical cache between
 generated and transitive native scripts. Filling it could invalidate every

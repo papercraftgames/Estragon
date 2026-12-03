@@ -234,12 +234,13 @@ the latest queued compatible revision on continuation.
 
 Estragon checks saved Gogo bytes when associating a tab, processing observed
 source changes and preparing Play. A clean stale buffer refreshes from disk.
-When Play detects unsaved edits against changed disk bytes, it preserves both
-versions and blocks the build. Copy the unsaved text aside, reopen the disk
-version and merge your edits. Ordinary Save and Save All are native Godot
-commands. Godot can miss an external write with an unchanged timestamp, and
-the addon has no cancellable pre-save hook for those commands. Use the same
-recovery before saving a dirty tab after an external edit.
+If the Gogo build guard detects unsaved edits against changed disk bytes, it
+preserves both versions and blocks the build. Godot handles Save, Save All
+and its optional save-before-running step, which precedes the addon build.
+The addon has no cancellable hook for those native writes. Godot can miss
+an external write with an unchanged timestamp. After an external edit to a
+dirty tab, copy your unsaved text aside, reopen the disk version and merge
+your edits before Save or Play.
 
 Saved GDScript and range maps still publish transactionally. The local
 debugger carries accepted revision identifiers and digests for compiler
