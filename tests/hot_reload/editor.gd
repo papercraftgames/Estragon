@@ -1,0 +1,124 @@
+@tool
+extends EditorPlugin
+
+const Session = preload("session.gd")
+const Host := "res://app/Host.gogo"
+const Published := "res://app/generated/Host.gd"
+var interface: EditorInterface
+var addon: EditorPlugin
+var bridge := Session.new()
+var mode := OS.get_environment("HOT01_MODE")
+var result := {}
+var failed := false
+
+func _enter_tree() -> void:
+	interface = get_editor_interface()
+	add_debugger_plugin(bridge)
+	run.call_deferred()
+
+func _exit_tree() -> void:
+	remove_debugger_plugin(bridge)
+
+func check(ok: bool, text: String) -> void:
+	print("HOT01_CHECK ",text,": ",ok)
+	failed = failed or not ok
+
+func wait_for(test: Callable, text: String, milliseconds := 12000) -> bool:
+	var deadline := Time.get_ticks_msec()+milliseconds
+	while Time.get_ticks_msec()<deadline:
+		if test.call(): return true
+		await get_tree().process_frame
+	check(false,text)
+	return false
+
+func addon_ready() -> bool:
+	for candidate in get_tree().root.find_children("*","EditorPlugin",true,false):
+		if candidate.get_script()!=null and candidate.get_script().resource_path.ends_with("/estragon/editor/plugin.gd"):
+			addon = candidate
+			return addon.last_report.ok and not addon._extensions_pending
+	return false
+
+func action(root: Node, title: String, neighbor := "") -> Dictionary:
+	for popup in root.find_children("*","PopupMenu",true,false):
+		var item := -1
+		var other := neighbor.is_empty()
+		for index in range(popup.item_count):
+			if popup.get_item_text(index)==title: item = index
+			if popup.get_item_text(index)==neighbor: other = true
+		if other and item>=0: return {"menu":popup,"index":item}
+	return {}
+
+func set_sync(enabled: bool) -> bool:
+	var item := action(get_tree().root,"Synchronize Script Changes")
+	if item.is_empty(): return false
+	if item.menu.is_item_checked(item.index)!=enabled:
+		item.menu.id_pressed.emit(item.menu.get_item_id(item.index))
+	return item.menu.is_item_checked(item.index)==enabled
+
+func save_edit(path: String, replacement: Array) -> bool:
+	await addon._navigation.open(path)
+	var scripts := interface.get_script_editor()
+	var script_editor := scripts.get_current_editor()
+	if script_editor==null: return false
+	var code := script_editor.get_base_editor() as CodeEdit
+	if code==null or addon._highlighter_association._path(script_editor,code,false)!=path: return false
+	if not code.text.contains(replacement[0]): return false
+	code.text = code.text.replace(replacement[0],replacement[1])
+	var item := action(scripts,"Save","Save All")
+	if item.is_empty(): return false
+	item.menu.id_pressed.emit(item.menu.get_item_id(item.index))
+	return await wait_for(func(): return FileAccess.get_file_as_string(path)==code.text,"stock Script File > Save writes Gogo")
+
+func request(session: EditorDebuggerSession, label: String, may_fail := false) -> Dictionary:
+	session.send_message("hot01:probe",[label])
+	var deadline := Time.get_ticks_msec()+9000
+	while Time.get_ticks_msec()<deadline:
+		if bridge.responses.has(label): return bridge.responses[label]
+		if not session.is_active(): break
+		await get_tree().process_frame
+	if not may_fail: check(false,"game responds to "+label)
+	return {}
+
+func finish() -> void:
+	result.mode = mode
+	result.failed = failed
+	var file := FileAccess.open("res://hot01-editor.json",FileAccess.WRITE)
+	file.store_string(JSON.stringify(result))
+	file.close()
+	if not failed: print("HOT01_EDITOR_OK")
+	get_tree().quit(1 if failed else 0)
+
+func run() -> void:
+	if not await wait_for(addon_ready,"direct-Yarn addon completes startup"): finish(); return
+	check(set_sync(mode=="stock"),"stock Sync Script Changes setting selected in isolated editor")
+	interface.play_main_scene()
+	if not await wait_for(func(): return not bridge.ready.is_empty(),"local game establishes native debugger session",20000): finish(); return
+	var session := bridge.get_session(bridge.ready.session)
+	result.before = bridge.ready.state
+	check(session.is_active() and result.before.value=="Typxed" and result.before.focus and result.before.page==3 and result.before.listeners==1,"live input writes model and caret, navigation and binding exist before edit")
+	var old := FileAccess.get_file_as_string(Published)
+	var good := await save_edit(Host,["Host one","Host two"])
+	check(good,"native Gogo editor saves a literal-only render helper edit")
+	if not good: finish(); return
+	if not await wait_for(func(): return addon.last_report.ok and FileAccess.get_file_as_string(Published)!=old and FileAccess.get_file_as_string(Published).contains("Host two"),"saved literal is published by the normal addon path"): finish(); return
+	if mode=="stock":
+		result.after = await request(session,"stock")
+	else:
+		result.reload = await request(session,"reload")
+		check(result.reload.get("reload_errors",[])==[OK,OK,OK],"targeted keep-state native reload accepts existing generated Base, import and Host")
+		if mode=="fresh": result.after = await request(session,"replace")
+		else: result.after = await request(session,"refresh")
+		check(result.after.get("helper","").ends_with("Host two"),"existing scheduler paints the edited helper")
+	var after: Dictionary = result.after
+	for key in ["pid","host","input","native_input","button","leaf","value","page","focus","caret","listeners"]:
+		check(after.has(key) and after[key]==result.before[key],"before/after retains "+key)
+	result.exercise = await request(session,"exercise",true)
+	result.exercise_session_active = session.is_active()
+	if not result.exercise.is_empty():
+		result.input_worked = str(result.exercise.value).contains("z") and result.exercise.count==1 and result.exercise.listeners==1
+	else:
+		result.input_worked = false
+	print("HOT01_OBSERVATION ",JSON.stringify(result))
+	interface.stop_playing_scene()
+	await wait_for(func(): return not session.is_active(),"stop clears the native debugger session")
+	finish()

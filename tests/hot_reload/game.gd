@@ -1,0 +1,114 @@
+extends Node
+
+const State = preload("res://addons/estragon/runtime/composition/state.tres")
+const ResourcePaths := ["res://app/generated/Base.gd","res://app/generated/Leaf.gd","res://app/generated/Host.gd"]
+var host: Node2D
+var code: Array[Script] = []
+var before_binding: int
+
+func _ready() -> void:
+	if not EngineDebugger.is_active():
+		get_tree().quit(2)
+		return
+	for path in ResourcePaths:
+		code.append(load(path))
+	host = code.back().new()
+	host.name = "Host"
+	add_child(host)
+	start.call_deferred()
+
+func input_node() -> Node:
+	return host.get_node("UI/Edit")
+
+func editor() -> LineEdit:
+	return input_node().find_children("*","LineEdit",true,false)[0]
+
+func mounted_edit():
+	var record = State.records[host.get_instance_id()]
+	for child in record.mounted.children:
+		if child.node.get_ref()==input_node(): return child.bindings["value"]
+	return null
+
+func type(letter: String) -> void:
+	for down in [true,false]:
+		var event := InputEventKey.new()
+		event.keycode = letter.to_upper().unicode_at(0)
+		event.unicode = letter.unicode_at(0)
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await get_tree().process_frame
+
+func frames(count: int) -> void:
+	for index in range(count): await get_tree().process_frame
+
+func start() -> void:
+	await frames(6)
+	host.page = 3
+	host.value = "Typed"
+	await frames(4)
+	editor().grab_focus()
+	editor().caret_column = 3
+	await type("x")
+	await frames(4)
+	before_binding = mounted_edit().get_instance_id()
+	EngineDebugger.register_message_capture("hot01",capture)
+	await reply("ready",false)
+
+func _exit_tree() -> void:
+	if EngineDebugger.has_capture("hot01"): EngineDebugger.unregister_message_capture("hot01")
+
+func capture(message: String, data: Array) -> bool:
+	if message!="probe" or data.size()!=1 or not data[0] in ["stock","reload","refresh","exercise","replace"]: return false
+	run_probe.call_deferred(data[0])
+	return true
+
+func run_probe(label: String) -> void:
+	var errors: Array[int] = []
+	if label=="reload":
+		# Fixed fixture paths only. Consume the saved, published snapshots.
+		for script in code:
+			script.source_code = FileAccess.get_file_as_string(script.resource_path)
+		for script in code: errors.append(script.reload(true))
+	elif label=="refresh" or label=="replace":
+		for record in State.records.values():
+			if label=="replace":
+				# Compare against rebuilding this known framework-owned route.
+				var binding = mounted_edit()
+				if record==State.records[host.get_instance_id()]:
+					binding.disconnect_edit()
+					for child in record.mounted.children:
+						if child.node.get_ref()==input_node(): child.bindings.erase("value")
+			record.render_cache = preload("res://addons/estragon/runtime/composition/render_cache.gd").new()
+			record.schedule()
+	elif label=="exercise":
+		await checkpoint("before-input")
+		await type("z")
+		host.get_node("UI/Action").pressed.emit()
+	await frames(5)
+	await reply(label, label=="stock" or label=="refresh" or label=="replace",errors)
+
+func state() -> Dictionary:
+	var input := editor()
+	var binding = mounted_edit()
+	var ui := host.get_node("UI")
+	return {"pid":OS.get_process_id(),"host":str(host.get_instance_id()),"input":str(input_node().get_instance_id()),
+		"native_input":str(input.get_instance_id()),"button":str(ui.get_node("Action").get_instance_id()),
+		"leaf":str(ui.get_node("Leaf").get_instance_id()),"binding":str(binding.get_instance_id()),
+		"same_binding":binding.get_instance_id()==before_binding,"listeners":input_node().get_signal_connection_list("value_changed").size(),
+		"value":host.value,"page":host.page,"focus":input.has_focus(),"caret":input.caret_column,"count":host.pressed_count,
+		"base_call":host.message(),"helper":ui.get_node("Greeting").text,"leaf_text":ui.get_node("Leaf/LeafText").text}
+
+func checkpoint(label: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("res://hot01-"+label+".png")
+	var file := FileAccess.open("res://hot01-"+label+".json",FileAccess.WRITE)
+	file.store_string(JSON.stringify(state()))
+	file.close()
+
+func reply(label: String, capture_frame: bool, errors: Array[int] = []) -> void:
+	if label=="ready" or capture_frame: await checkpoint(label)
+	var data := state()
+	data.label = label
+	data.reload_errors = errors
+	EngineDebugger.send_message("hot01:ready" if label=="ready" else "hot01:result",[data])

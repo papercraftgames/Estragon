@@ -1,0 +1,90 @@
+/** HOT-01 isolated native feasibility probe. Opt-in only. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, gitHead, gitDirty, parseCLI, newSandbox, indexProject, runCommand, sha256, writeJSON } from './compat-kit.ts';
+import { buttonImportsPackage } from './button-imports-package.ts';
+
+const modes = ['stock', 'retained', 'fresh'];
+const modeIndex = process.argv.indexOf('--mode');
+const mode = modeIndex === -1 ? null : process.argv[modeIndex + 1];
+if (modeIndex !== -1 && !modes.includes(mode ?? '')) throw Error('Expected --mode stock, retained or fresh');
+const options = parseCLI(process.argv.slice(2).filter((_, index) => modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2)));
+if (process.platform !== 'linux') throw Error('Use the approved Linux engines');
+const addon = 'node_modules/@papercraftgames/estragon/addons/estragon';
+const driver = 'tests/hot_reload';
+const packed = buttonImportsPackage(path.join(options.output, 'packed'), 'hot01');
+
+for (const engine of options.engines) {
+    for (const selection of mode ? [mode] : modes) {
+        const box = newSandbox(engine);
+        const out = path.join(options.output, engine.label, selection);
+        fs.mkdirSync(out, { recursive: true });
+        const args = [box.binary, '--path', box.project, '--audio-driver', 'Dummy'];
+        const stage = async (label: string, command: string[], marker?: string, env = box.env) => {
+            const log = path.join(out, label + '.log');
+            const data = await runCommand(command, label === 'install' ? box.project : box.workspace, env, log, marker,
+                { timeout: 100000, abortOnError: label !== 'editor' });
+            process.stdout.write(fs.readFileSync(log, 'utf8'));
+            writeJSON(path.join(out, label + '.json'), data);
+            return data;
+        };
+        try {
+            fs.mkdirSync(box.project, { recursive: true });
+            writeJSON(path.join(box.project, 'package.json'), { name: 'hot01-consumer', private: true, packageManager: 'yarn@1.22.22' });
+            const installed = await stage('install', ['corepack', 'yarn@1.22.22', 'add', '--offline', '--exact', '--ignore-scripts',
+                '--non-interactive', '--cache-folder', path.join(box.workspace, 'yarn-cache'), 'file:' + packed.tarball], undefined, process.env);
+            if (installed.status !== 'PASS') throw Error('Direct Yarn install failed');
+            for (const file of fs.readdirSync(path.join(ROOT, driver))) {
+                const directory = path.join(box.project, file.endsWith('.gogo') ? 'app' : driver);
+                fs.mkdirSync(directory, { recursive: true });
+                const code = fs.readFileSync(path.join(ROOT, driver, file), 'utf8').replaceAll('res://addons/estragon', 'res://' + addon);
+                fs.writeFileSync(path.join(directory, file), code);
+            }
+            writeJSON(path.join(box.project, 'gogo.config.json'), { version: 1, source_roots: ['app'] });
+            fs.writeFileSync(path.join(box.project, 'project.godot'), `config_version=5
+[application]
+config/name="HOT-01 native feasibility"
+config/features=PackedStringArray("4.0", "GL Compatibility")
+run/main_scene="res://${driver}/game.tscn"
+[display]
+window/size/viewport_width=640
+window/size/viewport_height=360
+[rendering]
+renderer/rendering_method="gl_compatibility"
+`);
+            fs.writeFileSync(path.join(box.project, driver, 'game.tscn'), `[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://${driver}/game.gd" id="1"]
+
+[node name="Game" type="Node"]
+script = ExtResource("1")
+`);
+            const indexed = await indexProject(box, box.project, path.join(out, 'import.log'), ['--audio-driver', 'Dummy']);
+            writeJSON(path.join(out, 'import.json'), indexed);
+            if (indexed.status !== 'PASS') throw Error('Cold editor import failed');
+            const metadata = path.join(box.project, '.godot/editor');
+            fs.mkdirSync(metadata, { recursive: true });
+            fs.writeFileSync(path.join(metadata, 'project_metadata.cfg'), '[game_view]\nembed_on_play=false\nmake_floating_on_play=false\n');
+            fs.appendFileSync(path.join(box.project, 'project.godot'), `\n[editor_plugins]
+enabled=PackedStringArray("res://${addon}/editor/plugin.cfg", "res://${driver}/plugin.cfg")
+[editor]
+run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3"
+`);
+            const editor = await stage('editor', [...args, '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--editor'],
+                'HOT01_EDITOR_OK', { ...box.env, HOT01_MODE: selection });
+            writeJSON(path.join(out, 'provenance.json'), { source: gitHead(), dirty: gitDirty(), engine: box.version, binary_sha256: box.inputHash,
+                command: process.argv, package: packed.manifest.tarball_sha256 });
+            for (const [file, hash] of Object.entries(packed.manifest.files)) {
+                if (sha256(path.join(box.project, 'node_modules/@papercraftgames/estragon', file)) !== hash) throw Error('Installed byte changed: ' + file);
+            }
+            if (editor.status !== 'PASS') throw Error('Editor feasibility probe failed');
+        } finally {
+            if (fs.existsSync(box.project)) {
+                for (const file of fs.readdirSync(box.project).filter(name => /^hot01-.*\.(?:png|json)$/.test(name))) {
+                    fs.copyFileSync(path.join(box.project, file), path.join(out, file === 'hot01-editor.json' ? 'observations.json' : file));
+                }
+            }
+            box.dispose();
+        }
+    }
+}
