@@ -99,6 +99,8 @@ func commit_live_view(changed: Dictionary) -> Dictionary:
 		pending_views.append([record,candidate])
 		if candidate.prepared.is_empty():
 			result.rejected = 1
+			var sites: Array = candidate.previous.sites.keys()+record.live_sites.keys()
+			result.families = changed.keys().filter(func(family): return family in sites)
 			result.reason = record.validation_error if not record.validation_error.is_empty() else "Invalid composition output or foreign boundary conflict"
 			for pair in pending_views: pair[0].cancel_live_view(pair[1].previous)
 			return result

@@ -22,6 +22,8 @@ var _in_flight := false
 var _queued: Variant
 var _applied: Dictionary = {}
 var _sent: Dictionary = {}
+var _rejected: Dictionary = {}
+var _send_started := 0
 var _sync_menu: PopupMenu
 var _sync_id := -1
 var _restore_sync := false
@@ -114,8 +116,11 @@ func _capture(message: String, data: Array, id: int) -> bool:
 	_in_flight = false
 	_clear_artifacts()
 	last_result = data[2]
+	last_result.debugger_round_trip_us = Time.get_ticks_usec()-_send_started
 	if _retired: return true
 	if last_result.get("rejected",0)>0:
+		for family in last_result.get("families",[]):
+			_rejected[family] = {"fingerprint":_sent.get(family),"reason":last_result.get("reason","running view failed preflight")}
 		_set_status("Live View rejected revision %d. %s"%[_serial,last_result.get("reason","The running view failed preflight.")])
 	else:
 		_applied = _sent
@@ -164,6 +169,7 @@ func _deliver() -> void:
 	var modules := {}
 	var removed := []
 	var blocked := PackedStringArray()
+	var refused := PackedStringArray()
 	for output in _baseline:
 		var before: Dictionary = _baseline[output]
 		var incoming: Dictionary = compiled.get(output,{})
@@ -177,6 +183,13 @@ func _deliver() -> void:
 		for name in before.methods:
 			var old: Dictionary = before.methods[name]
 			var candidate: Dictionary = incoming.methods[name]
+			var rejected: Dictionary = _rejected.get(old.id,{})
+			var desired_fingerprint: Variant = null if old.fingerprint==candidate.fingerprint else candidate.fingerprint
+			if not rejected.is_empty() and rejected.fingerprint==desired_fingerprint:
+				refused.append(rejected.reason)
+				if _applied.has(old.id): desired[old.id] = _applied[old.id]
+				continue
+			_rejected.erase(old.id)
 			if old.fingerprint==candidate.fingerprint: continue
 			desired[old.id] = candidate.fingerprint
 			if _applied.get(old.id)!=candidate.fingerprint: changed.append(name)
@@ -190,7 +203,9 @@ func _deliver() -> void:
 		else: modules[output] = fragment
 	for family in _applied:
 		if not desired.has(family): removed.append(family)
-	_blocked = "" if blocked.is_empty() else "Live View: restart required. "+blocked[0]+"."
+	_blocked = ""
+	if not blocked.is_empty(): _blocked = "Live View: restart required. "+blocked[0]+"."
+	elif not refused.is_empty(): _blocked = "Live View retained the last valid view. "+refused[0]
 	if modules.is_empty() and removed.is_empty():
 		if not _blocked.is_empty(): _set_status(_blocked)
 		elif not status.contains("connected"): _set_status("Live View is already current.")
@@ -199,6 +214,7 @@ func _deliver() -> void:
 	_sent = desired
 	_in_flight = true
 	_set_status("Live View applying revision %d."%_serial)
+	_send_started = Time.get_ticks_usec()
 	_session.send_message(Live.CHANNEL+":apply",[_token,_serial,modules,removed])
 
 func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Dictionary:
@@ -343,6 +359,7 @@ func stop() -> void:
 	_queued = null
 	_applied = {}
 	_sent = {}
+	_rejected = {}
 	_baseline = {}
 	_retired = false
 	_blocked = ""

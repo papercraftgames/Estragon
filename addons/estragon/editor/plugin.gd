@@ -248,7 +248,7 @@ func _generated_failure() -> bool:
 func _compile(snapshot: Dictionary = {}) -> bool:
 	if not Profile.is_enabled(): return _compile_profiled(snapshot)
 	var start := Time.get_ticks_usec()
-	var result: bool = _compile_profiled(warm)
+	var result: bool = _compile_profiled(snapshot)
 	Profile.elapsed("plugin.build",start)
 	return result
 func _compile_profiled(snapshot: Dictionary) -> bool:
