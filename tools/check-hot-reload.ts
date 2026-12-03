@@ -107,6 +107,7 @@ for (const engine of options.engines) {
                 const leaf = fs.readFileSync(path.join(box.project, 'app', 'Leaf.gogo'), 'utf8');
                 fs.writeFileSync(path.join(box.project, 'app', 'Lazy.gogo'), leaf.replace('Leaf one', 'Lazy one'));
             }
+            if (review) fs.writeFileSync(path.join(box.project, driver, 'stock.txt'), 'Stock original\n');
             for (let i = 0; i < unaffected; i++) {
                 fs.writeFileSync(path.join(box.project, 'app', 'Unrelated'+i+'.gogo'),
                     'extends RefCounted\nstatic func label() -> String: return "Unrelated one"\n');

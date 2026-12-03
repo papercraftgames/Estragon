@@ -144,7 +144,10 @@ func _capture(message: String, data: Array, id: int) -> bool:
 		_applied = _sent
 		var suffix := " "+_blocked if not _blocked.is_empty() else ""
 		if not last_result.get("deferred",{}).is_empty(): suffix += " "+str(last_result.deferred.values()[0])
-		_set_status("Live View revision %d applied (%d views, %d property writes)."%[_serial,last_result.get("renders",0),last_result.get("writes",0)]+suffix)
+		if not last_result.get("deferred",{}).is_empty() and last_result.get("touched",0)==0:
+			_set_status("Live View revision %d deferred."%_serial+suffix)
+		else:
+			_set_status("Live View revision %d applied (%d views, %d property writes)."%[_serial,last_result.get("renders",0),last_result.get("writes",0)]+suffix)
 	_deliver()
 	return true
 
@@ -212,6 +215,9 @@ func _deliver() -> void:
 				continue
 			_rejected.erase(old.id)
 			var deferred: Dictionary = _deferred.get(old.id,{})
+			if not deferred.is_empty() and desired_fingerprint==null and not _applied.has(old.id):
+				refused.append("Disk is back to the launch version of "+incoming.source+". An instance loaded from a newer disk version needs a Play restart.")
+				continue
 			if not deferred.is_empty() and deferred.fingerprint==desired_fingerprint and deferred.context==context:
 				refused.append(deferred.reason)
 				if _applied.has(old.id): desired[old.id] = _applied[old.id]

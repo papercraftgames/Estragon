@@ -331,7 +331,9 @@ func review_corrections(session: EditorDebuggerSession, leaf: String, before: Di
 	if not await save_revision(session,leaf,"Import blocked","Import one",next+2): return false
 	check((await request(session,"observe")).caption=="Dependent edit","repair resumes dependent edit")
 	if not await coalesced_review(session): return false
-	return await external_buffer_review(session)
+	if not await paused_review(session): return false
+	if Engine.get_version_info().minor==7 and not await stock_buffer_review(): return false
+	return await external_buffer_review()
 
 func coalesced_review(session: EditorDebuggerSession) -> bool:
 	var scripts := interface.get_script_editor()
@@ -347,13 +349,56 @@ func coalesced_review(session: EditorDebuggerSession) -> bool:
 	check((await request(session,"observe")).caption=="last","final coalesced save reaches mounted screen")
 	return true
 
-func external_buffer_review(session: EditorDebuggerSession) -> bool:
+func paused_review(session: EditorDebuggerSession) -> bool:
+	var break_button: Button
+	var continue_button: Button
+	for button in interface.get_base_control().find_children("*","Button",true,false):
+		if button.tooltip_text=="Break" and not button.disabled: break_button = button
+		if button.tooltip_text=="Continue": continue_button = button
+	if break_button==null or continue_button==null: return false
+	break_button.pressed.emit()
+	if not await wait_for(session.is_breaked,"stock debugger pauses the game"): return false
+	var serial: int = addon._live_view._serial
+	var original := FileAccess.get_file_as_string(Host)
+	if not external_write(Host,original.replace('"last"','"After pause"')) or not addon._compile(): return false
+	check(addon._live_view._serial==serial and addon._live_view._queued!=null,"validated revision remains queued while debugger is paused")
+	continue_button.pressed.emit()
+	if not await wait_for(func(): return addon._live_view._serial==serial+1 and addon._live_view.status.contains("applied"),"queued revision applies on native debugger continuation"): return false
+	check((await request(session,"observe")).caption=="After pause","resumed game draws the queued update")
+	return true
+
+func stock_buffer_review() -> bool:
+	# The addon associates only .gogo tabs. This TextFile uses the same native
+	# Script Editor and ordinary Save with no Gogo buffer reconciliation.
+	var path := "res://tests/hot_reload/stock.txt"
+	await addon._navigation.open(path)
+	var scripts := interface.get_script_editor()
+	var editor := scripts.get_current_editor()
+	if editor==null or editor.get_edited_resource().resource_path!=path: return false
+	var code := editor.get_base_editor() as CodeEdit
+	var original := code.text
+	var timestamp := FileAccess.get_modified_time(path)
+	var reference := ProjectSettings.globalize_path("user://hot01-reference")
+	var disk_path := ProjectSettings.globalize_path(path)
+	if OS.execute("touch",["-r",disk_path,reference])!=0: return false
+	if not external_write(path,"Stock newer\n"): return false
+	if OS.execute("touch",["-r",reference,disk_path])!=0: return false
+	await addon._navigation.open(path)
+	check(FileAccess.get_modified_time(path)==timestamp and code.text==original,"stock TextFile reopens stale when the disk timestamp is unchanged")
+	var save := action(scripts,"Save","Save All")
+	if save.is_empty(): return false
+	save.menu.id_pressed.emit(save.menu.get_item_id(save.index))
+	check(FileAccess.get_file_as_string(path)==original,"stock Save can overwrite newer same-timestamp TextFile bytes")
+	return true
+
+func external_buffer_review() -> bool:
 	var scripts := interface.get_script_editor()
 	var original := FileAccess.get_file_as_string(Host)
-	var published := original.replace("last","External fresh")
+	var published := original.replace("After pause","External fresh")
 	if not external_write(Host,published): return false
 	interface.get_resource_filesystem().scan()
-	if not await wait_for(settled,"external source publication settles"): return false
+	var epoch: int = addon.build_count
+	if not await wait_for(func(): return addon.build_count>epoch and settled(),"external source publication settles"): return false
 	await addon._navigation.open(Host)
 	await get_tree().process_frame
 	var editor := scripts.get_current_editor()

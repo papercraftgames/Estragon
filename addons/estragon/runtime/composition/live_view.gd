@@ -97,6 +97,7 @@ func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 	var loaded := Time.get_ticks_usec()
 	var result: Dictionary = manager.commit_live_view(touched)
 	result.deferred = deferred
+	result.touched = touched.size()
 	result.native_load_us = loaded-started
 	result.render_commit_us = Time.get_ticks_usec()-loaded
 	if result.rejected > 0:
