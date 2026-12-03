@@ -121,8 +121,10 @@ run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --re
             } finally { stopKeys.abort(); }
             await playKeys;
             if (selection==='product' && editorPassed && !large) {
-                fs.writeFileSync(project, plainSettings);
-                const resources = ['res://' + driver + '/game.tscn', ...['Base','Leaf','Host'].map(name => 'res://app/generated/' + name + '.gd')];
+                fs.writeFileSync(project, Buffer.concat([plainSettings,Buffer.from('export/convert_text_resources_to_binary=false\n')]));
+                const resources = ['res://' + driver + '/game.tscn', ...['Base','Leaf','Host'].map(name => 'res://app/generated/' + name + '.gd'),
+                    ...Object.keys(packed.manifest.files).filter(file=>file.startsWith('addons/estragon/runtime/') && /\.(?:gd|tres)$/.test(file))
+                        .map(file=>'res://node_modules/@papercraftgames/estragon/'+file)];
                 fs.writeFileSync(path.join(box.project,'export_presets.cfg'), `[preset.0]
 name="HOT-01 release pack"
 platform="Linux/X11"
