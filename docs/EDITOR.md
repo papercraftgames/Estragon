@@ -237,3 +237,34 @@ ranges and do not provide a reverse editing model. A deliberate one-way
 authoring export could be worth studying if repetitive native-to-GGX setup
 emerges. Any editable preview or round-trip proposal needs its own owner
 decision on identity, provenance and supported source transformations.
+
+### Selecting arranged components and creating widgets
+
+With the stock **Select** tool active, click inside a visible scene-owned
+Estragon component's resolved rectangle. Godot processes the click first.
+When its own picking finds nothing, Estragon can select the component on
+mouse release and show its native Inspector and existing layout outline.
+This works with an empty selection and uses the same canvas transform as
+the outline, including editor pan and zoom. The fallback uses effective Z
+and scene draw order for overlapping eligible components.
+
+Godot retains first choice for ordinary nodes, transform handles, tools and
+modifier gestures. The fallback only handles plain stationary clicks. Box
+selection, list selection, grouped branches, complex Y-sort/CanvasLayer
+ordering, and custom canvas masks use stock editor behavior. Native Control
+rectangle clipping is respected. The adapter recognizes the stock Select
+button in the two tested engine versions and leaves stock selection in
+charge if that button cannot be identified. Neither engine exposes the
+native C++ rectangle-selection hooks as GDScript overrides.
+
+Use the stock **Add Child Node** or **Add 2D Node Here** dialog and search for
+`EstragonButton`, `EstragonText`, `EstragonInput`, or another canonical name.
+Enable **Show Custom** where the dialog offers that filter. Installed Scripts
+whose indexed ancestry Godot can follow use their native global class entry.
+For a Script whose indexed base is missing, the addon registers one row such
+as **EstragonButton (Estragon)** using its actual installed Script and native
+base. Godot uses the row label for newly created node names. The native
+Script and Gogo class names stay canonical. The standard canvas dialog
+filters to 2D types. The general Node dialog also offers 3D entries and the
+nonvisual `EstragonOption` Node. Keep using the existing Gogo entries for
+project-authored components.

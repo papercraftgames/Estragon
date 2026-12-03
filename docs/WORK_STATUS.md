@@ -1,6 +1,6 @@
 # Estragon work status and session handoff
 
-> **EDIT-02 #208:** [Native scene authoring](EDITOR.md#edit-02--native-2d-scene-authoring) uses a read-only 2D viewport overlay for selected scene-owned layout participants. PackedScene and Gogo each own their respective nodes. See the live issue and review PR for verification and merge status.
+> **EDIT-02 #208:** [Native scene authoring](EDITOR.md#edit-02--native-2d-scene-authoring) uses a read-only 2D viewport overlay for selected scene-owned layout participants. PackedScene and Gogo each own their respective nodes. The owner accepted the prototype in PR #256. The follow-up adds [interior selection and stock Create Node discovery](EDITOR.md#selecting-arranged-components-and-creating-widgets). [Paired follow-up evidence](evidence/EDIT02_NATIVE_USABILITY.md). The live issue and review PR track merge status.
 
 > **LAYOUT-03 #207:** [Container-responsive Grid recipes](RESPONSIVE_LAYOUT.md#container-responsive-named-areas) select from independent content width or height and retain native children across area moves, spans and omissions. See the live issue and review PR for verification and merge status.
 

@@ -4,12 +4,14 @@ extends RefCounted
 ## provide the durable authored association; no fields/meta on user Nodes.
 const Build = preload("build_service.gd")
 const Inspector = preload("scene_inspector.gd")
+const Catalog = preload("components.gd")
 var plugin: EditorPlugin
 var interface: EditorInterface
 var navigation: RefCounted
 var active := true
 var items: Dictionary = {}
 var registered: Dictionary = {}
+var _native_types: Dictionary = {}
 var controls: Array[WeakRef] = []
 var inspector: EditorInspectorPlugin
 var picker: ConfirmationDialog
@@ -54,6 +56,43 @@ func start() -> void:
 	replace.title = "Replace attached script?"
 	replace.confirmed.connect(_replace_confirmed)
 	plugin.add_child(replace)
+	interface.get_resource_filesystem().filesystem_changed.connect(refresh_native_types)
+	refresh_native_types()
+
+# CreateDialog follows the indexed class-name chain. Relative Script extends
+# can leave a path in that chain, even while the loaded Script has a real Node
+# base. Use a distinct label because stock instantiation gives indexed global
+# names priority over add_custom_type entries with the same exact name.
+static func _indexed_node_base(name: String, indexed: Dictionary) -> String:
+	var seen := {}
+	while indexed.has(name) and not seen.has(name):
+		seen[name] = true
+		name = indexed[name].base
+	return name if ClassDB.class_exists(name) and ClassDB.is_parent_class(name,"Node") else ""
+
+func refresh_native_types() -> void:
+	if not active: return
+	var indexed := {}
+	for item in ProjectSettings.get_global_class_list(): indexed[str(item["class"])] = item
+	var wanted := {}
+	for item in Catalog.ITEMS:
+		var script: Script = item.script
+		if not eligible(script): continue
+		var canonical: String = item.canonical
+		var base := script.get_instance_base_type()
+		var index: Dictionary = indexed.get(canonical,{})
+		if index.get("path")==script.resource_path and _indexed_node_base(canonical,indexed)==base: continue
+		var label := canonical+" (Estragon)"
+		if indexed.has(label) or ClassDB.class_exists(label): continue
+		wanted[label] = script
+		if _native_types.has(label): continue
+		var editor_base := interface.get_base_control()
+		var icon := editor_base.get_theme_icon(base,"EditorIcons") if editor_base.has_theme_icon(base,"EditorIcons") else null
+		plugin.add_custom_type(label,base,script,icon)
+	for label in _native_types:
+		if not wanted.has(label): plugin.remove_custom_type(label)
+	_native_types = wanted
+
 static func _res(path: String) -> String:
 	return path if path.begins_with("res://") else "res://"+path
 static func source_for(script: Script) -> String:
@@ -254,6 +293,10 @@ func _validate_saved(path: String, visited: Dictionary) -> String:
 	return ""
 func stop() -> void:
 	active = false
+	var filesystem := interface.get_resource_filesystem()
+	if filesystem.filesystem_changed.is_connected(refresh_native_types): filesystem.filesystem_changed.disconnect(refresh_native_types)
+	for label in _native_types: plugin.remove_custom_type(label)
+	_native_types.clear()
 	for item in registered.values(): plugin.remove_custom_type(item.label)
 	registered.clear()
 	items.clear()
