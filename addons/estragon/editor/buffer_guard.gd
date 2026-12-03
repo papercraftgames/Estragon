@@ -2,6 +2,31 @@
 extends RefCounted
 ## Synchronous pre-Play boundary. No compiler, subprocess or widget hierarchy.
 
+const SAVED_TEXT := "estragon_saved_gogo_text"
+
+# The native external-change dialog compares timestamps. A clean text tab
+# can still show old bytes after same-timestamp external writes or reopening.
+static func reconcile(_editor, code: TextEdit, path: String) -> void:
+	if not path.begins_with("res://") or not path.ends_with(".gogo"): return
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file==null: return
+	var disk := file.get_as_text().replace("\r\n","\n")
+	if code.text==disk:
+		code.set_meta(SAVED_TEXT,disk)
+		return
+	if code.get_version()!=code.get_saved_version(): return
+	var line := code.get_caret_line()
+	var column := code.get_caret_column()
+	var vertical := code.scroll_vertical
+	var horizontal := code.scroll_horizontal
+	code.text = disk
+	code.set_caret_line(mini(line,code.get_line_count()-1))
+	code.set_caret_column(column)
+	code.scroll_vertical = vertical
+	code.scroll_horizontal = horizontal
+	code.tag_saved_version()
+	code.set_meta(SAVED_TEXT,disk)
+
 static func _failure(path: String, message: String) -> Dictionary:
 	return {"ok": false, "diagnostics": [path + ":1:1: " + message], "buffers": []}
 
@@ -37,6 +62,12 @@ static func _snapshot(scripts: ScriptEditor, resolve_path: Callable) -> Dictiona
 				return _failure(path, "Cannot verify this Gogo buffer identity; save or close it before Play.")
 		if not path.begins_with("res://") or path.contains("::"):
 			return _failure(path, "Gogo buffers must have a project file path before Play.")
+		reconcile(editor,code,path)
+		var disk := FileAccess.open(path, FileAccess.READ)
+		if disk==null: return _failure(path,"Cannot read the latest Gogo source before Play.")
+		var saved = code.get_meta(SAVED_TEXT,null) if code.has_meta(SAVED_TEXT) else null
+		if saved!=null and disk.get_as_text().replace("\r\n","\n")!=saved:
+			return _failure(path,"The Gogo file changed on disk while its buffer has unsaved edits. Copy your edits aside, reopen the disk version, and merge before Play.")
 		buffers.append({"path": path, "code": code, "text": code.text,
 			"dirty": code.get_version() != code.get_saved_version()})
 	return {"ok": true, "diagnostics": [], "buffers": buffers}
@@ -76,7 +107,9 @@ static func save_and_verify(scripts: ScriptEditor, resolve_path: Callable) -> Di
 		if error != OK or not matches or buffer.code.text != buffer.text:
 			return _failure(buffer.path, "Saved source does not match the latest Gogo buffer; save/reload it before Play.")
 	# Mark only after every persisted snapshot has been independently verified.
-	for buffer in snapshot.buffers: buffer.code.tag_saved_version()
+	for buffer in snapshot.buffers:
+		buffer.code.tag_saved_version()
+		buffer.code.set_meta(SAVED_TEXT,buffer.text)
 	if scripts.has_method("get_unsaved_files"):
 		for path in scripts.call("get_unsaved_files"):
 			if str(path).get_extension() == "gogo":

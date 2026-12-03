@@ -62,6 +62,7 @@ func _enter_tree() -> void:
 	_highlighter_association = HighlighterAssociation.new()
 	_navigation = Navigation.new(_interface)
 	_generated_editors = GeneratedEditors.new(self,_navigation,_highlighter_association)
+	_highlighter_association.associated.connect(BufferGuard.reconcile)
 	_highlighter_association.associated.connect(_generated_editors.attach)
 	_services = Services.new(_interface,_navigation)
 	add_child(_services)
@@ -205,6 +206,11 @@ func _compile_saved() -> void:
 			return
 		var changes: Dictionary = _background.poll()
 		if not changes.changed: return
+		for editor in _interface.get_script_editor().get_open_script_editors():
+			var code := editor.get_base_editor() as TextEdit
+			if code!=null:
+				var path: String = _highlighter_association._path(editor,code,false)
+				if path in changes.inputs: BufferGuard.reconcile(editor,code,path)
 		_services.invalidate_paths(changes.inputs,changes.inventory)
 		_compile(changes.snapshot)
 

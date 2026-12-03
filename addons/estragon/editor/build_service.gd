@@ -20,6 +20,8 @@ var _witness: Dictionary = {}
 var _memo: Dictionary = {}
 var _warm := false
 var _resolved_edges: Dictionary = {}
+var _closures: Dictionary = {}
+var _native_tokens: Dictionary = {}
 var _native_checked: Dictionary = {}
 var _observed_now: Dictionary = {}
 
@@ -29,6 +31,7 @@ static func run_build(project: String = "res://", retired: Array = [], dependenc
 	build._collect_live = collect_live
 	build._witness = witness
 	build._memo = memo
+	build._native_tokens = memo.get("native_tokens",{})
 	build._warm = warm
 	build._project = ProjectSettings.globalize_path(project).simplify_path().trim_suffix("/")
 	return build._run(retired)
@@ -240,7 +243,7 @@ func _run(retired: Array = []) -> Dictionary:
 			_memo.clear()
 			_memo.merge({"entries":entries,"sources":_sources,"environment":environment,"files":_witness.files,
 				"artifacts":_report.background_artifacts,"live":_collect_live,"reverse":reverse,
-				"signal_tokens":_scope().native_signal_tokens})
+				"signal_tokens":_scope().native_signal_tokens,"native_tokens":_native_tokens})
 		if _collect_live:
 			var live := {}
 			for item in compiled:
@@ -360,6 +363,7 @@ func _validation_order(compiled: Array[Dictionary]) -> Array[Dictionary]:
 	return ordered
 
 func _dependency_closure(path: String) -> Array:
+	if _closures.has(path): return _closures[path]
 	var pending: Array = Array(_resolved_edges.get(path,[]))
 	var visited := {}
 	while not pending.is_empty():
@@ -367,7 +371,9 @@ func _dependency_closure(path: String) -> Array:
 		if visited.has(dependency): continue
 		visited[dependency] = true
 		pending.append_array(Array(_resolved_edges.get(dependency,[])))
-	return visited.keys()
+	var closure := visited.keys()
+	_closures[path] = closure
+	return closure
 
 func _dependency_error(item: Dictionary, path: String, message: String) -> void:
 	var generated = item.dependency_locations.get(path)
@@ -395,7 +401,7 @@ func _visit_dependencies(path: String, origin: Dictionary, by_path: Dictionary, 
 		return
 	elif path.ends_with(".gd") and FileAccess.file_exists(path) and ProjectSettings.globalize_path(path).begins_with(_project+"/"):
 		if not _safe(ProjectSettings.globalize_path(path)): return
-		dependencies = Dependencies.paths(FileAccess.get_file_as_string(path),path,{},false,_dependency_tokens)
+		dependencies = Dependencies.paths(FileAccess.get_file_as_string(path),path,{},false,_native_tokens)
 	_resolved_edges[path] = dependencies
 	for dependency in dependencies: _visit_dependencies(dependency,origin,by_path,visited,chain+[path],ordered)
 	visited[path] = 2

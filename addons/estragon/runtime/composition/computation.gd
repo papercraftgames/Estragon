@@ -22,8 +22,7 @@ class Mounted extends RefCounted:
 	var slot: Array = []
 	var properties: Dictionary = {}
 	var defaults: Dictionary = {}
-	var spread_owned: Dictionary = {}
-	var spread_applied: Dictionary = {}
+	var tracked_writes: Dictionary = {}
 	var handlers: Dictionary = {}
 	var bindings: Dictionary = {}
 	var children: Array = []
@@ -440,7 +439,8 @@ func _apply(desired: Element, record: Mounted) -> void:
 			# names after attachment. Restore its native class label instead;
 			# Godot retains authority over sibling-name uniqueness.
 			if key=="name" and str(record.defaults[key]).is_empty(): record.defaults[key] = node.get_class()
-	var resets := _spread_resets(desired,record)
+	var resets := _property_resets(desired,record)
+	var tracked := {}
 	var context_changed := Hosts.get_placement(node)!=desired.placement
 	for key in GeometryContract.TRANSLATION+["top_level"]:
 		if record.properties.has(key)!=desired.properties.has(key) or desired.properties.has(key) and not is_same(record.properties.get(key),desired.properties[key]): context_changed = true
@@ -529,12 +529,18 @@ func _apply(desired: Element, record: Mounted) -> void:
 		if geometry_api and key in GeometryContract.FIELDS: continue
 		if numeric and key in preload("../node/internal/numeric_contract.gd").FIELDS: continue
 		if scroll and key=="scroll_offset": continue
-		if not record.properties.has(key) or not is_same(record.properties[key],desired.properties[key]) or key=="value" and Binding.declared(node.get_script(),"value",typeof(desired.properties[key])) and not is_same(node.get(key),desired.properties[key]):
+		var changed_value: bool = not record.properties.has(key) or not is_same(record.properties[key],desired.properties[key])
+		if changed_value or key=="value" and Binding.declared(node.get_script(),"value",typeof(desired.properties[key])) and not is_same(node.get(key),desired.properties[key]):
 			if key=="value" and VisualStyle.marked(desired.type,"ESTRAGON_RADIO"): node._apply_radio_identity(desired.properties[key])
 			elif key=="value" and VisualStyle.marked(desired.type,"ESTRAGON_OPTION"): node._apply_option_identity(desired.properties[key])
 			elif not stack or key not in ["direction","horizontal_align","vertical_align"]: _set_native_property(node,key,desired.properties[key])
 			writes += 1
 			if Profile.is_enabled(): Profile.add("property_writes")
+		if desired.spread_properties.has(key) or _tracks_presentation(desired.type,key):
+			if changed_value or not record.tracked_writes.has(key) and not record.properties.has(key):
+				tracked[key] = node.get(key)
+			elif record.tracked_writes.has(key):
+				tracked[key] = record.tracked_writes[key]
 	# Apply the effective authored offset after geometry/axis flags. A dirty
 	# component retains it until the same core's next arrangement, so attribute
 	# order cannot clamp restoration against the previous viewport range.
@@ -557,24 +563,34 @@ func _apply(desired: Element, record: Mounted) -> void:
 				push_error(commit_error)
 	record.properties = desired.properties.duplicate()
 	record.handlers = desired.handlers.duplicate()
-	record.spread_owned = desired.spread_properties.duplicate()
-	record.spread_applied.clear()
-	for key in desired.properties:
-		if record.spread_owned.has(key): record.spread_applied[key] = node.get(key)
+	# Keep specialized spread-owned properties on their existing policy paths.
+	for key in desired.spread_properties:
+		if not tracked.has(key) and not _tracks_presentation(desired.type,key):
+			tracked[key] = node.get(key)
+	for key in record.tracked_writes:
+		if not desired.properties.has(key) and _tracks_presentation(desired.type,key):
+			record.defaults.erase(key)
+	record.tracked_writes = tracked
 
-func _spread_resets(desired: Element, record) -> Dictionary:
+func _tracks_presentation(type, key: String) -> bool:
+	# Shared paint fields have a declarative setter contract. Geometry,
+	# content, binding values and native application properties keep their
+	# own policies. Corner overrides use the existing automatic reset.
+	return VisualStyle.property(key) and key not in Length.BORDER_EDGES and key not in VisualStyle.RADII.slice(1) and VisualStyle.supported(type)
+
+func _property_resets(desired: Element, record) -> Dictionary:
 	var result := {}
 	if record==null or not _compatible(desired,record): return result
 	var node = record.node.get_ref()
-	for key in record.spread_applied:
-		if desired.properties.has(key) or (key=="align_self" and StackContract.self_registered(desired.type)) or key in Length.BORDER_EDGES or key in Length.MINIMUMS or key in Length.MAXIMUMS: continue
+	for key in record.tracked_writes:
+		if desired.properties.has(key) or desired.bindings.has(key) or (key=="align_self" and StackContract.self_registered(desired.type)) or key in Length.BORDER_EDGES or key in Length.MINIMUMS or key in Length.MAXIMUMS: continue
 		# Do not overwrite imperative native changes made since our last commit.
-		if is_same(node.get(key),record.spread_applied[key]) and not is_same(node.get(key),record.defaults[key]): result[key] = record.defaults[key]
+		if is_same(node.get(key),record.tracked_writes[key]) and not is_same(node.get(key),record.defaults[key]): result[key] = record.defaults[key]
 	return result
 
 func _effective_name(desired: Element, record) -> String:
 	if desired.properties.has("name"): return str(desired.properties.name)
-	var resets := _spread_resets(desired,record)
+	var resets := _property_resets(desired,record)
 	if resets.has("name"): return str(resets.name)
 	return str(record.node.get_ref().name) if _compatible(desired,record) else ""
 
@@ -642,7 +658,7 @@ func _prepare_names(desired: Array, matches: Array, parent: Node) -> void:
 		var next = desired[index]
 		var old = matches[index]
 		if next==null or old==null: continue
-		if not next.properties.has("name") and not _spread_resets(next,old).has("name"): continue
+		if not next.properties.has("name") and not _property_resets(next,old).has("name"): continue
 		var final_name := _effective_name(next,old)
 		var node: Node = old.node.get_ref()
 		if node==null or node.get_parent()!=parent or str(node.name)==final_name: continue
@@ -654,7 +670,7 @@ func _prepare_names(desired: Array, matches: Array, parent: Node) -> void:
 		var temporary := "_EstragonRename_"+str(node.get_instance_id())
 		while parent.has_node(NodePath(temporary)): temporary += "_"
 		node.name = temporary
-		if pair[1].spread_applied.has("name"): pair[1].spread_applied.name = node.name
+		if pair[1].tracked_writes.has("name"): pair[1].tracked_writes.name = node.name
 		writes += 1
 		if Profile.is_enabled(): Profile.add("property_writes")
 # Keep a longest increasing subsequence of actual native indices. Everything
@@ -887,7 +903,7 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 	if StackContract.registered(desired.type):
 		var policy: Dictionary = previous.properties.duplicate() if previous!=null and _compatible(desired,previous) else {}
 		if previous!=null and previous.properties.has("direction") and not desired.properties.has("direction"): policy.direction=StackContract.initial(desired.type)
-		policy.merge(_spread_resets(desired,previous),true)
+		policy.merge(_property_resets(desired,previous),true)
 		policy.merge(desired.properties,true)
 		var fixed := StackContract.preset(desired.type)
 		var direction = policy.get("direction",StackContract.initial(desired.type))
@@ -1254,7 +1270,7 @@ func _numeric_config(desired, previous) -> Dictionary:
 	if previous!=null and _compatible(desired,previous):
 		for field in contract.FIELDS:
 			if previous.properties.has(field): values[field] = previous.properties[field]
-	values.merge(_spread_resets(desired,previous),true)
+	values.merge(_property_resets(desired,previous),true)
 	for field in contract.FIELDS:
 		if desired.properties.has(field): values[field] = desired.properties[field]
 		if desired.bindings.has(field): values[field] = desired.bindings[field].value

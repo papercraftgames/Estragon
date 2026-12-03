@@ -63,34 +63,32 @@ func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 	for family in removed:
 		next.erase(family)
 		touched[family] = true
+	var deferred := {}
 	for module in modules:
 		var entry: Dictionary = modules[module]
-		if not module is String or module.is_absolute_path() or module.begins_with("../") or ":" in module or "\\" in module or module.simplify_path()!=module or not module.ends_with(".gd") or module.get_base_dir().get_file()!="generated":
-			_report(revision,{"rejected":1,"reason":"Invalid compiler output identity"})
-			return
-		var receiver_path: String = "res://"+module
-		if not ResourceLoader.has_cached(receiver_path):
-			_report(revision,{"rejected":1,"reason":"The running game has no retained Script for "+module})
-			return
-		var receiver := ResourceLoader.load(receiver_path,"GDScript") as GDScript
-		if receiver==null or receiver.source_code.replace("\r\n","\n").sha256_text()!=entry.receiver:
-			_report(revision,{"rejected":1,"reason":"The running Script differs from the launch contract for "+module})
-			return
+		var reason := _receiver_problem(module,entry.receiver,true)
+		if reason.is_empty():
+			for dependency in entry.dependencies:
+				reason = _receiver_problem(dependency,entry.dependencies[dependency],false)
+				if not reason.is_empty(): break
+		if not reason.is_empty():
+			for family in entry.methods: deferred[family] = reason
+			continue
 		var path := artifact(_token,revision,module)
 		var bytes := FileAccess.get_file_as_bytes(path)
 		if bytes.is_empty() or _digest(bytes)!=entry.digest:
-			_report(revision,{"rejected":1,"reason":"Missing or changed local revision artifact for "+module})
+			_report(revision,{"rejected":1, "families":entry.methods.keys(),"reason":"Missing or changed local revision artifact for "+module})
 			return
 		var script := ResourceLoader.load(path,"GDScript") as GDScript
 		if script==null or script.source_code.sha256_text()!=entry.digest:
-			_report(revision,{"rejected":1,"reason":"Native game compiler rejected the revision for "+module})
+			_report(revision,{"rejected":1, "families":entry.methods.keys(),"reason":"Native game compiler rejected the revision for "+module})
 			return
 		var native_methods := {}
 		for descriptor in script.get_script_method_list(): native_methods[str(descriptor.name)] = true
 		for family in entry.methods:
 			var method: String = entry.methods[family]
 			if not native_methods.has(method):
-				_report(revision,{"rejected":1,"reason":"Missing native implementation for "+family})
+				_report(revision,{"rejected":1, "families":entry.methods.keys(),"reason":"Missing native implementation for "+family})
 				return
 			next[family] = [script,method]
 			touched[family] = true
@@ -98,6 +96,7 @@ func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 	implementations = next
 	var loaded := Time.get_ticks_usec()
 	var result: Dictionary = manager.commit_live_view(touched)
+	result.deferred = deferred
 	result.native_load_us = loaded-started
 	result.render_commit_us = Time.get_ticks_usec()-loaded
 	if result.rejected > 0:
@@ -109,6 +108,20 @@ func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 			RenderingServer.frame_post_draw.connect(_shown,Object.CONNECT_ONE_SHOT)
 	_report(revision,result)
 	if result.get("post_commit",false): _stop()
+
+# Observe resident launch identity without loading an application Script
+# from newly published disk bytes. An untouched lazy dependency is safe to
+# resolve normally when the fragment itself is loaded.
+func _receiver_problem(module, expected: String, receiver: bool) -> String:
+	if not module is String or module.is_absolute_path() or module.begins_with("../") or ":" in module or "\\" in module or module.simplify_path()!=module or not module.ends_with(".gd") or module.get_base_dir().get_file()!="generated":
+		return "Invalid compiler output identity"
+	var path: String = "res://"+module
+	if ResourceLoader.has_cached(path):
+		var script := ResourceLoader.load(path,"GDScript") as GDScript
+		if script!=null and script.source_code.replace("\r\n","\n").sha256_text()==expected: return ""
+		return "The running Script differs from the launch contract for "+module+"; restart Play to refresh it."
+	if not receiver and FileAccess.file_exists(path) and FileAccess.get_file_as_string(path).replace("\r\n","\n").sha256_text()==expected: return ""
+	return "No retained launch Script for "+module+". First navigation can load the validated disk version."
 
 static func _digest(bytes: PackedByteArray) -> String:
 	var hash := HashingContext.new()

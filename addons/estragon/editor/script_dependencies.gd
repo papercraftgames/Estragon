@@ -41,7 +41,7 @@ static func _references(code: String, cache: Dictionary) -> Array:
 			if literal.reload() != OK: continue
 			var path: String = literal.call("value")
 			result.append({"path":path,"point":tokens[next].span.start})
-	if cache.size()>=128: cache.clear()
+	if cache.size()>=128: cache.erase(cache.keys().front())
 	cache[code] = result
 	return result
 

@@ -23,6 +23,8 @@ var _queued: Variant
 var _applied: Dictionary = {}
 var _sent: Dictionary = {}
 var _rejected: Dictionary = {}
+var _deferred: Dictionary = {}
+var _sent_context: Dictionary = {}
 var _send_started := 0
 var _sent_bytes := 0
 var _sync_menu: PopupMenu
@@ -135,8 +137,13 @@ func _capture(message: String, data: Array, id: int) -> bool:
 			_rejected[family] = {"fingerprint":_sent.get(family),"reason":last_result.get("reason","running view failed preflight")}
 		_set_status("Live View rejected revision %d. %s"%[_serial,last_result.get("reason","The running view failed preflight.")])
 	else:
+		for family in last_result.get("deferred",{}):
+			_deferred[family] = {"fingerprint":_sent[family],"context":_sent_context[family],"reason":last_result.deferred[family]}
+			if _applied.has(family): _sent[family] = _applied[family]
+			else: _sent.erase(family)
 		_applied = _sent
 		var suffix := " "+_blocked if not _blocked.is_empty() else ""
+		if not last_result.get("deferred",{}).is_empty(): suffix += " "+str(last_result.deferred.values()[0])
 		_set_status("Live View revision %d applied (%d views, %d property writes)."%[_serial,last_result.get("renders",0),last_result.get("writes",0)]+suffix)
 	_deliver()
 	return true
@@ -193,6 +200,7 @@ func _deliver() -> void:
 				if _applied.has(previous.id): desired[previous.id] = _applied[previous.id]
 			continue
 		var changed := []
+		var context := _dependency_versions(incoming,compiled)
 		for name in before.methods:
 			var old: Dictionary = before.methods[name]
 			var candidate: Dictionary = incoming.methods[name]
@@ -203,6 +211,12 @@ func _deliver() -> void:
 				if _applied.has(old.id): desired[old.id] = _applied[old.id]
 				continue
 			_rejected.erase(old.id)
+			var deferred: Dictionary = _deferred.get(old.id,{})
+			if not deferred.is_empty() and deferred.fingerprint==desired_fingerprint and deferred.context==context:
+				refused.append(deferred.reason)
+				if _applied.has(old.id): desired[old.id] = _applied[old.id]
+				continue
+			_deferred.erase(old.id)
 			if old.fingerprint==candidate.fingerprint: continue
 			desired[old.id] = candidate.fingerprint
 			if _applied.get(old.id)!=candidate.fingerprint: changed.append(name)
@@ -214,7 +228,9 @@ func _deliver() -> void:
 			for previous in before.methods.values():
 				if _applied.has(previous.id): desired[previous.id] = _applied[previous.id]
 				else: desired.erase(previous.id)
-		else: modules[output] = fragment
+		else:
+			fragment.context = context
+			modules[output] = fragment
 	# Staging an implementation can fail after the launch ABI check. Propagate
 	# that refusal through the same resolved dependency closure before delivery.
 	for output in modules.keys():
@@ -239,6 +255,11 @@ func _deliver() -> void:
 		return
 	_serial += 1
 	_sent = desired
+	_sent_context.clear()
+	for fragment in modules.values():
+		var context: Array = fragment.context
+		fragment.erase("context")
+		for family in fragment.methods: _sent_context[family] = context
 	_in_flight = true
 	_set_status("Live View applying revision %d."%_serial)
 	var message := [_token,_serial,modules,removed]
@@ -278,7 +299,21 @@ func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Di
 		DirAccess.remove_absolute(artifact)
 		return {"error":"%s:%d: native compiler rejected the detached render implementation"%[module.source,module.methods[names[0]].line]}
 	_artifacts.append(artifact)
-	return {"digest":code.sha256_text(),"receiver":_baseline[output].native_code,"methods":fragment_methods}
+	return {"digest":code.sha256_text(),"receiver":_baseline[output].native_code,"dependencies":_launch_dependencies(module),"methods":fragment_methods}
+
+func _dependency_versions(module: Dictionary, compiled: Dictionary) -> Array:
+	var revisions := []
+	for path in module.dependencies:
+		var output: String = str(path).trim_prefix("res://")
+		if compiled.has(output): revisions.append(compiled[output].native_code)
+	return revisions
+
+func _launch_dependencies(module: Dictionary) -> Dictionary:
+	var dependencies := {}
+	for path in module.dependencies:
+		var output: String = str(path).trim_prefix("res://")
+		if _baseline.has(output): dependencies[output] = _baseline[output].native_code
+	return dependencies
 
 func _transpose(method: Dictionary, script: Script) -> Dictionary:
 	var native := script.get_instance_base_type()
@@ -424,6 +459,8 @@ func stop() -> void:
 	_applied = {}
 	_sent = {}
 	_rejected = {}
+	_deferred = {}
+	_sent_context.clear()
 	_baseline = {}
 	_retired = false
 	_blocked = ""
