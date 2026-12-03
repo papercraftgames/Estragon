@@ -193,10 +193,10 @@ func production() -> void:
 	check(await save_edit(leaf,["Leaf two","Leaf two"]),"stock Script save repeats the same bytes")
 	await get_tree().create_timer(0.8).timeout
 	check(addon._live_view._serial==revision,"unchanged save sends no revision")
-	if not await save_edit(leaf,['<Text name="LeafText"','< name="LeafText"']): check(false,"invalid source save occurs"); return
+	if not await save_edit(leaf,['<Text name="LeafText"','<MissingHotComponent name="LeafText"']): check(false,"invalid source save occurs"); return
 	await wait_for(func(): return not addon.last_report.ok,"invalid Gogo build rejects")
 	check((await request(session,"observe")).get("leaf_text")=="Leaf two" and addon._live_view._serial==revision,"invalid source leaves the last accepted game view")
-	if not await save_revision(leaf,'< name="LeafText" text="Leaf two"','<Text name="LeafText" text="Leaf fix"',4): check(false,"repair replaces the invalid save"); return
+	if not await save_revision(leaf,'<MissingHotComponent name="LeafText" text="Leaf two"','<Text name="LeafText" text="Leaf fix"',4): check(false,"repair replaces the invalid save"); return
 	if not await save_edit(leaf,["Import one","Import unsupported"]): check(false,"ordinary method change saved"); return
 	await wait_for(func(): return "restart required" in addon._live_view.status,"ordinary method change requires restart")
 	check((await request(session,"observe")).get("leaf_text")=="Leaf fix" and addon._live_view._serial==4,"unsupported change never mutates the running game")

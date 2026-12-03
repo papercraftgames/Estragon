@@ -213,6 +213,7 @@ func _normalize(value, ancestors: Array = [], level: int = 0):
 	next.append(value)
 	if Profile.is_enabled(): Profile.add("normalized_elements")
 	var result := Element.new(value.type,value.properties.duplicate(),value.handlers,[],value.source,value.key,value.keyed)
+	if state.get_ref().live_view.active and not value.source.is_empty(): live_sites[value.source] = true
 	result.component_id = value.component_id
 	result.declaration_owner = value.declaration_owner
 	result.placement = value.placement.duplicate(true)
