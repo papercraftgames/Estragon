@@ -74,7 +74,7 @@ func _exit_tree() -> void:
 
 func capture(message: String, data: Array) -> bool:
 	if message!="probe" or data.size()!=1: return false
-	var allowed := ["observe","exercise","continuation","rewired","lazy_open"] if OS.get_environment("HOT01_MODE")=="product" else ["stock","reload","refresh","exercise","replace","continuation"]
+	var allowed := ["observe","exercise","continuation","rewired","lazy_open","paint_imperatively"] if OS.get_environment("HOT01_MODE")=="product" else ["stock","reload","refresh","exercise","replace","continuation"]
 	if not data[0] in allowed: return false
 	run_probe.call_deferred(data[0])
 	return true
@@ -102,6 +102,8 @@ func run_probe(label: String) -> void:
 	elif label=="lazy_open":
 		lazy = load("res://app/generated/Lazy.gd").new()
 		add_child(lazy)
+	elif label=="paint_imperatively":
+		host.find_child("LeafText",true,false).background_color = "#114455"
 	elif label=="rewired":
 		await type("q")
 	elif label=="exercise":

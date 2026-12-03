@@ -309,6 +309,66 @@ func review_corrections(session: EditorDebuggerSession, leaf: String, before: Di
 		"mounted screen outcome and no speculative lazy Script load")
 	var loaded := await request(session,"lazy_open")
 	check(loaded.lazy_text=="Lazy two","first ordinary lazy load uses validated disk publication")
+	if baseline: return true
+	if not await save_edit("res://app/Lazy.gogo",["Lazy two","Lazy three"]): return false
+	if not await wait_for(func(): return "differs from the launch contract" in addon._live_view.status,"later edit cannot patch against a newly loaded baseline"): return false
+	check((await request(session,"observe")).lazy_text=="Lazy two","newly loaded screen retains its resident implementation")
+	if not await save_edit("res://app/Lazy.gogo",["Lazy three","Lazy one"]): return false
+	if not await wait_for(settled,"lazy source reversion settles"): return false
+	var next: int = addon._live_view._serial+1
+	if not await save_revision(session,leaf,'width={160.0}', 'width={160.0} background_color="#335566"',next): return false
+	check((await request(session,"observe")).leaf_background=="#335566","ordinary Save adds explicit paint")
+	await request(session,"paint_imperatively")
+	if not await save_revision(session,leaf,' background_color="#335566"',"",next+1): return false
+	var preserved := await request(session,"observe")
+	check(preserved.leaf_background=="#114455" and preserved.leaf_text_id==before.leaf_text_id,
+		"imperative paint and native identity survive declarative omission")
+	if not await save_edit(leaf,["Import one","Import blocked"]): return false
+	if not await wait_for(func(): return "restart required" in addon._live_view.status,"incompatible Leaf is withheld"): return false
+	if not await save_edit(Host,["Host caption two","Dependent edit"]): return false
+	if not await wait_for(settled,"dependent save settles"): return false
+	check((await request(session,"observe")).caption=="Host caption two","Host waits for incompatible retained Leaf dependency")
+	if not await save_revision(session,leaf,"Import blocked","Import one",next+2): return false
+	check((await request(session,"observe")).caption=="Dependent edit","repair resumes dependent edit")
+	if not await coalesced_review(session): return false
+	return await external_buffer_review(session)
+
+func coalesced_review(session: EditorDebuggerSession) -> bool:
+	var scripts := interface.get_script_editor()
+	var close_all := action(scripts,"Close All","Close")
+	close_all.menu.id_pressed.emit(close_all.menu.get_item_id(close_all.index))
+	if not await wait_for(func(): return scripts.get_open_script_editors().is_empty(),"release tabs before rapid external edits"): return false
+	var original := FileAccess.get_file_as_string(Host)
+	var serial: int = addon._live_view._serial
+	for suffix in ["first","discarded","last"]:
+		if not external_write(Host,original.replace("Dependent edit",suffix)) or not addon._compile(): return false
+		check(addon._live_view._in_flight and addon._live_view._serial==serial+1,"one request remains in flight through saves")
+	if not await wait_for(func(): return addon._live_view._serial==serial+2 and addon._live_view.status.contains("applied"),"in-flight saves coalesce to latest revision"): return false
+	check((await request(session,"observe")).caption=="last","final coalesced save reaches mounted screen")
+	return true
+
+func external_buffer_review(session: EditorDebuggerSession) -> bool:
+	var scripts := interface.get_script_editor()
+	var original := FileAccess.get_file_as_string(Host)
+	var published := original.replace("last","External fresh")
+	if not external_write(Host,published): return false
+	interface.get_resource_filesystem().scan()
+	if not await wait_for(settled,"external source publication settles"): return false
+	await addon._navigation.open(Host)
+	await get_tree().process_frame
+	var editor := scripts.get_current_editor()
+	var code := editor.get_base_editor() as CodeEdit
+	if code==null: return false
+	check(code.text==published,"external edit opens from current disk bytes")
+	if not await save_edit(Host,["External fresh","Saved fresh"]): return false
+	var saved := FileAccess.get_file_as_string(Host)
+	code.text = saved.replace("Saved fresh","Unsaved buffer")
+	var dirty := code.text
+	var external := saved.replace("Saved fresh","External conflict")
+	if not external_write(Host,external): return false
+	var allowed: bool = addon._build_sources()
+	check(not allowed and "changed on disk" in str(addon.last_report.diagnostics),"Play save boundary reports dirty conflict")
+	check(code.text==dirty and FileAccess.get_file_as_string(Host)==external,"dirty text and newer disk bytes both survive conflict")
 	return true
 
 func measure_scaling(session: EditorDebuggerSession, leaf: String) -> void:
