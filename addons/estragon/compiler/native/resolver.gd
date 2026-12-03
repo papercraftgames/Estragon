@@ -279,15 +279,7 @@ func _fail(message: String, span: Model.Span) -> Dictionary:
 func signal_contract(script: Script, event: Dictionary) -> Dictionary:
 	var args: Array = event.get("args",[])
 	if args.is_empty() or not args.any(func(arg): return arg.type==TYPE_NIL) or not script is GDScript: return event
-	var source := Source.new(script.source_code,script.resource_path)
-	var lexer := Lexer.new(source)
-	var tokens: Array = []
-	var cursor := 0
-	while cursor<source.text.length():
-		var token = lexer.next_token(cursor)
-		if token==null: return event
-		cursor = token.span.end.index
-		if token.kind not in ["whitespace","newline","comment","continuation"]: tokens.append(token)
+	var tokens := _signal_tokens(script)
 	for index in range(tokens.size()-3):
 		if tokens[index].text!="signal" or tokens[index].span.start.column!=1 or tokens[index+1].text!=event.name: continue
 		if tokens[index+2].text!="(": return event
@@ -306,6 +298,26 @@ func signal_contract(script: Script, event: Dictionary) -> Dictionary:
 	# proof that a valid inherited Bool endpoint is unobservable.
 	var base = script.get_base_script()
 	return signal_contract(base,event) if base!=null else event
+
+# On 4.0 native signal metadata can omit argument types. A component can
+# ask for several signals from the same large base Script, so tokenize the
+# exact native source once per compilation snapshot.
+func _signal_tokens(script: GDScript) -> Array:
+	var code := script.source_code
+	var cache: Dictionary = scope().native_signal_tokens
+	if cache.has(code): return cache[code]
+	if cache.size()>=64: cache.clear()
+	var source := Source.new(code,script.resource_path)
+	var lexer := Lexer.new(source)
+	var tokens: Array = []
+	var cursor := 0
+	while cursor<source.text.length():
+		var token = lexer.next_token(cursor)
+		if token==null: return []
+		cursor = token.span.end.index
+		if token.kind not in ["whitespace","newline","comment","continuation"]: tokens.append(token)
+	cache[code] = tokens
+	return tokens
 
 # Declaration names only, for inherited conflict checks; no evaluation or Nodes.
 func _id_members(node, members: Dictionary) -> void:

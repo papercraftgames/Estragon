@@ -95,6 +95,9 @@ func _run(retired: Array = []) -> Dictionary:
 	var compile_start := Time.get_ticks_usec()
 	_report.timing = {"discovery_snapshot_us":compile_start-discovery_start}
 	var entries := {}
+	# The signal cache holds only exact native syntax, never reflected types
+	# or an authorizing validation result. It is bounded by the resolver.
+	_scope().native_signal_tokens = _memo.get("signal_tokens",{}).duplicate()
 	for source in sources:
 		var key := _resource_path(source)
 		var previous: Dictionary = _memo.get("entries",{}).get(key,{})
@@ -235,7 +238,8 @@ func _run(retired: Array = []) -> Dictionary:
 		if not _witness.is_empty():
 			_memo.clear()
 			_memo.merge({"entries":entries,"sources":_sources,"environment":environment,"files":_witness.files,
-				"artifacts":_report.background_artifacts,"live":_collect_live,"reverse":reverse})
+				"artifacts":_report.background_artifacts,"live":_collect_live,"reverse":reverse,
+				"signal_tokens":_scope().native_signal_tokens})
 		if _collect_live:
 			var live := {}
 			for item in compiled:
