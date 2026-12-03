@@ -4,15 +4,16 @@ import path from 'node:path';
 import { ROOT, gitHead, gitDirty, parseCLI, newSandbox, indexProject, runCommand, sha256, writeJSON } from './compat-kit.ts';
 import { buttonImportsPackage } from './button-imports-package.ts';
 
-const modes = ['stock', 'retained', 'fresh'];
+const modes = ['stock', 'retained', 'fresh', 'literal'];
 const modeIndex = process.argv.indexOf('--mode');
 const mode = modeIndex === -1 ? null : process.argv[modeIndex + 1];
-if (modeIndex !== -1 && !modes.includes(mode ?? '')) throw Error('Expected --mode stock, retained or fresh');
+if (modeIndex !== -1 && !modes.includes(mode ?? '')) throw Error('Expected --mode stock, retained, fresh or literal');
 const options = parseCLI(process.argv.slice(2).filter((_, index) => modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2)));
 if (process.platform !== 'linux') throw Error('Use the approved Linux engines');
 const addon = 'node_modules/@papercraftgames/estragon/addons/estragon';
 const driver = 'tests/hot_reload';
 const packed = buttonImportsPackage(path.join(options.output, 'packed'), 'hot01');
+const failed: string[] = [];
 
 for (const engine of options.engines) {
     for (const selection of mode ? [mode] : modes) {
@@ -77,7 +78,7 @@ run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --re
             for (const [file, hash] of Object.entries(packed.manifest.files)) {
                 if (sha256(path.join(box.project, 'node_modules/@papercraftgames/estragon', file)) !== hash) throw Error('Installed byte changed: ' + file);
             }
-            if (editor.status !== 'PASS') throw Error('Editor feasibility probe failed');
+            if (editor.status !== 'PASS') failed.push(engine.label + '/' + selection);
         } finally {
             const evidence = path.join(box.project, '.godot');
             if (fs.existsSync(evidence)) {
@@ -89,3 +90,4 @@ run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --re
         }
     }
 }
+if (failed.length) throw Error('Native probe recorded failed editor stages: ' + failed.join(', '));

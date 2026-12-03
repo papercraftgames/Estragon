@@ -53,7 +53,7 @@ func start() -> void:
 	await type("x")
 	await frames(4)
 	before_binding = mounted_edit().get_instance_id()
-	continuation = host.make_continuation()
+	continuation = host.make_local_continuation() if OS.get_environment("HOT01_MODE")=="literal" else host.make_continuation()
 	EngineDebugger.register_message_capture("hot01",capture)
 	await reply("ready",false)
 
@@ -69,9 +69,13 @@ func run_probe(label: String) -> void:
 	var errors: Array[int] = []
 	if label=="reload":
 		# Fixed fixture paths only. Consume the saved, published snapshots.
+		var changed: Array[Script] = []
 		for script in code:
-			script.source_code = FileAccess.get_file_as_string(script.resource_path)
-		for script in code: errors.append(script.reload(true))
+			var published := FileAccess.get_file_as_string(script.resource_path)
+			if script.source_code==published: continue
+			script.source_code = published
+			changed.append(script)
+		for script in changed: errors.append(script.reload(true))
 	elif label=="refresh" or label=="replace":
 		for record in State.records.values():
 			if label=="replace" and record==State.records[host.get_instance_id()]:

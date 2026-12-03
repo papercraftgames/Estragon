@@ -7,6 +7,10 @@ const Input = preload("res://addons/estragon/runtime/node/input.gd")
 const Action = preload("res://addons/estragon/runtime/node/button.gd")
 const Leaf = preload("Leaf.gd")
 
+func make_local_continuation() -> Callable:
+	var original_page := page
+	return func(): return original_page + 40
+
 func host_revision() -> String:
 	return "Host one"
 
