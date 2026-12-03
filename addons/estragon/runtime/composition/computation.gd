@@ -47,6 +47,7 @@ var queued := false
 var active := true
 var disposed := false
 var runs := 0
+var live_sites: Dictionary = {}
 var allocations := 0
 var writes := 0
 var frees := 0
@@ -135,6 +136,9 @@ func _flush() -> void:
 	_again = false
 	manager.enter_render(self)
 	manager.begin()
+	if manager.live_view.active:
+		manager.live_view.tracking = {}
+		manager.live_view.collecting = true
 	var desired = manager.call_at("$root",Callable(owner,"build_view"),[])
 	var reads: Dictionary = manager.finish()
 	reads.merge(manager.leave_render(),true)
@@ -151,6 +155,10 @@ func _flush() -> void:
 			if str(name).begins_with("_GOGO_COMPONENT_IDS_"): _id_contract.merge(script.get_script_constant_map()[name],false)
 		script = script.get_base_script()
 	desired = _normalize(desired)
+	if manager.live_view.active:
+		for site in manager.live_view.tracking: live_sites[site] = true
+		manager.live_view.collecting = false
+		manager.live_view.tracking = {}
 	_rendering = false
 	if not desired is Element or not _valid(desired,mounted) or not _preflight(desired,mounted,owner) or not _rescue_clear(desired,mounted,owner):
 		var repair_reads := committed_reads.duplicate()
@@ -187,6 +195,12 @@ func _flush() -> void:
 			push_error("F01 composition invalidated itself repeatedly; move mutations out of build_view")
 		else: schedule()
 	else: _consecutive = 0
+
+func refresh_live_view() -> void:
+	render_cache = preload("render_cache.gd").new()
+	cache_observers.clear()
+	live_sites.clear()
+	schedule()
 # Copy descriptions into a validated snapshot. Never rewrite an authored Array or
 # descriptor: callers may reuse either, and cycles must fail before native edits.
 func _normalize(value, ancestors: Array = [], level: int = 0):
@@ -199,6 +213,7 @@ func _normalize(value, ancestors: Array = [], level: int = 0):
 	next.append(value)
 	if Profile.is_enabled(): Profile.add("normalized_elements")
 	var result := Element.new(value.type,value.properties.duplicate(),value.handlers,[],value.source,value.key,value.keyed)
+	if state.get_ref().live_view.active and not value.source.is_empty(): live_sites[value.source] = true
 	result.component_id = value.component_id
 	result.declaration_owner = value.declaration_owner
 	result.placement = value.placement.duplicate(true)

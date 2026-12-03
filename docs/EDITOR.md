@@ -52,7 +52,7 @@ Godot 4.0 clones highlighters without constructor arguments; authentication expl
 
 Disable removes the tool action/dialogs, completion handlers and owned gutters, restoring each CodeEdit's prior completion settings. Multiple visible/previously associated Gogo tabs and project restart are covered by focused editor tests. The text-file extension preference is global and persists after disabling; preserve existing values and never erase user preferences.
 
-Native GGX builds at startup before scene restoration. Isolated preflight is unavailable on 4.0.4; mandatory actual-path validation and rollback remain. Builds publish validated generated source for the next Play. Running-game hot reload remains a target, with current native limits recorded in [HOT-01](evidence/HOT01_NATIVE_FEASIBILITY.md). Debugger remapping remains future work. Persistent native scenes use [stock Godot tools](#edit-02--native-scenes-after-prototype-retirement).
+Native GGX builds at startup before scene restoration. Isolated preflight is unavailable on 4.0.4; mandatory actual-path validation and rollback remain. Builds publish validated generated source for Play. During local debug Play, [Gogo Live View](#gogo-live-view) applies supported saved edits to the running game. Debugger remapping remains future work. Persistent native scenes use [stock Godot tools](#edit-02--native-scenes-after-prototype-retirement).
 
 ## Focused verification
 
@@ -181,6 +181,48 @@ Native format actions now reuse exact structural results/tokens and apply one li
 ## Shared Script identity when removing GGX
 
 Generated GGX factories refer lexically to a private Element preload on the root Script. The private name includes the source-name hash to preserve native inheritance. This avoids Godot4.0.4 evicting shared Element from its Script cache when a removed inner factory owns the preload. A sibling document can remove every GGX expression/import without invalidating unchanged Counter or addon re-enable. Explicit return-alias validation and mandatory transactional actual-path save/Play validation remain unchanged. See [EDITOR-247 native controls, regressions and limits](evidence/EDITOR247_ELEMENT_IDENTITY.md).
+
+## Gogo Live View
+
+Start local debug Play using **Run Project** or **Run Current Scene**, then
+save a supported edit in the `.gogo` tab. The Gogo panel reports connection,
+applied revisions, rejected builds and edits that require restarting Play.
+The changed view appears in the actual Game workspace or game window.
+For a quick check, run the Counter, click **+**, and save a change to the
+literal `Title` text or `font_size` in `Counter.gogo`. The counter value
+stays in the same running process.
+
+Live View is enabled by default for ordinary local Play. **Project > Tools >
+Toggle Gogo Live View** opts out for this project on this editor. Turning it
+back on takes effect on the next Play. While paired, Estragon temporarily
+pauses Godot’s **Synchronize Script Changes** and restores its previous
+state when Play stops or the addon is disabled. Changing that stock menu
+item deliberately ends the pairing. A killed editor can leave the stock
+toggle paused. Remote debug, multi-instance pairing beyond the first local
+session, and exported games are outside the Live View workflow.
+
+| Saved edit class | Godot 4.0.4 and pinned 4.7 |
+| --- | --- |
+| Literal `text` on Text and Button, `placeholder` on Input, and bounded `font_size` literals | Live |
+| Literal fixed number or `px` lengths for `width`, `height`, `padding`, `gap`, `border_width`, and quoted `background_color` or `border_color` on the supported native 2D widgets | Live |
+| Add, remove or reorder a nonempty group of direct, uniquely string-keyed and named literal Text rows under an existing Box, HBox, VBox or Entry2D | Live |
+| The same changes in nested or imported Gogo views or helpers | Live |
+| Dynamic expressions, spreads, presets, new property declarations, emptying a keyed group, other structural changes, and ordinary method, class, field, import or file changes | Restart required |
+
+Supported widgets for presentation literals are Text, Button, Input, Rect,
+Box, HBox, VBox and Entry2D where the property is valid. A standalone
+double-quoted string or decimal numeric expression inside braces can also
+qualify. Keep the rest of the authored source unchanged in the same revision.
+Fix a failed build and save again to resume. A valid unsupported edit is
+still compiled for the next Play. Restore the unsupported portion to the
+launch source to resume applying supported edits in that same game.
+
+The compiler keeps generated GDScript and maps on the existing publication
+path. Live View sends presentation data only after that build succeeds.
+The existing Element and reconciliation path updates compatible Nodes and
+retains their handlers, bindings and state. This avoids the native
+live-Script Callable failure reproduced on 4.0.4.
+[Architecture decision](DECISIONS.md#adr-0033--gogo-live-preview-uses-the-running-game) · [Native verification](evidence/HOT01_PRODUCTION.md)
 
 ## EDIT-02 — Native scenes after prototype retirement
 

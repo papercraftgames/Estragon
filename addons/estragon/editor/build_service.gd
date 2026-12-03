@@ -15,10 +15,12 @@ var _sources: Dictionary = {}
 var _staging: String
 var _previous_code: Dictionary = {}
 var _dependency_tokens: Dictionary = {}
+var _collect_live := false
 
-static func run_build(project: String = "res://", retired: Array = [], dependency_tokens = null) -> Dictionary:
+static func run_build(project: String = "res://", retired: Array = [], dependency_tokens = null, collect_live := false) -> Dictionary:
 	var build := new()
 	if dependency_tokens!=null: build._dependency_tokens = dependency_tokens
+	build._collect_live = collect_live
 	build._project = ProjectSettings.globalize_path(project).simplify_path().trim_suffix("/")
 	return build._run(retired)
 
@@ -65,7 +67,7 @@ func _run(retired: Array = []) -> Dictionary:
 	if not _report.diagnostics.is_empty(): return _report
 	var compile_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	for source in sources:
-		var result := Compiler.compile(_scope().read(source), source, _resource_path(output_for(source)), _scope())
+		var result := Compiler.compile(_scope().read(source), source, _resource_path(output_for(source)), _scope(),_collect_live)
 		if not result.ok:
 			for diagnostic in result.diagnostics: _fail_source(diagnostic)
 		else: compiled.append({"source": source, "output": output_for(source), "result": result})
@@ -167,6 +169,10 @@ func _run(retired: Array = []) -> Dictionary:
 		if isolated and not compiled.is_empty(): _report.isolated_preflight.status = "PASS"
 		for operation in operations: _report.changed.append(operation.path)
 		_report.ok = true
+		if _collect_live:
+			var live := {}
+			for item in compiled: live[item.output] = item.result.live
+			_report.live = live
 	_cleanup(operations)
 	return _report
 

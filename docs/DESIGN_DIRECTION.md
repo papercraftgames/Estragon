@@ -38,7 +38,7 @@ Keep Node identity and subscriptions across layout. Events include property/coll
 
 Preserve **exact lowercase `@bindable`, Gogo-only**, including code-only typed non-Node model modules. Generated `.gd` uses ordinary typed accessors/notifications; no native authored `.gd` annotation, `.bgd`, engine fork or manual setter boilerplate. Plain assignments should update subscribed visual/layout properties without manual root reconstruction. Dependency-aware nested replacement, collection structural/item changes, cycle guards and cleanup remain required. These features are **planned**, not executable today; see [REACTIVITY_PLAN](REACTIVITY_PLAN.md).
 
-The native editor already supports highlighting, build diagnostics and compile-before-Play. Completion/navigation, debugger remapping and live preview remain future work. A future preview must show actual native components/layout rather than substituting stock Control semantics for Estragon UI. Editor Controls remain appropriate for tooling. Preserve user preferences and isolated real-editor verification; no physical keyboard gate.
+The native editor supports highlighting, build diagnostics and compile-before-Play. [Gogo Live View](EDITOR.md#gogo-live-view) shows the effect of supported saved edits in the actual running game. Editor Controls remain appropriate for tooling. Preserve isolated real-editor verification and user preferences. Debugger remapping remains future work.
 
 ## Present implementation and remaining direction
 

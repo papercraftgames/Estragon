@@ -3,6 +3,7 @@ extends Resource
 const Cache = preload("render_cache.gd")
 const Element = preload("element.gd")
 const Profile = preload("profile.tres")
+var live_view = preload("live_view.tres")
 ## Framework-owned shared scope stack; never stored on application objects.
 var scopes: Array = []
 var invocations: Array = []
@@ -61,6 +62,7 @@ func lifecycle(host: Node, what: int) -> void:
 		var layout=preload("../node/internal/composition_hosts.tres").find(host)
 		if layout!=null: layout.transform_changed()
 	if what == Node.NOTIFICATION_READY:
+		live_view.start(self)
 		if not records.has(id):
 			var record = preload("computation.gd").new(host,self)
 			records[id] = record
@@ -83,6 +85,31 @@ func unmount(host: Node, rescue: Node = null) -> void:
 	if records.has(id):
 		records[id].dispose(true,rescue)
 		records.erase(id)
+
+func refresh_live_view(replacement: Dictionary) -> Dictionary:
+	var changed := {}
+	for site in live_view.overrides:
+		if replacement.get(site)!=live_view.overrides[site]: changed[site] = true
+	for site in replacement:
+		if live_view.overrides.get(site)!=replacement[site]: changed[site] = true
+	live_view.overrides = replacement
+	var affected := {}
+	for id in records:
+		var record = records[id]
+		if not record.active or not record.live_sites.keys().any(func(site): return changed.has(site)): continue
+		affected[id] = [record.runs,record.writes]
+		record.refresh_live_view()
+	return affected
+
+func live_view_result(affected: Dictionary) -> Dictionary:
+	var result := {"hosts":affected.size(),"renders":0,"writes":0,"rejected":0}
+	for id in affected:
+		if not records.has(id): continue
+		var record = records[id]
+		result.renders += record.runs-affected[id][0]
+		result.writes += record.writes-affected[id][1]
+		if record.active and record.runs==affected[id][0]: result.rejected += 1
+	return result
 
 # A function is the reactive unit. Ordinary bodies run behind an observation
 # boundary, while their arguments were already evaluated by native GDScript.

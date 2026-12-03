@@ -8,15 +8,26 @@ var before_binding: int
 var continuation: Callable
 
 func _ready() -> void:
-	if not EngineDebugger.is_active():
+	var packaged := OS.get_environment("HOT01_PACK_PROOF")=="1"
+	if not packaged and not EngineDebugger.is_active():
 		get_tree().quit(2)
 		return
+	get_tree().create_timer(130.0).timeout.connect(get_tree().quit.bind(3))
 	for path in ResourcePaths:
 		code.append(load(path))
 	host = code.back().new()
 	host.name = "Host"
 	add_child(host)
-	start.call_deferred()
+	if packaged: prove_pack.call_deferred()
+	else: start.call_deferred()
+
+func prove_pack() -> void:
+	await frames(8)
+	var label = host.find_child("LeafText",true,false)
+	var live = State.get("live_view")
+	var ok: bool = label!=null and label.text=="Leaf fix" and not live.active and not EngineDebugger.has_capture("estragon_live_view")
+	if ok: print("HOT01_PACK_OK")
+	get_tree().quit(0 if ok else 1)
 
 func input_node() -> Node:
 	return host.get_node("UI/Edit")
@@ -53,7 +64,7 @@ func start() -> void:
 	await type("x")
 	await frames(4)
 	before_binding = mounted_edit().get_instance_id()
-	continuation = host.make_local_continuation() if OS.get_environment("HOT01_MODE")=="literal" else host.make_continuation()
+	continuation = host.make_local_continuation() if OS.get_environment("HOT01_MODE") in ["literal","product"] else host.make_continuation()
 	EngineDebugger.register_message_capture("hot01",capture)
 	await reply("ready",false)
 
@@ -61,7 +72,9 @@ func _exit_tree() -> void:
 	if EngineDebugger.has_capture("hot01"): EngineDebugger.unregister_message_capture("hot01")
 
 func capture(message: String, data: Array) -> bool:
-	if message!="probe" or data.size()!=1 or not data[0] in ["stock","reload","refresh","exercise","replace","continuation"]: return false
+	if message!="probe" or data.size()!=1: return false
+	var allowed := ["observe","exercise","continuation"] if OS.get_environment("HOT01_MODE")=="product" else ["stock","reload","refresh","exercise","replace","continuation"]
+	if not data[0] in allowed: return false
 	run_probe.call_deferred(data[0])
 	return true
 
@@ -95,18 +108,30 @@ func run_probe(label: String) -> void:
 		EngineDebugger.send_message("hot01:result",[{"label":label,"value":observed}])
 		return
 	await frames(5)
-	await reply(label, label in ["stock","refresh","replace","exercise"],errors)
+	await reply(label, label in ["stock","refresh","replace","exercise","observe"],errors)
 
 func state() -> Dictionary:
 	var input := editor()
 	var binding = mounted_edit()
 	var ui := host.get_node("UI")
+	var leaf_text = ui.find_child("LeafText",true,false)
+	var live: Dictionary = {}
+	var rows := []
+	if ui.has_node("Rows"):
+		for row in ui.get_node("Rows").get_children():
+			if not row.is_queued_for_deletion(): rows.append([str(row.name),str(row.get_instance_id())])
+	if OS.get_environment("HOT01_MODE")=="product" and State.get("live_view")!=null:
+		var view = State.get("live_view")
+		live = {"active":view.active,"sites":State.records[ui.get_node("Leaf").get_instance_id()].live_sites.keys(),"patches":view.overrides.duplicate(true)}
 	return {"pid":OS.get_process_id(),"host":str(host.get_instance_id()),"input":str(input_node().get_instance_id()),
 		"native_input":str(input.get_instance_id()),"button":str(ui.get_node("Action").get_instance_id()),
 		"leaf":str(ui.get_node("Leaf").get_instance_id()),"binding":str(binding.get_instance_id()),
 		"same_binding":binding.get_instance_id()==before_binding,"listeners":input_node().get_signal_connection_list("value_changed").size(),
 		"value":host.value,"page":host.page,"focus":input.has_focus(),"caret":input.caret_column,"count":host.pressed_count,
-		"base_call":host.message(),"host_call":host.host_revision(),"helper":ui.get_node("Greeting").text,"leaf_text":ui.get_node("Leaf/LeafText").text}
+		"base_call":host.message(),"host_call":host.host_revision(),"helper":ui.get_node("Greeting").text,
+		"caption":ui.get_node("HotCaption").text if ui.has_node("HotCaption") else "",
+		"leaf_text":leaf_text.text,"leaf_width":leaf_text.width,"leaf_background":leaf_text.background_color,
+		"leaf_rows":leaf_text.get_parent().get_child_count(),"rows":rows,"live":live}
 
 func checkpoint(label: String) -> void:
 	await RenderingServer.frame_post_draw
@@ -116,7 +141,8 @@ func checkpoint(label: String) -> void:
 	file.close()
 
 func reply(label: String, capture_frame: bool, errors: Array[int] = []) -> void:
-	if label=="ready" or capture_frame: await checkpoint(label)
+	if capture_frame or label=="ready" and not FileAccess.file_exists("res://.godot/hot01-ready.png"):
+		await checkpoint(label)
 	var data := state()
 	data.label = label
 	data.reload_errors = errors

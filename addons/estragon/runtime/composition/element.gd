@@ -2,6 +2,7 @@
 extends RefCounted
 const Profile = preload("profile.tres")
 const Binding = preload("binding.gd")
+const LiveView = preload("live_view.tres")
 ## Desired values only. No native Node is allocated during description creation.
 # Internal normalized weak reference, only populated by child normalization.
 var component_id := ""
@@ -76,9 +77,10 @@ func _init(native_type: Variant = null, props: Dictionary = {}, events: Dictiona
 	key = identity_key
 	keyed = has_key
 	type = native_type
-	properties = props
+	var decorate: bool = LiveView.decorating()
+	properties = LiveView.properties_for(native_type,location,props) if decorate else props
 	handlers = events
-	children = descendants
+	children = LiveView.rows_for(native_type,location,descendants) if decorate else descendants
 	source = location
 
 # Called after ordered explicit/spread attributes, before desired-tree preflight.

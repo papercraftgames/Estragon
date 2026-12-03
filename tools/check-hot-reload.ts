@@ -1,19 +1,36 @@
 /** HOT-01 isolated native feasibility probe. Opt-in only. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, gitHead, gitDirty, parseCLI, newSandbox, indexProject, runCommand, sha256, writeJSON } from './compat-kit.ts';
+import { execFileSync } from 'node:child_process';
+import { setTimeout as pause } from 'node:timers/promises';
+import { ROOT, parseCLI, newSandbox, indexProject, runCommand, sha256, writeJSON } from './compat-kit.ts';
 import { buttonImportsPackage } from './button-imports-package.ts';
 
 const modes = ['stock', 'retained', 'fresh', 'literal'];
+const large = process.argv.includes('--large');
 const modeIndex = process.argv.indexOf('--mode');
 const mode = modeIndex === -1 ? null : process.argv[modeIndex + 1];
-if (modeIndex !== -1 && !modes.includes(mode ?? '')) throw Error('Expected --mode stock, retained, fresh or literal');
-const options = parseCLI(process.argv.slice(2).filter((_, index) => modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2)));
+if (modeIndex !== -1 && ![...modes,'product'].includes(mode ?? '')) throw Error('Unknown probe mode');
+if (large && mode!=='product') throw Error('--large requires --mode product');
+const options = parseCLI(process.argv.slice(2).filter((arg, index) => arg!=='--large' && (modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2))));
 if (process.platform !== 'linux') throw Error('Use the approved Linux engines');
 const addon = 'node_modules/@papercraftgames/estragon/addons/estragon';
 const driver = 'tests/hot_reload';
 const packed = buttonImportsPackage(path.join(options.output, 'packed'), 'hot01');
 const failed: string[] = [];
+
+async function drivePlay(project: string, signal: AbortSignal): Promise<void> {
+    for (const [action, key] of [['main', 'F5'], ['current', 'F6']] as const) {
+        const marker = path.join(project, '.godot', 'hot01-play-' + action);
+        while (!fs.existsSync(marker)) {
+            await pause(50);
+            if (signal.aborted) return;
+        }
+        const id = execFileSync('xdotool', ['search', '--onlyvisible', '--name', 'HOT-01 native feasibility'],
+            { encoding: 'utf8', timeout: 5000 }).trim().split('\n')[0]!;
+        execFileSync('xdotool', ['windowactivate', '--sync', id, 'key', key], { timeout: 5000 });
+    }
+}
 
 for (const engine of options.engines) {
     for (const selection of mode ? [mode] : modes) {
@@ -38,7 +55,30 @@ for (const engine of options.engines) {
             for (const file of fs.readdirSync(path.join(ROOT, driver))) {
                 const directory = path.join(box.project, file.endsWith('.gogo') ? 'app' : driver);
                 fs.mkdirSync(directory, { recursive: true });
-                const code = fs.readFileSync(path.join(ROOT, driver, file), 'utf8').replaceAll('res://addons/estragon', 'res://' + addon);
+                let code = fs.readFileSync(path.join(ROOT, driver, file), 'utf8').replaceAll('res://addons/estragon', 'res://' + addon);
+                if (selection==='product' && file==='Leaf.gogo') {
+                    code = code.replace('width={160.0}', 'width={160.0} background_color="#112233"');
+                    if (large) {
+                        const entry = `const Column = preload("res://${addon}/runtime/node/vbox.gd")\n`;
+                        code = code.replace('static func caption()', entry + '\nstatic func caption()');
+                        code = code.replace(/\treturn (<Text .*\/>)/, (_, text) => [
+                            '\tvar rows: Array = []',
+                            '\tfor index in range(120):',
+                            '\t\trows.append(<Text name={"Row" + str(index)} text={"Row " + str(index)} />)',
+                            '\treturn <Column>', '\t\t' + text, '\t\t{rows}', '\t</Column>',
+                        ].join('\n'));
+                    }
+                }
+                if (selection==='product' && file==='Host.gogo') {
+                    const column = `const Column = preload("res://${addon}/runtime/node/vbox.gd")\n`;
+                    code = code.replace('const Leaf =', column + 'const Leaf =');
+                    const rows = ['\t\t<Column name="Rows">',
+                        '\t\t\t<Text key="a" name="A" text="Alpha" />',
+                        '\t\t\t<Text key="b" name="B" text="Beta" />',
+                        '\t\t</Column>'].join('\n');
+                    code = code.replace('\t\t<Leaf key="leaf" name="Leaf" />', '\t\t<Leaf key="leaf" name="Leaf" />\n' + rows);
+                    code = code.replace('\t\t{self.helper()}', '\t\t{self.helper()}\n\t\t<Text name="HotCaption" text="Host caption one" />');
+                }
                 fs.writeFileSync(path.join(directory, file), code);
             }
             writeJSON(path.join(box.project, 'gogo.config.json'), { version: 1, source_roots: ['app'] });
@@ -66,19 +106,56 @@ script = ExtResource("1")
             const metadata = path.join(box.project, '.godot/editor');
             fs.mkdirSync(metadata, { recursive: true });
             fs.writeFileSync(path.join(metadata, 'project_metadata.cfg'), '[game_view]\nembed_on_play=false\nmake_floating_on_play=false\n');
-            fs.appendFileSync(path.join(box.project, 'project.godot'), `\n[editor_plugins]
+            const project = path.join(box.project, 'project.godot');
+            const plainSettings = fs.readFileSync(project);
+            fs.appendFileSync(project, `\n[editor_plugins]
 enabled=PackedStringArray("res://${addon}/editor/plugin.cfg", "res://${driver}/plugin.cfg")
 [editor]
 run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3"
 `);
-            const editor = await stage('editor', [...args, '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--editor'],
-                'HOT01_EDITOR_OK', { ...box.env, HOT01_MODE: selection });
-            writeJSON(path.join(out, 'provenance.json'), { source: gitHead(), dirty: gitDirty(), engine: box.version, binary_sha256: box.inputHash,
+            const stopKeys = new AbortController();
+            const playKeys = selection==='product' && engine.label==='4.0.4' ? drivePlay(box.project,stopKeys.signal) : Promise.resolve();
+            void playKeys.catch(() => {});
+            let editorPassed = false;
+            try {
+                const editor = await stage('editor', [...args, '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--editor'],
+                    'HOT01_EDITOR_OK', { ...box.env, HOT01_MODE: selection });
+                editorPassed = editor.status==='PASS';
+                if (!editorPassed) failed.push(engine.label + '/' + selection);
+            } finally { stopKeys.abort(); }
+            await playKeys;
+            if (selection==='product' && editorPassed && !large) {
+                fs.writeFileSync(project, Buffer.concat([plainSettings,Buffer.from('\n[editor]\nexport/convert_text_resources_to_binary=false\n')]));
+                const resources = ['res://' + driver + '/game.tscn', ...['Base','Leaf','Host'].map(name => 'res://app/generated/' + name + '.gd'),
+                    ...Object.keys(packed.manifest.files).filter(file=>file.startsWith('addons/estragon/runtime/') && /\.(?:gd|tres)$/.test(file))
+                        .map(file=>'res://node_modules/@papercraftgames/estragon/'+file)];
+                fs.writeFileSync(path.join(box.project,'export_presets.cfg'), `[preset.0]
+name="HOT-01 release pack"
+platform="Linux/X11"
+runnable=true
+export_filter="resources"
+export_files=PackedStringArray(${resources.map(name=>JSON.stringify(name)).join(',')})
+include_filter=""
+exclude_filter=""
+export_path=""
+script_export_mode=1
+[preset.0.options]
+binary_format/architecture="x86_64"
+`);
+                const pack = path.join(out,'game.pck');
+                const exported = await stage('export',[...args,'--headless','--editor','--export-pack','HOT-01 release pack',pack]);
+                if (exported.status!=='PASS' || !fs.existsSync(pack)) throw Error('HOT-01 release pack export failed');
+                const bare = path.join(box.workspace,'bare');
+                fs.mkdirSync(bare);
+                const packedGame = await stage('pack-runtime',[box.binary,'--path',bare,'--main-pack',pack,'--audio-driver','Dummy','--rendering-method','gl_compatibility'],
+                    'HOT01_PACK_OK',{...box.env,HOT01_PACK_PROOF:'1'});
+                if (packedGame.status!=='PASS') throw Error('HOT-01 packaged game failed');
+            }
+            writeJSON(path.join(out, 'provenance.json'), { source: packed.manifest.sourceHead, dirty: packed.manifest.sourceDirty, engine: box.version, binary_sha256: box.inputHash,
                 command: process.argv, package: packed.manifest.tarball_sha256 });
             for (const [file, hash] of Object.entries(packed.manifest.files)) {
                 if (sha256(path.join(box.project, 'node_modules/@papercraftgames/estragon', file)) !== hash) throw Error('Installed byte changed: ' + file);
             }
-            if (editor.status !== 'PASS') failed.push(engine.label + '/' + selection);
         } finally {
             const evidence = path.join(box.project, '.godot');
             if (fs.existsSync(evidence)) {
