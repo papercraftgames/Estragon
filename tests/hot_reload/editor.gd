@@ -27,7 +27,7 @@ func wait_for(test: Callable, text: String, milliseconds := 12000) -> bool:
 	var deadline := Time.get_ticks_msec()+milliseconds
 	while Time.get_ticks_msec()<deadline:
 		if test.call(): return true
-		await get_tree().process_frame
+		await get_tree().create_timer(0.03).timeout
 	check(false,text)
 	return false
 
@@ -162,9 +162,10 @@ func save_revision(path: String, old: String, new: String, revision: int) -> boo
 	return true
 
 func production() -> void:
+	if not await wait_for(settled,"native editor is settled before Play",30000): return
 	var native_sync := action(get_tree().root,"Synchronize Script Changes")
 	check(set_sync(true),"start with stock Script synchronization enabled")
-	interface.play_main_scene()
+	interface.play_main_scene.call_deferred()
 	if not await wait_for(func(): return not bridge.ready.is_empty(),"local game establishes its observer session",40000): return
 	if not await wait_for(func(): return "connected" in addon._live_view.status,"addon pairs local Play automatically"):
 		print("HOT01_PRODUCTION_STATUS ",addon._live_view.status)
@@ -200,10 +201,8 @@ func production() -> void:
 	var continuation := await request(session,"continuation")
 	check(continuation.get("value")==43 and not session.is_breaked(),"unchanged application-owned captured Callable remains executable")
 	# Stage an external save and use Godot's normal filesystem notification.
-	var file := FileAccess.open(Host,FileAccess.READ_WRITE)
-	var updated_host := file.get_as_text().replace(reordered_rows,beta+separator+gamma)
-	file.close()
-	file = FileAccess.open(Host,FileAccess.WRITE)
+	var updated_host := FileAccess.get_file_as_string(Host).replace(reordered_rows,beta+separator+gamma)
+	var file := FileAccess.open(Host,FileAccess.WRITE)
 	file.store_string(updated_host)
 	file.close()
 	interface.get_resource_filesystem().scan()
@@ -215,9 +214,14 @@ func production() -> void:
 	check(await save_edit(leaf,["Leaf two","Leaf two"]),"stock Script save repeats the same bytes")
 	await get_tree().create_timer(0.8).timeout
 	check(addon._live_view._serial==revision,"unchanged save sends no revision")
+	var leaf_script := "res://app/generated/Leaf.gd"
+	var native_before := load(leaf_script)
+	var bytes := FileAccess.get_file_as_bytes(leaf_script)
+	var map := FileAccess.get_file_as_bytes(leaf_script+".map.json")
 	if not await save_edit(leaf,['<Text name="LeafText"','<MissingHotComponent name="LeafText"']): check(false,"invalid source save occurs"); return
 	await wait_for(func(): return not addon.last_report.ok,"invalid Gogo build rejects")
 	check((await request(session,"observe")).get("leaf_text")=="Leaf two" and addon._live_view._serial==revision,"invalid source leaves the last accepted game view")
+	check(FileAccess.get_file_as_bytes(leaf_script)==bytes and FileAccess.get_file_as_bytes(leaf_script+".map.json")==map and load(leaf_script)==native_before,"invalid save preserves published GDScript, map and native Script identity")
 	if not await save_revision(leaf,'<MissingHotComponent name="LeafText" text="Leaf two"','<Text name="LeafText" text="Leaf fix"',6): check(false,"repair replaces the invalid save"); return
 	if not await save_edit(leaf,["Import one","Import unsupported"]): check(false,"ordinary method change saved"); return
 	await wait_for(func(): return "restart required" in addon._live_view.status,"ordinary method change requires restart")
@@ -229,7 +233,7 @@ func production() -> void:
 	bridge.ready.clear()
 	interface.open_scene_from_path("res://tests/hot_reload/game.tscn")
 	if not await wait_for(func(): return interface.get_edited_scene_root()!=null,"native current scene opens"): return
-	interface.play_current_scene()
+	interface.play_current_scene.call_deferred()
 	await wait_for(func(): return not bridge.ready.is_empty(),"ordinary debug Play works after opt-out and restart",40000)
 	check(addon._live_view._token.is_empty(),"opt-out launches without a live pairing")
 	if not bridge.ready.is_empty():

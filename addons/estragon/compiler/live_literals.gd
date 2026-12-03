@@ -59,6 +59,9 @@ static func _value(file, value: Model.SyntaxNode):
 		var text: String = file.slice(value.parts[0].span).strip_edges()
 		if text.is_valid_int(): return int(text)
 		if text.is_valid_float(): return float(text)
+		if text.begins_with('"') and text.ends_with('"'):
+			var literal = JSON.parse_string(text)
+			if literal is String: return literal
 	return null
 
 static func _valid(name: String, value, widget: String) -> bool:
