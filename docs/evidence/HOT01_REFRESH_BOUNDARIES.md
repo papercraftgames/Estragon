@@ -190,11 +190,10 @@ render for ordinary scalar revisions. Compiler and editor work dominated.
 [4.7 before](hot01-refresh/47-before.png) · [4.7 after](hot01-refresh/47-after.png) · [4.7 samples](hot01-refresh/47-samples.json)
 
 The fixture exercises the same authoring patterns as GogoDemo's Home
-screen. A live run of the complete GogoDemo application and macOS owner
-reproduction were outside this fixture. UID remapping and paused or
-rapid in-flight debugger timing have no dedicated end-to-end proof here.
-These remain open verification items together with native validation
-scaling and the latency targets.
+screen. A live run of the complete GogoDemo application, macOS owner
+reproduction and UID remapping were outside this fixture. The focused
+review below adds paired debugger pause and rapid in-flight coverage.
+Native validation scaling and the latency targets remain open.
 
 The same revised editor and resource-pack sequence passed again on both
 engines at `ebfd83cad05d788d82cff6edb5f86dfc1599a1e4`, which adds
@@ -224,11 +223,90 @@ external save removed keyed row A and the game freed it. Reopening Host
 through the native FileSystemDock then returned cached text from before
 that external edit. The subsequent editor save contained row A again,
 and the renderer created a new native instance for its returned key.
-The after capture shows that later save. This run leaves the native
-reopen behavior unresolved.
+The after capture shows that later save. The focused review correction
+below covers the addon path.
 
 A separate six-save run at `33a6934` mounted 121 Text nodes in the
 imported view. Save-to-first-draw p50 / p95 was 1,984 / 2,202 ms on
 4.0.4 and 1,449 / 1,545 ms on 4.7. Each engine compiled two sources,
 reused one source, validated three native paths and wrote the generated
 script and its map for each edit.
+
+## PR #263 focused review
+
+The baseline driver at `fac79e4` retains the reviewed addon from
+`a39a520`. On pinned Linux 4.7 it reproduced two failures in the running
+game. Removing an explicit Text background left the old paint on the
+same native Text. Editing Lazy, whose Script was absent from the game's
+resource cache, then prevented a compatible edit to mounted Host. In both
+cases the native editor had already published the generated GDScript.
+
+The correction records native paint values when declarative writes take
+ownership. Omission restores the prior value when the native property
+still holds the last authored value. The existing spread fallback remains
+available. For refresh delivery the game checks each module against the
+receiver and dependency Scripts from launch and reports deferred families
+alongside the transaction result. The editor retains the prior acknowledged
+fingerprints for those families. The game preflights the eligible roots
+together. A deferred module can first load through ordinary game navigation
+from validated disk output. A resident Script created from a newer version
+keeps that version until released or Play restarts.
+
+On pinned 4.7 a plain stock TextFile reproduced the stale buffer and
+overwrote newer bytes on ordinary Save when the external write preserved
+the file timestamp. Estragon's Gogo tab guard compares text on association
+and on observed source changes. A clean Gogo tab reopens with the current
+disk text, and ordinary Save and the Play build use that text. When the
+buffer is dirty, the pre-Play guard preserves the unsaved text and newer
+disk bytes while reporting the conflict. Godot exposes no cancellable
+addon callback before ordinary Save or Save All. Copy dirty edits aside,
+reopen the newer file and merge before using those commands after an
+external change. [Pinned Godot timestamp detection and reload decision](https://github.com/godotengine/godot/blob/5b4e0cb0f/editor/script/script_editor_plugin.cpp#L803) · [Pinned Godot Save paths](https://github.com/godotengine/godot/blob/5b4e0cb0f/editor/script/script_editor_plugin.cpp#L2417)
+
+```sh
+# With the native_editor function and engine paths from Reproduction.
+native_editor tools/check-hot-reload.ts --mode product --review \
+  --engine "4.0.4=$engine404" --engine "4.7=$engine47" --output /evidence/hot263-review
+native_editor tools/check-hot-reload.ts --mode product --scaling --unaffected=100 \
+  --engine "4.0.4=$engine404" --engine "4.7=$engine47" --output /evidence/hot263-scale
+# At fac79e4, use --review-baseline and pinned 4.7 for the two reproductions.
+```
+
+The focused run at `c18de00` passed 24 checks on official 4.0.4
+(`fc0b241c9`) and 26 on pinned 4.7 (`5b4e0cb0f`), including the
+pinned-only stock TextFile control. The rendered fixture exercised lazy
+first load and revisit, dependent incompatibility and repair, coalesced
+in-flight saves, debugger continuation, same-timestamp Gogo reopening and
+the pre-Play conflict guard. The package SHA-256 was
+`8735c167491e78a5b4a3b20a766c852cd937c9c3607dc39b23ce636f3a145560`.
+
+The graph stage previously shared a 128-entry lexical cache between
+generated and transitive native scripts. Filling it could invalidate every
+entry at once. The revised build keeps separate bounded caches, evicts one
+entry at a time, and shares resolved closures inside each transaction.
+Resolution against native class and UID identities still runs on current
+inputs. Actual-path native validation and explicit Play retain their
+existing requirements.
+
+Six warm Leaf saves per engine with 100 unrelated Gogo sources measured
+the stages below. Each entry is p50 / p95 in milliseconds. The previous
+run used `ebfd83c`, and the correction used `45d50ac` in the same Linux
+Docker/Xvfb environment. Each save compiled two sources, reused 101,
+validated 103 native paths and wrote two outputs. A six-sample nearest-rank
+p95 is the slowest sample. [Previous scaling run](https://github.com/papercraftgames/Estragon/pull/263#issuecomment-7392320949)
+
+| Stage | 4.0.4 previous | 4.0.4 correction | 4.7 previous | 4.7 correction |
+| --- | ---: | ---: | ---: | ---: |
+| Save to first draw | 1,313 / 4,005 | 1,374 / 1,639 | 1,094 / 2,781 | 1,172 / 1,328 |
+| Graph ordering | 29 / 2,634 | 30 / 37 | 19 / 1,833 | 22 / 35 |
+| Gogo compile | 721 / 1,081 | 801 / 948 | 448 / 461 | 507 / 537 |
+| Actual-path validation | 124 / 148 | 134 / 157 | 228 / 245 | 253 / 348 |
+| Event to build | 190 / 225 | 191 / 263 | 201 / 206 | 200 / 204 |
+| Background snapshot | 21 / 24 | 24 / 25 | 12 / 13 | 14 / 17 |
+| Publication staging | 29 / 35 | 29 / 36 | 25 / 27 | 29 / 35 |
+
+The graph outlier disappeared in this repeat. Compilation, event delivery
+and native validation account for most of the remaining measured time.
+The subsecond target, full GogoDemo, fresh macOS, UID remapping and manual
+interactive visual smoke remain open or unverified. The direct-Yarn
+fixture used actual rendered Linux editor and game runs.
