@@ -278,7 +278,11 @@ func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Di
 	var proof := GDScript.new()
 	proof.resource_path = artifact
 	proof.source_code = code
-	if proof.reload()!=OK:
+	var native_result := proof.reload()
+	# Godot marks source-assigned Scripts edited. The old editor saves all
+	# edited cached resources on Play, including hidden revision resources.
+	proof.resource_path = ""
+	if native_result!=OK:
 		DirAccess.remove_absolute(artifact)
 		return {"error":"%s:%d: native compiler rejected the detached render implementation"%[module.source,module.methods[names[0]].line]}
 	_artifacts.append(artifact)

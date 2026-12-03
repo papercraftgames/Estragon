@@ -84,7 +84,11 @@ func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 		var script := GDScript.new()
 		script.resource_path = path
 		script.source_code = bytes.get_string_from_utf8()
-		if script.reload()!=OK:
+		var native_result := script.reload()
+		# The actual path was needed for native validation. The running entries
+		# own the compiled Script, so retired revisions need no path-cache entry.
+		script.resource_path = ""
+		if native_result!=OK:
 			_report(revision,{"rejected":1,"reason":"Native game compiler rejected the revision for "+module})
 			return
 		var native_methods := {}
