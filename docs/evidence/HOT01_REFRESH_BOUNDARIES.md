@@ -195,3 +195,40 @@ reproduction were outside this fixture. UID remapping and paused or
 rapid in-flight debugger timing have no dedicated end-to-end proof here.
 These remain open verification items together with native validation
 scaling and the latency targets.
+
+The same revised editor and resource-pack sequence passed again on both
+engines at `ebfd83cad05d788d82cff6edb5f86dfc1599a1e4`, which adds
+transitive native-script dependency edges to refresh compatibility. At
+that source the existing direct-package suite passed all seven stages on
+both engines. The pinned saved-format and actual X11 refocus integration
+also passed. The following one-line module-path guard at `b6000f2` passed
+native parsing on both engines.
+
+```sh
+native_editor tools/check-package.ts --direct-only \
+  --engine "4.0.4=$engine404" --engine "4.7=$engine47" --output /evidence/hot01-package
+native_editor tools/check-editor-performance.ts --format --format-saved-only \
+  --engine "4.7=$engine47" --output /evidence/hot01-format
+corepack yarn@1.22.22 node --experimental-strip-types tools/check-compatibility.ts \
+  --engine "4.0.4=$engine404" --engine "4.7=$engine47" --output /evidence/hot01-compiler
+corepack yarn@1.22.22 node --experimental-strip-types tools/check-routine-smoke.ts \
+  --engine "4.7=$engine47" --output /evidence/hot01-smoke
+```
+
+The repeat run measured 1,669 / 2,069 ms save-to-first-draw p50 / p95
+on 4.0.4 and 1,347 / 1,668 ms on 4.7, over the same 12 saved edits. Its
+warm Current Play ready times were 5,206 and 2,502 ms, respectively.
+
+The 4.7 fixture observed an additional editor-buffer limitation. The
+external save removed keyed row A and the game freed it. Reopening Host
+through the native FileSystemDock then returned cached text from before
+that external edit. The subsequent editor save contained row A again,
+and the renderer created a new native instance for its returned key.
+The after capture shows that later save. This run leaves the native
+reopen behavior unresolved.
+
+A separate six-save run at `33a6934` mounted 121 Text nodes in the
+imported view. Save-to-first-draw p50 / p95 was 1,984 / 2,202 ms on
+4.0.4 and 1,449 / 1,545 ms on 4.7. Each engine compiled two sources,
+reused one source, validated three native paths and wrote the generated
+script and its map for each edit.
