@@ -102,13 +102,15 @@ func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 	var result: Dictionary = manager.commit_live_view(touched)
 	result.native_load_us = loaded-started
 	result.render_commit_us = Time.get_ticks_usec()-loaded
-	if result.rejected > 0: implementations = previous
+	if result.rejected > 0:
+		if not result.get("post_commit",false): implementations = previous
 	elif result.renders > 0 and DisplayServer.get_name()!="headless":
 		_frame_revision = revision
 		_frame_committed_at = Time.get_ticks_usec()
 		if not RenderingServer.frame_post_draw.is_connected(_shown):
 			RenderingServer.frame_post_draw.connect(_shown,Object.CONNECT_ONE_SHOT)
 	_report(revision,result)
+	if result.get("post_commit",false): _stop()
 
 static func _digest(bytes: PackedByteArray) -> String:
 	var hash := HashingContext.new()

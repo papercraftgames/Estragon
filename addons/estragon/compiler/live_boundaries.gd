@@ -20,9 +20,21 @@ static func signature(text: String) -> String:
 	var words := PackedStringArray()
 	var previous_line := 0
 	var depth := 0
-	for token in tokens(text):
-		if depth == 0 and token.span.start.line != previous_line:
-			words.append("line:" + str(token.span.start.column))
+	var indents: Array[int] = [1]
+	var syntax := tokens(text)
+	var has_lambda := false
+	for index in range(syntax.size()-1):
+		if syntax[index].text=="func" and syntax[index+1].text=="(":
+			has_lambda = true
+			break
+	for token in syntax:
+		# Inside a native lambda, indentation can have meaning even when the
+		# lambda itself appears inside a call or container literal.
+		if (depth == 0 or has_lambda) and token.span.start.line != previous_line:
+			var column: int = token.span.start.column
+			while indents.size()>1 and column<indents.back(): indents.pop_back()
+			if column>indents.back(): indents.append(column)
+			words.append("line:" + str(indents.size()))
 		words.append(token.text)
 		previous_line = token.span.end.line
 		if token.text in ["(", "[", "{"]: depth += 1

@@ -125,6 +125,11 @@ func _capture(message: String, data: Array, id: int) -> bool:
 	last_result.debugger_bytes = _sent_bytes
 	last_result.debugger_round_trip_us = Time.get_ticks_usec()-_send_started
 	if _retired: return true
+	if last_result.get("post_commit",false):
+		_retired = true
+		_queued = null
+		_set_status("Live View stopped after a native commit error. Restart Play. "+last_result.reason)
+		return true
 	if last_result.get("rejected",0)>0:
 		for family in last_result.get("families",[]):
 			_rejected[family] = {"fingerprint":_sent.get(family),"reason":last_result.get("reason","running view failed preflight")}
@@ -177,6 +182,7 @@ func _deliver() -> void:
 	var removed := []
 	var blocked := PackedStringArray()
 	var refused := PackedStringArray()
+	var unavailable := {}
 	for output in _baseline:
 		var before: Dictionary = _baseline[output]
 		var incoming: Dictionary = compiled.get(output,{})
@@ -204,16 +210,30 @@ func _deliver() -> void:
 		var fragment := _stage(output,incoming,changed,_serial+1)
 		if fragment.has("error"):
 			blocked.append(fragment.error)
+			unavailable[output] = fragment.error
 			for previous in before.methods.values():
 				if _applied.has(previous.id): desired[previous.id] = _applied[previous.id]
 				else: desired.erase(previous.id)
 		else: modules[output] = fragment
+	# Staging an implementation can fail after the launch ABI check. Propagate
+	# that refusal through the same resolved dependency closure before delivery.
+	for output in modules.keys():
+		for dependency in compiled[output].dependencies:
+			var target: String = str(dependency).trim_prefix("res://")
+			if not unavailable.has(target): continue
+			blocked.append(compiled[output].source+" depends on "+unavailable[target])
+			modules.erase(output)
+			for previous in _baseline[output].methods.values():
+				if _applied.has(previous.id): desired[previous.id] = _applied[previous.id]
+				else: desired.erase(previous.id)
+			break
 	for family in _applied:
 		if not desired.has(family): removed.append(family)
 	_blocked = ""
 	if not blocked.is_empty(): _blocked = "Live View: restart required. "+blocked[0]+"."
 	elif not refused.is_empty(): _blocked = "Live View retained the last valid view. "+refused[0]
 	if modules.is_empty() and removed.is_empty():
+		_clear_artifacts()
 		if not _blocked.is_empty(): _set_status(_blocked)
 		elif not status.contains("connected"): _set_status("Live View is already current.")
 		return

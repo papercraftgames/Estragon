@@ -108,9 +108,15 @@ func commit_live_view(changed: Dictionary) -> Dictionary:
 		var record = pair[0]
 		if record.disposed or not record.active: continue
 		var previous_writes: int = record.writes
+		var previous_runs: int = record.runs
 		var allocations: int = record.allocations
 		var frees: int = record.frees
 		record._commit(pair[1].prepared)
+		if record.runs==previous_runs or not record.commit_error.is_empty():
+			result.rejected = 1
+			result.post_commit = true
+			result.reason = record.commit_error if not record.commit_error.is_empty() else "native commit did not complete"
+			return result
 		result.renders += 1
 		result.writes += record.writes-previous_writes
 		result.created += record.allocations-allocations

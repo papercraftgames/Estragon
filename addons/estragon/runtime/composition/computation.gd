@@ -56,6 +56,7 @@ var _rendering := false
 var _again := false
 var _consecutive := 0
 var validation_error := ""
+var commit_error := ""
 func _init(owner: Node, manager: Resource) -> void:
 	host = weakref(owner)
 	state = weakref(manager)
@@ -173,6 +174,7 @@ func _prepare() -> Dictionary:
 	return {"owner":owner,"desired":desired,"reads":reads,"started":started}
 
 func _commit(prepared: Dictionary) -> void:
+	commit_error = ""
 	var owner: Node = prepared.owner
 	var desired = prepared.desired
 	var reads: Dictionary = prepared.reads
@@ -473,6 +475,7 @@ func _apply(desired: Element, record: Mounted) -> void:
 			writes += 1
 			if Profile.is_enabled(): Profile.add("property_writes")
 		binding.attach(node,self)
+		if not binding.connected: commit_error = desired.location(key)+": native edit listener could not connect"
 	Hosts.set_placement(node,desired.placement)
 	# A failed transparent root may depend on host placement authority rather
 	# than a user getter. Retry through the existing computation queue on the
@@ -549,7 +552,9 @@ func _apply(desired: Element, record: Mounted) -> void:
 	for event in desired.handlers:
 		if not record.handlers.has(event) or record.handlers[event]!=desired.handlers[event]:
 			if Profile.is_enabled(): Profile.add("handler_connects")
-			if node.connect(event,desired.handlers[event],Object.CONNECT_PERSIST)!=OK: push_error("F01 native handler connection failed: "+desired.source)
+			if node.connect(event,desired.handlers[event],Object.CONNECT_PERSIST)!=OK:
+				commit_error = desired.location(event)+": native signal handler could not connect"
+				push_error(commit_error)
 	record.properties = desired.properties.duplicate()
 	record.handlers = desired.handlers.duplicate()
 	record.spread_owned = desired.spread_properties.duplicate()
