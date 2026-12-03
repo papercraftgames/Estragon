@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { setTimeout as pause } from 'node:timers/promises';
-import { ROOT, gitHead, gitDirty, parseCLI, newSandbox, indexProject, runCommand, sha256, writeJSON } from './compat-kit.ts';
+import { ROOT, parseCLI, newSandbox, indexProject, runCommand, sha256, writeJSON } from './compat-kit.ts';
 import { buttonImportsPackage } from './button-imports-package.ts';
 
 const modes = ['stock', 'retained', 'fresh', 'literal'];
@@ -151,7 +151,7 @@ binary_format/architecture="x86_64"
                     'HOT01_PACK_OK',{...box.env,HOT01_PACK_PROOF:'1'});
                 if (packedGame.status!=='PASS') throw Error('HOT-01 packaged game failed');
             }
-            writeJSON(path.join(out, 'provenance.json'), { source: gitHead(), dirty: gitDirty(), engine: box.version, binary_sha256: box.inputHash,
+            writeJSON(path.join(out, 'provenance.json'), { source: packed.manifest.sourceHead, dirty: packed.manifest.sourceDirty, engine: box.version, binary_sha256: box.inputHash,
                 command: process.argv, package: packed.manifest.tarball_sha256 });
             for (const [file, hash] of Object.entries(packed.manifest.files)) {
                 if (sha256(path.join(box.project, 'node_modules/@papercraftgames/estragon', file)) !== hash) throw Error('Installed byte changed: ' + file);
