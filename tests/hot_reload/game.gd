@@ -141,7 +141,8 @@ func checkpoint(label: String) -> void:
 	file.close()
 
 func reply(label: String, capture_frame: bool, errors: Array[int] = []) -> void:
-	if label=="ready" or capture_frame: await checkpoint(label)
+	if capture_frame or label=="ready" and not FileAccess.file_exists("res://.godot/hot01-ready.png"):
+		await checkpoint(label)
 	var data := state()
 	data.label = label
 	data.reload_errors = errors

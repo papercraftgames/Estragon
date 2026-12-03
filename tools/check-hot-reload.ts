@@ -20,7 +20,7 @@ const packed = buttonImportsPackage(path.join(options.output, 'packed'), 'hot01'
 const failed: string[] = [];
 
 async function drivePlay(project: string, signal: AbortSignal): Promise<void> {
-    for (const [action, key] of [['main', 'F5'], ['current', 'F6']]) {
+    for (const [action, key] of [['main', 'F5'], ['current', 'F6']] as const) {
         const marker = path.join(project, '.godot', 'hot01-play-' + action);
         while (!fs.existsSync(marker)) {
             await pause(50);
