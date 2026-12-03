@@ -358,7 +358,7 @@ func _generated_render_cast(syntax: Array, index: int) -> bool:
 		if depth==0: break
 		opening -= 1
 	# The emitter wraps call_at/method_at in a pair of parentheses.
-	return opening>=0 and opening+6<index and syntax[opening+1].text=="preload" and syntax[opening+5].text=="." and syntax[opening+6].text in ["call_at","method_at","base_at"]
+	return opening>=6 and syntax[opening-6].text=="preload" and syntax[opening-2].text=="." and syntax[opening-1].text in ["call_at","method_at","base_at"]
 
 func _absolute_preloads(code: String, host: String) -> String:
 	var edits := []
