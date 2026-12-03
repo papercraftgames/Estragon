@@ -245,7 +245,7 @@ func _run(retired: Array = []) -> Dictionary:
 			var live := {}
 			for item in compiled:
 				live[item.output] = item.result.live.duplicate()
-				live[item.output].dependencies = Array(item.dependencies)+entries[_resource_path(item.source)].reads.keys().filter(func(path): return path!=_resource_path(item.source)).map(func(path): return _resource_path(output_for(str(path).trim_prefix("res://"))) if str(path).ends_with(".gogo") else path)
+				live[item.output].dependencies = _dependency_closure(_resource_path(item.output))+entries[_resource_path(item.source)].reads.keys().filter(func(path): return path!=_resource_path(item.source)).map(func(path): return _resource_path(output_for(str(path).trim_prefix("res://"))) if str(path).ends_with(".gogo") else path)
 				live[item.output].dependencies.sort()
 			_report.live_environment = environment
 			_report.live = live
@@ -344,7 +344,7 @@ func _validation_order(compiled: Array[Dictionary]) -> Array[Dictionary]:
 	var by_path: Dictionary = {}
 	for item in compiled:
 		by_path[_resource_path(item.output)] = item
-				# Reused output has the same path and native class/UID environment.
+		# Reused output has the same path and native class/UID environment.
 		# Keep its exact graph edges and original diagnostic positions.
 		if item.reused and item.entry.has("dependencies"):
 			item.dependency_locations = item.entry.dependency_locations
