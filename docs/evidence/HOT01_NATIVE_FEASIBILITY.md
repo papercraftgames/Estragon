@@ -2,6 +2,8 @@
 
 [Issue #259](https://github.com/papercraftgames/Estragon/issues/259) · [ADR-0033](../DECISIONS.md#adr-0033--gogo-live-preview-uses-the-running-game)
 
+**Historical feasibility.** The later [production delivery](HOT01_PRODUCTION.md) uses a shared presentation-data path that preserves the running Scripts. This report records the original native reload trials.
+
 ## Finding
 
 Normal Gogo saves publish generated GDScript for subsequent Play. In both

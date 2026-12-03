@@ -655,11 +655,15 @@ scene instances, model and navigation state, keyed nodes, and native focus
 and caret. This supersedes ADR-0032's proposed visual editor. Normal native
 scene editing and borrowing continue after prototype retirement.
 
-The target reuses the existing validated publication path and reactive
-scheduler. A running session may consume a revision only after acceptance
-of the whole build. Its native edit classes and restart requirements must
-follow evidence from the supported engines.
+HOT-01 ships a shared presentation-data path on official Linux 4.0.4 and
+pinned Linux 4.7. The compiler records a bounded edit contract alongside
+the existing successful build report. The local debugger delivers accepted
+revisions to the game for that Play launch. The runtime decorates Element
+creation and schedules affected computations through the existing manager.
+Both engines retain the existing live Scripts and application Callables.
 
-[HOT-01 feasibility evidence](evidence/HOT01_NATIVE_FEASIBILITY.md) documents
-the native reload boundary and the remaining decision. State-preserving
-Gogo hot reload remains unavailable in the addon.
+Supported edits cover native widget presentation literals and bounded keyed
+Text rows. The editor requires a restart for edits outside that contract,
+including general executable body and schema changes. Local pairing pauses
+Godot’s stock script synchronization for the duration of the run.
+[Usage and limits](EDITOR.md#gogo-live-view) · [Production evidence](evidence/HOT01_PRODUCTION.md) · [Historical native feasibility](evidence/HOT01_NATIVE_FEASIBILITY.md)
