@@ -86,6 +86,7 @@ func request(session: EditorDebuggerSession, label: String, may_fail := false) -
 	return {}
 
 func finish() -> void:
+	if interface.is_playing_scene(): interface.stop_playing_scene()
 	result.mode = mode
 	result.failed = failed
 	var file := FileAccess.open("res://.godot/hot01-editor.json",FileAccess.WRITE)
@@ -166,6 +167,7 @@ func save_revision(session: EditorDebuggerSession, path: String, old: String, ne
 
 func production() -> void:
 	if not await wait_for(settled,"native editor is settled before Play",30000): return
+	interface.get_editor_settings().set_setting("text_editor/behavior/files/auto_reload_scripts_on_external_change",true)
 	var native_sync := action(get_tree().root,"Synchronize Script Changes")
 	check(set_sync(true),"start with stock Script synchronization enabled")
 	interface.play_main_scene.call_deferred()

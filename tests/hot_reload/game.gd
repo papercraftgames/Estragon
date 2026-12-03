@@ -11,6 +11,7 @@ func _ready() -> void:
 	if not EngineDebugger.is_active():
 		get_tree().quit(2)
 		return
+	get_tree().create_timer(130.0).timeout.connect(get_tree().quit.bind(3))
 	for path in ResourcePaths:
 		code.append(load(path))
 	host = code.back().new()
