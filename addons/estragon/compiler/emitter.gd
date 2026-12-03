@@ -10,7 +10,6 @@ const Collection = preload("../runtime/data/array_collection.gd")
 const Model = preload("model.gd")
 const Source = preload("source.gd")
 const MappedWriter = preload("source_map.gd")
-const LiveLiterals = preload("live_literals.gd")
 
 class Argument extends RefCounted:
 	var spread := false
@@ -38,7 +37,9 @@ var _variable: int = 0
 var _factory_class: String
 var _element_class: String
 var _id_owner := "_gogo_id_owner"
-var live_sites: Array[Dictionary] = []
+var live_islands: Array = []
+var live_factories: Array = []
+var live_code_depth := 0
 var _collect_live := false
 
 func _init(module: Model.Module, file: Source, collect_live := false) -> void:
@@ -105,8 +106,11 @@ func emit() -> MappedWriter:
 		var imported: Dictionary = _module.project_imports[path]
 		_writer.append("\nconst "+imported.alias+" = preload("+_string(Source.relative_path(_output_directory,path))+")\n",imported.span)
 	for method in _preset_methods:
-		_writer.append("\nfunc "+method.name+"(): return ",method.binding.span)
+		var body := "\n"+_module.indentation+"return " if _collect_live else " return "
+		_writer.append("\nfunc "+method.name+"():"+body,method.binding.span)
+		var live_start := _writer._length
 		_default_groups(method.binding)
+		if _collect_live: live_islands.append({"start":live_start, "end":_writer._length, "authored_start":method.binding.span.start.index, "authored_end":method.binding.span.end.index})
 		_writer.append("\n",method.binding.span)
 	if _module.composition and not _module.inherited_composition or _module.data_shape and not _module.data_notification:
 		_writer.append("\nfunc _notification(_gogo_what: int) -> void:\n")
@@ -143,6 +147,11 @@ static func _string(value: String) -> String:
 
 static func literal(value: Model.Literal) -> String:
 	return ("true" if value.value else "false") if value.value is bool else _string(value.value)
+
+func _location(span: Model.Span, offset := false) -> String:
+	var location := _file.name+":"+str(span.start.offset) if offset else "%s:%d:%d"%[_file.name,span.start.line,span.start.column]
+	var text := _string(location)
+	return "\u0001"+text+"\u0002" if _collect_live else text
 
 func _argument(expression: Model.GdExpression, type_name: String, factory: Factory) -> void:
 	var argument := Argument.new()
@@ -206,7 +215,7 @@ func _code(span: Model.Span) -> void:
 	_writer.append(_file.slice(rest),rest,true)
 
 func _data_write(write: Model.DataWrite) -> void:
-	var location := _string("%s:%d:%d"%[_file.name,write.span.start.line,write.span.start.column])
+	var location := _location(write.span)
 	if not write.field.is_empty():
 		_writer.append("preload("+_resource(Data)+").assign(",write.span)
 		_parts(write.owner)
@@ -224,6 +233,8 @@ func _data_write(write: Model.DataWrite) -> void:
 		_writer.append(", "+write.descriptor+", "+write.previous+", "+location+")",write.span)
 
 func _call(node: Model.Component) -> void:
+	var live_start := _writer._length
+	live_code_depth += 1
 	var factory := Factory.new()
 	while true:
 		factory.name = "_gogo_build_%d" % _sequence
@@ -238,7 +249,7 @@ func _call(node: Model.Component) -> void:
 	var key_symbol := "_gogo_mount_key"
 	while _module.identifiers.has(key_symbol): key_symbol += "_"
 	if keyed!=null:
-		_writer.append("preload("+_resource(State)+").in_slot("+_string(_file.name+":"+str(node.span.start.offset))+", ",node.span)
+		_writer.append("preload("+_resource(State)+").in_slot("+_location(node.span, true)+", ",node.span)
 		if keyed.value is Model.GdExpression: _parts(keyed.value.parts)
 		else: _writer.append(literal(keyed.value),keyed.value.span)
 		_writer.append(", func("+key_symbol+"): return ",node.span)
@@ -262,8 +273,12 @@ func _call(node: Model.Component) -> void:
 		_writer.append(")", argument.expression.span)
 	_writer.append(("\n" + base if multiline else "") + ")", node.span)
 	if keyed!=null: _writer.append(")",node.span)
+	live_code_depth -= 1
+	if _collect_live and live_code_depth == 0:
+		live_islands.append({"start":live_start, "end":_writer._length, "authored_start":node.span.start.index, "authored_end":node.span.end.index})
 
 func _factory(factory: Factory) -> void:
+	var live_start := _writer._length
 	_writer.append("\n\n" + _module.indentation + "static func " + factory.name + "(", factory.root.span)
 	var multiline := factory.arguments.size() > 3
 	if factory.has_ids: _writer.append(_id_owner+": Object",factory.root.span)
@@ -275,12 +290,12 @@ func _factory(factory: Factory) -> void:
 	_variable = 0
 	var variable := _description(factory.root,_module.indentation.repeat(2))
 	_writer.append(_module.indentation.repeat(2) + "return " + variable + "\n", factory.root.span)
+	if _collect_live: live_factories.append({"start":live_start, "end":_writer._length, "authored":factory.root.span.start.index})
 
 func _line(text: String, span: Model.Span, indentation: String) -> void:
 	_writer.append(indentation + text + "\n", span)
 
-func _description(node: Model.Component, indentation: String, collect_sites := true) -> String:
-	var grouped := _collect_live and collect_sites and LiveLiterals.collect(_file,node,live_sites)
+func _description(node: Model.Component, indentation: String) -> String:
 	var variable := "_gogo_element_%d" % _variable
 	while _module.identifiers.has(variable): variable += "_"
 	_variable += 1
@@ -298,22 +313,22 @@ func _description(node: Model.Component, indentation: String, collect_sites := t
 			keyed = "true"
 			continue
 		if expanded:
-			ordered.append("[%s, %s, %s]" % ["null" if attribute.kind=="spread" else _string(attribute.name),value,_string("%s:%d:%d" % [_file.name,attribute.name_span.start.line,attribute.name_span.start.column])])
+			ordered.append("[%s, %s, %s]" % ["null" if attribute.kind=="spread" else _string(attribute.name),value,_location(attribute.name_span)])
 			continue
 		var target := events if attribute.kind == "signal" else props
 		target.append(_string(attribute.name)+": "+value)
 	var children := PackedStringArray()
 	for child in node.children:
-		children.append(_arguments[child].name if child is Model.GdExpression else _description(child,indentation,collect_sites and not grouped))
+		children.append(_arguments[child].name if child is Model.GdExpression else _description(child,indentation))
 	var native_type := _string(node.runtime_class) if ClassDB.class_exists(node.runtime_class) else node.runtime_class
 	if node.preset!=null: native_type = "preload("+_resource(Preset)+").type_of("+_arguments[node.preset_expression].name+")"
-	_line("var %s := %s.new(%s, {%s}, {%s}, [%s], %s, %s, %s)" % [variable,_element_class,native_type,", ".join(props),", ".join(events),", ".join(children),_string("%s:%d:%d" % [_file.name,node.span.start.line,node.span.start.column]),key,keyed],node.span,indentation)
+	_line("var %s := %s.new(%s, {%s}, {%s}, [%s], %s, %s, %s)" % [variable,_element_class,native_type,", ".join(props),", ".join(events),", ".join(children),_location(node.span),key,keyed],node.span,indentation)
 	for attribute in node.attributes:
 		if attribute.kind=="component-id":
 			_line(variable+".component_id = "+literal(attribute.value),attribute.span,indentation)
 			_line(variable+".declaration_owner = weakref("+_id_owner+")",attribute.span,indentation)
-		if attribute.kind=="placement" and not expanded: _line(variable+".origins["+_string(attribute.name)+"] = "+_string("%s:%d:%d" % [_file.name,attribute.name_span.start.line,attribute.name_span.start.column]),attribute.name_span,indentation)
-		if attribute.kind=="binding": _line(variable+".origins[\"value\"] = "+_string("%s:%d:%d" % [_file.name,attribute.name_span.start.line,attribute.name_span.start.column]),attribute.name_span,indentation)
+		if attribute.kind=="placement" and not expanded: _line(variable+".origins["+_string(attribute.name)+"] = "+_location(attribute.name_span),attribute.name_span,indentation)
+		if attribute.kind=="binding": _line(variable+".origins[\"value\"] = "+_location(attribute.name_span),attribute.name_span,indentation)
 
 	if expanded: _line(variable+".expand(["+", ".join(ordered)+"])",node.span,indentation)
 	_line(variable+".resolve_bindings()",node.span,indentation)
@@ -321,7 +336,7 @@ func _description(node: Model.Component, indentation: String, collect_sites := t
 		var parts := PackedStringArray()
 		for part in node.text_body:
 			var value: String = _arguments[part].name if part is Model.GdExpression else literal(part)
-			parts.append("[%s, %s]" % [value,_string("%s:%d:%d" % [_file.name,part.span.start.line,part.span.start.column])])
+			parts.append("[%s, %s]" % [value,_location(part.span)])
 		_line(variable+".set_text_body(["+", ".join(parts)+"])",node.span,indentation)
 	if node.preset!=null: _line(variable+" = preload("+_resource(Preset)+").apply("+_arguments[node.preset_expression].name+", "+variable+")",node.span,indentation)
 	return variable
@@ -343,7 +358,7 @@ func _layout(layout: Model.Layout) -> void:
 		else:
 			_writer.append("func(): return ",binding.span)
 			_default_groups(binding)
-		_writer.append(", "+var_to_str(binding.generated)+", "+_string("%s:%d:%d" % [_file.name,binding.span.start.line,binding.span.start.column])+")",binding.span)
+		_writer.append(", "+var_to_str(binding.generated)+", "+_location(binding.span)+")",binding.span)
 
 func _default_groups(binding) -> void:
 	_writer.append("[",binding.span)
@@ -359,7 +374,7 @@ func _default_groups(binding) -> void:
 			if attr.value is Model.GdExpression: _parts(attr.value.parts)
 			else: _writer.append(literal(attr.value),attr.value.span)
 			if attr.kind=="spread": _writer.append(")",attr.span)
-			_writer.append(", "+_string("%s:%d:%d" % [_file.name,attr.name_span.start.line,attr.name_span.start.column])+"]",attr.span)
+			_writer.append(", "+_location(attr.name_span)+"]",attr.span)
 		_writer.append("]",binding.span)
 	_writer.append("]",binding.span)
 
@@ -381,7 +396,7 @@ func _bindable(property: Model.Bindable) -> void:
 	if property.initializer!=null:
 		_writer.append("preload("+_resource(Data)+").value(",property.initializer.span)
 		_parts(property.initializer.parts)
-		_writer.append(", "+property.data_type+", null, "+_string("%s:%d:%d"%[_file.name,property.name_span.start.line,property.name_span.start.column])+")",property.initializer.span)
+		_writer.append(", "+property.data_type+", null, "+_location(property.name_span)+")",property.initializer.span)
 	_writer.append(":",property.name_span)
 	if property.comment_span != null:
 		_writer.append(" ")
@@ -438,7 +453,7 @@ func _render_call(node: Model.RenderCall) -> void:
 	if not cast.is_empty(): _writer.append("(",node.span)
 	var member := not node.receiver.is_empty()
 	var base := member and node.receiver.size()==1 and node.receiver[0] is Model.Code and _file.text.substr(node.receiver[0].span.start.index,node.receiver[0].span.end.index-node.receiver[0].span.start.index).strip_edges()=="super"
-	_writer.append("preload("+_resource(State)+")."+("base_at" if base else "method_at" if member else "call_at")+"("+_string(_file.name+":"+str(node.span.start.offset))+", ",node.span)
+	_writer.append("preload("+_resource(State)+")."+("base_at" if base else "method_at" if member else "call_at")+"("+_location(node.span, true)+", ",node.span)
 	if base:
 		_writer.append("self, "+_string(_output_directory.path_join(_file.generated_path().get_file()))+", "+_string(node.method),node.span)
 	elif member:

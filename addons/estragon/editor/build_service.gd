@@ -16,11 +16,20 @@ var _staging: String
 var _previous_code: Dictionary = {}
 var _dependency_tokens: Dictionary = {}
 var _collect_live := false
+var _witness: Dictionary = {}
+var _memo: Dictionary = {}
+var _warm := false
+var _resolved_edges: Dictionary = {}
+var _native_checked: Dictionary = {}
+var _observed_now: Dictionary = {}
 
-static func run_build(project: String = "res://", retired: Array = [], dependency_tokens = null, collect_live := false) -> Dictionary:
+static func run_build(project: String = "res://", retired: Array = [], dependency_tokens = null, collect_live := false, witness: Dictionary = {}, memo: Dictionary = {}, warm := false) -> Dictionary:
 	var build := new()
 	if dependency_tokens!=null: build._dependency_tokens = dependency_tokens
 	build._collect_live = collect_live
+	build._witness = witness
+	build._memo = memo
+	build._warm = warm
 	build._project = ProjectSettings.globalize_path(project).simplify_path().trim_suffix("/")
 	return build._run(retired)
 
@@ -50,38 +59,80 @@ static func output_for(source: String) -> String: return ProjectSources.output_f
 func _run(retired: Array = []) -> Dictionary:
 	var directory := DirAccess.open(_project)
 	_report["symlink_checks"] = {"status": "PASS" if directory != null and directory.has_method("is_link") else "BLOCKED", "reason": "Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced."}
-	var discovery_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
-	_discover()
+	var discovery_start := Time.get_ticks_usec()
+	if _witness.has("inventory"):
+		var inventory: Dictionary = _witness.inventory
+		_sources = inventory.sources
+		_scope().sources = _sources
+		_scope().discovered = true
+		_report.diagnostics.append_array(inventory.errors)
+	else: _discover()
 	if Profile.is_enabled(): Profile.elapsed("build.discovery",discovery_start)
 	if not _report.diagnostics.is_empty(): return _report
 	var sources := _sources.keys()
 	sources.sort()
 	var compiled: Array[Dictionary] = []
-	# Metadata resolution and code generation must read the same source snapshot.
-	for source in sources:
-		var input := FileAccess.open(_project.path_join(source), FileAccess.READ)
-		if input == null:
-			_fail(source + ": cannot read source (" + error_string(FileAccess.get_open_error()) + ")")
-			continue
-		_scope().texts[source] = input.get_as_text()
+	var environment := _environment()
+	var reuse: bool = _warm and _memo.get("environment") == environment and _memo.get("sources") == _sources and _memo.get("artifacts") == _witness.get("outputs") and _memo.get("live") == _collect_live
+	var invalid := {}
+	if reuse:
+		for path in _witness.files:
+			if _memo.files.get(path) != _witness.files[path]: invalid[path] = true
+		# Include every compiler metadata read and previous resolved preload edge.
+		# Invalidating a transitive importer is conservative even for body edits.
+		var pending: Array = invalid.keys()
+		while not pending.is_empty():
+			for dependent in _memo.reverse.get(pending.pop_back(),[]):
+				if invalid.has(dependent): continue
+				invalid[dependent] = true
+				pending.append(dependent)
+	_report.work = {"read":0,"compiled":0,"reused":0,"validated":0,"written":0}
+	# Cold Play retains a full coherent source snapshot. Warm source reads are
+	# lazy, and all compilers in the build share the same immutable snapshot.
+	if not reuse:
+		for source in sources: _snapshot(source)
 	if not _report.diagnostics.is_empty(): return _report
-	var compile_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
+	var compile_start := Time.get_ticks_usec()
+	_report.timing = {"discovery_snapshot_us":compile_start-discovery_start}
+	var entries := {}
 	for source in sources:
-		var result := Compiler.compile(_scope().read(source), source, _resource_path(output_for(source)), _scope(),_collect_live)
-		if not result.ok:
-			for diagnostic in result.diagnostics: _fail_source(diagnostic)
-		else: compiled.append({"source": source, "output": output_for(source), "result": result})
+		var key := _resource_path(source)
+		var previous: Dictionary = _memo.get("entries",{}).get(key,{})
+		if reuse and not invalid.has(key) and _native_metadata_current(previous):
+			_report.work.reused += 1
+			entries[key] = previous
+		else:
+			_scope().reads = {}
+			_scope().native_reads = {}
+			_scope().observed = {}
+			if not _scope().texts.has(source): _snapshot(source)
+			if not _report.diagnostics.is_empty(): return _report
+			_report.work.compiled += 1
+			var result := Compiler.compile(_scope().read(source),source,_resource_path(output_for(source)),_scope(),_collect_live)
+			if not result.ok:
+				for diagnostic in result.diagnostics: _fail_source(diagnostic)
+				continue
+			entries[key] = {"result":result,"reads":_scope().reads,"native":_scope().native_reads,"observed":_scope().observed}
+		compiled.append({"source":source,"output":output_for(source),"result":entries[key].result})
 	if not _report.diagnostics.is_empty(): return _report
+
+	_report.work.read = _scope().texts.size()
 	if Profile.is_enabled(): Profile.elapsed("build.compile",compile_start)
-	var dependencies_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
+	var dependencies_start := Time.get_ticks_usec()
+	_report.timing.compile_us = dependencies_start-compile_start
 	compiled = _validation_order(compiled)
 	if Profile.is_enabled(): Profile.elapsed("build.dependencies",dependencies_start)
 	if not _report.diagnostics.is_empty(): return _report
+	var publication_start := Time.get_ticks_usec()
+	_report.timing.graph_us = publication_start-dependencies_start
 	var writes: Dictionary = {}
 	for item in compiled:
 		_report.outputs.append(item.output)
-		writes[item.output] = item.result.code.to_utf8_buffer()
-		writes[item.output + ".map.json"] = item.result.source_map.serialize().to_utf8_buffer()
+		var entry: Dictionary = entries[_resource_path(item.source)]
+		if not entry.has("outputs"):
+			entry.outputs = [item.result.code.to_utf8_buffer(),item.result.source_map.serialize().to_utf8_buffer()]
+		writes[item.output] = entry.outputs[0]
+		writes[item.output + ".map.json"] = entry.outputs[1]
 	for path in retired:
 		if not writes.has(path): writes[path] = null
 	_report.background_artifacts = {}
@@ -147,7 +198,8 @@ func _run(retired: Array = []) -> Dictionary:
 	var cache_state: Array[Dictionary] = []
 	var isolated := Validation.supports_isolated_path()
 	_report.isolated_preflight = {"status": "UNTESTED" if isolated else "BLOCKED", "reason": "" if isolated else "Unavailable native path API; mandatory transactional actual-path validation used instead"}
-	var validation_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
+	var validation_start := Time.get_ticks_usec()
+	_report.timing.stage_us = validation_start-publication_start
 	if _report.diagnostics.is_empty():
 		for item in compiled:
 			if isolated:
@@ -159,9 +211,11 @@ func _run(retired: Array = []) -> Dictionary:
 			# Owner-approved older-engine capability contract: isolated validation is unavailable,
 			# never simulated with a cached Script. Native actual-path reload is
 			# mandatory, including no-op builds, before this transaction can commit.
+			_report.work.validated += 1
 			_refresh_cache(item, cache_state)
 			if not _report.diagnostics.is_empty(): break
 	if Profile.is_enabled(): Profile.elapsed("build.validation",validation_start)
+	_report.timing.actual_path_us = Time.get_ticks_usec()-validation_start
 	if not _report.diagnostics.is_empty():
 		_rollback(operations)
 		_restore_cache(cache_state)
@@ -169,12 +223,68 @@ func _run(retired: Array = []) -> Dictionary:
 		if isolated and not compiled.is_empty(): _report.isolated_preflight.status = "PASS"
 		for operation in operations: _report.changed.append(operation.path)
 		_report.ok = true
+		_report.work.written = operations.size()
+		var reverse := {}
+		for item in compiled:
+			var key := _resource_path(item.source)
+			var paths: Array = entries[key].reads.keys() + _dependency_closure(_resource_path(item.output))
+			for path in paths:
+				var authored: String = _authored_dependency(path)
+				if not reverse.has(authored): reverse[authored] = []
+				if not key in reverse[authored]: reverse[authored].append(key)
+		if not _witness.is_empty():
+			_memo.clear()
+			_memo.merge({"entries":entries,"sources":_sources,"environment":environment,"files":_witness.files,
+				"artifacts":_report.background_artifacts,"live":_collect_live,"reverse":reverse})
 		if _collect_live:
 			var live := {}
-			for item in compiled: live[item.output] = item.result.live
+			for item in compiled:
+				live[item.output] = item.result.live.duplicate()
+				live[item.output].dependencies = Array(item.dependencies)+entries[_resource_path(item.source)].reads.keys().filter(func(path): return path!=_resource_path(item.source)).map(func(path): return _resource_path(output_for(str(path).trim_prefix("res://"))) if str(path).ends_with(".gogo") else path)
+				live[item.output].dependencies.sort()
+			_report.live_environment = environment
 			_report.live = live
 	_cleanup(operations)
 	return _report
+
+func _snapshot(source: String) -> void:
+	var input := FileAccess.open(_project.path_join(source), FileAccess.READ)
+	if input == null:
+		_fail(source + ": cannot read source (" + error_string(FileAccess.get_open_error()) + ")")
+		return
+	_report.work.read += 1
+	_scope().texts[source] = input.get_as_text()
+
+func _environment() -> Dictionary:
+	var external := {}
+	for path in _witness.get("files",{}):
+		# A source sidecar is resolved through the editor's class/UID inventory.
+		# All other observed native dependencies are conservative build inputs.
+		if not str(path).ends_with(".gogo"):
+			external[path] = _witness.files[path]
+	return {"external":external,"classes":_witness.get("classes",[])}
+
+func _native_metadata_current(entry: Dictionary) -> bool:
+	if entry.is_empty(): return false
+	for path in entry.observed:
+		if not _observed_now.has(path):
+			_observed_now[path] = FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "<missing>"
+		if entry.observed[path]!=_observed_now[path]: return false
+	for path in entry.native:
+		var script: Script = entry.native[path].get_ref()
+		if script==null: return false
+		var id := script.get_instance_id()
+		if not _native_checked.has(id):
+			_native_checked[id] = ResourceLoader.has_cached(path) and ResourceLoader.load(path,"GDScript")==script and script.can_instantiate() and script.source_code.replace("\r\n","\n")==FileAccess.get_file_as_string(path).replace("\r\n","\n")
+		if not _native_checked[id]: return false
+	return true
+
+func _authored_dependency(path: String) -> String:
+	var output := path.trim_prefix("res://")
+	if output.get_base_dir().get_file()=="generated":
+		var source := output.get_base_dir().get_base_dir().path_join(output.get_file().get_basename()+".gogo")
+		if _sources.has(source): return _resource_path(source)
+	return path
 
 func _rollback(operations: Array[Dictionary]) -> void:
 	for index in range(operations.size() - 1, -1, -1):
@@ -236,12 +346,25 @@ func _validation_order(compiled: Array[Dictionary]) -> Array[Dictionary]:
 	for item in compiled: _visit_dependencies(_resource_path(item.output),item,by_path,visited,[],ordered)
 	return ordered
 
+func _dependency_closure(path: String) -> Array:
+	var pending: Array = Array(_resolved_edges.get(path,[]))
+	var visited := {}
+	while not pending.is_empty():
+		var dependency: String = pending.pop_back()
+		if visited.has(dependency): continue
+		visited[dependency] = true
+		pending.append_array(Array(_resolved_edges.get(dependency,[])))
+	return visited.keys()
+
 func _dependency_error(item: Dictionary, path: String, message: String) -> void:
 	var generated = item.dependency_locations.get(path)
 	var point = item.result.source_map.original_position(generated.line,generated.column) if generated != null else null
 	var source = item.result.source_map.source
-	source.fail(message,point.index if point != null else 0)
-	_fail_source(source.diagnostics[0])
+	var diagnostic := preload("../compiler/model.gd").Diagnostic.new()
+	diagnostic.source_name = source.name
+	diagnostic.span = source.span(point.index if point!=null else 0)
+	diagnostic.message = message
+	_fail_source(diagnostic)
 
 func _visit_dependencies(path: String, origin: Dictionary, by_path: Dictionary, visited: Dictionary, chain: Array, ordered: Array[Dictionary]) -> void:
 	if not _report.diagnostics.is_empty(): return
@@ -260,6 +383,7 @@ func _visit_dependencies(path: String, origin: Dictionary, by_path: Dictionary, 
 	elif path.ends_with(".gd") and FileAccess.file_exists(path) and ProjectSettings.globalize_path(path).begins_with(_project+"/"):
 		if not _safe(ProjectSettings.globalize_path(path)): return
 		dependencies = Dependencies.paths(FileAccess.get_file_as_string(path),path,{},false,_dependency_tokens)
+	_resolved_edges[path] = dependencies
 	for dependency in dependencies: _visit_dependencies(dependency,origin,by_path,visited,chain+[path],ordered)
 	visited[path] = 2
 	if by_path.has(path): ordered.append(by_path[path])

@@ -9,6 +9,9 @@ var errors: Array = []
 var overrides: Dictionary = {}
 var discovered := false
 var texts: Dictionary = {}
+var reads: Dictionary = {}
+var observed: Dictionary = {}
+var native_reads: Dictionary = {}
 func _init(project: String = "res://") -> void:
 	root = ProjectSettings.globalize_path(project).simplify_path().trim_suffix("/")
 func _fail(message: String) -> void: errors.append(message)
@@ -79,6 +82,7 @@ func authored(path: String) -> String:
 	return ProjectSettings.globalize_path(path).simplify_path().trim_prefix(root+"/")
 func read(source: String) -> String:
 	var path := resource(source)
+	reads[path] = true
 	if overrides.has(path): return overrides[path]
 	if not texts.has(source): texts[source] = FileAccess.get_file_as_string(root.path_join(source))
 	return texts[source]
@@ -89,3 +93,15 @@ func named(name: String) -> Array:
 		if str(source).get_file().get_basename() == name: found.append(source)
 	found.sort()
 	return found
+
+## Metadata may resolve a resource or authored file outside the discovered
+## source roots. Keep those exact positive and negative lookups as inputs.
+func observe(path: String) -> bool:
+	var exists := FileAccess.file_exists(path)
+	observed[path] = FileAccess.get_sha256(path) if exists else "<missing>"
+	return exists
+
+func read_path(path: String) -> String:
+	if sources.has(authored(path)) or overrides.has(path): return read(authored(path))
+	observe(path)
+	return FileAccess.get_file_as_string(path)

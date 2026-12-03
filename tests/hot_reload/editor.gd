@@ -10,6 +10,7 @@ var bridge := Session.new()
 var mode := OS.get_environment("HOT01_MODE")
 var result := {}
 var failed := false
+var save_event_ms := 0
 
 func _enter_tree() -> void:
 	interface = get_editor_interface()
@@ -35,7 +36,7 @@ func addon_ready() -> bool:
 	for candidate in get_tree().root.find_children("*","EditorPlugin",true,false):
 		if candidate.get_script()!=null and candidate.get_script().resource_path.ends_with("/estragon/editor/plugin.gd"):
 			addon = candidate
-			return addon.last_report.ok and not addon._extensions_pending
+			return addon.last_report.get("ok",false) and not addon._extensions_pending
 	return false
 
 func action(root: Node, title: String, neighbor := "") -> Dictionary:
@@ -72,6 +73,7 @@ func save_edit(path: String, replacement: Array) -> bool:
 	code.text = expected
 	var item := action(scripts,"Save","Save All")
 	if item.is_empty(): return false
+	save_event_ms = Time.get_ticks_msec()
 	item.menu.id_pressed.emit(item.menu.get_item_id(item.index))
 	return await wait_for(func(): return FileAccess.get_file_as_string(path)==expected,"stock Script File > Save writes Gogo")
 
@@ -157,13 +159,17 @@ func run() -> void:
 	finish()
 
 func save_revision(session: EditorDebuggerSession, path: String, old: String, new: String, revision: int) -> bool:
-	var start := Time.get_ticks_msec()
 	if not await save_edit(path,[old,new]): return false
-	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View revision %d applied"%revision),"automatic production revision %d acknowledged"%revision): return false
+	var start := save_event_ms
+	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View revision %d applied"%revision),"automatic production revision %d acknowledged"%revision):
+		print("HOT01_PRODUCTION_STATUS ",addon._live_view.status)
+		return false
 	var committed := Time.get_ticks_msec()-start
+	var build: Dictionary = addon.last_report.get("work",{}).duplicate()
+	var timing: Dictionary = addon.last_report.get("timing",{}).duplicate()
 	var frame := await request(session,"observe")
 	if frame.is_empty(): return false
-	result.samples.append({"commit_ms":committed,"frame_ms":Time.get_ticks_msec()-start,"work":addon._live_view.last_result.duplicate()})
+	result.samples.append({"commit_ms":committed,"frame_ms":Time.get_ticks_msec()-start,"build":build,"timing":timing,"work":addon._live_view.last_result.duplicate()})
 	return true
 
 func production() -> void:
@@ -182,6 +188,12 @@ func production() -> void:
 	result.samples = []
 	check(before.value=="Typxed" and before.page==3 and before.focus and before.caret==4,"native input and navigation before live changes")
 	check(not native_sync.menu.is_item_checked(native_sync.index),"stock sync paused before accepted Gogo saves")
+	if OS.get_environment("HOT01_BASELINE")=="1":
+		check(await save_edit(Host,["Body one","Body two"]),"stock Save writes the body text edit")
+		await wait_for(func(): return "restart required" in addon._live_view.status,"merged main refuses the body-only change")
+		result.baseline_status = addon._live_view.status
+		check((await request(session,"observe")).get("body")=="Body one","the actual game retains the old text body")
+		return
 	var leaf := "res://app/Leaf.gogo"
 	if not await save_revision(session,Host,"Host caption one","Host caption two",1): check(false,"Host literal revision completes"); return
 	check((await request(session,"observe")).get("caption")=="Host caption two","single literal on the Callable-owning Host visibly updates")
@@ -243,6 +255,7 @@ func production() -> void:
 	var removed := await request(session,"observe")
 	result.removed = removed
 	check(rows_after.size()==3 and removed.get("rows")==rows_after.slice(0,2),"removed keyed Text row frees without replacing the retained rows")
+	if OS.get_environment("HOT01_REVISED")=="1" and not await revised(session): return
 	interface.stop_playing_scene()
 	await wait_for(func(): return not session.is_active() and addon._live_view._token.is_empty(),"stop clears the active pairing")
 	check(native_sync.menu.is_item_checked(native_sync.index),"stock Script synchronization restored")
@@ -256,6 +269,38 @@ func production() -> void:
 	if not bridge.ready.is_empty():
 		check(bridge.ready.state.pid!=before.pid and bridge.ready.state.leaf_text=="Leaf fix","restart sees latest successfully compiled project")
 	interface.stop_playing_scene()
+
+func revised(session: EditorDebuggerSession) -> bool:
+	var revision: int = addon._live_view._serial
+	var unrelated := int(OS.get_environment("HOT01_UNAFFECTED"))
+	if unrelated>0:
+		if not await save_edit("res://app/Unrelated0.gogo",["Unrelated one","Unrelated incompatible"]): return false
+		if not await wait_for(func(): return "Unrelated0.gogo" in addon._live_view.status,"unrelated code reports its retained boundary"): return false
+	if not await save_revision(session,Host,"Body one","Body two",revision+1): return false
+	check((await request(session,"observe")).get("body")=="Body two","literal body with a spread updates after an unrelated incompatible save")
+	if unrelated>0:
+		var build: Dictionary = result.samples[-1].build
+		check(build.get("compiled")==1 and build.get("reused")==2+unrelated,"warm edit compiles only its own source")
+	if not await save_revision(session,Host,'Recipe gap="4px"','Recipe gap="8px"',revision+2): return false
+	check((await request(session,"observe")).get("preset_gap")=="8px","preset defaults update the mounted layout")
+	if not await save_revision(session,Host,'width="100%">','width="75%">',revision+3): return false
+	check((await request(session,"observe")).get("preset_width")=="75%","percent geometry updates")
+	if not await save_revision(session,Host,'{...style}>Body two</Text>','{...style} background_color="#557799">{self.alternative + " / " + str(self.page)}</Text>',revision+4): return false
+	check((await request(session,"observe")).get("body")=="Typxzed / 3","new computed text reads the retained model")
+	if not await save_revision(session,Host,'value={self.value}','value={self.alternative}',revision+5): return false
+	var rewired := await request(session,"rewired")
+	check(rewired.get("value")=="Typxzed" and rewired.get("alternative","").contains("q") and rewired.get("body","").contains("q") and rewired.get("listeners")==1,"rewired Input updates only its new model endpoint and live computed text")
+	check((await request(session,"continuation")).get("value")==43,"application continuation survives the compiled expression revisions")
+	if not await save_revision(session,Host,' background_color="#557799">{self.alternative + " / " + str(self.page)}','>Body one',revision+6): return false
+	var reverted := await request(session,"observe")
+	check(reverted.get("body")=="Body one" and reverted.get("body_background")=="#112233","reversion and removed property restore the authored spread")
+	var serial: int = addon._live_view._serial
+	var epoch: int = addon.build_count
+	if not await save_edit(Host,["func build_view()","# A moved render location\nfunc build_view()"]): return false
+	if not await wait_for(func(): return addon.build_count>epoch and settled(),"comment-only native build completes"): return false
+	check(addon._live_view._serial==serial,"moving authored lines sends no revision")
+	result.revised = reverted
+	return true
 
 func play_product(mode: String) -> void:
 	if Engine.get_version_info().minor!=0:

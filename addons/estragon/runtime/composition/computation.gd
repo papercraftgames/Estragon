@@ -125,11 +125,15 @@ func _subscribe(next: Dictionary) -> void:
 	subscriptions = next
 func _flush() -> void:
 	queued = false
+	var prepared := _prepare()
+	if not prepared.is_empty(): _commit(prepared)
+
+func _prepare() -> Dictionary:
 	var owner = host.get_ref()
 	var manager = state.get_ref()
 	if disposed or not active or owner == null or not owner.is_inside_tree() or manager == null:
 		if Profile.is_enabled(): Profile.add("cancelled_jobs")
-		return
+		return {}
 	var started: int = Time.get_ticks_usec() if Profile.is_enabled() else 0
 	if Profile.is_enabled(): Profile.add("views")
 	_rendering = true
@@ -165,7 +169,13 @@ func _flush() -> void:
 		repair_reads.merge(reads,true)
 		_subscribe(repair_reads)
 		push_error(validation_error if not validation_error.is_empty() else "Invalid composition output or foreign boundary conflict; previous tree retained")
-		return
+		return {}
+	return {"owner":owner,"desired":desired,"reads":reads,"started":started}
+
+func _commit(prepared: Dictionary) -> void:
+	var owner: Node = prepared.owner
+	var desired = prepared.desired
+	var reads: Dictionary = prepared.reads
 	if layout_host.layout!=null: layout_host.layout.context_owner=null
 	committed_reads = reads.duplicate()
 	_subscribe(reads)
@@ -187,7 +197,7 @@ func _flush() -> void:
 	if owner.has_signal("render_complete"): owner.emit_signal("render_complete")
 	_rendering = false
 	runs += 1
-	if Profile.is_enabled(): Profile.elapsed("computation",started)
+	if Profile.is_enabled(): Profile.elapsed("computation",prepared.started)
 	if _again:
 		_consecutive += 1
 		if _consecutive > 16:
@@ -196,11 +206,26 @@ func _flush() -> void:
 		else: schedule()
 	else: _consecutive = 0
 
-func refresh_live_view() -> void:
+## Isolate memoized descriptions and provisional observers until every
+## affected root has passed the existing complete-description preflight.
+func prepare_live_view() -> Dictionary:
+	var previous := {"cache":render_cache,"observers":cache_observers,"sites":live_sites,
+		"subscriptions":subscriptions.duplicate(),"again":_again,"ids":_id_contract.duplicate(),
+		"borrow":_borrow_seen.duplicate(),"children":_observes_children}
 	render_cache = preload("render_cache.gd").new()
-	cache_observers.clear()
-	live_sites.clear()
-	schedule()
+	cache_observers = {}
+	live_sites = {}
+	return {"previous":previous,"prepared":_prepare()}
+
+func cancel_live_view(previous: Dictionary) -> void:
+	_subscribe(previous.subscriptions)
+	render_cache = previous.cache
+	cache_observers = previous.observers
+	live_sites = previous.sites
+	_again = previous.again
+	_id_contract = previous.ids
+	_borrow_seen = previous.borrow
+	_observes_children = previous.children
 # Copy descriptions into a validated snapshot. Never rewrite an authored Array or
 # descriptor: callers may reuse either, and cycles must fail before native edits.
 func _normalize(value, ancestors: Array = [], level: int = 0):
@@ -213,7 +238,6 @@ func _normalize(value, ancestors: Array = [], level: int = 0):
 	next.append(value)
 	if Profile.is_enabled(): Profile.add("normalized_elements")
 	var result := Element.new(value.type,value.properties.duplicate(),value.handlers,[],value.source,value.key,value.keyed)
-	if state.get_ref().live_view.active and not value.source.is_empty(): live_sites[value.source] = true
 	result.component_id = value.component_id
 	result.declaration_owner = value.declaration_owner
 	result.placement = value.placement.duplicate(true)
@@ -441,6 +465,9 @@ func _apply(desired: Element, record: Mounted) -> void:
 	for key in desired.bindings:
 		var binding = record.bindings.get(key,desired.bindings[key])
 		record.bindings[key] = binding
+		if state.get_ref().live_view.active:
+			binding.read = desired.bindings[key].read
+			binding.write = desired.bindings[key].write
 		if not is_same(node.get(key),desired.bindings[key].value):
 			binding.project(node,desired.bindings[key].value)
 			writes += 1

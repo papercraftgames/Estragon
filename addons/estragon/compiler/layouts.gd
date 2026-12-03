@@ -295,8 +295,7 @@ func _qualified(name: String, span):
 		return null
 	visiting[authored] = true
 	var project = resolver.scope()
-	var source_key: String = project.authored(authored)
-	var text: String = project.read(source_key) if project.sources.has(source_key) else FileAccess.get_file_as_string(authored)
+	var text: String = project.read_path(authored)
 	var source := Source.new(text,authored,output,file.project)
 	var parsed = Parser.new(source).parse()
 	if parsed!=null:

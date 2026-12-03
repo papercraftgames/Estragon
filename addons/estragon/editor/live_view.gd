@@ -1,7 +1,8 @@
 @tool
 extends EditorDebuggerPlugin
-## Pair the normal Play launch with its local game. Only accepted build metadata
-## can become a revision. The game receives scalar values, never source or paths to load.
+## Pair the normal local Play launch with native compiler-owned render revisions.
+const Boundaries = preload("../compiler/live_boundaries.gd")
+const Dependencies = preload("script_dependencies.gd")
 const Live = preload("../runtime/composition/live_view.gd")
 const PREFERENCE := "gogo_live_view"
 signal status_changed(message: String)
@@ -26,7 +27,9 @@ var _sync_id := -1
 var _restore_sync := false
 var _changing_sync := false
 var _retired := false
-var _blocked := false
+var _blocked := ""
+var _artifacts: Array[String] = []
+var _environment: Dictionary = {}
 
 func configure(editor: EditorInterface, timer: Timer) -> void:
 	_editor = editor
@@ -67,6 +70,7 @@ func launch(report: Dictionary) -> void:
 		_set_status("Live View could not guard Godot’s Synchronize Script Changes. Ordinary Play continues.")
 		return
 	_baseline = report.live
+	_environment = report.get("live_environment",{})
 	_token = Crypto.new().generate_random_bytes(32).hex_encode()
 	_environment_before = OS.get_environment(Live.ENV)
 	OS.set_environment(Live.ENV,_launch_value())
@@ -103,18 +107,20 @@ func _capture(message: String, data: Array, id: int) -> bool:
 		_session = session
 		_launch_timer.stop()
 		_clear_environment()
-		_set_status("Live View connected. Save Gogo presentation literals to update the running game.")
+		_set_status("Live View connected. Save Gogo presentation changes to update the running game.")
 		_deliver()
 		return true
 	if message!=Live.CHANNEL+":applied" or data.size()!=3 or get_session(id)!=_session or data[1]!=_serial or not _in_flight or not data[2] is Dictionary: return false
 	_in_flight = false
+	_clear_artifacts()
 	last_result = data[2]
 	if _retired: return true
 	if last_result.get("rejected",0)>0:
-		_set_status("Live View revision %d was rejected by the running layout. The previous literals were restored."%_serial)
+		_set_status("Live View rejected revision %d. %s"%[_serial,last_result.get("reason","The running view failed preflight.")])
 	else:
 		_applied = _sent
-		if not _blocked: _set_status("Live View revision %d applied (%d views, %d property writes)."%[_serial,last_result.get("renders",0),last_result.get("writes",0)])
+		var suffix := " "+_blocked if not _blocked.is_empty() else ""
+		_set_status("Live View revision %d applied (%d views, %d property writes)."%[_serial,last_result.get("renders",0),last_result.get("writes",0)]+suffix)
 	_deliver()
 	return true
 
@@ -122,52 +128,177 @@ func accept(report: Dictionary) -> void:
 	if _token.is_empty() or _retired: return
 	if not report.ok:
 		_queued = null
-		_blocked = true
+		_blocked = ""
 		_set_status("Live View kept the last valid revision. Fix the Gogo build errors.")
 		return
-	if not report.get("changed",[]).any(func(path): return str(path).ends_with(".gd")): return
-	var revision = _changes(report.get("live",{}))
-	if revision==null:
+	if not report.has("live"): return
+	if report.get("live_environment",{})!=_environment:
 		_queued = null
-		_blocked = true
-		_set_status("Live View: restart required for this edit. The running game kept its last accepted revision.")
+		_set_status("Live View: restart required because native dependencies or project configuration changed.")
 		return
-	_blocked = false
-	_queued = revision
+	_queued = report.live
 	_deliver()
 
-func _changes(compiled: Dictionary):
-	if compiled.size()!=_baseline.size(): return null
-	var changes := {}
-	for output in _baseline:
-		if not compiled.has(output): return null
-		var before: Dictionary = _baseline[output]
-		var next: Dictionary = compiled[output]
-		if next.code==before.code: continue
-		if next.shape!=before.shape or next.sites.size()!=before.sites.size(): return null
-		var different := false
-		for index in range(before.sites.size()):
-			var old: Dictionary = before.sites[index]
-			var incoming: Dictionary = next.sites[index]
-			if old.value==incoming.value: continue
-			different = true
-			if not changes.has(old.site): changes[old.site] = {"script":old.script,"values":{}}
-			changes[old.site].values[old.name] = [old.value,incoming.value]
-		if not different: return null
-	return changes
+func _barrier(output: String, compiled: Dictionary, visited: Dictionary) -> String:
+	if visited.has(output): return ""
+	visited[output] = true
+	if not compiled.has(output) or not _baseline.has(output): return output+" was added or removed"
+	var before: Dictionary = _baseline[output]
+	var next: Dictionary = compiled[output]
+	if next.contract!=before.contract or next.methods.keys()!=before.methods.keys():
+		return next.source+" changed its retained declarations, native code or render entry points"
+	if next.get("dependencies",[])!=before.get("dependencies",[]):
+		return next.source+" changed its resource dependency identities"
+	for dependency in next.get("dependencies",[]):
+		var target: String = str(dependency).trim_prefix("res://")
+		if not compiled.has(target) and not _baseline.has(target): continue
+		var problem := _barrier(target,compiled,visited)
+		if not problem.is_empty(): return problem
+	return ""
 
 func _deliver() -> void:
 	if _queued==null or _retired or _session==null or not _session.is_active() or _in_flight or _session.is_breaked(): return
-	var revision: Dictionary = _queued
+	var compiled: Dictionary = _queued
 	_queued = null
-	if revision==_applied:
-		_set_status("Live View is already current.")
+	var desired := {}
+	var modules := {}
+	var removed := []
+	var blocked := PackedStringArray()
+	for output in _baseline:
+		var before: Dictionary = _baseline[output]
+		var incoming: Dictionary = compiled.get(output,{})
+		var problem := _barrier(output,compiled,{})
+		if not problem.is_empty():
+			if incoming.get("code","")!=before.code: blocked.append(problem)
+			for previous in before.methods.values():
+				if _applied.has(previous.id): desired[previous.id] = _applied[previous.id]
+			continue
+		var changed := []
+		for name in before.methods:
+			var old: Dictionary = before.methods[name]
+			var candidate: Dictionary = incoming.methods[name]
+			if old.fingerprint==candidate.fingerprint: continue
+			desired[old.id] = candidate.fingerprint
+			if _applied.get(old.id)!=candidate.fingerprint: changed.append(name)
+		if changed.is_empty(): continue
+		var fragment := _stage(output,incoming,changed,_serial+1)
+		if fragment.has("error"):
+			blocked.append(fragment.error)
+			for previous in before.methods.values():
+				if _applied.has(previous.id): desired[previous.id] = _applied[previous.id]
+				else: desired.erase(previous.id)
+		else: modules[output] = fragment
+	for family in _applied:
+		if not desired.has(family): removed.append(family)
+	_blocked = "" if blocked.is_empty() else "Live View: restart required. "+blocked[0]+"."
+	if modules.is_empty() and removed.is_empty():
+		if not _blocked.is_empty(): _set_status(_blocked)
+		elif not status.contains("connected"): _set_status("Live View is already current.")
 		return
 	_serial += 1
-	_sent = revision
+	_sent = desired
 	_in_flight = true
 	_set_status("Live View applying revision %d."%_serial)
-	_session.send_message(Live.CHANNEL+":apply",[_token,_serial,revision])
+	_session.send_message(Live.CHANNEL+":apply",[_token,_serial,modules,removed])
+
+func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Dictionary:
+	var host := "res://"+output
+	var script := load(host) as GDScript
+	var artifact := Live.artifact(_token,serial,output)
+	var source := "extends RefCounted\nconst _LiveHost = preload("+JSON.stringify(host)+")\n"
+	var fragment_methods := {}
+	for constant in module.constants:
+		source += "const "+constant+" = _LiveHost."+constant+"\n"
+	var factories := ""
+	for name in names:
+		var method: Dictionary = module.methods[name]
+		if script==null:
+			return {"error":module.source+": cannot locate the validated native receiver Script"}
+		var body := _transpose(method,script)
+		if body.has("error"): return {"error":"%s:%d: %s"%[module.source,method.line,body.error]}
+		var args: String = method.parameter_code
+		if not method.static: args = "_live_receiver: _LiveHost"+("" if args.strip_edges().is_empty() else ", "+args)
+		var entry: String = "_live_"+name
+		fragment_methods[method.id] = entry
+		source += "\nstatic func "+entry+"("+args+"):"+body.code
+		factories += method.factories
+	if not factories.is_empty(): source += "\nclass "+module.factory+":"+factories
+	var code := _absolute_preloads(source, host)
+	if DirAccess.make_dir_recursive_absolute(artifact.get_base_dir())!=OK:
+		return {"error":module.source+": cannot create the local revision cache"}
+	var file := FileAccess.open(artifact,FileAccess.WRITE)
+	if file==null: return {"error":module.source+": cannot write the local revision artifact"}
+	file.store_string(code)
+	file.close()
+	var proof := GDScript.new()
+	proof.resource_path = artifact
+	proof.source_code = code
+	if proof.reload()!=OK:
+		DirAccess.remove_absolute(artifact)
+		return {"error":"%s:%d: native compiler rejected the detached render implementation"%[module.source,module.methods[names[0]].line]}
+	_artifacts.append(artifact)
+	return {"digest":code.sha256_text(),"methods":fragment_methods}
+
+func _transpose(method: Dictionary, script: Script) -> Dictionary:
+	var native := script.get_instance_base_type()
+	var members := {}
+	for entry in ClassDB.class_get_property_list(native)+ClassDB.class_get_signal_list(native)+ClassDB.class_get_method_list(native):
+		members[str(entry.name)] = "_live_receiver"
+	var base := script
+	while base!=null:
+		for entry in base.get_script_property_list()+base.get_script_signal_list():
+			members[str(entry.name)] = "_live_receiver"
+		for entry in base.get_script_method_list():
+			members[str(entry.name)] = "_LiveHost" if entry.flags & METHOD_FLAG_STATIC else "_live_receiver"
+		base = base.get_base_script()
+	for constant in script.get_script_constant_map(): members.erase(str(constant))
+	var body: String = method.body
+	var syntax := Boundaries.tokens(body)
+	var edits := []
+	for index in range(syntax.size()):
+		var token = syntax[index]
+		var name: String = token.text
+		var previous: String = syntax[index-1].text if index>0 else ""
+		var following: String = syntax[index+1].text if index+1<syntax.size() else ""
+		if token.kind!="identifier": continue
+		if name in ["await","super","load","ResourceLoader","_live_receiver","_LiveHost"] or name=="_static_init":
+			return {"error":"detached render cannot use "+name}
+		if previous==".": continue
+		if name=="self":
+			edits.append([token.span.start.index,token.span.end.index,"_live_receiver"])
+		elif members.has(name):
+			if name in method.parameters or previous in ["var","const","for","func"] or following==":":
+				return {"error":"detached render has an ambiguous lexical name "+name}
+			# A compact dictionary key is a label rather than an instance member.
+			if following=="=" and previous in ["{",","]: continue
+			edits.append([token.span.start.index,token.span.start.index,members[name]+"."])
+	return {"code":_edit(body,edits)}
+
+func _absolute_preloads(code: String, host: String) -> String:
+	var edits := []
+	for reference in Dependencies._references(code,{}):
+		if not reference.has("path"): continue
+		var path: String = reference.path
+		if path.is_absolute_path(): continue
+		var point: int = reference.point.index
+		var lexer := preload("../compiler/lexer.gd").new(preload("../compiler/source.gd").new(code))
+		var token = lexer.next_token(point)
+		if token!=null: edits.append([point,token.span.end.index,JSON.stringify(host.get_base_dir().path_join(path).simplify_path())])
+	return _edit(code,edits)
+
+func _edit(code: String, edits: Array) -> String:
+	var parts := PackedStringArray()
+	var cursor := 0
+	for edit in edits:
+		parts.append(code.substr(cursor,edit[0]-cursor))
+		parts.append(edit[2])
+		cursor = edit[1]
+	parts.append(code.substr(cursor))
+	return "".join(parts)
+
+func _clear_artifacts() -> void:
+	for path in _artifacts: DirAccess.remove_absolute(path)
+	_artifacts.clear()
 
 func _pause_native_sync() -> bool:
 	# Both supported editors expose the stock action as a checkable menu
@@ -204,6 +335,8 @@ func stop() -> void:
 	_clear_environment()
 	if _session!=null and _session.is_active(): _session.send_message(Live.CHANNEL+":stop",[_token])
 	_session = null
+	_clear_artifacts()
+	if not _token.is_empty(): DirAccess.remove_absolute(Live.DIRECTORY+_token)
 	_token = ""
 	_serial = 0
 	_in_flight = false
@@ -212,7 +345,8 @@ func stop() -> void:
 	_sent = {}
 	_baseline = {}
 	_retired = false
-	_blocked = false
+	_blocked = ""
+	_environment = {}
 	if _launch_timer!=null: _launch_timer.stop()
 	if is_instance_valid(_sync_menu):
 		if _sync_menu.id_pressed.is_connected(_sync_selected): _sync_menu.id_pressed.disconnect(_sync_selected)

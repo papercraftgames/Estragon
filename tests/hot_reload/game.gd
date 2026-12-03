@@ -73,7 +73,7 @@ func _exit_tree() -> void:
 
 func capture(message: String, data: Array) -> bool:
 	if message!="probe" or data.size()!=1: return false
-	var allowed := ["observe","exercise","continuation"] if OS.get_environment("HOT01_MODE")=="product" else ["stock","reload","refresh","exercise","replace","continuation"]
+	var allowed := ["observe","exercise","continuation","rewired"] if OS.get_environment("HOT01_MODE")=="product" else ["stock","reload","refresh","exercise","replace","continuation"]
 	if not data[0] in allowed: return false
 	run_probe.call_deferred(data[0])
 	return true
@@ -98,6 +98,8 @@ func run_probe(label: String) -> void:
 					if child.node.get_ref()==input_node(): child.bindings.erase("value")
 			record.render_cache = preload("res://addons/estragon/runtime/composition/render_cache.gd").new()
 			record.schedule()
+	elif label=="rewired":
+		await type("q")
 	elif label=="exercise":
 		await checkpoint("before-input")
 		await type("z")
@@ -115,6 +117,8 @@ func state() -> Dictionary:
 	var binding = mounted_edit()
 	var ui := host.get_node("UI")
 	var leaf_text = ui.find_child("LeafText",true,false)
+	var body = ui.find_child("BodyText",true,false)
+	var recipe = ui.find_child("Recipe",true,false)
 	var live: Dictionary = {}
 	var rows := []
 	if ui.has_node("Rows"):
@@ -122,12 +126,14 @@ func state() -> Dictionary:
 			if not row.is_queued_for_deletion(): rows.append([str(row.name),str(row.get_instance_id())])
 	if OS.get_environment("HOT01_MODE")=="product" and State.get("live_view")!=null:
 		var view = State.get("live_view")
-		live = {"active":view.active,"sites":State.records[ui.get_node("Leaf").get_instance_id()].live_sites.keys(),"patches":view.overrides.duplicate(true)}
+		live = {"active":view.active,"sites":State.records[ui.get_node("Leaf").get_instance_id()].live_sites.keys(),"patches":view.implementations.keys() if "implementations" in view else view.overrides.keys()}
 	return {"pid":OS.get_process_id(),"host":str(host.get_instance_id()),"input":str(input_node().get_instance_id()),
 		"native_input":str(input.get_instance_id()),"button":str(ui.get_node("Action").get_instance_id()),
 		"leaf":str(ui.get_node("Leaf").get_instance_id()),"binding":str(binding.get_instance_id()),
 		"same_binding":binding.get_instance_id()==before_binding,"listeners":input_node().get_signal_connection_list("value_changed").size(),
-		"value":host.value,"page":host.page,"focus":input.has_focus(),"caret":input.caret_column,"count":host.pressed_count,
+		"value":host.value,"alternative":host.get("alternative"),"body":body.text if body!=null else "",
+		"body_background":body.background_color if body!=null else "", "preset_gap":recipe.gap if recipe!=null else null,
+		"preset_width":recipe.width if recipe!=null else null,"page":host.page,"focus":input.has_focus(),"caret":input.caret_column,"count":host.pressed_count,
 		"base_call":host.message(),"host_call":host.host_revision(),"helper":ui.get_node("Greeting").text,
 		"caption":ui.get_node("HotCaption").text if ui.has_node("HotCaption") else "",
 		"leaf_text":leaf_text.text,"leaf_width":leaf_text.width,"leaf_background":leaf_text.background_color,

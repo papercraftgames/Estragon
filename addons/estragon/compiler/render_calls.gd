@@ -227,8 +227,7 @@ func _type(tokens: Array, begin: int, end: int) -> String:
 	if path.get_base_dir().get_file()=="generated" and FileAccess.file_exists(authored): path = authored
 	if not FileAccess.file_exists(path): return ""
 	var project = resolver.scope()
-	var key: String = project.authored(path)
-	var text: String = project.read(key) if project.sources.has(key) else FileAccess.get_file_as_string(path)
+	var text: String = project.read_path(path)
 	var source := Source.new(text,path)
 	var imported_module = Parser.new(source).parse()
 	if imported_module==null: return ""
@@ -326,8 +325,7 @@ func _inherited_returns(source, tokens: Array, seen: Dictionary) -> Dictionary:
 		if path.get_base_dir().get_file()=="generated" and FileAccess.file_exists(authored): path = authored
 		if not FileAccess.file_exists(path): return {}
 		var project = resolver.scope()
-		var key: String = project.authored(path)
-		var text: String = project.read(key) if project.sources.has(key) else FileAccess.get_file_as_string(path)
+		var text: String = project.read_path(path)
 		var imported = Source.new(text,path,path if path.get_extension()=="gd" else "")
 		var parsed = Parser.new(imported).parse()
 		if parsed==null: return {}

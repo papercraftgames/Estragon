@@ -58,7 +58,7 @@ func _poll() -> Dictionary:
     var inventory: bool=current.inventory.sources!=_sources or current.classes!=_classes or not current.inventory.errors.is_empty() or changed.any(func(path):return str(path).begins_with("uid://"))
     var dirty: bool=not _initialized or inventory or not changed.is_empty() or current.outputs!=_outputs
     if Profile.is_enabled():Profile.add("background.changed" if dirty else "background.unchanged")
-    return {"changed":dirty,"inputs":changed,"inventory":inventory}
+    return {"changed":dirty,"inputs":changed,"inventory":inventory,"snapshot":current}
 func _path(raw: String) -> String:
     var parts=raw.split("::")
     var path: String=parts[-1]
@@ -102,9 +102,10 @@ func _dependencies(path: String, hash: String) -> Array:
                 paths.append(_path(dependency))
     _edges[path]={"hash":hash,"paths":paths}
     return paths
-func begin() -> Dictionary:
-    var inventory=_inventory()
+func begin(snapshot: Dictionary = {}) -> Dictionary:
+    var inventory: Dictionary=snapshot.inventory if snapshot.has("inventory") else _inventory()
     var files: Dictionary={}
+    var observed: Dictionary=snapshot.get("files",{})
     var pending: Array=["res://gogo.config.json","res://project.godot"]
     for source in inventory.sources:pending.append("res://"+source)
     for item in ProjectSettings.get_global_class_list():pending.append(str(item.path))
@@ -122,7 +123,7 @@ func begin() -> Dictionary:
         if path.get_base_dir().get_file()=="generated" and FileAccess.file_exists(authored_source):
             pending.append(authored_source)
             continue
-        var hash=_hash(path)
+        var hash: String=observed[path] if observed.has(path) else _hash(path)
         files[path]=hash
         if path.begins_with("uid://"):
             var resolved=_path(path)
@@ -138,9 +139,11 @@ func begin() -> Dictionary:
     var recovery=files.duplicate()
     for path in _inputs:
         if not recovery.has(path):recovery[path]=_hash(path)
-    var outputs: Dictionary={}
-    for path in _outputs:outputs[path]=_hash(path)
-    return {"files":files,"recovery":recovery,"outputs":outputs,"classes":_class_inventory(),"sources":inventory.sources,"inventory":inventory}
+    var outputs: Dictionary=snapshot.get("outputs",{})
+    if not snapshot.has("outputs"):
+        for path in _outputs:outputs[path]=_hash(path)
+    var classes: Array=snapshot.classes if snapshot.has("classes") else _class_inventory()
+    return {"files":files,"recovery":recovery,"outputs":outputs,"classes":classes,"sources":inventory.sources,"inventory":inventory}
 func retired(before: Dictionary) -> Array:
     var result: Array=[]
     for source in _owned_sources:

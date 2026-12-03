@@ -141,13 +141,14 @@ func _import(name: String, result: Dictionary, path: String, span: Model.Span) -
 func _script(name: String, path: String, span: Model.Span, check_constructor: bool = true) -> Dictionary:
 	var authored := path.get_base_dir().get_base_dir().path_join(path.get_file().get_basename()+".gogo")
 	if path.get_base_dir().get_file()=="generated":
-		if FileAccess.file_exists(authored): return _gogo(name,path,authored,span,check_constructor)
-		if FileAccess.file_exists(path+".map.json"): return _fail("Missing authored Gogo source for "+path,span)
+		if scope().observe(authored): return _gogo(name,path,authored,span,check_constructor)
+		if scope().observe(path+".map.json"): return _fail("Missing authored Gogo source for "+path,span)
 	# Completion uses the same lexical metadata walk for ordinary Script bases;
 	# it must not load authored scripts (including their static initializers).
 	if source_only and FileAccess.file_exists(path): return _gogo(name,path,path,span,check_constructor)
 	if not ResourceLoader.exists(path, "GDScript"): return _fail("GGX script import not found: " + path, span)
 	var script = load(path)
+	if project!=null and script is GDScript: project.native_reads[path] = weakref(script)
 	# CACHE_MODE_IGNORE still changes GDScript's internal cache on tested Godot.
 	# Never mutate an application's live Script during metadata analysis.
 	if script is GDScript and script.source_code.replace("\r\n","\n") != FileAccess.get_file_as_string(path).replace("\r\n","\n"):
@@ -170,7 +171,7 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 	# Explicit imports can reach this path before project-tag lookup initializes
 	# the optional scope. Initialize it before testing its source index.
 	scope()
-	var text: String = scope().overrides[authored] if scope().overrides.has(authored) else (scope().read(project.authored(authored)) if project.sources.has(project.authored(authored)) else FileAccess.get_file_as_string(authored))
+	var text: String = scope().read_path(authored)
 	var source := Source.new(text,authored,path,project)
 	var module = Parser.new(source).parse()
 	if module != null: Bindable.new(source).apply(module)
