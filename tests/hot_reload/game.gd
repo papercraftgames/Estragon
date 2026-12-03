@@ -8,7 +8,8 @@ var before_binding: int
 var continuation: Callable
 
 func _ready() -> void:
-	if not EngineDebugger.is_active():
+	var packaged := OS.get_environment("HOT01_PACK_PROOF")=="1"
+	if not packaged and not EngineDebugger.is_active():
 		get_tree().quit(2)
 		return
 	get_tree().create_timer(130.0).timeout.connect(get_tree().quit.bind(3))
@@ -17,7 +18,16 @@ func _ready() -> void:
 	host = code.back().new()
 	host.name = "Host"
 	add_child(host)
-	start.call_deferred()
+	if packaged: prove_pack.call_deferred()
+	else: start.call_deferred()
+
+func prove_pack() -> void:
+	await frames(8)
+	var label = host.find_child("LeafText",true,false)
+	var live = State.get("live_view")
+	var ok: bool = label!=null and label.text=="Leaf fix" and not live.active and not EngineDebugger.has_capture("estragon_live_view")
+	if ok: print("HOT01_PACK_OK")
+	get_tree().quit(0 if ok else 1)
 
 func input_node() -> Node:
 	return host.get_node("UI/Edit")

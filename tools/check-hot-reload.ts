@@ -102,7 +102,9 @@ script = ExtResource("1")
             const metadata = path.join(box.project, '.godot/editor');
             fs.mkdirSync(metadata, { recursive: true });
             fs.writeFileSync(path.join(metadata, 'project_metadata.cfg'), '[game_view]\nembed_on_play=false\nmake_floating_on_play=false\n');
-            fs.appendFileSync(path.join(box.project, 'project.godot'), `\n[editor_plugins]
+            const project = path.join(box.project, 'project.godot');
+            const plainSettings = fs.readFileSync(project);
+            fs.appendFileSync(project, `\n[editor_plugins]
 enabled=PackedStringArray("res://${addon}/editor/plugin.cfg", "res://${driver}/plugin.cfg")
 [editor]
 run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3"
@@ -110,12 +112,36 @@ run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --re
             const stopKeys = new AbortController();
             const playKeys = selection==='product' ? drivePlay(box.project,stopKeys.signal) : Promise.resolve();
             void playKeys.catch(() => {});
+            let editorPassed = false;
             try {
                 const editor = await stage('editor', [...args, '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--editor'],
                     'HOT01_EDITOR_OK', { ...box.env, HOT01_MODE: selection });
-                if (editor.status !== 'PASS') failed.push(engine.label + '/' + selection);
+                editorPassed = editor.status==='PASS';
+                if (!editorPassed) failed.push(engine.label + '/' + selection);
             } finally { stopKeys.abort(); }
             await playKeys;
+            if (selection==='product' && editorPassed && !large) {
+                fs.writeFileSync(project, plainSettings);
+                const resources = ['res://' + driver + '/game.tscn', ...['Base','Leaf','Host'].map(name => 'res://app/generated/' + name + '.gd')];
+                fs.writeFileSync(path.join(box.project,'export_presets.cfg'), `[preset.0]
+name="HOT-01 release pack"
+platform="Linux/X11"
+runnable=true
+export_filter="resources"
+export_files=PackedStringArray(${resources.map(name=>JSON.stringify(name)).join(',')})
+script_export_mode=1
+[preset.0.options]
+binary_format/architecture="x86_64"
+`);
+                const pack = path.join(out,'game.pck');
+                const exported = await stage('export',[...args,'--headless','--editor','--export-pack','HOT-01 release pack',pack]);
+                if (exported.status!=='PASS' || !fs.existsSync(pack)) throw Error('HOT-01 release pack export failed');
+                const bare = path.join(box.workspace,'bare');
+                fs.mkdirSync(bare);
+                const packedGame = await stage('pack-runtime',[box.binary,'--path',bare,'--main-pack',pack,'--audio-driver','Dummy','--rendering-method','gl_compatibility'],
+                    'HOT01_PACK_OK',{...box.env,HOT01_PACK_PROOF:'1'});
+                if (packedGame.status!=='PASS') throw Error('HOT-01 packaged game failed');
+            }
             writeJSON(path.join(out, 'provenance.json'), { source: gitHead(), dirty: gitDirty(), engine: box.version, binary_sha256: box.inputHash,
                 command: process.argv, package: packed.manifest.tarball_sha256 });
             for (const [file, hash] of Object.entries(packed.manifest.files)) {
