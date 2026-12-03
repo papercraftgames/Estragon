@@ -171,8 +171,7 @@ func production() -> void:
 	interface.get_editor_settings().set_setting("text_editor/behavior/files/auto_reload_scripts_on_external_change",true)
 	var native_sync := action(get_tree().root,"Synchronize Script Changes")
 	check(set_sync(true),"start with stock Script synchronization enabled")
-	await get_tree().create_timer(0.2).timeout
-	interface.play_main_scene()
+	play_key("main")
 	if not await wait_for(func(): return not bridge.ready.is_empty(),"local game establishes its observer session",40000): return
 	if not await wait_for(func(): return "connected" in addon._live_view.status,"addon pairs local Play automatically"):
 		print("HOT01_PRODUCTION_STATUS ",addon._live_view.status)
@@ -245,10 +244,15 @@ func production() -> void:
 	bridge.ready.clear()
 	interface.open_scene_from_path("res://tests/hot_reload/game.tscn")
 	if not await wait_for(func(): return interface.get_edited_scene_root()!=null,"native current scene opens"): return
-	await get_tree().create_timer(0.2).timeout
-	interface.play_current_scene()
+	play_key("current")
 	await wait_for(func(): return not bridge.ready.is_empty(),"ordinary debug Play works after opt-out and restart",40000)
 	check(addon._live_view._token.is_empty(),"opt-out launches without a live pairing")
 	if not bridge.ready.is_empty():
 		check(bridge.ready.state.pid!=before.pid and bridge.ready.state.leaf_text=="Leaf fix","restart sees latest successfully compiled project")
 	interface.stop_playing_scene()
+
+func play_key(mode: String) -> void:
+	# The Linux driver delivers the stock shortcut outside the editor's GDScript
+	# callback stack. This avoids older-engine progress-dialog re-entrancy.
+	var request_file := FileAccess.open("res://.godot/hot01-play-"+mode,FileAccess.WRITE)
+	request_file.close()

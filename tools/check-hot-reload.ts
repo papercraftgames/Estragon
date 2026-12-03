@@ -1,6 +1,8 @@
 /** HOT-01 isolated native feasibility probe. Opt-in only. */
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { setTimeout as pause } from 'node:timers/promises';
 import { ROOT, gitHead, gitDirty, parseCLI, newSandbox, indexProject, runCommand, sha256, writeJSON } from './compat-kit.ts';
 import { buttonImportsPackage } from './button-imports-package.ts';
 
@@ -16,6 +18,19 @@ const addon = 'node_modules/@papercraftgames/estragon/addons/estragon';
 const driver = 'tests/hot_reload';
 const packed = buttonImportsPackage(path.join(options.output, 'packed'), 'hot01');
 const failed: string[] = [];
+
+async function drivePlay(project: string, signal: AbortSignal): Promise<void> {
+    for (const [action, key] of [['main', 'F5'], ['current', 'F6']]) {
+        const marker = path.join(project, '.godot', 'hot01-play-' + action);
+        while (!fs.existsSync(marker)) {
+            await pause(50);
+            if (signal.aborted) return;
+        }
+        const id = execFileSync('xdotool', ['search', '--onlyvisible', '--name', 'HOT-01 native feasibility'],
+            { encoding: 'utf8', timeout: 5000 }).trim().split('\n')[0]!;
+        execFileSync('xdotool', ['windowactivate', '--sync', id, 'key', key], { timeout: 5000 });
+    }
+}
 
 for (const engine of options.engines) {
     for (const selection of mode ? [mode] : modes) {
@@ -92,14 +107,20 @@ enabled=PackedStringArray("res://${addon}/editor/plugin.cfg", "res://${driver}/p
 [editor]
 run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3"
 `);
-            const editor = await stage('editor', [...args, '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--editor'],
-                'HOT01_EDITOR_OK', { ...box.env, HOT01_MODE: selection });
+            const stopKeys = new AbortController();
+            const playKeys = selection==='product' ? drivePlay(box.project,stopKeys.signal) : Promise.resolve();
+            void playKeys.catch(() => {});
+            try {
+                const editor = await stage('editor', [...args, '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--editor'],
+                    'HOT01_EDITOR_OK', { ...box.env, HOT01_MODE: selection });
+                if (editor.status !== 'PASS') failed.push(engine.label + '/' + selection);
+            } finally { stopKeys.abort(); }
+            await playKeys;
             writeJSON(path.join(out, 'provenance.json'), { source: gitHead(), dirty: gitDirty(), engine: box.version, binary_sha256: box.inputHash,
                 command: process.argv, package: packed.manifest.tarball_sha256 });
             for (const [file, hash] of Object.entries(packed.manifest.files)) {
                 if (sha256(path.join(box.project, 'node_modules/@papercraftgames/estragon', file)) !== hash) throw Error('Installed byte changed: ' + file);
             }
-            if (editor.status !== 'PASS') failed.push(engine.label + '/' + selection);
         } finally {
             const evidence = path.join(box.project, '.godot');
             if (fs.existsSync(evidence)) {
