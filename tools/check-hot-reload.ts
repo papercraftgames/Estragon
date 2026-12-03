@@ -50,6 +50,15 @@ for (const engine of options.engines) {
                         code = code.replace(/\treturn (<Text .*\/>)/, (_, text) => ['\treturn <Column>', '\t\t' + text, ...rows, '\t</Column>'].join('\n'));
                     }
                 }
+                if (selection==='product' && file==='Host.gogo') {
+                    const column = `const Column = preload("res://${addon}/runtime/node/vbox.gd")\n`;
+                    code = code.replace('const Leaf =', column + 'const Leaf =');
+                    const rows = ['\t\t<Column name="Rows">',
+                        '\t\t\t<Text key="a" name="A" text="Alpha" />',
+                        '\t\t\t<Text key="b" name="B" text="Beta" />',
+                        '\t\t</Column>'].join('\n');
+                    code = code.replace('\t\t<Leaf key="leaf" name="Leaf" />', '\t\t<Leaf key="leaf" name="Leaf" />\n' + rows);
+                }
                 fs.writeFileSync(path.join(directory, file), code);
             }
             writeJSON(path.join(box.project, 'gogo.config.json'), { version: 1, source_roots: ['app'] });

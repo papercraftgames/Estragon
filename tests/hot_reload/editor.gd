@@ -179,8 +179,18 @@ func production() -> void:
 	if not await save_revision(leaf,"Leaf one","Leaf two",1): check(false,"first literal revision completes"); return
 	if not await save_revision(leaf,"160.0","210.0",2): check(false,"length revision completes"); return
 	if not await save_revision(leaf,"#112233","#557799",3): check(false,"style revision completes"); return
+	var rows_before: Array = before.rows
+	var alpha := '<Text key="a" name="A" text="Alpha" />'
+	var beta := '<Text key="b" name="B" text="Beta" />'
+	var gamma := '<Text key="c" name="C" text="Gamma" />'
+	var separator := "\n\t\t\t"
+	var original_rows := alpha+separator+beta
+	var reordered_rows := beta+separator+gamma+separator+alpha
+	if not await save_revision(Host,original_rows,reordered_rows,4): check(false,"keyed insertion and reorder complete"); return
 	var after := await request(session,"observe")
 	result.after = after
+	var rows_after: Array = after.get("rows",[])
+	check(rows_after.size()==3 and rows_after[0]==rows_before[1] and rows_after[1][0]=="C" and rows_after[2]==rows_before[0],"added and reordered keyed Text rows retain identities")
 	check(after.get("leaf_text")=="Leaf two" and after.get("leaf_width")==210.0 and after.get("leaf_background")=="#557799","saved imported view updates text, style and width")
 	for key in ["pid","host","input","native_input","button","leaf","value","page","focus","caret","listeners","binding"]:
 		check(after.has(key) and after[key]==before[key],"live revision retains "+key)
@@ -189,6 +199,18 @@ func production() -> void:
 	check(exercise.get("value")=="Typxzed" and exercise.get("count")==1 and exercise.get("listeners")==1,"input and named handler work once after repeated live updates")
 	var continuation := await request(session,"continuation")
 	check(continuation.get("value")==43 and not session.is_breaked(),"unchanged application-owned captured Callable remains executable")
+	# Stage an external save and use Godot's normal filesystem notification.
+	var file := FileAccess.open(Host,FileAccess.READ_WRITE)
+	var updated_host := file.get_as_text().replace(reordered_rows,beta+separator+gamma)
+	file.close()
+	file = FileAccess.open(Host,FileAccess.WRITE)
+	file.store_string(updated_host)
+	file.close()
+	interface.get_resource_filesystem().scan()
+	await wait_for(func(): return addon._live_view.status.begins_with("Live View revision 5 applied"),"external saved removal is acknowledged")
+	var removed := await request(session,"observe")
+	result.removed = removed
+	check(rows_after.size()==3 and removed.get("rows")==rows_after.slice(0,2),"removed keyed Text row frees without replacing the retained rows")
 	var revision: int = addon._live_view._serial
 	check(await save_edit(leaf,["Leaf two","Leaf two"]),"stock Script save repeats the same bytes")
 	await get_tree().create_timer(0.8).timeout
@@ -196,10 +218,10 @@ func production() -> void:
 	if not await save_edit(leaf,['<Text name="LeafText"','<MissingHotComponent name="LeafText"']): check(false,"invalid source save occurs"); return
 	await wait_for(func(): return not addon.last_report.ok,"invalid Gogo build rejects")
 	check((await request(session,"observe")).get("leaf_text")=="Leaf two" and addon._live_view._serial==revision,"invalid source leaves the last accepted game view")
-	if not await save_revision(leaf,'<MissingHotComponent name="LeafText" text="Leaf two"','<Text name="LeafText" text="Leaf fix"',4): check(false,"repair replaces the invalid save"); return
+	if not await save_revision(leaf,'<MissingHotComponent name="LeafText" text="Leaf two"','<Text name="LeafText" text="Leaf fix"',6): check(false,"repair replaces the invalid save"); return
 	if not await save_edit(leaf,["Import one","Import unsupported"]): check(false,"ordinary method change saved"); return
 	await wait_for(func(): return "restart required" in addon._live_view.status,"ordinary method change requires restart")
-	check((await request(session,"observe")).get("leaf_text")=="Leaf fix" and addon._live_view._serial==4,"unsupported change never mutates the running game")
+	check((await request(session,"observe")).get("leaf_text")=="Leaf fix" and addon._live_view._serial==6,"unsupported change never mutates the running game")
 	interface.stop_playing_scene()
 	await wait_for(func(): return not session.is_active() and addon._live_view._token.is_empty(),"stop clears the active pairing")
 	check(native_sync.menu.is_item_checked(native_sync.index),"stock Script synchronization restored")

@@ -105,6 +105,10 @@ func state() -> Dictionary:
 	var ui := host.get_node("UI")
 	var leaf_text = ui.find_child("LeafText",true,false)
 	var live: Dictionary = {}
+	var rows := []
+	if ui.has_node("Rows"):
+		for row in ui.get_node("Rows").get_children():
+			if not row.is_queued_for_deletion(): rows.append([str(row.name),str(row.get_instance_id())])
 	if OS.get_environment("HOT01_MODE")=="product" and State.get("live_view")!=null:
 		live = {"active":State.live_view.active,"sites":State.records[ui.get_node("Leaf").get_instance_id()].live_sites.keys(),"patches":State.live_view.overrides}
 	return {"pid":OS.get_process_id(),"host":str(host.get_instance_id()),"input":str(input_node().get_instance_id()),
@@ -114,7 +118,7 @@ func state() -> Dictionary:
 		"value":host.value,"page":host.page,"focus":input.has_focus(),"caret":input.caret_column,"count":host.pressed_count,
 		"base_call":host.message(),"host_call":host.host_revision(),"helper":ui.get_node("Greeting").text,
 		"leaf_text":leaf_text.text,"leaf_width":leaf_text.width,"leaf_background":leaf_text.background_color,
-		"leaf_rows":leaf_text.get_parent().get_child_count(),"live":live}
+		"leaf_rows":leaf_text.get_parent().get_child_count(),"rows":rows,"live":live}
 
 func checkpoint(label: String) -> void:
 	await RenderingServer.frame_post_draw
