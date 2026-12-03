@@ -74,13 +74,11 @@ func run_probe(label: String) -> void:
 		for script in code: errors.append(script.reload(true))
 	elif label=="refresh" or label=="replace":
 		for record in State.records.values():
-			if label=="replace":
+			if label=="replace" and record==State.records[host.get_instance_id()]:
 				# Compare against rebuilding this known framework-owned route.
-				var binding = mounted_edit()
-				if record==State.records[host.get_instance_id()]:
-					binding.disconnect_edit()
-					for child in record.mounted.children:
-						if child.node.get_ref()==input_node(): child.bindings.erase("value")
+				mounted_edit().disconnect_edit()
+				for child in record.mounted.children:
+					if child.node.get_ref()==input_node(): child.bindings.erase("value")
 			record.render_cache = preload("res://addons/estragon/runtime/composition/render_cache.gd").new()
 			record.schedule()
 	elif label=="exercise":
@@ -108,8 +106,8 @@ func state() -> Dictionary:
 
 func checkpoint(label: String) -> void:
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://hot01-"+label+".png")
-	var file := FileAccess.open("res://hot01-"+label+".json",FileAccess.WRITE)
+	get_viewport().get_texture().get_image().save_png("res://.godot/hot01-"+label+".png")
+	var file := FileAccess.open("res://.godot/hot01-"+label+".json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(state()))
 	file.close()
 

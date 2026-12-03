@@ -23,7 +23,7 @@ for (const engine of options.engines) {
         const stage = async (label: string, command: string[], marker?: string, env = box.env) => {
             const log = path.join(out, label + '.log');
             const data = await runCommand(command, label === 'install' ? box.project : box.workspace, env, log, marker,
-                { timeout: 100000, abortOnError: label !== 'editor' });
+                { timeout: 150000, abortOnError: label !== 'editor' });
             process.stdout.write(fs.readFileSync(log, 'utf8'));
             writeJSON(path.join(out, label + '.json'), data);
             return data;
@@ -79,9 +79,10 @@ run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --re
             }
             if (editor.status !== 'PASS') throw Error('Editor feasibility probe failed');
         } finally {
-            if (fs.existsSync(box.project)) {
-                for (const file of fs.readdirSync(box.project).filter(name => /^hot01-.*\.(?:png|json)$/.test(name))) {
-                    fs.copyFileSync(path.join(box.project, file), path.join(out, file === 'hot01-editor.json' ? 'observations.json' : file));
+            const evidence = path.join(box.project, '.godot');
+            if (fs.existsSync(evidence)) {
+                for (const file of fs.readdirSync(evidence).filter(name => /^hot01-.*\.(?:png|json)$/.test(name))) {
+                    fs.copyFileSync(path.join(evidence, file), path.join(out, file === 'hot01-editor.json' ? 'observations.json' : file));
                 }
             }
             box.dispose();

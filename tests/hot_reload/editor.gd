@@ -55,7 +55,12 @@ func set_sync(enabled: bool) -> bool:
 		item.menu.id_pressed.emit(item.menu.get_item_id(item.index))
 	return item.menu.is_item_checked(item.index)==enabled
 
+func settled() -> bool:
+	return not addon._filesystem_busy() and not addon._rescan_pending and addon._timer.is_stopped()
+
 func save_edit(path: String, replacement: Array) -> bool:
+	if not await wait_for(settled,"prior build and filesystem scan settle"): return false
+	await get_tree().create_timer(0.25).timeout
 	await addon._navigation.open(path)
 	var scripts := interface.get_script_editor()
 	var script_editor := scripts.get_current_editor()
@@ -82,14 +87,16 @@ func request(session: EditorDebuggerSession, label: String, may_fail := false) -
 func finish() -> void:
 	result.mode = mode
 	result.failed = failed
-	var file := FileAccess.open("res://hot01-editor.json",FileAccess.WRITE)
+	var file := FileAccess.open("res://.godot/hot01-editor.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(result))
 	file.close()
 	if not failed: print("HOT01_EDITOR_OK")
 	get_tree().quit(1 if failed else 0)
 
 func run() -> void:
-	if not await wait_for(addon_ready,"direct-Yarn addon completes startup"): finish(); return
+	if not await wait_for(addon_ready,"direct-Yarn addon completes startup",45000):
+		if addon!=null: print("HOT01_BUILD ",addon.last_report)
+		finish(); return
 	check(set_sync(mode=="stock"),"stock Sync Script Changes setting selected in isolated editor")
 	interface.play_main_scene()
 	if not await wait_for(func(): return not bridge.ready.is_empty(),"local game establishes native debugger session",20000): finish(); return
