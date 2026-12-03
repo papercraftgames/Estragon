@@ -225,7 +225,13 @@ func production() -> void:
 	await wait_for(func(): return "restart required" in addon._live_view.status,"ordinary method change requires restart")
 	check((await request(session,"observe")).get("leaf_text")=="Leaf fix" and addon._live_view._serial==6,"unsupported change never mutates the running game")
 	# Restore the unsupported portion and remove a row through the existing
-	# native external-source notification path.
+	# native external-source notification path. Close the clean tabs first to
+	# keep the restart check independent of Godot's disk-conflict UI.
+	var scripts := interface.get_script_editor()
+	var close_all := action(scripts,"Close All","Close")
+	if close_all.is_empty(): check(false,"stock Close All command is available"); return
+	close_all.menu.id_pressed.emit(close_all.menu.get_item_id(close_all.index))
+	if not await wait_for(func(): return scripts.get_open_script_editors().is_empty(),"stock Close All releases the saved Gogo buffers"): return
 	for path in [leaf,Host]:
 		var source := FileAccess.get_file_as_string(path)
 		var updated := source.replace("Import unsupported","Import one") if path==leaf else source.replace(reordered_rows,beta+separator+gamma)
