@@ -273,14 +273,8 @@ func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Di
 	if file==null: return {"error":module.source+": cannot write the local revision artifact"}
 	file.store_string(code)
 	file.close()
-	var proof := GDScript.new()
-	proof.resource_path = artifact
-	proof.source_code = code
-	var native_result := proof.reload()
-	# Godot marks source-assigned Scripts edited. The old editor saves all
-	# edited cached resources on Play, including hidden revision resources.
-	proof.resource_path = ""
-	if native_result!=OK:
+	var proof := ResourceLoader.load(artifact,"GDScript") as GDScript
+	if proof==null or proof.get_script_method_list().is_empty():
 		DirAccess.remove_absolute(artifact)
 		return {"error":"%s:%d: native compiler rejected the detached render implementation"%[module.source,module.methods[names[0]].line]}
 	_artifacts.append(artifact)

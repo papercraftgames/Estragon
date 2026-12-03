@@ -81,14 +81,8 @@ func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 		if bytes.is_empty() or _digest(bytes)!=entry.digest:
 			_report(revision,{"rejected":1,"reason":"Missing or changed local revision artifact for "+module})
 			return
-		var script := GDScript.new()
-		script.resource_path = path
-		script.source_code = bytes.get_string_from_utf8()
-		var native_result := script.reload()
-		# The actual path was needed for native validation. The running entries
-		# own the compiled Script, so retired revisions need no path-cache entry.
-		script.resource_path = ""
-		if native_result!=OK:
+		var script := ResourceLoader.load(path,"GDScript") as GDScript
+		if script==null or script.source_code.sha256_text()!=entry.digest:
 			_report(revision,{"rejected":1,"reason":"Native game compiler rejected the revision for "+module})
 			return
 		var native_methods := {}
