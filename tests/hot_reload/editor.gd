@@ -352,7 +352,7 @@ func coalesced_review(session: EditorDebuggerSession) -> bool:
 func paused_review(session: EditorDebuggerSession) -> bool:
 	var break_button: Button
 	var continue_button: Button
-	for button in interface.get_base_control().find_children("*","Button",true,false):
+	for button in get_tree().root.find_children("*","Button",true,false):
 		if button.tooltip_text=="Break" and not button.disabled: break_button = button
 		if button.tooltip_text=="Continue": continue_button = button
 	if break_button==null or continue_button==null: return false
@@ -374,8 +374,9 @@ func stock_buffer_review() -> bool:
 	await addon._navigation.open(path)
 	var scripts := interface.get_script_editor()
 	var editor := scripts.get_current_editor()
-	if editor==null or editor.get_edited_resource().resource_path!=path: return false
+	if editor==null: return false
 	var code := editor.get_base_editor() as CodeEdit
+	if code==null or addon._highlighter_association._path(editor,code,false)!=path: return false
 	var original := code.text
 	var timestamp := FileAccess.get_modified_time(path)
 	var reference := ProjectSettings.globalize_path("user://hot01-reference")
@@ -396,8 +397,8 @@ func external_buffer_review() -> bool:
 	var original := FileAccess.get_file_as_string(Host)
 	var published := original.replace("After pause","External fresh")
 	if not external_write(Host,published): return false
-	interface.get_resource_filesystem().scan()
 	var epoch: int = addon.build_count
+	interface.get_resource_filesystem().scan()
 	if not await wait_for(func(): return addon.build_count>epoch and settled(),"external source publication settles"): return false
 	await addon._navigation.open(Host)
 	await get_tree().process_frame
@@ -406,6 +407,7 @@ func external_buffer_review() -> bool:
 	if code==null: return false
 	check(code.text==published,"external edit opens from current disk bytes")
 	if not await save_edit(Host,["External fresh","Saved fresh"]): return false
+	check(addon._build_sources(),"Play save boundary accepts the fresh external edit after ordinary Save")
 	var saved := FileAccess.get_file_as_string(Host)
 	code.text = saved.replace("Saved fresh","Unsaved buffer")
 	var dirty := code.text
