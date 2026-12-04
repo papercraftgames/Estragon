@@ -522,7 +522,7 @@ func presentation_intercepts_scroll(scroller: Node2D, point: Vector2) -> bool:
 func _presentation_wheel_hit(node: Node, point: Vector2) -> bool:
 	if node is CanvasItem and (not node.is_visible_in_tree() or not node.can_process()): return false
 	if node is Control and node.mouse_filter!=Control.MOUSE_FILTER_IGNORE and Pointer.inside_clips(node,point,false):
-		var transform := node.get_global_transform_with_canvas()
+		var transform: Transform2D = node.get_global_transform_with_canvas()
 		if absf(transform.x.cross(transform.y))>0.000001 and Rect2(Vector2.ZERO,node.size).has_point(transform.affine_inverse()*point): return true
 	for child in node.get_children(true):
 		if child is Viewport: continue

@@ -23,17 +23,20 @@ func settle() -> void:
 func image() -> Image:
 	return root.get_texture().get_image()
 
+func mouse_button(point: Vector2, pressed: bool, index := MOUSE_BUTTON_LEFT) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = point
+	event.button_index = index
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	await process_frame
+
 func click(point: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
 	Input.parse_input_event(motion)
-	for pressed in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.position = point
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.pressed = pressed
-		Input.parse_input_event(event)
-		await process_frame
+	await mouse_button(point,true)
+	await mouse_button(point,false)
 
 func press_key(code: Key, unicode := 0) -> void:
 	for down in [true,false]:
@@ -122,12 +125,18 @@ func interactions(home, entry, body, panel, local, app, field_panel, field, poin
 	check(is_equal_approx((panel.global_transform*Vector2(app.position.x+app.layout_size.x,app.position.y)).x,620),"rotated trailing anchor retains affine corner")
 	panel.transform = frame_before if panel.get_parent()==entry else Transform2D(0,panel.position)
 	body.scroll_offset = Vector2.ZERO
-	home.anchor = "32px"
+	home.anchor = "90px"
 	await settle()
 	var mixed_local_y: float = field_panel.global_position.y
 	body.scroll_offset = Vector2(0,50)
 	await settle()
 	check(is_equal_approx(field_panel.global_position.y,mixed_local_y-50) and is_equal_approx(field_panel.global_position.x+field_panel.layout_size.x,480),"app X/local Y escapes as one subtree and retains local scroll")
+	var wheel_point: Vector2 = field.global_position+Vector2(35,14)
+	var view_clip: Control = body._scroll._clip
+	var clip_point: Vector2 = view_clip.get_global_transform_with_canvas().affine_inverse()*wheel_point
+	check(Rect2(Vector2.ZERO,view_clip.size).has_point(clip_point),"native overlay input overlaps the original scroller")
+	await mouse_button(wheel_point,true,MOUSE_BUTTON_WHEEL_DOWN)
+	check(body.scroll_offset.y==50,"wheel over an escaped native hit surface does not scroll the original parent")
 	home.anchor_x = "auto"
 	home.anchor = "@20px"
 	await settle()
@@ -175,8 +184,13 @@ func interactions(home, entry, body, panel, local, app, field_panel, field, poin
 	home.scrolling = true
 	await settle()
 	check(Hosts.is_presented(app),"scroll toggle reattaches the same Button")
+	var clicks_before_hide: int = home.app_clicks
+	await mouse_button(point,true)
+	check(entry._get_pointer_router().has_capture(),"native GUI press starts Entry pointer capture")
 	home.body_visible = false
 	await settle()
+	await mouse_button(point,false)
+	check(home.app_clicks==clicks_before_hide and not entry._get_pointer_router().has_capture(),"hiding the logical owner cancels capture and suppresses release")
 	check(not app.is_visible_in_tree() and not field.is_visible_in_tree(),"logical ancestor hides escaped children")
 	check(root.gui_get_focus_owner()==null or not body.is_ancestor_of(root.gui_get_focus_owner()),"hidden branch drops native focus")
 	home.body_visible = true
@@ -222,6 +236,16 @@ func scope_probe() -> void:
 	var pick: Vector2 = own.global_position+Vector2(45,22)
 	check(entry._get_pointer_router().pick(pick)!=own,"own clip rejects local negative overflow hit")
 	check(child.get_layout_root()==nested_entry and child.get_viewport()==view and child.get_parent().get_parent().get_parent()==nested_entry,"nested Entry and SubViewport bound physical attachment")
+	var grid = scopes.get_layout_child(&"VisibilityGrid")
+	var details = grid.get_layout_child(&"Details")
+	var optional_app = details.get_layout_child(&"OptionalApp")
+	check(optional_app.is_visible_in_tree() and Hosts.is_presented(optional_app),"optional Grid area starts with a presented descendant")
+	grid.width = 160
+	await settle()
+	check(not optional_app.is_visible_in_tree(),"responsive Grid omission hides the presented subtree")
+	grid.width = 80
+	await settle()
+	check(details.get_layout_child(&"OptionalApp")==optional_app and optional_app.is_visible_in_tree(),"restoring the Grid area keeps presented identity")
 	var previous: Transform2D = pair.global_transform
 	var valid: Transform2D = pair_frame.transform
 	print("CLIP_ESCAPE_EXPECTED_BEGIN")

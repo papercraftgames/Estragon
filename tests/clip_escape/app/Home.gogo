@@ -65,6 +65,12 @@ func extra_scopes() -> Element:
                 <Button name="NestedApp" left="@-10px" top="@75px" width="44px" height="44px" pressed={app_pressed}>+</Button>
             </Box>
         </Box>
+        <Grid name="VisibilityGrid" width="80px" height="44px" rows={[44]} areas={["Details"]}
+            responsive={{"optional_areas":["Details"],"variants":[{"min":120,"template":"., 44\n\\ 1fr"}]}}>
+            <Box name="Details" area="Details" width="80px" height="44px">
+                <Button name="OptionalApp" left="@100px" top="@160px" width="120px" height="44px">Optional area</Button>
+            </Box>
+        </Grid>
         <Entry name="NestedEntry" width="120px" height="100px">
             <Box name="Clip" width="32px" height="80px" clip_content>
                 <Button name="Child" right="@4px" top="@4px" width="32px" height="32px"/>
