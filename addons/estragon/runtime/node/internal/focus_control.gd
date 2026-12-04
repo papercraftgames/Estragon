@@ -2,6 +2,7 @@
 extends Control
 ## Transparent native keyboard/focus endpoint, never a layout or mouse owner.
 const Focus = preload("focus.tres")
+const Pointer = preload("pointer_2d.gd")
 var held_key := 0
 func _estragon_focus_host(): return get_parent()
 func _ready() -> void:
@@ -30,6 +31,19 @@ func cancel() -> void:
 	host._keyboard_held = false
 	host._queue_style_redraw()
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse and mouse_filter!=Control.MOUSE_FILTER_IGNORE:
+		var host = _estragon_focus_host()
+		var router = host._router.get_ref() if host._router!=null else null
+		if router==null: return
+		var point: Vector2 = get_global_transform_with_canvas()*event.position
+		var hovered = host if host._pointer_contains(point) and Pointer.inside_clips(host,point) else null
+		if event is InputEventMouseMotion:
+			router.motion(hovered)
+			accept_event()
+		elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+			router.button_event(hovered,event.pressed)
+			accept_event()
+		return
 	if not event is InputEventKey: return
 	if not Focus.eligible(self): cancel(); release_focus(); return
 	var target = _estragon_focus_host()

@@ -13,6 +13,11 @@ layout const <Base gap="20px" rows={["auto", "1fr"]}>
 </Base>
 
 @bindable var anchor: String = "@20px"
+@bindable var anchor_x: String = "@160px"
+@bindable var clipping: bool = false
+@bindable var order: Array[int] = []
+@bindable var include_panel: bool = true
+@bindable var scopes: bool = false
 @bindable var body_visible: bool = true
 @bindable var scrolling: bool = true
 @bindable var caption: String = "Edit this"
@@ -25,21 +30,44 @@ func local_pressed() -> void:
 func app_pressed() -> void:
     app_clicks += 1
 
+func peer(index: int) -> Element:
+    return <Button key={index} name={"Peer"+str(index)} right="@20px" top="@20px" background_color={Color("#a04020") if index==1 else Color("#186090")}>Button 2</Button>
+
+func panel() -> Element:
+    return <Box name="Panel" width="100%" clip_content={self.clipping}>
+        <Box background_color="#0022AA" left="10px" right="10px" top="10px" bottom="10px" />
+        <Button name="Local" right="20px" bottom="20px" pressed={local_pressed}>Button 1</Button>
+        <Button name="App" right="@20px" top="@20px" pressed={app_pressed}>Button 2</Button>
+        {self.order.map(peer)}
+    </Box>
+
 func build_view() -> Element:
     return <Entry name="UI" width="100%" height="100%" background_color="#202020">
         <Base width="100%" height="100%">
             <Header height="100px" />
             <Side />
-            <Body name="Body" padding="20px" gap="20px" horizontal_align="end" vertical_scroll={self.scrolling} visible={self.body_visible}>
-                <Box name="Panel" width="100%">
-                    <Box background_color="#0022AA" left="10px" right="10px" top="10px" bottom="10px" />
-                    <Button name="Local" right="20px" bottom="20px" pressed={local_pressed}>Button 1</Button>
-                    <Button name="App" right="@20px" top="@20px" pressed={app_pressed}>Button 2</Button>
-                </Box>
-                <Box name="FieldPanel" width="100%" height="44px" top={self.anchor} right="@160px">
+            <Body name="Body" padding="20px" gap="20px" horizontal_align="end" vertical_scroll={self.scrolling} clip_content={self.clipping} visible={self.body_visible}>
+                {panel() if self.include_panel else null}
+                <Box name="FieldPanel" width="160px" height="44px" top={self.anchor} right={self.anchor_x}>
                     <Input name="Field" width="140px" value={self.caption}/>
                 </Box>
-                <Box width="100%" height="950px" background_color="#335544" />
+                {extra_scopes() if self.scopes else null}
+                <Box name="Scalar" width="@30%" height="950px" background_color="#335544" />
             </Body>
         </Base>
     </Entry>
+
+func extra_scopes() -> Element:
+    return <Box name="Scopes" width="10px" height="10px">
+        <Box name="PairFrame">
+            <Box name="Paired" left="@40px" right="@50%" top="@75px" height="45px" clip_content>
+                <Button name="OwnClip" x={-60} y={0} width="90px" height="44px" pressed={local_pressed}>Own clip</Button>
+                <Button name="NestedApp" left="@-10px" top="@75px" width="44px" height="44px" pressed={app_pressed}>+</Button>
+            </Box>
+        </Box>
+        <Entry name="NestedEntry" width="120px" height="100px">
+            <Box name="Clip" width="32px" height="80px" clip_content>
+                <Button name="Child" right="@4px" top="@4px" width="32px" height="32px"/>
+            </Box>
+        </Entry>
+    </Box>

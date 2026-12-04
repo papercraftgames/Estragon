@@ -33,6 +33,7 @@ var _duplicate_ids: Array = []
 func _init() -> void:
 	direction = ESTRAGON_STACK_INITIAL
 func _enter_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	super._enter_tree()
 	get_tree().tree_changed.connect(_queue_options)
 	if not Engine.is_editor_hint(): Focus.geometry_changed.connect(_queue_options)
@@ -40,6 +41,7 @@ func _enter_tree() -> void:
 	layout_applied.connect(_arranged)
 	_queue_options()
 func _exit_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	get_tree().tree_changed.disconnect(_queue_options)
 	if Focus.geometry_changed.is_connected(_queue_options): Focus.geometry_changed.disconnect(_queue_options)
 	visibility_changed.disconnect(_refresh_options)

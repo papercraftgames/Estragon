@@ -629,7 +629,8 @@ func _reconcile(desired, record, parent: Node, owner: Node):
 	if record.borrowed != null: return record
 	_apply(desired,record)
 	var node: Node = record.node.get_ref()
-	if node.get_parent()!=parent:
+	if Hosts.normal_parent(node)!=parent:
+		Hosts.restore_presentation(node)
 		if node.get_parent()!=null: node.get_parent().remove_child(node)
 		parent.add_child(node)
 		if Profile.is_enabled(): Profile.add("reparents")
@@ -661,7 +662,7 @@ func _prepare_names(desired: Array, matches: Array, parent: Node) -> void:
 		if not next.properties.has("name") and not _property_resets(next,old).has("name"): continue
 		var final_name := _effective_name(next,old)
 		var node: Node = old.node.get_ref()
-		if node==null or node.get_parent()!=parent or str(node.name)==final_name: continue
+		if node==null or Hosts.normal_parent(node)!=parent or str(node.name)==final_name: continue
 		pending.append([node,old])
 		targets[final_name] = true
 	for pair in pending:
@@ -679,7 +680,7 @@ func _order(children: Array, parent: Node) -> void:
 	if parent.has_method("_composition_child_parent"): parent = parent._composition_child_parent()
 	var nodes: Array = []
 	for child in children:
-		if child!=null and child.borrowed == null: nodes.append(child.node.get_ref())
+		if child!=null and child.borrowed == null: nodes.append(Hosts.logical_slot(child.node.get_ref()))
 	# Native child indices are unique. Binary-search minimal tails to recover
 	# one longest increasing subsequence without quadratic comparisons.
 	var tails: Array = []
@@ -707,6 +708,7 @@ func _order(children: Array, parent: Node) -> void:
 		keep[best] = true
 		best = predecessors[best]
 	var anchor: Node = null
+	var previous_moves := moves
 	for index in range(nodes.size()-1,-1,-1):
 		var actual: Node = nodes[index]
 		if not keep.has(index):
@@ -716,17 +718,19 @@ func _order(children: Array, parent: Node) -> void:
 				moves += 1
 				if Profile.is_enabled(): Profile.add("moves")
 		anchor = actual
+	if moves!=previous_moves: Hosts.presentation_changed(parent)
 
 func _visibility_owner(node: Node):
 	if not node is CanvasItem: return null
 	var parent: Node = Hosts.projected_parent(node)
-	if parent==null: parent = node.get_parent()
-	return parent._get_layout_coordinator() if parent!=null and parent.has_method("_get_layout_coordinator") else null
+	if parent==null: parent = Hosts.normal_parent(node)
+	return Hosts._coordinator(parent)
 
 func _set_native_property(node: Node, key: String, value) -> void:
 	var owner = _visibility_owner(node) if key=="visible" else null
 	if owner!=null and owner.set_omitted_visibility(node,value): return
 	node.set(key,value)
+	if key in ["modulate","z_index","z_as_relative","process_mode"]: Hosts.presentation_changed(node)
 
 func _grid_config(desired: Element) -> Dictionary:
 	var result := {"columns":null,"rows":null,"areas":[],"template":"","responsive":{},"horizontal_align":"stretch","vertical_align":"stretch"}

@@ -50,6 +50,7 @@ var _router: WeakRef
 var _hovered: bool = false
 var _held: bool = false
 func _enter_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	super._enter_tree()
 	if not Engine.is_editor_hint():
 		_focus_control = FocusControl.new()
@@ -61,6 +62,8 @@ func _enter_tree() -> void:
 	_layout_scope_changed()
 	visibility_changed.connect(_cancel_pointer)
 func _layout_scope_changed() -> void:
+	if is_instance_valid(_focus_control):
+		_focus_control.mouse_filter = Control.MOUSE_FILTER_PASS if PresentationHosts.is_presented(self) else Control.MOUSE_FILTER_IGNORE
 	var entry = get_layout_root()
 	var next = entry._get_pointer_router() if entry != null and entry.has_method("_get_pointer_router") else null
 	if _router != null and _router.get_ref() == next: return
@@ -70,6 +73,7 @@ func _layout_scope_changed() -> void:
 		_router = weakref(entry._get_pointer_router())
 		_router.get_ref().register_button(self)
 func _exit_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	if is_instance_valid(_focus_control):
 		if get_window().focus_exited.is_connected(_focus_control.cancel): get_window().focus_exited.disconnect(_focus_control.cancel)
 		layout_applied.disconnect(_sync_focus)

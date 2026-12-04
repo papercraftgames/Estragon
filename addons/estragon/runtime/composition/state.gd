@@ -10,13 +10,13 @@ var invocations: Array = []
 var owners: Array = []
 var opaque := 0
 var records: Dictionary = {}
-var managed: Dictionary = {}
+const Hosts = preload("../node/internal/composition_hosts.tres")
+var managed: Dictionary = Hosts.managed
 var dirty: Array = []
 var pending := false
 var flushing := false
 func is_managed(node: Node) -> bool:
-	var reference = managed.get(node.get_instance_id())
-	return reference != null and reference.get_ref() == node
+	return Hosts.is_managed(node)
 
 func enqueue(record) -> void:
 	if not dirty.has(record): dirty.append(record)
@@ -58,6 +58,7 @@ func finish() -> Dictionary:
 func lifecycle(host: Node, what: int) -> void:
 	if Engine.is_editor_hint(): return
 	var id := host.get_instance_id()
+	if what in [Node.NOTIFICATION_ENTER_TREE,Node.NOTIFICATION_EXIT_TREE] and Hosts.in_presentation_move(host): return
 	if what==2000:
 		var layout=preload("../node/internal/composition_hosts.tres").find(host)
 		if layout!=null: layout.transform_changed()

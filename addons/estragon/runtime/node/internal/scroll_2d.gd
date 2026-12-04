@@ -107,6 +107,8 @@ func start() -> void:
 		if not is_private(child): _adopt_content(child)
 	if not host.child_entered_tree.is_connected(_external_child): host.child_entered_tree.connect(_external_child)
 	_clip.clip_contents = clipping()
+	var scope = host.layout.scope_root()
+	if scope!=null: scope._invalidated()
 	if clipping(): _input_guard.start(_content)
 	else: _input_guard.stop()
 	# Re-entry/scene reload must retain offsets until children and the existing
@@ -234,6 +236,7 @@ func input(event: InputEvent) -> void:
 	if not enabled() or Engine.is_editor_hint() or not host.is_visible_in_tree() or not (event is InputEventMouse or event is InputEventPanGesture): return
 	var point: Vector2 = host.get_global_transform_with_canvas().affine_inverse()*event.position
 	if not host.get_content_rect().has_point(point) or not Pointer.inside_clips(host,event.position): return
+	if Hosts.presentation_intercepts_scroll(host,event.position): return
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] and _input_guard.native_wheel_owner(event.position): return
 	var delta := Vector2.ZERO
 	if event is InputEventMouseButton and event.pressed:

@@ -21,10 +21,12 @@ func _init() -> void:
 	focus_entered.connect(_radio_focused)
 	focus_exited.connect(_radio_blurred)
 func _enter_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	_leaving = false
 	super._enter_tree()
 	visibility_changed.connect(_radio_visibility)
 func _exit_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	_leaving = true
 	visibility_changed.disconnect(_radio_visibility)
 	super._exit_tree()
