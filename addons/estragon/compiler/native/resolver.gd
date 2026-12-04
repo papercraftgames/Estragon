@@ -173,7 +173,7 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 	scope()
 	var profile = scope().profiler
 	var started := Time.get_ticks_usec() if profile!=null else 0
-	var text: String = scope().read_path(authored)
+	var text: String = scope().read_path(authored,true)
 	var source := Source.new(text,authored,path,project)
 	var module = Parser.new(source).parse()
 	if profile!=null: profile.elapsed("resolver.authored_parse",started)

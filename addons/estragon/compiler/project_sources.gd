@@ -14,6 +14,9 @@ var observed: Dictionary = {}
 var native_reads: Dictionary = {}
 var native_signal_tokens: Dictionary = {}
 var profiler
+var track_import_projection := false
+var component_reads: Dictionary = {}
+var opaque_reads: Dictionary = {}
 func _init(project: String = "res://") -> void:
 	root = ProjectSettings.globalize_path(project).simplify_path().trim_suffix("/")
 func _fail(message: String) -> void: errors.append(message)
@@ -103,7 +106,10 @@ func observe(path: String) -> bool:
 	observed[path] = FileAccess.get_sha256(path) if exists else "<missing>"
 	return exists
 
-func read_path(path: String) -> String:
+func read_path(path: String, component_metadata := false) -> String:
+	if track_import_projection:
+		var reads_by_kind := component_reads if component_metadata else opaque_reads
+		reads_by_kind[path] = true
 	if sources.has(authored(path)) or overrides.has(path): return read(authored(path))
 	observe(path)
 	return FileAccess.get_file_as_string(path)

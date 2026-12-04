@@ -12,6 +12,7 @@ class Compilation extends RefCounted:
 	var code: String
 	var source_map: SourceMap
 	var live: Dictionary
+	var import_projection := ""
 	var diagnostics: Array[Model.Diagnostic] = []
 	var ok: bool:
 		get: return diagnostics.is_empty() and source_map != null
@@ -20,6 +21,7 @@ static func compile(source: String, source_name: String = "<source>", output_pat
 	var result := Compilation.new()
 	var frontend := Frontend.analyze(source, source_name, output_path, project_sources)
 	result.diagnostics = frontend.diagnostics
+	result.import_projection = frontend.import_projection
 	if not frontend.ok: return result
 	var profile = project_sources.profiler if project_sources!=null else null
 	var started := Time.get_ticks_usec() if profile!=null else 0

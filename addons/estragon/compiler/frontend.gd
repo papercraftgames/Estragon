@@ -24,6 +24,8 @@ static func analyze(text: String, source_name: String = "<source>", output_path:
 	var result := Model.Result.new()
 	var module := parser.parse()
 	if profile!=null: profile.elapsed("frontend.parse",start)
+	if module!=null and project_sources!=null and project_sources.track_import_projection:
+		result.import_projection = _import_projection(file,module)
 	if module != null and file.diagnostics.is_empty():
 		if profile!=null: start = Time.get_ticks_usec()
 		Layouts.new(file).apply(module)
@@ -60,3 +62,40 @@ static func analyze(text: String, source_name: String = "<source>", output_path:
 	result.diagnostics = file.diagnostics
 	result.module = module if result.diagnostics.is_empty() else null
 	return result
+
+# This certificate only covers component metadata reads. The resolver walks
+# GDScript ranges, bindable declarations and literal IDs. Inline visual values
+# never enter those results. Preserve every other source slice, including
+# markup structure, expression code, lexical names and all line breaks.
+# Exported layouts have different consumers, so retain their complete source.
+static func _import_projection(file: Source, module: Model.Module) -> String:
+	var holes: Array[Model.Span] = []
+	if not _visual_literals(module.parts,holes) or holes.is_empty(): return ""
+	holes.sort_custom(func(a,b): return a.start.index<b.start.index)
+	var pieces: Array[String] = []
+	var cursor := 0
+	for span in holes:
+		if span.start.index<cursor: return ""
+		pieces.append(file.text.substr(cursor,span.start.index-cursor))
+		cursor = span.end.index
+	pieces.append(file.text.substr(cursor))
+	return JSON.stringify(pieces).sha256_text()
+
+static func _visual_literals(parts: Array, holes: Array[Model.Span]) -> bool:
+	for part in parts:
+		if part is Model.Layout: return false
+		if part is Model.GdExpression and not _visual_literals(part.parts,holes): return false
+		if part is Model.Bindable and part.initializer!=null:
+			# Initializers are declaration inputs. A layout inside one falls
+			# outside the ordinary component-body certificate.
+			var ignored: Array[Model.Span] = []
+			if not _visual_literals(part.initializer.parts,ignored): return false
+		if not part is Model.Component: continue
+		for attr in part.attributes:
+			if attr.value is Model.GdExpression and not _visual_literals(attr.value.parts,holes): return false
+			if attr.value is Model.Literal and attr.value.value is String and attr.name in ["text","background_color","border_color","color","width","height","x","y","left","right","top","bottom"]:
+				if attr.value.span.start.line==attr.value.span.end.line: holes.append(attr.value.span)
+		for child in part.children:
+			if child is Model.Literal and child.kind=="body-text" and child.span.start.line==child.span.end.line and not str(child.value).strip_edges().is_empty(): holes.append(child.span)
+		if not _visual_literals(part.children,holes): return false
+	return true
