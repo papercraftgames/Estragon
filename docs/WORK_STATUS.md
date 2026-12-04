@@ -1,5 +1,11 @@
 # Estragon work status and session handoff
 
+## Official website
+
+[WEB-01 #268](https://github.com/papercraftgames/Estragon/issues/268) is **In review** on `website/threshold-foundation`, based on merged PR #267. The [Threshold homepage and Pages workflow](../website/README.md) are ready for owner review. The domain uses the GitHub Actions publishing source and enforces HTTPS. First public deployment and canonical HTTPS verification are pending owner merge.
+
+WEB-02 through WEB-05 are queued in [execution order](EXECUTION_PLAN.md#official-website).
+
 > **RELEASE-01 #206 — Beta readiness.** The current milestone closes out the [core-first roadmap](PROJECT_BASELINE_2026-11-18.md) with corrected public docs and a bounded distribution check. The live issue and sole PR track review. The owner merges and controls any subsequent publication. [Beta.60 audit and current-source evidence](PACKAGING.md#beta-readiness-audit--release-01-206).
 >
 > **HOT-01 #259 — Done for this milestone.** The owner merged #263, #265 and #266, published beta.60 and reported that Live View in the real app works well enough and is a little faster. The Linux measurements describe the controlled fixtures. The owner deferred further tuning until actual use identifies a material gap. [Owner acceptance](https://github.com/papercraftgames/Estragon/issues/259#issuecomment-7402717730) · [Matched Linux evidence](evidence/HOT01_FOCUSED_PERFORMANCE.md#large-file-analysis-reuse-on-the-merged-performance-baseline).

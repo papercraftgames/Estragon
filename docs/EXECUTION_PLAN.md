@@ -1,5 +1,17 @@
 # Estragon execution plan — Codex-sized delivery
 
+## Official website
+
+The owner configured the `estragon.papercraft.games` subdomain and selected the Threshold homepage. The website builds independently from the addon. Its first public deployment follows owner review and merge.
+
+1. [WEB-01 #268](https://github.com/papercraftgames/Estragon/issues/268) delivers the production Threshold homepage, Astro build and GitHub Pages workflow.
+2. [WEB-02 #269](https://github.com/papercraftgames/Estragon/issues/269) adds public, source-backed Gogo, GGX and native API documentation.
+3. [WEB-03 #270](https://github.com/papercraftgames/Estragon/issues/270) adds runnable examples and tutorials.
+4. [WEB-04 #271](https://github.com/papercraftgames/Estragon/issues/271) showcases real demos, including owner-approved Go Do material.
+5. [WEB-05](https://github.com/papercraftgames/papercraftgames-website/issues/5) adds the link from the PaperCraft Games website.
+
+Each step depends on owner acceptance of the preceding step. See [work status](WORK_STATUS.md#official-website) and the live issues for the review and deployment state.
+
 > **Current beta milestone:** [RELEASE-01 #206](https://github.com/papercraftgames/Estragon/issues/206) closes out the existing core-first roadmap with public documentation and a bounded distribution audit. [WORK_STATUS](WORK_STATUS.md) tracks current delivery. The owner accepted [HOT-01 #259](https://github.com/papercraftgames/Estragon/issues/259) after #266 and beta.60. The [current publish-only policy](PACKAGING.md#github-release--npm-publishing-owner-policy-2026-11-25) supersedes the historical release gates below. Future implementation follows actual use and a scoped owner-approved issue.
 
 > **GOGO-01 #209 — Done (owner-merged #253):** updated sole scope corrects existing GGX highlighting: shared lexical ownership masks markup quotes/delimiters from native GDScript, and complete themed GGX spans replace interior native color runs in native drawing order. No new syntax/second feature. Base owner-merged PR252 (`b10699e`). [Exact native color/render/edit/format/Play evidence and limits](evidence/GOGO01_HIGHLIGHTING.md). Live issue/sole PR owns final head/CI/handoff; macOS untested, #214/#247 separate.

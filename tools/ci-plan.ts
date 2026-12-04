@@ -5,8 +5,12 @@ import { execFileSync } from 'node:child_process';
 export const SUITES=['compiler','runtime','ggx','ui','metadata','distribution','bindable','reactive','composition','conditional','lists','twoway','profiling','package'] as const;
 export type Suite=typeof SUITES[number];
 export function planCI(_event:string,files:string[]) {
-    const docs=files.length>0 && files.every(file=>/^(docs\/.*\.(md|png|jpg|jpeg|svg|webp|gif|txt)|README\.md|AGENTS\.md|CONTRIBUTING\.md|LICENSE)$/.test(file));
-    return {mode:'routine',native:!docs,smoke:docs?'none':'compiler-bindable',budget_seconds:60};
+    const nonNative = files.length > 0 && files.every(file =>
+        /^(docs\/.*\.(md|png|jpg|jpeg|svg|webp|gif|txt)|README\.md|AGENTS\.md|CONTRIBUTING\.md|LICENSE)$/.test(file) ||
+        file.startsWith('website/') ||
+        file === 'Assets/Website/estragon-threshold.html' ||
+        file === '.github/workflows/website.yml');
+    return {mode:'routine',native:!nonNative,smoke:nonNative?'none':'compiler-bindable',budget_seconds:60};
 }
 if(import.meta.url==='file://'+process.argv[1]) {
     const event=process.env.GITHUB_EVENT_NAME||'',payload=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH!,'utf8'));

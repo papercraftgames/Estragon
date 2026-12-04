@@ -1,0 +1,77 @@
+---
+import { getEntry, render } from 'astro:content';
+import source from '../../../examples/counter/Counter.gogo?raw';
+import readme from '../../../README.md?raw';
+import CopyCommand from '../components/CopyCommand.astro';
+import CounterExcerpt from '../components/CounterExcerpt.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { counterExcerpts, installationExamples } from '../lib/repository-source';
+
+const home = await getEntry('site', 'home');
+if (!home) throw new Error('Missing homepage content');
+const { Content } = await render(home);
+const { title, description, navigation, hero, explore, example, start, footer } = home.data;
+const { command, pluginSettings } = installationExamples(readme);
+---
+
+<BaseLayout {title} {description} {navigation} {footer}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-top frame">
+      <div class="hero-heading">
+        <p class="eyebrow">{hero.label}</p>
+        <h1 id="hero-title">{hero.lead} <span class="sr-only">{hero.posterWord}</span></h1>
+      </div>
+      <div class="hero-copy">
+        <p class="statement">{hero.statement}</p>
+        <p>{hero.intro}</p>
+        <a class="text-link" href="#start">Get started <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <img class="poster" src="/threshold.svg" width="1440" height="462" alt="" />
+    <div class="poster-caption frame">
+      <span><b>Estragon</b> / A layout-first framework</span>
+      <span>Godot 4.0+ · MIT</span>
+    </div>
+  </section>
+
+  <nav class="explore frame" aria-label="Explore Estragon">
+    <div>
+      <h2 class="eyebrow">Explore the framework</h2>
+      <p>From your first component to a complete application.</p>
+    </div>
+    <ul>
+      {explore.map(({ label, href }) => (
+        <li><a href={href}>{label} <span aria-hidden="true">{href.startsWith('#') ? '↓' : '↗'}</span></a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <section class="feature frame" id="demo" aria-labelledby="example-title">
+    <div class="feature-copy">
+      <p class="eyebrow">Gogo + GGX</p>
+      <h2 class="feature-title" id="example-title">{example.heading[0]}<br />{example.heading[1]}</h2>
+      <p>{example.summary}</p>
+      <p>{example.compiler}</p>
+      <a class="text-link" href={example.language.href}>{example.language.label} <span aria-hidden="true">↗</span></a>
+      <div class="live-view">
+        <p>{example.liveView}</p>
+        <a href={example.liveViewDocs.href}>{example.liveViewDocs.label}</a>
+      </div>
+    </div>
+    <CounterExcerpt excerpts={counterExcerpts(source)} source={example.source} scene={example.scene} />
+  </section>
+
+  <section class="start frame" id="start" aria-labelledby="start-title">
+    <div>
+      <h2 id="start-title">{start.title}</h2>
+      <p>{start.intro}</p>
+    </div>
+    <div class="install">
+      <CopyCommand {command} />
+      <pre data-plugin-settings><code>{pluginSettings}</code></pre>
+      <div class="install-guide"><Content /></div>
+      <a href={start.package.href}>{start.package.label}</a>
+      <a href={start.license.href}>{start.license.label}</a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,38 @@
+---
+import { highlightExcerpt } from '../lib/gogo-highlight';
+import type { counterExcerpts } from '../lib/repository-source';
+
+interface Link {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  excerpts: ReturnType<typeof counterExcerpts>;
+  source: Link;
+  scene: Link;
+}
+
+const { excerpts, source, scene } = Astro.props;
+---
+
+<figure class="source">
+  <figcaption>
+    <strong>Counter.gogo</strong>
+    <span>Gogo + GGX excerpts</span>
+  </figcaption>
+  <details class="source-imports">
+    <summary>Show Node preload aliases</summary>
+    <Fragment set:html={await highlightExcerpt(excerpts.imports, 'imports')} />
+  </details>
+  <div class="source-code">
+    <Fragment set:html={await highlightExcerpt(excerpts.state, 'state')} />
+    <Fragment set:html={await highlightExcerpt(excerpts.view, 'view')} />
+    <Fragment set:html={await highlightExcerpt(excerpts.handlers, 'handlers')} />
+  </div>
+  <div class="source-footer">
+    <span>Runs in Godot</span>
+    <a href={source.href}>{source.label}</a>
+    <a href={scene.href}>{scene.label}</a>
+  </div>
+</figure>

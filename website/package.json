@@ -1,0 +1,25 @@
+{
+  "name": "estragon-website",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@1.22.22",
+  "engines": { "node": "^22.19.0" },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "check:dist": "node --experimental-strip-types scripts/check-dist.ts",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "5.18.2",
+    "shiki": "3.23.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "^22.0.0",
+    "parse5": "^7.3.0",
+    "typescript": "5.9.3"
+  }
+}
