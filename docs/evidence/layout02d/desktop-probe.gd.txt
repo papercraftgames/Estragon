@@ -1,0 +1,49 @@
+extends SceneTree
+
+var hits := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func find_button(node: Node, prefix: String) -> Node2D:
+	if node is Node2D and "text" in node and node.text.begins_with(prefix) and node.has_signal("pressed"): return node
+	var children: Array = node.get_layout_children() if node.has_method("get_layout_children") else node.get_children()
+	for child in children:
+		var found := find_button(child,prefix)
+		if found!=null: return found
+	return null
+
+func wait_frame() -> void:
+	for i in range(5): await process_frame
+	await RenderingServer.frame_post_draw
+
+func run() -> void:
+	root.title = "Estragon262Demo"
+	root.content_scale_factor = 1
+	root.size = Vector2i(960,720)
+	var home = load("res://app/Screens/generated/Home.gd").new()
+	root.add_child(home)
+	await wait_frame()
+	var app = find_button(home,"Button 2")
+	var local = find_button(home,"Button 1")
+	if app==null or local==null:
+		push_error("Demo buttons unavailable")
+		quit(1)
+		return
+	var point: Vector2 = app.get_global_transform_with_canvas()*(app.layout_size*0.5)
+	var image := root.get_texture().get_image()
+	image.save_png("res://gogodemo.png")
+	app.pressed.connect(func(): hits+=1)
+	var windows := []
+	var status := OS.execute("xdotool",["search","--onlyvisible","--name","Estragon262Demo"],windows)
+	if status!=0: status = OS.execute("xdotool",["search","--onlyvisible","--name","."],windows)
+	if status!=0:
+		push_error("Missing X11 demo window")
+		quit(1)
+		return
+	var id: String = windows[0].strip_edges().split("\n")[0]
+	status = OS.execute("xdotool",["windowfocus",id,"mousemove","--window",id,str(roundi(point.x)),str(roundi(point.y)),"click","1"])
+	await wait_frame()
+	print("GOGODEMO_PROOF app=",app.global_position," extent=",app.layout_size," local=",local.global_position," pixel=",image.get_pixelv(Vector2i(point))," clicks=",hits," xdotool=",status)
+	var baseline := "--baseline" in OS.get_cmdline_user_args()
+	quit(0 if status==0 and hits==(0 if baseline else 1) else 1)

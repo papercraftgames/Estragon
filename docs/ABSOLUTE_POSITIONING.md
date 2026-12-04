@@ -35,7 +35,7 @@ For app-relative percentages on content-derived app axes, contributing lengths u
 
 Both app coordinates use actual native affine conversion. Mixed coordinates solve one application constraint while preserving the other local/layout coordinate. Rotation, scale and native parentage remain Godot-owned. Singular transforms or nonunique mixed constraints retain the previous usable native placement, diagnose once and recover on a valid transform event. App placement uses existing coordinators and queues, without per-frame polling.
 
-Local positioned axes scroll normally and contribute positive overflow. App-positioned axes compensate ancestor scrolling/movement and do not feed compensated translation into scroll ranges; the remaining local axis still contributes normally. Application space preserves ancestor clipping, native z/tree/CanvasLayer order, GUI first refusal and focus scope. Put an unclipped HUD beside the scroller under the Entry. There are no portals or extra input paths.
+Local positioned axes scroll normally and contribute positive overflow. App-positioned axes compensate ancestor scrolling/movement and do not feed compensated translation into scroll ranges; the remaining local axis still contributes normally. Positional application lengths select the [bounded native presentation policy](#application-clip-boundaries--layout-02d-262).
 
 ## Scope, transactions and persistence
 
@@ -70,7 +70,7 @@ Application edges use the nearest Entry's unpadded border-box. Single app ends p
 
 Paired app edges support **positive axis-aligned containing bases on each paired axis**: the app distance is divided by the corresponding native basis scale to allocate logical size. Rotated/sheared, reversed, singular or nonunique paired constraints reject and retain prior usable native geometry, then recover on valid native events. Single app end constraints support nonsingular rotated/scaled containing frames, including mixed local/auto other axes when the existing affine equation has a unique solution. Scalar width/height Lengths retain their ordinary non-inverse-scaled semantics. No AABB or general rotated constraint solver is introduced.
 
-Edges use the same retained Stack/Wrap/Grid participation, transparent Gogo forwarding, bounded borrowed projection and weak application registrations. They preserve actual clipping, GUI first refusal, z/order, focus/capture and scene ownership. Local ends scroll normally; app axes compensate without feeding scroll ranges. Independent Entry roots, plain native Nodes/Controls, physics-owned actors and 3D have no edge-anchor API; bounded Native2D wrappers retain child physics authority. Entry-root x/y remain unchanged.
+Edges use the same retained Stack/Wrap/Grid participation, transparent Gogo forwarding, bounded borrowed projection and weak application registrations. The same [application clip rules](#application-clip-boundaries--layout-02d-262) govern edges, with native GUI focus and scene ownership. Local ends scroll normally; app axes compensate without feeding scroll ranges. Independent Entry roots, plain native Nodes/Controls, physics-owned actors and 3D have no edge-anchor API; bounded Native2D wrappers retain child physics authority. Entry-root x/y remain unchanged.
 
 Open [Edges.tscn](../examples/edges/Edges.tscn) for dynamic intrinsic right/top, left/bottom, paired fill with a retained native Input, transparent bottom/right, mixed scrolling, application right/bottom, reactive resize and auto reset.
 
@@ -96,3 +96,25 @@ Without margins/insets, offset100/50 plus80×30 gives180×80; right20/bottom10 p
 Independent natural content and anchors are captured before final parent-dependent references. Fixed, physical, viewport and independently resolvable references contribute normally. An unavailable percentage resolves using the existing zero/diagnostic contract. Local percentages and paired allocations resolve against resulting final content once, preserving explicit overflow; they are not fed back into another intrinsic equation. For example, x150% with independent width80 can leave an auto parent80 wide and place the child at120. A previous stretched allocation is discarded when sizing becomes auto again. There is no iterative solver, new grammar, public flag or scheduler.
 
 The [Edges gallery](../examples/edges/Edges.gogo) includes Natural: width100%, omitted height, an intrinsically sized right/bottom Button and a four-edge Box containing80×30 content. It naturally measures50 high; removing content reduces it to40, switching only the Button's bottom to @ reduces it to20, and restoring local content restores50 while retaining native identity/focus. Existing changed-source layout invalidation handles growth, shrink, hide/removal, offsets/edges/margins, constraints and transparent Gogo roots.
+
+## Application clip boundaries — LAYOUT-02D #262
+
+An explicit positional `@` on `x`, `y`, `left`, `right`, `top` or `bottom` lets a managed visual subtree escape intervening Estragon scroll and `clip_content` rectangles. The nearest independent Entry2D is both the application coordinate reference and the escape boundary. The Entry's own clip and outer native clips, CanvasLayer, Viewport and Window remain active. Ordinary local positions, including numeric zero, retain their immediate logical parent's content rectangle and existing clips. Scalar `@` lengths continue to select measurement references.
+
+```gogo
+<Box vertical_scroll width="400px" height="240px" padding="20px">
+    <Box width="100%">
+        <Button right="20px" bottom="20px">Scrolls with content</Button>
+        <Button right="@20px" top="@20px">Application help</Button>
+        <Button right="@20px" y="auto">Application X, flowing Y</Button>
+    </Box>
+</Box>
+```
+
+Clipping applies to the whole visual subtree. A single app axis can move a whole Button or form out of a clipped parent. Its local or auto axis still follows logical layout and scroll, and contributes its usual intrinsic extent and positive overflow. The existing affine solver preserves app anchors under movement, scale, rotation and resize. An escaped subtree's own clip continues to apply to its local descendants. Another positional `@` can escape that clip within the same Entry, or target a nearer independent Entry if one owns the descendant.
+
+Managed output retains logical layout ancestry, sibling order, keyed identity and bindings. Its nearest Entry supplies a private native presentation host only while an intervening clip is active. Logical ancestor visibility still applies, including a responsive Grid area that is omitted. Returning to local or auto authority restores regular attachment. Compatible native focus and LineEdit caret/selection can survive attachment changes when the geometry remains eligible. Hiding or freeing the logical branch drops its hit targets and releases capture. Use `get_layout_child()` or GGX references to look up transient managed output by logical name.
+
+At equal native Z, the Entry draws and picks its presented branches after ordinary content. Entry-owned scrollbar chrome remains outside the Entry viewport and above its content. Peers use their effective branch Z and then logical sibling order. Controls inside presented branches use native GUI picking. An escaped Estragon Button uses its existing native focus endpoint for GUI picking and its Entry's existing pointer capture. An empty host has no hit surface. Explicit native CanvasItem Z affects drawing, including within foreign Controls, and Godot retains its native tree-order GUI rules for those Controls.
+
+The host can move transient managed Node2D subtrees in one canvas. Authored scene and borrowed parents/owners, foreign Controls or opaque masks across the relocation path, and physics, 3D or Viewport-owned descendants that cannot be moved safely stay under their native boundaries. A bounded diagnostic identifies the unsupported escape while retaining native placement authority and the authored geometry. Imperative changes to native canvas appearance without a native notification are picked up on the next relevant layout or presentation refresh. [Paired native evidence](evidence/LAYOUT02D_CLIP_ESCAPE.md)

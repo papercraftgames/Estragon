@@ -1,0 +1,18 @@
+{
+  "source": "2e1c1cb82c9ddcdc0bc0d87cf704ac39d96c98b1",
+  "tarball": "e583de971d09bd4ba3493bcfe0476021bcdd8e2119335ffa8684009672daa9bc",
+  "engine": "4.0.4.stable.official.fc0b241c9",
+  "binary": "e9a0db9798cf53385693898af39f98d0065552c0808b9e7eb82cfcb0da880ae9",
+  "baseline": false,
+  "command": [
+    "/usr/local/bin/node",
+    "/evidence/layout262-final/tools/check-clip-escape.ts",
+    "--engine",
+    "4.0.4=/evidence/engine404/Godot_v4.0.4-stable_linux.x86_64",
+    "--engine",
+    "4.7=/evidence/engine47/Godot_v4.7-stable_linux.x86_64",
+    "--output",
+    "/evidence/layout262-final-feature"
+  ],
+  "installedBytesUnchanged": true
+}

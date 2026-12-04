@@ -1,6 +1,8 @@
 # Estragon work status and session handoff
 
-> **HOT-01 #259 — Revised production review:** [Gogo Live View](EDITOR.md#gogo-live-view) refreshes compatible GGX render bodies against retained application Scripts. The focused follow-up on [PR #263](https://github.com/papercraftgames/Estragon/pull/263) covers omitted paint, unloaded-screen deferral, external Gogo buffer recovery and graph latency. [Paired evidence](evidence/HOT01_REFRESH_BOUNDARIES.md) records verified scope and remaining limits. The owner controls merge.
+> **LAYOUT-02D #262 — In review.** Application-positioned managed 2D subtrees can escape intervening Estragon clips within the nearest Entry. See the [contract](ABSOLUTE_POSITIONING.md#application-clip-boundaries--layout-02d-262) and [paired native evidence](evidence/LAYOUT02D_CLIP_ESCAPE.md). The sole PR tracks CI and owner review.
+>
+> **HOT-01 #259 — Merged.** The owner merged [PR #263](https://github.com/papercraftgames/Estragon/pull/263) at `ab3f53c`. [Paired evidence](evidence/HOT01_REFRESH_BOUNDARIES.md) covers omitted paint, unloaded-screen deferral, external Gogo buffer recovery and graph latency.
 
 > **EDIT-02 #208:** The [scene-owned visual-authoring prototype is retired](DECISIONS.md#adr-0032--retire-scene-owned-visual-authoring). Stock Godot editing, native Gogo component attachment and explicit scene-child borrowing remain supported. PRs #256 and #257 are [historical prototype evidence](evidence/EDIT02_NATIVE_USABILITY.md). [Paired retirement verification](evidence/EDIT02_RETIREMENT.md). The live issue and retirement PR track owner review and merge.
 
