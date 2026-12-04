@@ -178,7 +178,7 @@ func run() -> void:
 	check(not ordinary.ok and ordinary.work.compiled>=2 and ordinary.work.import_cutoffs==0,
 		"removing the imported data shape invalidates the consumer hydration")
 	compare(ordinary,"ordinary imported model")
-	write(model,shape)
+	write(model,shape.replace("initial","repaired"))
 	var restored := build()
 	check(restored.ok and restored.work.compiled>=2,"repair restores imported hydration")
 	compare(restored,"repaired imported data")
