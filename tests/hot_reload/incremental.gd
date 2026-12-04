@@ -165,6 +165,23 @@ func run() -> void:
 	check(remapped.ok and remapped.work.compiled==7 and FileAccess.get_file_as_string("res://app/generated/Host.gd").contains("NativeB.gd"),"UID-only remap invalidates the warm frontend witness")
 	compare(remapped,"native UID remap")
 	ResourceUID.remove_id(uid)
+
+	var model := "res://app/Model.gogo"
+	var shape := '@bindable\nextends RefCounted\nvar title: String = "initial"\n'
+	write(model,shape)
+	write(Host,"extends Node2D\n"+Element+Text+'const Model = preload("M\\u006fdel.gd")\nvar model: Model = Model.new()\nfunc build_view() -> Element:\n\tself.model = {"title": "authored"}\n\treturn <Text text={self.model.title} />\n')
+	var typed := build()
+	check(typed.ok,"escaped import resolves a typed data shape")
+	compare(typed,"typed data seed")
+	write(model,shape.trim_prefix("@bindable\n"))
+	var ordinary := build()
+	check(not ordinary.ok and ordinary.work.compiled>=2 and ordinary.work.import_cutoffs==0,
+		"removing the imported data shape invalidates the consumer hydration")
+	compare(ordinary,"ordinary imported model")
+	write(model,shape)
+	var restored := build()
+	check(restored.ok and restored.work.compiled>=2,"repair restores imported hydration")
+	compare(restored,"repaired imported data")
 	print("HOT01_INCREMENTAL_ASSERTIONS ",checks," failed=",failed)
 	if not failed: print("HOT01_INCREMENTAL_OK")
 	quit(1 if failed else 0)
