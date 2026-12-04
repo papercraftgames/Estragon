@@ -60,6 +60,7 @@ func _discover() -> void:
 static func output_for(source: String) -> String: return ProjectSources.output_for(source)
 
 func _run(retired: Array = []) -> Dictionary:
+	if Profile.is_enabled(): _scope().profiler = Profile
 	var directory := DirAccess.open(_project)
 	_report["symlink_checks"] = {"status": "PASS" if directory != null and directory.has_method("is_link") else "BLOCKED", "reason": "Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced."}
 	var discovery_start := Time.get_ticks_usec()
@@ -210,7 +211,9 @@ func _run(retired: Array = []) -> Dictionary:
 	if _report.diagnostics.is_empty():
 		for item in compiled:
 			if isolated:
+				var started := Time.get_ticks_usec() if Profile.is_enabled() else 0
 				var checked := Validation.validate(item.result, _resource_path(item.output))
+				if Profile.is_enabled(): Profile.elapsed("build.isolated_reload",started)
 				for diagnostic in checked.diagnostics: _fail_source(diagnostic)
 				if not checked.ok:
 					_report.isolated_preflight.status = "FAIL"
@@ -219,7 +222,9 @@ func _run(retired: Array = []) -> Dictionary:
 			# never simulated with a cached Script. Native actual-path reload is
 			# mandatory, including no-op builds, before this transaction can commit.
 			_report.work.validated += 1
+			var actual_started := Time.get_ticks_usec() if Profile.is_enabled() else 0
 			_refresh_cache(item, cache_state)
+			if Profile.is_enabled(): Profile.elapsed("build.actual_reload",actual_started)
 			if not _report.diagnostics.is_empty(): break
 	if Profile.is_enabled(): Profile.elapsed("build.validation",validation_start)
 	_report.timing.actual_path_us = Time.get_ticks_usec()-validation_start
@@ -231,6 +236,7 @@ func _run(retired: Array = []) -> Dictionary:
 		for operation in operations: _report.changed.append(operation.path)
 		_report.ok = true
 		_report.work.written = operations.size()
+		var bookkeeping := Time.get_ticks_usec() if Profile.is_enabled() else 0
 		var reverse := {}
 		for item in compiled:
 			var key := _resource_path(item.source)
@@ -252,6 +258,7 @@ func _run(retired: Array = []) -> Dictionary:
 				live[item.output].dependencies.sort()
 			_report.live_environment = environment
 			_report.live = live
+		if Profile.is_enabled(): Profile.elapsed("build.bookkeeping",bookkeeping)
 	_cleanup(operations)
 	return _report
 

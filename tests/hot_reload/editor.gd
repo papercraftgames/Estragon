@@ -1,6 +1,7 @@
 @tool
 extends EditorPlugin
 
+const Profile = preload("res://addons/estragon/editor/profile.tres")
 const Session = preload("session.gd")
 const Host := "res://app/Host.gogo"
 const Published := "res://app/generated/Host.gd"
@@ -11,6 +12,8 @@ var mode := OS.get_environment("HOT01_MODE")
 var result := {}
 var failed := false
 var save_event_ms := 0
+var profile_saves := false
+var save_cpu := {}
 
 func _enter_tree() -> void:
 	interface = get_editor_interface()
@@ -73,6 +76,9 @@ func save_edit(path: String, replacement: Array) -> bool:
 	code.text = expected
 	var item := action(scripts,"Save","Save All")
 	if item.is_empty(): return false
+	if profile_saves:
+		Profile.reset()
+		save_cpu = _cpu()
 	save_event_ms = Time.get_ticks_msec()
 	item.menu.id_pressed.emit(item.menu.get_item_id(item.index))
 	return await wait_for(func(): return FileAccess.get_file_as_string(path)==expected,"stock Script File > Save writes Gogo")
@@ -165,13 +171,15 @@ func save_revision(session: EditorDebuggerSession, path: String, old: String, ne
 		print("HOT01_PRODUCTION_STATUS ",addon._live_view.status)
 		return false
 	var committed := Time.get_ticks_msec()-start
+	var cpu := _cpu_delta(save_cpu,_cpu()) if profile_saves else {}
+	var stages: Dictionary = Profile.snapshot() if profile_saves else {}
 	var build: Dictionary = addon.last_report.get("work",{}).duplicate()
 	var timing: Dictionary = addon.last_report.get("timing",{}).duplicate()
 	var frame := await request(session,"observe")
 	if frame.is_empty(): return false
 	var work: Dictionary = addon._live_view.last_result.duplicate()
 	var shown: int = work.get("draw_observed_at_ms",0)
-	result.samples.append({"commit_ms":committed,"frame_ms":Time.get_ticks_msec()-start,"draw_ms":shown-start if shown>0 else null,"build":build,"timing":timing,"work":work})
+	result.samples.append({"commit_ms":committed,"frame_ms":Time.get_ticks_msec()-start,"draw_ms":shown-start if shown>0 else null,"build":build,"timing":timing,"work":work,"cpu_to_ack":cpu,"profile":stages})
 	return true
 
 func production() -> void:
@@ -432,14 +440,38 @@ func external_buffer_review(session: EditorDebuggerSession) -> bool:
 	check(code.text==dirty and FileAccess.get_file_as_string(Host)==external,"dirty text and newer disk bytes both survive conflict")
 	return true
 
+func _cpu() -> Dictionary:
+	var values := {}
+	var tick_rate := int(OS.get_environment("HOT01_CLK_TCK"))
+	if tick_rate<=0: return values
+	var pids := {"editor":OS.get_process_id(),"game":bridge.ready.state.get("pid",0)}
+	for process in pids:
+		var stat := FileAccess.get_file_as_string("/proc/%s/stat"%pids[process])
+		var fields := stat.substr(stat.rfind(")")+2).split(" ",false)
+		if fields.size()>12: values[process] = 1000.0*(int(fields[11])+int(fields[12]))/tick_rate
+	return values
+
+func _cpu_delta(before: Dictionary, after: Dictionary) -> Dictionary:
+	var values := {}
+	for process in before:
+		if after.has(process): values[process] = after[process]-before[process]
+	return values
+
 func measure_scaling(session: EditorDebuggerSession, leaf: String) -> void:
 	var previous := "Leaf one"
-	for index in range(6):
+	Profile.set_enabled(true)
+	profile_saves = true
+	var idle := _cpu()
+	await get_tree().create_timer(1.0).timeout
+	result.idle_cpu_ms = _cpu_delta(idle,_cpu())
+	for index in range(maxi(1,int(OS.get_environment("HOT01_SAMPLES")))):
 		var updated := "Measured label "+str(index)
 		if not await save_revision(session,leaf,previous,updated,index+1):
 			check(false,"scaling sample applies")
 			return
 		previous = updated
+	Profile.set_enabled(false)
+	profile_saves = false
 	var frame := await request(session,"observe")
 	check(frame.get("leaf_text")==previous,"scaling edits reach the rendered game")
 func revised(session: EditorDebuggerSession) -> bool:

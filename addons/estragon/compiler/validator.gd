@@ -46,6 +46,8 @@ func _component(node: Model.Component) -> void:
 	if resolved.is_empty(): return
 	node.runtime_class = resolved.get("project_alias",resolved.get("runtime_alias",resolved.get("native_alias",node.name)))
 	if resolved.script!=null: node.runtime_script = resolved.script.resource_path
+	var profile = file.project.profiler if file.project!=null else null
+	var started := Time.get_ticks_usec() if profile!=null else 0
 	var properties: Dictionary = {}
 	var signals: Dictionary = {}
 	for property in ClassDB.class_get_property_list(resolved.native): properties[property.name] = property
@@ -57,6 +59,7 @@ func _component(node: Model.Component) -> void:
 		for event in script.get_script_signal_list():
 			if not signals.has(event.name): signals[event.name] = resolver.signal_contract(script,event)
 		script = script.get_base_script()
+	if profile!=null: profile.elapsed("validator.native_reflection",started)
 	properties.merge(resolved.get("properties",{}),true)
 	signals.merge(resolved.get("signals",{}),true)
 	if VisualStyle.marked(resolved.script,"ESTRAGON_OPTION") and not node.attributes.any(func(attribute): return attribute.name=="value" or attribute.kind=="spread"):

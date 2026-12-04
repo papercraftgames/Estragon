@@ -13,6 +13,7 @@ var reads: Dictionary = {}
 var observed: Dictionary = {}
 var native_reads: Dictionary = {}
 var native_signal_tokens: Dictionary = {}
+var profiler
 func _init(project: String = "res://") -> void:
 	root = ProjectSettings.globalize_path(project).simplify_path().trim_suffix("/")
 func _fail(message: String) -> void: errors.append(message)
