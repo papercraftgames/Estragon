@@ -105,6 +105,31 @@ func run() -> void:
 	var retired := build()
 	check(retired.ok and retired.work.compiled==4 and not FileAccess.file_exists("res://app/generated/Independent.gd"),"deleted source retires its artifacts")
 	compare(retired,"inventory repair")
+	var config := "res://gogo.config.json"
+	write(config,"{\"version\":1,\"source_roots\":[\"app\"]}\n")
+	var config_edit := build()
+	check(config_edit.ok and config_edit.work.compiled==4 and config_edit.work.validated==4,"changed config bytes invalidate the warm environment")
+	compare(config_edit,"config edit")
+
+	var library := "res://app/Library.gogo"
+	write(library,"extends RefCounted\nexport layout const <Shared gap=\"4px\">\n\t<Main />\n</Shared>\n")
+	var before_host := FileAccess.get_file_as_string(Host)
+	write(Host,"extends Node2D\n"+Element+"const library = preload(\"Library.gd\")\nfunc build_view() -> Element:\n\treturn <library.Shared />\n")
+	var preset := build()
+	check(preset.ok and preset.work.compiled==5,"exported layout gets a fresh consumer on import")
+	if preset.ok:
+		replace(library,"4px","9px")
+		var changed_preset := build()
+		check(changed_preset.ok and changed_preset.work.compiled>=2 and changed_preset.work.import_cutoffs==0,"a changed exported default keeps whole-source invalidation")
+		compare(changed_preset,"exported preset edit")
+	write(Host,before_host)
+	var reset_import := build()
+	check(reset_import.ok,"restoring an import replaces previous consumer edges")
+	if reset_import.ok:
+		replace(library,"9px","6px")
+		var after_reset := build()
+		check(after_reset.ok and after_reset.work.compiled==1,"the retired import no longer recompiles its former consumer")
+		compare(after_reset,"retired import edge")
 	print("HOT01_INCREMENTAL_ASSERTIONS ",checks," failed=",failed)
 	if not failed: print("HOT01_INCREMENTAL_OK")
 	quit(1 if failed else 0)
