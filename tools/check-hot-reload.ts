@@ -25,7 +25,7 @@ const fanout = fanoutArg ? Number(fanoutArg.split('=')[1]) : 0;
 const width = wideArg ? Number(wideArg.split('=')[1]) : 0;
 if (!Number.isInteger(samples) || samples < 1 || samples > 40 || !Number.isInteger(fanout) || fanout < 0 || fanout > 100 || !Number.isInteger(width) || width < 0 || width > 160) throw Error('Invalid scaling workload');
 if ((samplesArg || fanoutArg || wideArg) && !scaling) throw Error('Sample, fan-out and render width options require --scaling');
-const clockTicks = scaling ? execFileSync('getconf', ['CLK_TCK'], {encoding: 'utf8'}).trim() : '';
+const clockTicks = scaling || demo ? execFileSync('getconf', ['CLK_TCK'], {encoding: 'utf8'}).trim() : '';
 const countArg = process.argv.find(arg => arg.startsWith('--unaffected='));
 const unaffected = countArg ? Number(countArg.split('=')[1]) : 0;
 if (!Number.isInteger(unaffected) || unaffected < 0) throw Error('Expected a nonnegative --unaffected count');

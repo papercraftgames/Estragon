@@ -192,6 +192,8 @@ func demo() -> void:
 	result.before = before
 	result.samples = []
 	check(before.text=="x" and before.focus and before.caret==1,"stock input updates the original GogoDemo binding")
+	Profile.set_enabled(true)
+	profile_saves = true
 	var home := "res://app/Screens/Home.gogo"
 	var imported := "res://app/Screens/NamedComponents.gogo"
 	if not await save_revision(session,home,"Estragon App:","Estragon App updated:",1,55000): return
@@ -199,12 +201,21 @@ func demo() -> void:
 	check(heading.get("heading")=="Estragon App updated:","actual Home Save reaches the first rendered frame")
 	var source := FileAccess.get_file_as_string(imported)
 	check(source.contains("NAMED COMPONENTS / CORE-03"),"original imported view label is present")
+	Profile.reset()
+	var cpu_before := _cpu()
+	var saved_at := Time.get_ticks_msec()
 	check(external_write(imported,source.replace("NAMED COMPONENTS / CORE-03","NAMED COMPONENTS / updated")),"external imported edit writes saved bytes")
 	interface.get_resource_filesystem().scan()
 	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View revision 2 applied"),"imported GogoDemo revision applies",55000):
 		print("HOT01_DEMO_STATUS ",addon._live_view.status)
 		return
+	var cpu := _cpu_delta(cpu_before,_cpu())
+	var stages := Profile.snapshot()
 	var after := await request(session,"imported")
+	var observed: int = addon._live_view.last_result.get("draw_observed_at_ms",0)
+	result.external_sample = {"draw_ms":observed-saved_at if observed>0 else null,"cpu_to_ack":cpu,"profile":stages,"build":addon.last_report.work,"timing":addon.last_report.timing}
+	profile_saves = false
+	Profile.set_enabled(false)
 	result.after = after
 	check(after.get("imported")=="NAMED COMPONENTS / updated","actual imported edit reaches the original view")
 	for key in ["pid","home","input","text","caret","focus","heading_id","imported_id","button"]:
