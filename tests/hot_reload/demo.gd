@@ -33,6 +33,7 @@ func start() -> void:
 		key.unicode = 120
 		key.pressed = down
 		Input.parse_input_event(key)
+		Input.flush_buffered_events()
 		await get_tree().process_frame
 	var button := find_label(home,"Button 2")
 	button.pressed.connect(func(): clicks+=1)
@@ -53,6 +54,7 @@ func send(label: String) -> void:
 			mouse.button_index = MOUSE_BUTTON_LEFT
 			mouse.pressed = down
 			Input.parse_input_event(mouse)
+			Input.flush_buffered_events()
 			await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var heading := find_label(home,"Estragon App")

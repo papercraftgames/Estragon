@@ -114,9 +114,10 @@ func run() -> void:
 	var library := "res://app/Library.gogo"
 	write(library,"extends RefCounted\nexport layout const <Shared gap=\"4px\">\n\t<Main />\n</Shared>\n")
 	var before_host := FileAccess.get_file_as_string(Host)
-	write(Host,"extends Node2D\n"+Element+"const library = preload(\"Library.gd\")\nfunc build_view() -> Element:\n\treturn <library.Shared />\n")
+	write(Host,"extends Node2D\n"+Element+"const Library = preload(\"Library.gd\")\nvar library: Library = Library.new()\nfunc build_view() -> Element:\n\treturn <library.Shared />\n")
 	var preset := build()
 	check(preset.ok and preset.work.compiled==5,"exported layout gets a fresh consumer on import")
+	if not preset.ok: print("HOT01_PRESET_DIAGNOSTICS ",preset.diagnostics)
 	if preset.ok:
 		replace(library,"4px","9px")
 		var changed_preset := build()
@@ -125,7 +126,7 @@ func run() -> void:
 	write(Host,before_host)
 	var reset_import := build()
 	check(reset_import.ok,"restoring an import replaces previous consumer edges")
-	if reset_import.ok:
+	if reset_import.ok and preset.ok:
 		replace(library,"9px","6px")
 		var after_reset := build()
 		check(after_reset.ok and after_reset.work.compiled==1,"the retired import no longer recompiles its former consumer")
