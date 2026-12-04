@@ -1,0 +1,45 @@
+extends Node2D
+
+const Element = preload("res://addons/estragon/runtime/composition/element.gd")
+const Entry = preload("res://addons/estragon/runtime/node/estragon_2d.gd")
+const Box = preload("res://addons/estragon/runtime/node/box.gd")
+const Grid = preload("res://addons/estragon/runtime/node/grid.gd")
+const Button = preload("res://addons/estragon/runtime/node/button.gd")
+const Input = preload("res://addons/estragon/runtime/node/input.gd")
+
+layout const <Base gap="20px" rows={["auto", "1fr"]}>
+    <Header /> <Header />
+    <Side width="25%" /> <Body width="75%" direction="column" />
+</Base>
+
+@bindable var anchor: String = "@20px"
+@bindable var body_visible: bool = true
+@bindable var scrolling: bool = true
+@bindable var caption: String = "Edit this"
+var local_clicks := 0
+var app_clicks := 0
+
+func local_pressed() -> void:
+    local_clicks += 1
+
+func app_pressed() -> void:
+    app_clicks += 1
+
+func build_view() -> Element:
+    return <Entry name="UI" width="100%" height="100%" background_color="#202020">
+        <Base width="100%" height="100%">
+            <Header height="100px" />
+            <Side />
+            <Body name="Body" padding="20px" gap="20px" horizontal_align="end" vertical_scroll={self.scrolling} visible={self.body_visible}>
+                <Box name="Panel" width="100%">
+                    <Box background_color="#0022AA" left="10px" right="10px" top="10px" bottom="10px" />
+                    <Button name="Local" right="20px" bottom="20px" pressed={local_pressed}>Button 1</Button>
+                    <Button name="App" right="@20px" top="@20px" pressed={app_pressed}>Button 2</Button>
+                </Box>
+                <Box name="FieldPanel" width="100%" height="44px" top={self.anchor} right="@160px">
+                    <Input name="Field" width="140px" value={self.caption}/>
+                </Box>
+                <Box width="100%" height="950px" background_color="#335544" />
+            </Body>
+        </Base>
+    </Entry>
