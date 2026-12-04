@@ -12,6 +12,9 @@ const review = process.argv.includes('--review');
 const reviewBaseline = process.argv.includes('--review-baseline');
 const revised = process.argv.includes('--revised');
 const baseline = process.argv.includes('--baseline');
+const portArg = process.argv.find(arg => arg.startsWith('--debug-port='));
+const port = portArg ? Number(portArg.slice('--debug-port='.length)) : null;
+if (port !== null && (!Number.isInteger(port) || port < 1024 || port > 65535)) throw Error('Invalid local debugger port');
 const demoArg = process.argv.find(arg => arg.startsWith('--demo='));
 const demo = demoArg?.slice('--demo='.length);
 if (demoArg && (!demo || !path.isAbsolute(demo))) throw Error('Expected an absolute GogoDemo checkout');
@@ -33,7 +36,7 @@ const modeIndex = process.argv.indexOf('--mode');
 const mode = modeIndex === -1 ? null : process.argv[modeIndex + 1];
 if (modeIndex !== -1 && ![...modes,'product'].includes(mode ?? '')) throw Error('Unknown probe mode');
 if ((demo || differential || review || reviewBaseline || large || revised || baseline || scaling || unaffected) && mode!=='product') throw Error('--large requires --mode product');
-const options = parseCLI(process.argv.slice(2).filter((arg, index) => !['--large','--revised','--baseline','--scaling','--review','--review-baseline','--differential',countArg,samplesArg,fanoutArg,wideArg,demoArg].includes(arg) && (modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2))));
+const options = parseCLI(process.argv.slice(2).filter((arg, index) => !['--large','--revised','--baseline','--scaling','--review','--review-baseline','--differential',countArg,samplesArg,fanoutArg,wideArg,demoArg,portArg].includes(arg) && (modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2))));
 if (process.platform !== 'linux') throw Error('Use the approved Linux engines');
 const addon = 'node_modules/@papercraftgames/estragon/addons/estragon';
 const driver = 'tests/hot_reload';
@@ -188,7 +191,8 @@ run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --re
             void playKeys.catch(() => {});
             let editorPassed = false;
             try {
-                const editor = await stage('editor', [...args, '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--editor'],
+                const debugServer = port === null ? [] : ['--debug-server', 'tcp://127.0.0.1:' + port];
+                const editor = await stage('editor', [...args, ...debugServer, '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--editor'],
                     'HOT01_EDITOR_OK', { ...box.env, HOT01_MODE: selection, HOT01_REVISED: revised ? '1' : '0', HOT01_BASELINE: baseline ? '1' : '0', HOT01_SCALING: scaling ? '1' : '0', HOT01_REVIEW: review ? '1' : '0', HOT01_REVIEW_BASELINE: reviewBaseline ? '1' : '0', HOT01_UNAFFECTED: String(unaffected), HOT01_SAMPLES: String(samples), HOT01_CLK_TCK: clockTicks, HOT01_DEMO: demo ? "1" : "0" });
                 editorPassed = editor.status==='PASS';
                 if (!editorPassed) failed.push(engine.label + '/' + selection);
