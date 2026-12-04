@@ -168,19 +168,23 @@ func run() -> void:
 
 	var model := "res://app/Model.gogo"
 	var shape := '@bindable\nextends RefCounted\nvar title: String = "initial"\n'
+	var hydration := '.assign(self, "model", Model.new()'
+	var generated_host := "res://app/generated/Host.gd"
 	write(model,shape)
-	write(Host,"extends Node2D\n"+Element+Text+'const Model = preload("M\\u006fdel.gd")\nvar model: Model = Model.new()\nfunc build_view() -> Element:\n\tself.model = {"title": "authored"}\n\treturn <Text text={self.model.title} />\n')
+	write(Host,"extends Node2D\n"+Element+Text+'const Model = preload("M\\u006fdel.gd")\nvar model: Model = Model.new()\nfunc build_view() -> Element:\n\tself.model = Model.new()\n\treturn <Text text={self.model.title} />\n')
 	var typed := build()
-	check(typed.ok,"escaped import resolves a typed data shape")
+	check(typed.ok and FileAccess.get_file_as_string(generated_host).contains(hydration),"escaped import resolves a typed data shape")
 	compare(typed,"typed data seed")
 	write(model,shape.trim_prefix("@bindable\n"))
 	var ordinary := build()
-	check(not ordinary.ok and ordinary.work.compiled>=2 and ordinary.work.import_cutoffs==0,
+	check(ordinary.ok and ordinary.work.compiled>=2 and ordinary.work.import_cutoffs==0
+		and not FileAccess.get_file_as_string(generated_host).contains(hydration),
 		"removing the imported data shape invalidates the consumer hydration")
 	compare(ordinary,"ordinary imported model")
 	write(model,shape.replace("initial","repaired"))
 	var restored := build()
-	check(restored.ok and restored.work.compiled>=2,"repair restores imported hydration")
+	check(restored.ok and restored.work.compiled>=2
+		and FileAccess.get_file_as_string(generated_host).contains(hydration),"repair restores imported hydration")
 	compare(restored,"repaired imported data")
 	print("HOT01_INCREMENTAL_ASSERTIONS ",checks," failed=",failed)
 	if not failed: print("HOT01_INCREMENTAL_OK")
