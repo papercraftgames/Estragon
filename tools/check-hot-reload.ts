@@ -12,6 +12,7 @@ const review = process.argv.includes('--review');
 const reviewBaseline = process.argv.includes('--review-baseline');
 const revised = process.argv.includes('--revised');
 const baseline = process.argv.includes('--baseline');
+const differential = process.argv.includes('--differential');
 const scaling = process.argv.includes('--scaling');
 const samplesArg = process.argv.find(arg => arg.startsWith('--samples='));
 const fanoutArg = process.argv.find(arg => arg.startsWith('--fanout='));
@@ -28,8 +29,8 @@ if (!Number.isInteger(unaffected) || unaffected < 0) throw Error('Expected a non
 const modeIndex = process.argv.indexOf('--mode');
 const mode = modeIndex === -1 ? null : process.argv[modeIndex + 1];
 if (modeIndex !== -1 && ![...modes,'product'].includes(mode ?? '')) throw Error('Unknown probe mode');
-if ((review || reviewBaseline || large || revised || baseline || scaling || unaffected) && mode!=='product') throw Error('--large requires --mode product');
-const options = parseCLI(process.argv.slice(2).filter((arg, index) => !['--large','--revised','--baseline','--scaling','--review','--review-baseline',countArg,samplesArg,fanoutArg,wideArg].includes(arg) && (modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2))));
+if ((differential || review || reviewBaseline || large || revised || baseline || scaling || unaffected) && mode!=='product') throw Error('--large requires --mode product');
+const options = parseCLI(process.argv.slice(2).filter((arg, index) => !['--large','--revised','--baseline','--scaling','--review','--review-baseline','--differential',countArg,samplesArg,fanoutArg,wideArg].includes(arg) && (modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2))));
 if (process.platform !== 'linux') throw Error('Use the approved Linux engines');
 const addon = 'node_modules/@papercraftgames/estragon/addons/estragon';
 const driver = 'tests/hot_reload';
@@ -152,6 +153,16 @@ renderer/rendering_method="gl_compatibility"
 [node name="Game" type="Node"]
 script = ExtResource("1")
 `);
+            if (differential) {
+                for (const file of fs.readdirSync(path.join(box.project, "app"))) fs.unlinkSync(path.join(box.project, "app", file));
+                const proof = await stage("differential", [...args, "--headless", "--script", "res://" + driver + "/incremental.gd"], "HOT01_INCREMENTAL_OK");
+                if (proof.status !== "PASS") throw Error("Warm/cold differential failed");
+                writeJSON(path.join(out, "provenance.json"), {source: packed.manifest.sourceHead, engine: box.version, binary_sha256: box.inputHash, command: process.argv, package: packed.manifest.tarball_sha256});
+                for (const [file, hash] of Object.entries(packed.manifest.files)) {
+                    if (sha256(path.join(box.project, "node_modules/@papercraftgames/estragon", file)) !== hash) throw Error("Installed byte changed: " + file);
+                }
+                continue;
+            }
             const indexed = await indexProject(box, box.project, path.join(out, 'import.log'), ['--audio-driver', 'Dummy']);
             writeJSON(path.join(out, 'import.json'), indexed);
             if (indexed.status !== 'PASS') throw Error('Cold editor import failed');

@@ -1,0 +1,110 @@
+extends SceneTree
+
+const Build = preload("res://addons/estragon/editor/build_service.gd")
+const Background = preload("res://addons/estragon/editor/background_changes.gd")
+const Leaf := "res://app/Leaf.gogo"
+const Mid := "res://app/Mid.gogo"
+const Host := "res://app/Host.gogo"
+const Probe := "res://app/generated/Probe.gd"
+const Element := "const Element = preload(\"res://addons/estragon/runtime/composition/element.gd\")\n"
+const Text := "const Text = preload(\"res://addons/estragon/runtime/node/text.gd\")\n"
+var observer = Background.new()
+var memo := {}
+var checks := 0
+var failed := false
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print("HOT01_INCREMENTAL ",label,": ",ok)
+	failed = failed or not ok
+
+func write(path: String, content: String) -> void:
+	var file := FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(content)
+	file.close()
+
+func replace(path: String, from: String, to: String) -> void:
+	var original := FileAccess.get_file_as_string(path)
+	check(original.contains(from),"fixture contains "+from)
+	write(path,original.replace(from,to))
+
+func build() -> Dictionary:
+	var change: Dictionary = observer.poll()
+	var before: Dictionary = observer.begin(change.get("snapshot",{}))
+	var report := Build.run_build("res://",observer.retired(before),null,true,before,memo,true)
+	observer.accept(before,report)
+	return report
+
+func compare(warm: Dictionary, label: String) -> void:
+	var cold := Build.run_build("res://",[],null,true)
+	check(warm.ok==cold.ok and warm.outputs==cold.outputs and warm.source_diagnostics==cold.source_diagnostics and warm.diagnostics==cold.diagnostics,label+" diagnostics and inventory")
+	if warm.ok:
+		check(warm.background_artifacts==cold.background_artifacts and warm.live==cold.live and cold.changed.is_empty(),label+" code, map and live descriptors")
+
+func run() -> void:
+	var leaf := "extends Node2D\n"+Element+Text+"@bindable var caption: String = \"stored\"\nfunc build_view() -> Element:\n\treturn <Text text=\"One\" width=\"80px\" />\n"
+	write(Leaf,leaf)
+	write(Mid,"extends \"Leaf.gd\"\n")
+	write(Host,"extends Node2D\n"+Element+"const Mid = preload(\"Mid.gd\")\nfunc build_view() -> Element:\n\treturn <Mid caption=\"authored\" />\n")
+	write("res://app/Probe.gogo","extends RefCounted\nstatic func witness() -> String:\n\treturn \"saved\"\n")
+	var initial := build()
+	check(initial.ok and initial.work.compiled==4 and initial.work.validated==4,"cold seed validates every output")
+	if not initial.ok:
+		print(JSON.stringify(initial))
+		quit(1)
+		return
+
+	replace(Leaf,"One","émoji 🐈 long")
+	var body := build()
+	check(body.ok and body.work.compiled==1 and body.work.import_cutoffs>=2 and body.work.validated==4 and body.work.written==2,"Unicode visual edit cuts direct and inherited readers but validates every native path")
+	compare(body,"visual edit")
+	replace(Leaf,"80px","125px")
+	var next := build()
+	check(next.ok and next.work.compiled==1,"repeated visual edit advances prior source observations")
+	compare(next,"geometry edit")
+
+	replace(Leaf,"caption: String","title: String")
+	var rejected := build()
+	check(not rejected.ok and rejected.work.compiled>=3 and FileAccess.get_file_as_bytes("res://app/generated/Leaf.gd").get_string_from_utf8().contains("caption"),"typed declaration propagates and invalid consumer retains previous artifacts")
+	compare(rejected,"invalid consumer")
+	replace(Host,"caption=","title=")
+	var repaired := build()
+	check(repaired.ok and repaired.work.compiled>=3 and repaired.work.validated==4,"metadata repair recompiles transitive readers")
+	compare(repaired,"metadata repair")
+
+	replace(Leaf,"func build_view", "# moved declaration\nfunc build_view")
+	var moved := build()
+	check(moved.ok and moved.work.compiled>=3 and moved.work.import_cutoffs==0,"comments and moved source spans retain conservative propagation")
+	compare(moved,"moved source")
+	memo.clear()
+	var cold_cache := build()
+	check(cold_cache.ok and cold_cache.work.compiled==4 and cold_cache.work.validated==4,"memo loss restores full frontend and native validation")
+
+	var actual: GDScript = load(Probe)
+	var published := FileAccess.get_file_as_string(Probe)
+	actual.source_code = published.replace("\"saved\"","\"stale\"")
+	var stale_reload := actual.reload()
+	actual.source_code = published
+	check(stale_reload==OK and actual.call("witness")=="stale","equal source bytes reproduce obsolete compiled native code")
+	var validated := build()
+	check(validated.ok and validated.work.compiled==0 and validated.work.validated==4 and load(Probe)==actual and actual.call("witness")=="saved","warm reuse still reloads actual Script identity and rejects stale bytecode as evidence")
+
+	var map_path := Probe+".map.json"
+	write(map_path,"tampered")
+	var artifact := build()
+	check(artifact.ok and artifact.work.compiled==4 and artifact.work.written==1,"changed generated map invalidates the exact output witness")
+	compare(artifact,"map repair")
+
+	write("res://app/Independent.gogo","extends RefCounted\n")
+	var added := build()
+	check(added.ok and added.work.compiled==5,"added source invalidates inventory")
+	DirAccess.remove_absolute("res://app/Independent.gogo")
+	var retired := build()
+	check(retired.ok and retired.work.compiled==4 and not FileAccess.file_exists("res://app/generated/Independent.gd"),"deleted source retires its artifacts")
+	compare(retired,"inventory repair")
+	print("HOT01_INCREMENTAL_ASSERTIONS ",checks," failed=",failed)
+	if not failed: print("HOT01_INCREMENTAL_OK")
+	quit(1 if failed else 0)
