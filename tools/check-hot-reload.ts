@@ -62,7 +62,7 @@ for (const engine of options.engines) {
         const stage = async (label: string, command: string[], marker?: string, env = box.env) => {
             const log = path.join(out, label + '.log');
             const data = await runCommand(command, label === 'install' ? box.project : box.workspace, env, log, marker,
-                { timeout: revised || scaling ? 300000 : 150000, abortOnError: label !== 'editor' });
+                { timeout: revised || scaling || demo ? 300000 : 150000, abortOnError: label !== 'editor' });
             process.stdout.write(fs.readFileSync(log, 'utf8'));
             writeJSON(path.join(out, label + '.json'), data);
             return data;

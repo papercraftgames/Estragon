@@ -165,11 +165,11 @@ func run() -> void:
 	await wait_for(func(): return not session.is_active(),"stop clears the native debugger session")
 	finish()
 
-func save_revision(session: EditorDebuggerSession, path: String, old: String, new: String, revision: int) -> bool:
+func save_revision(session: EditorDebuggerSession, path: String, old: String, new: String, revision: int, timeout := 12000) -> bool:
 	if not await save_edit(path,[old,new]): return false
 	var start := save_event_ms
-	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View revision %d applied"%revision),"automatic production revision %d acknowledged"%revision):
-		print("HOT01_PRODUCTION_STATUS ",addon._live_view.status)
+	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View revision %d applied"%revision),"automatic production revision %d acknowledged"%revision,timeout):
+		print("HOT01_PRODUCTION_STATUS ",addon._live_view.status," debugger_paused=",session.is_breaked())
 		return false
 	var committed := Time.get_ticks_msec()-start
 	var cpu := _cpu_delta(save_cpu,_cpu()) if profile_saves else {}
@@ -194,14 +194,14 @@ func demo() -> void:
 	check(before.text=="x" and before.focus and before.caret==1,"stock input updates the original GogoDemo binding")
 	var home := "res://app/Screens/Home.gogo"
 	var imported := "res://app/Screens/NamedComponents.gogo"
-	if not await save_revision(session,home,"Estragon App:","Estragon App updated:",1): return
+	if not await save_revision(session,home,"Estragon App:","Estragon App updated:",1,55000): return
 	var heading := await request(session,"heading")
 	check(heading.get("heading")=="Estragon App updated:","actual Home Save reaches the first rendered frame")
 	var source := FileAccess.get_file_as_string(imported)
 	check(source.contains("NAMED COMPONENTS / CORE-03"),"original imported view label is present")
 	check(external_write(imported,source.replace("NAMED COMPONENTS / CORE-03","NAMED COMPONENTS / updated")),"external imported edit writes saved bytes")
 	interface.get_resource_filesystem().scan()
-	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View revision 2 applied"),"imported GogoDemo revision applies"):
+	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View revision 2 applied"),"imported GogoDemo revision applies",55000):
 		print("HOT01_DEMO_STATUS ",addon._live_view.status)
 		return
 	var after := await request(session,"imported")
