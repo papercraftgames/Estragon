@@ -68,8 +68,21 @@ bun install --frozen-lockfile
 bun run check
 ```
 
-- The paired warm/cold differential passed 43 assertions on each engine. It compares diagnostic text and locations, the output inventory, exact code/map digests and Live View descriptors. Its covered transitions include Unicode visual and geometry changes, repeated saves, transitive inheritance, changed bindable declarations and repair, moved source lines, exported preset defaults, import removal, config and inventory changes, memo loss, and generated-map mutation. The native stale-bytecode control retains Script identity and restores the correct executable after proving that equal source bytes can describe stale compiled state.
+- The paired warm/cold differential passed 57 assertions on each engine. It compares diagnostic text and locations, the output inventory, exact code/map digests and Live View descriptors. Its covered transitions include Unicode visual and geometry changes, repeated saves, transitive inheritance, changed bindable declarations and repair, moved source lines, exported preset defaults, import removal, config and inventory changes, missing tags, ambiguous aliases, rename, native UID remaps, memo loss, and generated-map mutation. The native stale-bytecode control retains Script identity and restores the correct executable after proving that equal source bytes can describe stale compiled state.
 - The pinned 4.7 editor refocus collector passed native focus, external edits, unsaved Play rejection/repair and self-output quiescence. The pinned routine smoke and all 30 contributor policy tests passed.
-- The final paired editor runs and the original GogoDemo verification are being collected on the same addon bytes.
+- The paired revised run passed 42 checks and exported resource-pack execution on each engine. The paired review run passed 24 checks on 4.0.4 and 26 on 4.7, including ordinary Current Play, lazy receiver handling and external buffer protection.
+
+### Original GogoDemo
+
+The probe copied the app at [f448f1e](https://github.com/resistdesign/GogoDemo/tree/f448f1e3e03b2db2c54fcc5c592ff01b5ef4f455) into an isolated direct-Yarn project. On both engines, a stock Home save and an external edit to NamedComponents rendered in the running game. The process, Home, headings, Input and Button 2 retained identity. Model text, caret and focus survived the changes, and native input activated Button 2 once. The initial 4.0.4 probe reached the live app but exceeded its 12-second observation window. The successful rerun used the same addon bytes with an extended test-only window.
+
+| Original app, one save per cell | 4.0.4 baseline → candidate | 4.7 baseline → candidate |
+| --- | ---: | ---: |
+| Home first draw (ms) | 7915 → 10748 | 5635 → 6834 |
+| Home editor CPU to ACK (ms) | 7960 → 11040 | 5930 → 7330 |
+| External imported-view first draw (ms) | 6963 → 4073 | 4808 → 3049 |
+| External imported-view editor CPU to ACK (ms) | 7070 → 4300 | 4960 → 3220 |
+
+Home compiled two sources in both runs, with higher observed editor CPU and first-draw time on the candidate. These are single observations, with overlapping verification load, and do not establish a repeatable Home regression or improvement. The external imported edit compiled one source instead of two while both retained ten native validations. The baseline probe used `123b756` and the candidate probe used `25bbc43`; their exact package and engine identities accompany the results. [4.7 before](hot01-focused/gogodemo-before.png) · [4.7 after](hot01-focused/gogodemo-after.png) · [GogoDemo observations](hot01-focused/gogodemo.json)
 
 Subsecond warm median was demonstrated for the importing fan-out workload on both engines. The 4.7 p95 and 500 ms typical targets remain outside the measured result. Native validation and editor event delivery are now substantial costs. Stop this pass at the measured change. Any future native validation shortcut needs independent freshness evidence and owner approval.
