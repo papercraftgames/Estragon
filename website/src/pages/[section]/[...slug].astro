@@ -1,0 +1,66 @@
+---
+import { render } from 'astro:content';
+import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
+import { getArticles, reviewedSources, type Article } from '../../lib/documentation';
+import { readExcerpt, revision, sourceURL } from '../../lib/documentation-source';
+import { highlightExcerpt } from '../../lib/gogo-highlight';
+
+export async function getStaticPaths() {
+  const articles = await getArticles();
+  return articles.map(article => ({
+    params: { section: article.data.section, slug: article.data.slug === 'index' ? undefined : article.data.slug },
+    props: { article, articles: articles.filter(peer => peer.data.section === article.data.section) },
+  }));
+}
+
+interface Props {
+  article: Article;
+  articles: Article[];
+}
+
+const { article, articles } = Astro.props;
+const { Content, headings } = await render(article);
+const { snippets } = article.data;
+const sources = reviewedSources(article);
+const toc = [
+  ...headings.filter(heading => heading.depth === 2 || heading.depth === 3),
+  ...(snippets.length ? [{ depth: 2, slug: 'source-excerpts', text: 'Source excerpts' }] : []),
+  { depth: 2, slug: 'source-revision', text: 'Source revision' },
+];
+---
+
+<DocumentationLayout {article} {articles} headings={toc}>
+  <Content />
+
+  {snippets.length > 0 && (
+    <section aria-labelledby="source-excerpts">
+      <h2 id="source-excerpts">Source excerpts</h2>
+      {snippets.map(async snippet => {
+        const code = readExcerpt(snippet);
+        return (
+          <figure id={snippet.id} class="documentation-excerpt">
+            <figcaption>
+              <strong>{snippet.title} · excerpt</strong>
+              <a href={sourceURL(snippet.path, snippet)}>View source lines {snippet.from}–{snippet.to}</a>
+              <p>{snippet.note}</p>
+            </figcaption>
+            {snippet.lang === 'gogo'
+              ? <Fragment set:html={await highlightExcerpt(code, snippet.id)} />
+              : <pre data-excerpt={snippet.id}><code>{code}</code></pre>}
+          </figure>
+        );
+      })}
+    </section>
+  )}
+
+  <section class="documentation-sources" aria-labelledby="source-revision">
+    <h2 id="source-revision">Source revision</h2>
+    <p>
+      Public beta docs reviewed against repository revision <code>{revision.slice(0, 7)}</code>.
+      The <a href="/docs/source-manifest.json">source manifest</a> lists the reviewed files and excerpt ranges.
+    </p>
+    <ul>
+      {sources.map(({ path, url }) => <li><a href={url}><code>{path}</code></a></li>)}
+    </ul>
+  </section>
+</DocumentationLayout>

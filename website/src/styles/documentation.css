@@ -1,0 +1,128 @@
+.documentation {
+  display: grid;
+  grid-template-columns: minmax(13rem, 20%) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6.25rem);
+  padding-block: clamp(2rem, 5vw, 4.75rem);
+}
+
+.documentation-sidebar { align-self: start; }
+.documentation-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  border-top: 3px solid var(--ink);
+  padding-block: .5rem;
+  font-size: .9375rem;
+  font-weight: 700;
+}
+.documentation-sections a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.documentation-sections a[aria-current], .documentation-sections a:hover { text-decoration: underline; }
+.article-list { padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.article-list a {
+  display: block;
+  padding: .6rem .5rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: .9375rem;
+  text-decoration: none;
+}
+.article-list a[aria-current] { background: var(--ink); color: var(--paper); }
+.article-list a[aria-current]:focus-visible { outline-color: var(--ink); }
+.article-list a:hover { text-decoration: underline; }
+.documentation-mobile { display: none; }
+
+.documentation-article { min-width: 0; max-width: 60rem; }
+.documentation-title { border-top: 3px solid var(--ink); padding-block: 1.25rem 2rem; }
+.documentation-title h1 {
+  margin-block: .6rem .875rem;
+  font: 400 clamp(2.625rem, 5vw, 5rem)/1 var(--display);
+  overflow-wrap: anywhere;
+}
+.documentation-title > p:last-child {
+  max-width: 55ch;
+  color: var(--gray);
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+}
+.documentation-toc {
+  border-block: 1px solid var(--rule);
+  padding-block: .875rem;
+  margin-bottom: 2rem;
+}
+.documentation-toc ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1.125rem;
+  padding: .375rem 0 0;
+  list-style: none;
+}
+.documentation-toc .subheading { font-size: .9375rem; color: var(--gray); }
+
+.documentation-prose {
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.documentation-prose :is(h2, h3) { line-height: 1.15; margin: 2rem 0 .75rem; }
+.documentation-prose h2 { font: 400 clamp(1.875rem, 3vw, 2.75rem)/1.08 var(--display); }
+.documentation-prose h3 { font-size: 1.25rem; }
+.documentation-prose :is(p, ol, ul, table, figure) { margin-block: 0 1rem; }
+.documentation-prose :is(ol, ul) { padding-inline-start: 1.5rem; }
+.documentation-prose li + li { margin-top: .375rem; }
+.documentation-prose code { font: .9em/1.5 var(--mono); }
+.documentation-prose :not(pre) > code { background: var(--panel); padding-inline: .18em; }
+.documentation-prose table { width: 100%; border-collapse: collapse; }
+.documentation-prose :is(th, td) {
+  padding: .625rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+.documentation-prose th { border-bottom-color: var(--ink); }
+.documentation-prose td:first-child { width: 38%; }
+
+.documentation-excerpt { border-top: 3px solid var(--ink); }
+.documentation-excerpt figcaption { padding: .625rem 0; font-size: .9375rem; }
+.documentation-excerpt figcaption strong { display: block; }
+.documentation-excerpt figcaption p { color: var(--gray); margin: .25rem 0 0; }
+.documentation-excerpt pre {
+  padding: clamp(.75rem, 2vw, 1.375rem);
+  background: var(--panel);
+  font: .875rem/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.documentation-excerpt pre code { font: inherit; }
+.documentation-sources {
+  border-top: 1px solid var(--ink);
+  margin-top: 2.5rem;
+}
+.documentation-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--ink);
+  padding-block: 1rem;
+  margin-top: 2rem;
+  font-weight: 700;
+}
+.documentation-page-links a[rel="next"] { margin-inline-start: auto; text-align: right; }
+.documentation-page-links span { display: block; color: var(--gray); font-size: .875rem; font-weight: 400; }
+
+@media (max-width: 700px) {
+  .documentation { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .documentation-menu { display: none; }
+  .documentation-mobile { display: block; }
+  .documentation-mobile summary {
+    border-top: 1px solid var(--rule);
+    padding-block: .625rem;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .documentation-prose :is(th, td) { padding: .45rem .35rem; }
+  .documentation-prose td:first-child { width: 34%; }
+}

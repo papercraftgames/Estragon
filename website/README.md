@@ -23,8 +23,25 @@ Edit homepage copy, metadata and navigation in [home.md](src/content/site/home.m
 The snippets use [Counter.gogo](../examples/counter/Counter.gogo) and the
 [installation examples](../README.md#get-started). Update the excerpt boundaries
 in [repository-source.ts](src/lib/repository-source.ts) when the upstream sections
-move or their declarations change. The dist check verifies the excerpts, links and
-eight reviewed public files against the checkout.
+move or their declarations change. The dist check verifies the excerpts, links,
+metadata and public file allowlist against the checkout.
+
+## Guides and API reference
+
+Edit the typed Markdown under [src/content/articles](src/content/articles/).
+Each section has an `index` at order zero, unique slugs and an explicitly ordered
+sidebar. Use relative-to-site links beginning with `/` for topic navigation.
+The article's `sources` point to reviewed repository files. The source revision
+in [documentation-source.ts](src/lib/documentation-source.ts) pins those links.
+
+Record every code excerpt in the article frontmatter. Provide the repository
+path, inclusive line range, language and a note on surrounding context. The
+`sha256` covers the selected lines joined with LF, with no extra final newline.
+Review the new range, its claims and prerequisites when refreshing an excerpt.
+Use `yarn run build` and `yarn run check:dist` to verify the rendered text and
+cross-page anchors. The build publishes `/docs/source-manifest.json` with the
+reviewed revision, linked sources, excerpt ranges and hashes. The [WEB-02
+evidence](evidence/web02/README.md) includes a review copy.
 
 ## Artwork and LondonTwo
 

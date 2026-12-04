@@ -48,7 +48,9 @@ const socialImage = new URL(centeredLogo.src, canonical);
         <img src={logo} alt="" width="349" height="122" />
       </a>
       <nav class="site-nav" aria-label="Main navigation">
-        {navigation.map(({ label, href }) => <a href={href}>{label}</a>)}
+        {navigation.map(({ label, href }) => (
+          <a href={href} aria-current={href === Astro.url.pathname ? 'page' : undefined}>{label}</a>
+        ))}
       </nav>
     </header>
 
