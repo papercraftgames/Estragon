@@ -31,10 +31,12 @@ func _make_endpoint() -> Control:
 	button.get_popup().popup_hide.connect(_popup_closed)
 	return button
 func _enter_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	super._enter_tree()
 	get_tree().tree_changed.connect(_queue_options)
 	_queue_options()
 func _exit_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	get_tree().tree_changed.disconnect(_queue_options)
 	_ids.clear()
 	_projection.clear()

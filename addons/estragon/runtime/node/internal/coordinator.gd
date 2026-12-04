@@ -27,6 +27,8 @@ var geometry_source := ""
 var _last_context: Array = []
 var _last_geometry: Array = []
 var _placement_error := ""
+var _presentation_error := ""
+var _presentation_pending := false
 
 func _init(host: Node, dimension: int, mode: int = Mode.PROOF) -> void:
 	_mode = mode
@@ -45,7 +47,7 @@ func parent_coordinator():
 	var host = _host.get_ref()
 	if host == null or _mode == Mode.ENTRY: return null
 	var projected = CompositionHosts.projected_parent(host)
-	return participant(projected if projected != null else host.get_parent())
+	return participant(projected if projected != null else CompositionHosts.normal_parent(host))
 
 func participant(node: Node, acquire_control := false):
 	if node == null: return null
@@ -142,17 +144,21 @@ func participates() -> bool:
 	return true
 
 func _child_entered(child: Node) -> void:
+	if CompositionHosts.in_presentation_move(child): return
 	if child is Control: CompositionHosts.enter_control(child)
 	_sync()
 
 func _child_exiting(child: Node) -> void:
+	if CompositionHosts.in_presentation_move(child): return
 	if child is Control: CompositionHosts.block_control(child)
-	_release_omission(child.get_instance_id())
+	var logical: Node = CompositionHosts.logical_child(child)
+	if logical!=null: _release_omission(logical.get_instance_id())
 	_sync()
 
 func order_moved() -> void:
 	var parent = parent_coordinator()
 	if parent != null: parent._sync()
+	if _dimension==2 and active: CompositionHosts.presentation_changed(_host.get_ref())
 
 func _logical_children(host: Node) -> Array:
 	var children: Array = (host._layout_children() if host.has_method("_layout_children") else host.get_children()) if _mode != Mode.COMPOSITION else []
@@ -317,7 +323,7 @@ func _flush() -> void:
 func _frame() -> CanvasItem:
 	var node: Node = _host.get_ref()
 	var projected: Node = CompositionHosts.projected_parent(node)
-	return projected if projected is CanvasItem else (node.get_parent() if node.get_parent() is CanvasItem else null)
+	return projected if projected is CanvasItem else CompositionHosts.normal_parent(node) as CanvasItem
 
 func _edge_transform_error(affine: Transform2D) -> String:
 	if model.pair_owned*model.application_position!=Vector3.ZERO and absf(affine.x.cross(affine.y))<0.000001: return "singular containing transform"
@@ -360,6 +366,10 @@ func transform_changed() -> void:
 	var root = scope_root()
 	if root!=null: root._invalidated()
 
+func _can_escape() -> bool:
+	var parent = parent_coordinator()
+	return _dimension==2 and _mode!=Mode.ENTRY and model.application_position!=Vector3.ZERO and parent!=null and parent._mode!=Mode.COMPOSITION
+
 func _place(offset: Vector3) -> void:
 	if _mode==Mode.CONTROL:
 		control_adapter.place(offset)
@@ -397,6 +407,8 @@ func _place(offset: Vector3) -> void:
 		point=solved.point
 	_placement_error=""
 	_placing=true
+	if host is Node2D and host.is_inside_tree() and (model.application_position!=Vector3.ZERO or CompositionHosts.logical_slot(host)!=host):
+		CompositionHosts.refresh_presentation(self,_frame(),root_host(),_can_escape())
 	if host.has_method("apply_layout_position"): host.apply_layout_position(Vector3(point.x,point.y,offset.z))
 	elif _dimension==2: host.position=point
 	else: host.position=offset
@@ -404,6 +416,7 @@ func _place(offset: Vector3) -> void:
 	if projected!=null:
 		if host is Node2D and projected is Node2D: host.global_position=projected.to_global(host.position)
 		elif host is Node3D and projected is Node3D: host.global_position=projected.to_global(host.position)
+	if host is Node2D and CompositionHosts.logical_slot(host)!=host: _last_context = _context()
 	_placing=false
 
 static func solve_application(affine: Transform2D, target: Vector2, axes: Vector2) -> Dictionary:

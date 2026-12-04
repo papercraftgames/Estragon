@@ -285,3 +285,9 @@ extends the same immutable direct-Yarn U03/Input/L12 consumer with U04 geometry,
 new-coordinate native input, padding observations, GGX/focus/reload and both editor
 Play paths. [U04 evidence](evidence/U04_SCROLLBAR_PLACEMENT.md) records exact source,
 engines, numerical before/after and rendered captures, including manual limits.
+
+## Application-positioned descendants
+
+A positional `@` can escape intervening Estragon scroll or explicit clips up to the nearest Entry2D. The Entry's own clip, native outer clips and Window still apply. The rest of the subtree follows its native clipping ancestry after attachment, including clips declared inside the subtree. Local and auto axes preserve their logical scroll movement and ranges even when another axis selects escape. Scalar sizes and local positions keep normal clipping.
+
+At equal Z the overlay is above the intervening content and chrome. Native GUI controls and escaped Estragon Buttons receive input at their visible locations. Entry-owned bars still guard their reserved gutters. A wheel over a native hit surface in a physically escaped branch cannot also scroll the original underlying scroller. Local unoccluded content and ordinary nested scrolling keep their existing wheel rules. Read the [application clip boundary contract](ABSOLUTE_POSITIONING.md#application-clip-boundaries--layout-02d-262) for stacking, native scene limits and authoring examples.

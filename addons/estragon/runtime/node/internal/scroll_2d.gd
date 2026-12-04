@@ -107,6 +107,8 @@ func start() -> void:
 		if not is_private(child): _adopt_content(child)
 	if not host.child_entered_tree.is_connected(_external_child): host.child_entered_tree.connect(_external_child)
 	_clip.clip_contents = clipping()
+	var scope = host.layout.scope_root()
+	if scope!=null: scope._invalidated()
 	if clipping(): _input_guard.start(_content)
 	else: _input_guard.stop()
 	# Re-entry/scene reload must retain offsets until children and the existing
@@ -245,6 +247,7 @@ func input(event: InputEvent) -> void:
 		if event.shift_pressed: delta = Vector2(delta.y,delta.x)
 	elif event is InputEventPanGesture: delta = event.delta*40
 	else: return
+	if delta==Vector2.ZERO or Hosts.presentation_intercepts_scroll(host,event.position): return
 	var next := Vector2(clampf(host.scroll_offset.x+delta.x,0,host.scroll_range.x),clampf(host.scroll_offset.y+delta.y,0,host.scroll_range.y))
 	if next==host.scroll_offset: return # An exhausted nested viewport bubbles naturally.
 	host.scroll_offset = next

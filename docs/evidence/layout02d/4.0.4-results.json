@@ -1,0 +1,100 @@
+{
+  "install": {
+    "status": "PASS",
+    "command": [
+      "corepack",
+      "yarn@1.22.22",
+      "add",
+      "--offline",
+      "--exact",
+      "--ignore-scripts",
+      "--non-interactive",
+      "--cache-folder",
+      "/tmp/estragon-native-13xlAM/yarn-cache",
+      "file:/evidence/layout262-final-feature/packed/clip-escape-dev.tgz"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 1.11,
+    "log": "install.log",
+    "diagnostics": []
+  },
+  "build": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-13xlAM/godot",
+      "--path",
+      "/tmp/estragon-native-13xlAM/project",
+      "--audio-driver",
+      "Dummy",
+      "--headless",
+      "--script",
+      "res://app/build.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 6.2,
+    "godot_pid": 62381,
+    "log": "build.log",
+    "diagnostics": []
+  },
+  "matrix": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-13xlAM/godot",
+      "--path",
+      "/tmp/estragon-native-13xlAM/project",
+      "--audio-driver",
+      "Dummy",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://app/matrix.gd"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 2.88,
+    "godot_pid": 62482,
+    "log": "matrix.log",
+    "diagnostics": [
+      "     at: push_warning (core/variant/variant_utility.cpp:923)"
+    ]
+  },
+  "scene": {
+    "status": "PASS",
+    "command": [
+      "/tmp/estragon-native-13xlAM/godot",
+      "--path",
+      "/tmp/estragon-native-13xlAM/project",
+      "--audio-driver",
+      "Dummy",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3",
+      "--script",
+      "res://app/scene.gd",
+      "--"
+    ],
+    "exit_code": 0,
+    "timeout": false,
+    "aborted_on_error": false,
+    "seconds": 5.76,
+    "godot_pid": 62523,
+    "log": "scene.log",
+    "diagnostics": [
+      "     at: push_warning (core/variant/variant_utility.cpp:923)",
+      "     at: push_warning (core/variant/variant_utility.cpp:923)",
+      "     at: push_warning (core/variant/variant_utility.cpp:923)",
+      "ERROR: app/Home.gogo:63:13: singular containing transform; previous native placement retained",
+      "   at: push_error (core/variant/variant_utility.cpp:903)",
+      "     at: push_warning (core/variant/variant_utility.cpp:923)",
+      "     at: push_warning (core/variant/variant_utility.cpp:923)"
+    ]
+  }
+}

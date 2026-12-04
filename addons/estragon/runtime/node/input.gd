@@ -81,6 +81,7 @@ func _measure_native() -> Vector2:
 	# A stable single-line viewport, not a text-dependent expanding field.
 	return Vector2(200,font.get_height(font_size))
 func _enter_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	_connect_font()
 	super._enter_tree()
 	if Engine.is_editor_hint(): return
@@ -94,6 +95,7 @@ func _enter_tree() -> void:
 	_sync_theme()
 	_sync_editor()
 func _exit_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	if is_instance_valid(_editor):
 		layout_applied.disconnect(_sync_editor)
 		remove_child(_editor)

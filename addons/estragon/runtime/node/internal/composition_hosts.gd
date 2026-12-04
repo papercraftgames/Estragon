@@ -53,6 +53,8 @@ var order_owners: Dictionary = {}
 func projected_parent(node: Node) -> Node:
 	var entry = projections.get(node.get_instance_id())
 	return entry.parent.get_ref() if entry != null else null
+func normal_parent(node: Node) -> Node:
+	return logical_slot(node).get_parent()
 func children(parent: Node, native_children: Array) -> Array:
 	var result: Array = []
 	for reference in orders.get(parent.get_instance_id(),[]):
@@ -60,7 +62,9 @@ func children(parent: Node, native_children: Array) -> Array:
 		if node != null:
 			var logical = projected_parent(node)
 			if logical == null or logical == parent: result.append(node)
-	for node in native_children:
+	for child in native_children:
+		var node := logical_child(child)
+		if node==null: continue
 		var logical = projected_parent(node)
 		if not result.has(node) and (logical == null or logical == parent): result.append(node)
 	return result
@@ -208,3 +212,329 @@ func refresh_application_positions(root: RefCounted) -> void:
 		elif coordinator.scope_root()==root:
 			coordinator._refresh_edge_basis()
 			coordinator._place(coordinator.model.offset)
+
+# Generated visual roots can change native attachment without changing their
+# managed slot. Borrowed projections above retain their physical parentage.
+const PresentationSlot = preload("presentation_slot.gd")
+const Pointer = preload("pointer_2d.gd")
+var managed: Dictionary = {}
+var presentations: Dictionary = {}
+var presentation_slots: Dictionary = {}
+var presentation_groups: Dictionary = {}
+var moving: Node
+var _presentation_moves := 0
+var _presentation_updates := 0
+
+func presentation_work() -> Vector2i:
+	return Vector2i(_presentation_moves,_presentation_updates)
+
+func logical_slot(node: Node) -> Node:
+	var item = presentations.get(node.get_instance_id())
+	return item.slot if item!=null and is_instance_valid(item.slot) else node
+
+func logical_child(node: Node) -> Node:
+	var reference: WeakRef = presentation_slots.get(node.get_instance_id())
+	return reference.get_ref() if reference != null else (null if node.get_script()==PresentationSlot else node)
+
+func is_presented(node: Node) -> bool:
+	var cursor := node
+	while cursor!=null:
+		var item: Dictionary = presentations.get(cursor.get_instance_id(),{})
+		if not item.is_empty() and cursor.get_parent()==item.proxy: return true
+		cursor = cursor.get_parent()
+	return false
+
+func in_presentation_move(node: Node) -> bool:
+	return is_instance_valid(moving) and (moving==node or moving.is_ancestor_of(node))
+
+func is_managed(node: Node) -> bool:
+	var reference: WeakRef = managed.get(node.get_instance_id())
+	return reference != null and reference.get_ref()==node
+
+func _persistent_descendant(node: Node) -> bool:
+	# A relocation is safe only for transient GGX output. A borrowed scene root
+	# can be physically below a managed component without being its GGX child.
+	if node.owner!=null or projected_parent(node)!=null: return true
+	if node is CollisionObject2D or node is CanvasLayer or node is Viewport or node is Node3D: return true
+	if node is CanvasItem and node.is_set_as_top_level(): return true
+	var children: Array = node._layout_children() if node.has_method("_layout_children") else node.get_children()
+	for slot in children:
+		var child := logical_child(slot)
+		if child!=null and (not is_managed(child) or _persistent_descendant(child)): return true
+	return false
+
+func _presentation_boundary(node: Node2D, frame: CanvasItem, entry: Node2D) -> Dictionary:
+	var cursor: Node = frame
+	var clips := false
+	while cursor!=null and cursor!=entry:
+		if cursor is Control:
+			var container := cursor.get_parent()
+			if container==null or not "_scroll" in container or container._scroll==null or cursor!=container._scroll._clip:
+				return {"error":"application clip escape crosses a foreign Control boundary"}
+			if container!=entry and cursor.clip_contents: clips = true
+		elif not cursor is Node2D or cursor.is_set_as_top_level() or cursor.clip_children!=CanvasItem.CLIP_CHILDREN_DISABLED:
+			return {"error":"application clip escape crosses an opaque canvas boundary"}
+		cursor = cursor.get_parent()
+	if cursor!=entry or entry.get_viewport()!=node.get_viewport():
+		return {"error":"application clip escape requires one native Entry/Viewport"}
+	if not clips: return {}
+	if not is_managed(node) or _persistent_descendant(node):
+		return {"error":"application clip escape requires a transient managed subtree; native scene parentage retained"}
+	return {"entry":entry}
+
+func refresh_presentation(coordinator, frame: CanvasItem, entry, can_escape: bool) -> void:
+	var node: Node2D = coordinator._host.get_ref()
+	var id := node.get_instance_id()
+	var item: Dictionary = presentations.get(id,{})
+	if not can_escape and item.is_empty(): return
+	var boundary := {}
+	if can_escape and frame!=null and entry is Node2D:
+		boundary = _presentation_boundary(node,frame,entry)
+	var problem: String = boundary.get("error","")
+	if coordinator._presentation_error!=problem:
+		if not problem.is_empty():
+			push_warning((coordinator.geometry_source+": " if not coordinator.geometry_source.is_empty() else "Estragon geometry: ")+problem)
+		coordinator._presentation_error = problem
+	if item.is_empty() and not boundary.has("entry"): return
+	# Arrange and scroll can call placement while Godot is entering children,
+	# or while the core is visiting slots. Use the existing deferred boundary.
+	var attachment_changed: bool = not item.is_empty() and boundary.has("entry") and (item.entry_id!=entry.get_instance_id() or presentation_groups[item.entry_id].host.get_parent()!=entry._composition_child_parent())
+	if not coordinator._presentation_pending and ((not item.is_empty())!=boundary.has("entry") or attachment_changed):
+		coordinator._presentation_pending = true
+		_commit_presentation.call_deferred(weakref(coordinator))
+	if not item.is_empty(): _update_presentation(item,frame)
+
+func _commit_presentation(reference: WeakRef) -> void:
+	var coordinator = reference.get_ref()
+	if coordinator==null: return
+	coordinator._presentation_pending = false
+	var node: Node2D = coordinator._host.get_ref()
+	if not coordinator.active or not is_instance_valid(node) or node.is_queued_for_deletion(): return
+	var id := node.get_instance_id()
+	var item: Dictionary = presentations.get(id,{})
+	var frame: CanvasItem = coordinator._frame()
+	var entry = coordinator.root_host()
+	var boundary := _presentation_boundary(node,frame,entry) if coordinator._can_escape() and frame!=null and entry is Node2D else {}
+	if boundary.has("entry") and not item.is_empty() and item.entry_id!=entry.get_instance_id():
+		_restore(id)
+		item = {}
+	if boundary.has("entry") and item.is_empty(): _attach(coordinator,node,entry)
+	elif not boundary.has("entry") and not item.is_empty(): _restore(id)
+	elif boundary.has("entry"):
+		var attachment: Node = entry._composition_child_parent()
+		var group: Dictionary = presentation_groups[item.entry_id]
+		if group.host.get_parent()!=attachment:
+			_move(group.host,attachment,true)
+			_order_presentations(entry)
+	coordinator._place(coordinator.model.offset)
+
+func _attach(coordinator, node: Node2D, entry: Node2D) -> void:
+	var id := node.get_instance_id()
+	var parent := node.get_parent()
+	var slot := PresentationSlot.new()
+	slot.layout = weakref(coordinator)
+	slot.set_notify_transform(true)
+	var entry_id := entry.get_instance_id()
+	if not presentation_groups.has(entry_id):
+		var layer := Node2D.new()
+		entry._composition_child_parent().add_child(layer,false,Node.INTERNAL_MODE_BACK)
+		presentation_groups[entry_id] = {"host":layer,"items":[]}
+	var group: Dictionary = presentation_groups[entry_id]
+	var proxy := Node2D.new()
+	group.host.add_child(proxy)
+	var item := {"node":weakref(node),"slot":slot,"slot_id":slot.get_instance_id(),"proxy":proxy,"entry":weakref(entry),"entry_id":entry_id}
+	presentations[id] = item
+	presentation_slots[slot.get_instance_id()] = weakref(node)
+	group.items.append(item)
+	moving = node
+	parent.add_child(slot)
+	parent.move_child(slot,node.get_index())
+	slot.visibility_changed.connect(_presentation_visibility.bind(id))
+	slot.tree_exiting.connect(_slot_exiting.bind(id))
+	node.tree_exited.connect(_node_exited.bind(id))
+	_update_presentation(item,parent)
+	_move(node,proxy)
+	moving = null
+	_presentation_visibility(id)
+	_refresh_scope(node)
+	_order_presentations(entry)
+
+func _move(node: Node2D, parent: Node, internal := false) -> void:
+	var viewport := node.get_viewport()
+	var focus := viewport.gui_get_focus_owner() if viewport!=null else null
+	var restore_focus := focus!=null and node.is_ancestor_of(focus)
+	var caret: int = focus.caret_column if restore_focus and focus is LineEdit else -1
+	var selection := Vector2i(focus.get_selection_from_column(),focus.get_selection_to_column()) if caret>=0 and focus.has_selection() else Vector2i(-1,-1)
+	var previous := moving
+	if node.is_inside_tree() and parent.is_inside_tree(): moving = node
+	if internal:
+		node.get_parent().remove_child(node)
+		parent.add_child(node,false,Node.INTERNAL_MODE_BACK)
+	else: node.reparent(parent,false)
+	moving = previous
+	_presentation_moves += 1
+	if restore_focus and is_instance_valid(focus) and focus.is_visible_in_tree() and focus.can_process():
+		focus.grab_focus()
+		if caret>=0:
+			focus.caret_column = caret
+			if selection.x>=0: focus.select(selection.x,selection.y)
+
+func _restore(id: int) -> void:
+	var item: Dictionary = presentations.get(id,{})
+	if item.is_empty(): return
+	var node = item.node.get_ref()
+	var slot = item.slot
+	if node!=null and is_instance_valid(slot) and slot.get_parent()!=null:
+		var parent: Node = slot.get_parent()
+		var index: int = slot.get_index()
+		# Avoid showing the same layout child through both edges during reparent.
+		_move(node,parent)
+		if node.get_parent()==parent: parent.move_child(node,index)
+	_release_presentation(id)
+	if is_instance_valid(node) and node.is_inside_tree(): _refresh_scope(node)
+
+func _release_presentation(id: int) -> void:
+	var item: Dictionary = presentations.get(id,{})
+	if item.is_empty(): return
+	presentations.erase(id)
+	var entry_id: int = item.entry_id
+	var group: Dictionary = presentation_groups[entry_id]
+	group.items.erase(item)
+	if group.items.is_empty():
+		presentation_groups.erase(entry_id)
+		if is_instance_valid(group.host):
+			group.host.hide()
+			group.host.queue_free()
+	var node = item.node.get_ref()
+	if node != null and node.tree_exited.is_connected(_node_exited.bind(id)): node.tree_exited.disconnect(_node_exited.bind(id))
+	presentation_slots.erase(item.slot_id)
+	if is_instance_valid(item.slot): item.slot.queue_free()
+	if is_instance_valid(item.proxy):
+		item.proxy.hide()
+		item.proxy.queue_free()
+
+func _slot_exiting(id: int) -> void:
+	var item: Dictionary = presentations.get(id,{})
+	if item.is_empty(): return
+	if is_instance_valid(item.proxy): item.proxy.hide()
+	_slot_left.call_deferred(id)
+
+func _slot_left(id: int) -> void:
+	var item: Dictionary = presentations.get(id,{})
+	if item.is_empty(): return
+	if is_instance_valid(item.slot) and item.slot.is_inside_tree():
+		_presentation_visibility(id)
+	else: _restore(id)
+
+func _node_exited(id: int) -> void:
+	if not is_instance_valid(moving): _node_left.call_deferred(id)
+
+func _node_left(id: int) -> void:
+	var item: Dictionary = presentations.get(id,{})
+	if item.is_empty(): return
+	var node = item.node.get_ref()
+	if node==null or node.get_parent()!=item.proxy: _release_presentation(id)
+
+func _presentation_visibility(id: int) -> void:
+	var item: Dictionary = presentations.get(id,{})
+	if item.is_empty() or not is_instance_valid(item.proxy) or not is_instance_valid(item.slot): return
+	item.proxy.visible = item.slot.is_visible_in_tree()
+	var node = item.node.get_ref()
+	var layout = _coordinator(node)
+	if layout!=null: layout._visibility_changed()
+
+func _update_presentation(item: Dictionary, frame: CanvasItem) -> void:
+	var proxy = item.proxy
+	if not is_instance_valid(proxy) or not is_instance_valid(frame): return
+	var native := proxy.get_parent() as CanvasItem
+	var basis := native.get_global_transform_with_canvas()
+	if absf(basis.x.cross(basis.y))<0.000001: return
+	var transform := basis.affine_inverse()*frame.get_global_transform_with_canvas()
+	if proxy.transform!=transform:
+		proxy.transform = transform
+		_presentation_updates += 1
+	var tint := Color.WHITE
+	var z := Pointer.canvas_z(frame)-Pointer.canvas_z(native)
+	var canvas := frame
+	var shared: Array = []
+	var ancestor := native
+	while ancestor!=null:
+		shared.append(ancestor)
+		ancestor = ancestor.get_parent() as CanvasItem
+	while canvas!=null and not shared.has(canvas):
+		tint *= canvas.modulate
+		canvas = canvas.get_parent() as CanvasItem
+	var process_parent: Node = item.slot
+	while process_parent!=null and process_parent.process_mode==Node.PROCESS_MODE_INHERIT:
+		process_parent = process_parent.get_parent()
+	proxy.process_mode = process_parent.process_mode if process_parent!=null else Node.PROCESS_MODE_INHERIT
+	if proxy.modulate!=tint: proxy.modulate = tint
+	z = clampi(z,-4096,4096)
+	if proxy.z_index!=z:
+		proxy.z_index = z
+		var entry = item.entry.get_ref()
+		if entry!=null: schedule_presentation_order(entry)
+
+func _presentation_z(item: Dictionary) -> int:
+	var node = item.node.get_ref()
+	if node==null or not is_instance_valid(item.proxy): return 0
+	return Pointer.canvas_z(node)
+
+func _order_presentations(entry: Node) -> void:
+	var group: Array = presentation_groups.get(entry.get_instance_id(),{}).get("items",[])
+	group.sort_custom(func(a,b):
+		if not is_instance_valid(a.slot) or not is_instance_valid(b.slot): return is_instance_valid(a.slot)
+		var az := _presentation_z(a)
+		var bz := _presentation_z(b)
+		return az<bz if az!=bz else b.slot.is_greater_than(a.slot))
+	var anchor: Node = null
+	for index in range(group.size()-1,-1,-1):
+		var current = group[index].proxy
+		if not is_instance_valid(current): continue
+		if anchor!=null and current.get_parent()==anchor.get_parent() and current.is_greater_than(anchor):
+			current.get_parent().move_child(current,anchor.get_index())
+		anchor = current
+
+func restore_presentation(node: Node) -> void:
+	_restore(node.get_instance_id())
+
+var queued_presentation_orders := {}
+func schedule_presentation_order(entry: Node) -> void:
+	var id := entry.get_instance_id()
+	if not presentation_groups.has(id) or queued_presentation_orders.has(id): return
+	queued_presentation_orders[id] = true
+	_flush_presentation_order.call_deferred(id,weakref(entry))
+
+func _flush_presentation_order(id: int, reference: WeakRef) -> void:
+	queued_presentation_orders.erase(id)
+	var entry = reference.get_ref()
+	if entry!=null: _order_presentations(entry)
+
+func presentation_intercepts_scroll(scroller: Node2D, point: Vector2) -> bool:
+	var entry: Node = scroller.get_layout_root()
+	if entry==null: return false
+	for item in presentation_groups.get(entry.get_instance_id(),{}).get("items",[]):
+		var node = item.node.get_ref()
+		if node==null or node==scroller or node.is_ancestor_of(scroller) or scroller.is_ancestor_of(node): continue
+		if _presentation_wheel_hit(node,point): return true
+	return false
+
+func _presentation_wheel_hit(node: Node, point: Vector2) -> bool:
+	if node is CanvasItem and (not node.is_visible_in_tree() or not node.can_process()): return false
+	if node is Control and node.mouse_filter!=Control.MOUSE_FILTER_IGNORE and Pointer.inside_clips(node,point,false):
+		var transform: Transform2D = node.get_global_transform_with_canvas()
+		if absf(transform.x.cross(transform.y))>0.000001 and Rect2(Vector2.ZERO,node.size).has_point(transform.affine_inverse()*point): return true
+	for child in node.get_children(true):
+		if child is Viewport: continue
+		if _presentation_wheel_hit(child,point): return true
+	return false
+
+func presentation_changed(node: Node) -> void:
+	if presentation_groups.is_empty(): return
+	var layout = _coordinator(node)
+	if layout==null: return
+	var root = layout.scope_root()
+	if root==null: return
+	root._invalidated()
+	var entry = root._host.get_ref()
+	if entry!=null: schedule_presentation_order(entry)

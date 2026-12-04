@@ -14,11 +14,13 @@ func _get_pointer_router():
 	return _pointer
 
 func _enter_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	_pointer.start()
 	super._enter_tree()
 	Focus.add(self)
 
 func _exit_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	Focus.remove(self)
 	_pointer.stop()
 	super._exit_tree()

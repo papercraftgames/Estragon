@@ -10,10 +10,12 @@ const Bounds = preload("internal/native_bounds.gd")
 var bounds = Bounds.new(self, 2)
 
 func _enter_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	bounds.start()
 	super._enter_tree()
 
 func _exit_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	bounds.stop()
 	super._exit_tree()
 

@@ -58,11 +58,13 @@ var _shape_count := 0
 var _reflow_count := 0
 
 func _enter_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	_connect_font()
 	# Detached resources/locales may have changed while unsubscribed.
 	_content_changed()
 	super._enter_tree()
 func _exit_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	_disconnect_font()
 	super._exit_tree()
 func _notification(what: int) -> void:

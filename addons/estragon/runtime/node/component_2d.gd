@@ -48,6 +48,7 @@ func _assign_length(name: String, value, kind: String = "") -> bool:
 const ESTRAGON_MINIMUMS_2D := true
 const ESTRAGON_GAPS_2D := true
 const ESTRAGON_SCROLL_2D := true
+const PresentationHosts = preload("internal/composition_hosts.tres")
 const Scroll = preload("internal/scroll_2d.gd")
 const ScrollbarStyle = preload("internal/scrollbar_style.gd")
 var scrollbar_size = 12:
@@ -425,7 +426,11 @@ func _composition_child_parent() -> Node:
 func _composition_is_private(child: Node) -> bool:
 	return _scroll!=null and _scroll.is_private(child)
 func _layout_children() -> Array:
-	return _scroll.children() if _scroll!=null else get_children()
+	var values: Array = []
+	for child in (_scroll.children() if _scroll!=null else get_children()):
+		var logical: Node = PresentationHosts.logical_child(child)
+		if logical!=null and not values.has(logical): values.append(logical)
+	return values
 func get_layout_children() -> Array:
 	return _layout_children()
 func get_layout_child(child_name: StringName) -> Node:
@@ -446,6 +451,7 @@ func _notification(what: int) -> void:
 	if what == 2000 and layout!=null: layout.transform_changed()
 
 func _enter_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	# Native draw signal precedes script _draw, so derived Box foreground hooks
 	# cannot accidentally bypass the shared style. Legacy widget painters
 	# explicitly opt out of S01 styles and remain untouched until S02.
@@ -468,6 +474,7 @@ func _validate_geometry_context() -> void:
 	if not problem.is_empty(): push_error("Estragon geometry: "+problem)
 
 func _exit_tree() -> void:
+	if PresentationHosts.in_presentation_move(self): return
 	_visual_style.stop()
 	if _scroll!=null: _scroll.stop()
 	if draw.is_connected(_paint_visual_style): draw.disconnect(_paint_visual_style)

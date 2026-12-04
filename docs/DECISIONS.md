@@ -678,3 +678,11 @@ closure. Actual-path native validation still runs before publication, since
 the tested Script API exposes no reliable validated-generation witness.
 Explicit Play compiles and validates the project from a fresh snapshot.
 [Usage and limits](EDITOR.md#gogo-live-view) · [Revised evidence](evidence/HOT01_REFRESH_BOUNDARIES.md) · [Original production evidence](evidence/HOT01_PRODUCTION.md) · [Native feasibility](evidence/HOT01_NATIVE_FEASIBILITY.md)
+
+## ADR-0034 — Native presentation attachment for application-positioned 2D content
+
+[LAYOUT-02D #262](https://github.com/papercraftgames/Estragon/issues/262) supersedes the previous rule that application-positioned content retained all intervening Estragon clips. The nearest Entry2D owns the application reference and the maximum escape boundary. A positional `@` on either axis selects whole-subtree escape. The existing per-axis layout reference, intrinsic containment, affine placement and scroll compensation continue to follow authored layout ancestry.
+
+An Entry hosts a bounded native presentation branch outside intervening Estragon clips and within its own retained viewport. A logical slot retains the authored parent frame, sibling order and visibility. The existing external host registry maps the presentation back to the same managed Node and coordinator. Native clip and GUI ancestry agree, and native GUI input can reach both a presented Button and a real LineEdit. Native `top_level` lost the outer clip in both tested engines, including GUI focus beyond that clip. A scoped host preserved it. Scene-authored and borrowed Nodes keep native ownership and topology when relocation would violate their contract.
+
+[Authoring, scope and stacking](ABSOLUTE_POSITIONING.md#application-clip-boundaries--layout-02d-262) · [Native evidence](evidence/LAYOUT02D_CLIP_ESCAPE.md)
