@@ -96,3 +96,36 @@ This is optional, not an additional step when publishing.
 ## P05 — L06 spatial consumer regression
 
 Beta.16 certification stopped before publication on the package fixture's obsolete unscaled numeric3D assertion. P05 [#158](https://github.com/papercraftgames/Estragon/issues/158) verifies the current default100px/world-unit conversion and explicit1 migration in the real installed consumer, with unchanged production API and release gate. [Exact two-engine/full-stage/all-layout proof and recovery](evidence/P05_PACKAGE_SPATIAL.md). The local development-overlay gate is not published-tag certification or publication permission. Do not rerun the old beta.16 workflow expecting new source or move that tag; after review/merge, current-source read-only preview and any new prerelease/tag are owner-controlled.
+
+## Beta readiness audit — RELEASE-01 #206
+
+This is a development snapshot from 2026-12-04. The owner had already published [v0.1.0-beta.60](https://github.com/papercraftgames/Estragon/releases/tag/v0.1.0-beta.60), an undrafted prerelease with ID `468735756`. The tag resolves to reviewed main `5478f0e6b4a23069db85e60ef7ad11566dc16865`, the merge of #266. At the time of the audit, the [npm registry](https://registry.npmjs.org/@papercraftgames%2festragon) reported `beta=0.1.0-beta.60` and `latest=0.1.0-beta.3`. Use the explicit `@beta` selector for the current beta channel.
+
+### Published package
+
+- The [release event run](https://github.com/papercraftgames/Estragon/actions/runs/47275079160) succeeded with one `publish` job on the exact source above. Its pack step used npm 11.21.2 and its publish step used Trusted Publisher with provenance.
+- A read-only local replay used the published GitHub release response and exact clean tag checkout with `tools/pack-addon.ts --require-clean --release-context` under npm 11.21.2. The `estragon-tag-overlay-v1` manifest had 237 files and 111 canonical script UIDs. Both staged npm and plugin metadata read `0.1.0-beta.60`. The Git plugin metadata stayed at `0.0.0-dev`.
+- The downloaded [registry tarball](https://registry.npmjs.org/@papercraftgames/estragon/-/estragon-0.1.0-beta.60.tgz) matched the reconstructed bytes, with SHA-256 `63b4487199ff1c3564ce770994600072beb98b1cb47f7cf9b2d8cc384e342910` and registry integrity `sha512-+UyCADLP0zKYw4ChmO0GqPeLMGKAGWkmIOqZVM7ZDU9CrpWFMoR+J4w0SSOO7k8kTRWwNB6RR4XhAM11AfkeIg==`. The repository verifier checked that the signed SLSA bundle identifies the exact tar digest, reviewed source, tagged workflow, and GitHub-hosted builder. The bundle invocation identifies run `47275079160`, attempt 1. [Registry attestation](https://registry.npmjs.org/-/npm/v1/attestations/@papercraftgames%2festragon@0.1.0-beta.60).
+
+### Current-source consumer
+
+Fresh development verification used the same clean merged source `5478f0e6b4a23069db85e60ef7ad11566dc16865`. The existing direct-only runner installed the untouched Yarn tarball into isolated Counter projects. Both native runs passed pack, install, build, import, runtime, editor and visual stages. Each passed 24 runtime and 50 editor assertions. The editor proof enabled the package at its full plugin path, rebuilt missing generated GDScript and maps, preserved stable UIDs, and checked native edit, main/current Play, rejection, rollback and repair. Rendered captures showed Counter increment, reset and resize. The installed package inventory and content checks passed.
+
+| Approved Linux engine | Executable SHA-256 | Result |
+| --- | --- | --- |
+| `4.0.4.stable.official.fc0b241c9` | `e9a0db9798cf53385693898af39f98d0065552c0808b9e7eb82cfcb0da880ae9` | 7/7 direct consumer stages passed |
+| `4.7.stable.official.5b4e0cb0f` | `f85bbc6b15e22416c7d797cd60b63286dd67b9cb13498847056c18520ae55a75` | 7/7 direct consumer stages passed |
+
+Both used development tarball SHA-256 `e923c9207a9fd02ff4501b60b0f9202d8343d3369b9dafba44d4a9bd59e7f06a`, packed with npm 11.13.0. Every addon file hash matched the addon used in [#266's direct-Yarn revised editor and selected-resource pack proof](evidence/HOT01_FOCUSED_PERFORMANCE.md#native-regression-evidence-and-limits). That paired run exported a selected-resource pack in text-resource mode and launched it in a separate bare process on both engines. The current audit reused that export/reopen proof. Relative to the published tar, the addon hashes differ only in the plugin version line.
+
+The docs snapshot `9bb98e0653f694b01acfdf503960c703baffeb9f` packed cleanly with SHA-256 `87167ded63210cb67eeaec92e927c9bc729652e523620727766423ad9cc891e8`. Its 237-file payload differed from the fresh development consumer in the package README and CHANGELOG only. All addon bytes, UID sidecars and package version metadata matched.
+
+```sh
+export COREPACK_ENABLE_PROJECT_SPEC=0 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+xvfb-run -a sh -c 'openbox >/tmp/estragon-release01-openbox.log 2>&1 &
+exec corepack yarn@1.22.22 node --experimental-strip-types tools/check-package.ts "$@"' sh \
+  --direct-only --engine 4.0.4=/absolute/official/4.0.4/godot \
+  --engine 4.7=/absolute/pinned/4.7/godot --output /new/absolute/direct-evidence
+```
+
+The bounded native path completed without the historical shutdown failures. Manual interactive smoke, macOS, current GogoDemo, binary-conversion export and full platform certification were outside this audit. The audit is separate from publication. After owner review, the owner can merge and choose whether to publish another beta through the existing GitHub prerelease workflow.

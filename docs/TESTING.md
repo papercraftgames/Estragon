@@ -1,4 +1,4 @@
-**F04 single-runtime cutover:** [Current contract, removal inventory and parity](F04_CUTOVER.md), [#98](https://github.com/resistdesign/Estragon/issues/98). Every GGX expression now builds Element descriptions, including ordinary helpers/lambdas. Eager factories and per-target binding helpers are removed. F01–F03 are merged; live issue/sole PR records F04 verification/review. F05/F06 remain future. Earlier stage text below records that stage’s original scope.
+**Current beta checks:** Follow the [routine CI and publish-only policy](CI_PERFORMANCE.md). Choose feature-specific verification below when a change needs native evidence. The [RELEASE-01 audit](PACKAGING.md#beta-readiness-audit--release-01-206) records the bounded current distribution proof.
 
 # Current native-addon verification
 
@@ -16,7 +16,7 @@ Run `tools/check-native-controls.ts --editor` through `corepack yarn@1.22.22 nod
 
 The focused runner covers native minimum/allocation, GUI input, borrowed ownership/lifecycle, native Exit quit, editor UndoRedo/save/main/current Play/rollback/restart and runnable examples. Expanded editor processes are bounded at120 seconds; other stages60. This is local/opt-in proof, separate from routine CI's unchanged60-second total budget and release certification. Inspect native captures; headless assertions are not visual proof. No physical-key or additional engine/platform gate is introduced.
 
-> **ADR-0016 verification:** current-addon groups cover F01–F03 getter/description/conditional/keyed reconciliation. F04 retargets compiler/GGX/UI/model consumers to the same engine and audits replaced eager/binder removal without dropping strict groups. F05/F06 remain future and are not certified by these checks. Exact current source/engine evidence lives in #98/PR #99.
+> **Historical F04 verification:** [F04 parity and cutover evidence](F04_CUTOVER.md) records the transition to the single description reconciler. The current Gogo language and editor contracts describe the later shipped behavior.
 
 
 Only official **4.0.4** and pinned **4.7.0**, on Linux in CI. No other-version/platform sweep, Python, physical keypress gate or standalone-application export requirement. Run focused checks while developing, then one relevant two-engine acceptance. Historical nine-engine/macOS/C01/B1–C3 reports remain truthful archives, not rerun instructions or perpetual blockers.
@@ -28,7 +28,7 @@ bun install --frozen-lockfile
 bun run check
 ~~~
 
-CI01 [routine budget / release certification](CI_PERFORMANCE.md): routine PR and main push checks are limited to static/policy tests and one tiny headless native smoke, within60seconds. Docs-only omits Godot. A bounded direct-Yarn package consumer on BOTH approved engines is mandatory before publication, with exact-source certification and independent artifact verification; the full73-stage matrix is now opt-in (CI02 #113). Fast main CI cannot authorize publication. The commands below are explicit certification/development tools, not routine CI.
+[Routine PR and main CI](CI_PERFORMANCE.md) stays within 60 seconds, using static and policy checks and, for code changes, one tiny native smoke. Use the explicit development commands below as needed for the change at hand. They remain independent of the [publish-only release workflow](PACKAGING.md#github-release--npm-publishing-owner-policy-2026-11-25).
 
 ~~~sh
 # From a contributor environment; output directory must be new and absolute.
@@ -37,9 +37,9 @@ xvfb-run -a corepack yarn@1.22.22 node --experimental-strip-types tools/check-na
   --engine 4.7=/absolute/verified/linux/godot --output /tmp/new-addon-acceptance
 ~~~
 
-Automatic release consumers use LIBGL_ALWAYS_SOFTWARE=1, Xvfb and an isolated XDG_RUNTIME_DIR with Godot's GL Compatibility renderer. Vulkan setup/probing is not required for those package scenes. Deeper renderer checks remain opt-in. tests/compatibility/linux-engines.json pins official archive/executable hashes and versions; the downloader additionally authenticates 4.0.4 against its official SHA-512 manifest. Engine copies and editor settings are isolated and native child PATH has no external tools.
+The optional native consumer checks use LIBGL_ALWAYS_SOFTWARE=1, Xvfb and an isolated XDG_RUNTIME_DIR with Godot's GL Compatibility renderer. Vulkan setup/probing is not required for those package scenes. Deeper renderer checks remain opt-in. tests/compatibility/linux-engines.json pins official archive/executable hashes and versions; the downloader additionally authenticates 4.0.4 against its official SHA-512 manifest. Engine copies and editor settings are isolated and native child PATH has no external tools.
 
-Required coverage:
+Full optional native acceptance covers:
 
 - Native compiler lexical composition, deterministic code/maps, ordinary lambda factories, code-only models, Node-only/type/child/signal negative diagnostics and actual-path publication/dependency/cache/rollback/fresh failure.
 - Shared mathematical layout plus native 2D/3D bounds, identity, reparent/free, subscriptions, branch invalidation, batching, native owner packing and real-editor reopen.
@@ -48,9 +48,9 @@ Required coverage:
 - Canonical UID pairing/uniqueness and clean import stability, including measured first-import asset defaults on 4.0.4. Research/evidence-only roots are Godot-ignored; there is no known-Logger-error exception in current product import.
 - Cache-free fresh addon installation and native scene execution without contributor tooling; remove generated outputs and .godot, rebuild via bundled native API and execute current source; create/load a native resource pack in a separate bare process. Native addon code is the tested artifact, not a standalone application executable.
 
-## Release policy
+## Optional certification evidence
 
-The runner hashes execution logs/results/provenance and assembles addon-evidence.json. tools/assert-release.ts supports a strict mandatory `fast-release` profile (seven direct-package stages) and a separate full 73-stage opt-in profile. Each requires every selected stage PASS, clean matching source, exact approved engine identity, hashed execution reports/logs and summary/report agreement. Missing, dirty, mismatched, forged or unexpected-failure evidence fails closed. There are no automatic legacy development exceptions; development-policy.ts uses the same requirement policy. Policy tests exercise these negative paths. Each artifact assesses one approved engine; actual two-engine release review requires both matching candidate-source reports:
+The runner hashes execution logs/results/provenance and assembles addon-evidence.json. tools/assert-release.ts supports a bounded opt-in `fast-release` profile (seven direct-package stages) and a separate full 73-stage opt-in profile. Each requires every selected stage PASS, clean matching source, exact approved engine identity, hashed execution reports/logs and summary/report agreement. Missing, dirty, mismatched, forged or unexpected-failure evidence fails closed. There are no automatic legacy development exceptions; development-policy.ts uses the same requirement policy. Policy tests exercise these negative paths. Each artifact assesses one approved engine; a two-engine certification comparison uses both matching candidate-source reports:
 
 ~~~sh
 corepack yarn@1.22.22 node --experimental-strip-types tools/assert-release.ts \
