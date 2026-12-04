@@ -516,12 +516,17 @@ func presentation_intercepts_scroll(scroller: Node2D, point: Vector2) -> bool:
 	for item in presentation_groups.get(entry.get_instance_id(),{}).get("items",[]):
 		var node = item.node.get_ref()
 		if node==null or node==scroller or node.is_ancestor_of(scroller) or scroller.is_ancestor_of(node): continue
-		if not node.is_visible_in_tree() or not node.can_process(): continue
-		if not Pointer.inside_clips(node,point): continue
-		var layout = _coordinator(node)
-		if layout==null: continue
-		var transform: Transform2D = node.get_global_transform_with_canvas()
-		if absf(transform.x.cross(transform.y))>0.000001 and Rect2(Vector2.ZERO,Vector2(layout.model.size.x,layout.model.size.y)).has_point(transform.affine_inverse()*point): return true
+		if _presentation_wheel_hit(node,point): return true
+	return false
+
+func _presentation_wheel_hit(node: Node, point: Vector2) -> bool:
+	if node is CanvasItem and (not node.is_visible_in_tree() or not node.can_process()): return false
+	if node is Control and node.mouse_filter!=Control.MOUSE_FILTER_IGNORE and Pointer.inside_clips(node,point,false):
+		var transform := node.get_global_transform_with_canvas()
+		if absf(transform.x.cross(transform.y))>0.000001 and Rect2(Vector2.ZERO,node.size).has_point(transform.affine_inverse()*point): return true
+	for child in node.get_children(true):
+		if child is Viewport: continue
+		if _presentation_wheel_hit(child,point): return true
 	return false
 
 func presentation_changed(node: Node) -> void:

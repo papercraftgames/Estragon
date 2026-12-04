@@ -416,6 +416,7 @@ func _place(offset: Vector3) -> void:
 	if projected!=null:
 		if host is Node2D and projected is Node2D: host.global_position=projected.to_global(host.position)
 		elif host is Node3D and projected is Node3D: host.global_position=projected.to_global(host.position)
+	if host is Node2D and CompositionHosts.logical_slot(host)!=host: _last_context = _context()
 	_placing=false
 
 static func solve_application(affine: Transform2D, target: Vector2, axes: Vector2) -> Dictionary:

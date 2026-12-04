@@ -61,12 +61,12 @@ func run(host) -> Dictionary:
     var pinned_events:Array=[]
     pinned.pressed.connect(func():pinned_events.append(true))
     await click(host,pinned.global_position+Vector2(20,20))
-    check(pinned_events.is_empty(),"app-positioned axis remains clipped by actual scroll ancestor")
+    check(pinned_events.size()==1,"mixed app-positioned subtree receives input outside the scroll clip")
     scroll.scroll_offset=scroll.scroll_range
     await frames(host)
-    check(absf(pinned.global_position.x-80)<0.02,"mixed application X pinned inside native scroll content")
+    check(absf(pinned.global_position.x-80)<0.02,"mixed application X remains pinned as local Y scrolls")
     await click(host,pinned.global_position+Vector2(20,20))
-    check(pinned_events.size()==1,"app-positioned button becomes normally interactive inside clip")
+    check(pinned_events.size()==2,"same app-positioned button still receives input after its local axis scrolls")
     var range_before=scroll.scroll_range
     var fixed_x=pinned.global_position.x
     scroll.scroll_offset=Vector2(40,scroll.scroll_range.y)

@@ -7,9 +7,11 @@ func _notification(what: int) -> void:
 	if layout == null: return
 	var coordinator = layout.get_ref()
 	if coordinator == null: return
-	if what in [NOTIFICATION_TRANSFORM_CHANGED, NOTIFICATION_DISABLED, NOTIFICATION_ENABLED]:
+	if what == NOTIFICATION_TRANSFORM_CHANGED:
 		get_global_transform()
+		coordinator.transform_changed()
+	elif what in [NOTIFICATION_DISABLED, NOTIFICATION_ENABLED]:
 		var root = coordinator.scope_root()
-		if root != null: root._invalidated()
+		if root!=null: root._invalidated()
 	elif what == 12: # MOVED_IN_PARENT on 4.0.
 		coordinator.order_moved()

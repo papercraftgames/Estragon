@@ -236,7 +236,6 @@ func input(event: InputEvent) -> void:
 	if not enabled() or Engine.is_editor_hint() or not host.is_visible_in_tree() or not (event is InputEventMouse or event is InputEventPanGesture): return
 	var point: Vector2 = host.get_global_transform_with_canvas().affine_inverse()*event.position
 	if not host.get_content_rect().has_point(point) or not Pointer.inside_clips(host,event.position): return
-	if Hosts.presentation_intercepts_scroll(host,event.position): return
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] and _input_guard.native_wheel_owner(event.position): return
 	var delta := Vector2.ZERO
 	if event is InputEventMouseButton and event.pressed:
@@ -248,6 +247,7 @@ func input(event: InputEvent) -> void:
 		if event.shift_pressed: delta = Vector2(delta.y,delta.x)
 	elif event is InputEventPanGesture: delta = event.delta*40
 	else: return
+	if delta==Vector2.ZERO or Hosts.presentation_intercepts_scroll(host,event.position): return
 	var next := Vector2(clampf(host.scroll_offset.x+delta.x,0,host.scroll_range.x),clampf(host.scroll_offset.y+delta.y,0,host.scroll_range.y))
 	if next==host.scroll_offset: return # An exhausted nested viewport bubbles naturally.
 	host.scroll_offset = next
