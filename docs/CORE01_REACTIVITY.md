@@ -1,6 +1,6 @@
 # CORE-01 — signal-driven render-call caching
 
-Implementation for [#195](https://github.com/papercraftgames/Estragon/issues/195), following ADR-0031. The live issue/sole PR controls review and merge status. This is the function-memoization slice; implicit two-way controls and CORE-02 collections/typed hydration remain separate.
+Implementation for [#195](https://github.com/papercraftgames/Estragon/issues/195), following ADR-0031. The owner merged the render-call implementation in [PR #213](https://github.com/papercraftgames/Estragon/pull/213). [Implicit values](TWO_WAY_BINDINGS.md) and [typed data](TYPED_DATA.md) use the same native composition runtime.
 
 ## Authored functions and calls
 

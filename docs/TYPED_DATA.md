@@ -1,6 +1,6 @@
 # CORE-02: observable collections and typed plain data
 
-Issue [#200](https://github.com/papercraftgames/Estragon/issues/200) implements the collection/data portion of ADR-0031 through the existing CORE-01 render cache and composition scheduler. The implementation is a review candidate until its owner-merged PR lands. See `examples/data` for the complete native Inventory gallery.
+Issue [#200](https://github.com/papercraftgames/Estragon/issues/200) implements the collection/data portion of ADR-0031 through the existing CORE-01 render cache and composition scheduler. The owner merged this implementation in [PR #226](https://github.com/papercraftgames/Estragon/pull/226). See `examples/data` for the complete native Inventory gallery.
 
 ```gdscript
 # Item.gogo

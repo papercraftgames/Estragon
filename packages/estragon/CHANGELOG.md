@@ -1,15 +1,18 @@
 # Release notes
 
-## Gogo editor experience — upcoming beta
+## Unreleased
 
-The native Gogo editor now provides theme-aware GDScript/GGX syntax highlighting, context-sensitive CodeEdit completion and insertion/undo, source-positioned diagnostics/navigation, and **Project > Tools > New Gogo Script** templates for 2D/3D. No external compiler, language server or custom Godot build is needed for editing and Play. Dedicated native editor and Play checks passed on the two approved Linux Godot engines. Completion intentionally supports bounded lexical/ClassDB information rather than full GDScript type inference; the documented hidden, never-associated tab exception remains.
+- Updated installation and Counter instructions, current Gogo and widget references, and Live View restart guidance.
 
-## Previous direct Yarn installation beta
+## Published beta snapshot
 
-P02 made compiler/runtime/editor dependencies location-independent: packages work directly from Yarn `node_modules` without addon copying/symlinks. Internal references and generated dependencies resolve against installed Resources and actual destinations; Godot's enabled-plugin project setting accepts the full addon configuration path. That previous beta was published using the owner-controlled GitHub prerelease, with npm trusted-publisher OIDC, provenance/byte checks and native registry consumers. CI02 subsequently reduced mandatory certification to bounded direct-install validation; the full native regression suite remains opt-in.
+[Beta.60](https://github.com/papercraftgames/Estragon/actions/runs/47275079160) was published on the npm `beta` dist-tag. Its change from beta.59 is [large-file compiler analysis reuse](https://github.com/papercraftgames/Estragon/pull/266). The following summarizes capabilities shipped through beta.60 across multiple betas.
 
-## Initial public beta
+- **Gogo authoring.** Reactive GGX functions and render-call memoization, typed observable collections and plain-data hydration, implicit typed two-way values, and named component IDs. [CORE-01](https://github.com/papercraftgames/Estragon/issues/195) · [CORE-02](https://github.com/papercraftgames/Estragon/issues/200) · [CORE-03](https://github.com/papercraftgames/Estragon/issues/243).
+- **Native UI and layout.** Text, input and selection controls, bounded geometry, responsive Grid recipes, and scoped application-relative clip escape within an Entry2D. [Text](https://github.com/papercraftgames/Estragon/issues/205) · [Responsive layout](https://github.com/papercraftgames/Estragon/issues/207) · [Clip boundaries](https://github.com/papercraftgames/Estragon/issues/262).
+- **Native editor.** Gogo source and scene attachment, highlighting, completion, formatting, diagnostics and state-preserving Live View for compatible saves. Beta.60 includes reuse of authored compiler analysis and eligible Live View method tokens. [Editor](https://github.com/papercraftgames/Estragon/blob/main/docs/EDITOR.md) · [Live View and compiler performance](https://github.com/papercraftgames/Estragon/issues/259).
+- **Distribution.** Yarn installs directly into `node_modules`. The owner-published GitHub prerelease tag supplies the staged npm and plugin versions. The release workflow builds the curated package and publishes via npm Trusted Publisher with provenance. [Packaging and release policy](https://github.com/papercraftgames/Estragon/blob/main/docs/PACKAGING.md).
 
-The first curated `@papercraftgames/estragon` addon artifact was published locally after merged F01–F06. It includes the bundled Gogo/GGX compiler/editor, typed/class-wide bindables, a signal-driven description reconciler, conditional/keyed retained Nodes, a native boolean two-way toggle, layout-first 2D widgets, bounded 3D adapters, opt-in profiling and measured LIS/preflight improvements.
+## Earlier beta milestones
 
-No JavaScript compiler/runtime or lifecycle scripts. The initial artifact used the former relocated-addon install contract; P02 replaces it with direct Yarn consumption. This is an early beta, not complete UI framework or release certification. Verified source/engines/artifact evidence and limitations remain in issue #104.
+The initial [public beta](https://github.com/papercraftgames/Estragon/issues/104) shipped the native compiler/editor, typed Gogo bindables, retained conditional and keyed composition, layout-first 2D widgets and bounded 3D adapters. [P02](https://github.com/papercraftgames/Estragon/issues/111) subsequently replaced the relocated-addon install contract with direct Yarn consumption.
