@@ -251,7 +251,7 @@ func _compile_entry(source: String) -> Dictionary:
 	scope.reads = {}
 	scope.native_reads = {}
 	scope.observed = {}
-	scope.component_reads = {}
+	scope.projected_reads = {}
 	scope.opaque_reads = {}
 	var before: int = _report.diagnostics.size()
 	if not scope.texts.has(source): _snapshot(source)
@@ -259,10 +259,10 @@ func _compile_entry(source: String) -> Dictionary:
 	_report.work.compiled += 1
 	var result := Compiler.compile(scope.read(source),source,_resource_path(output_for(source)),scope,_collect_live)
 	return {"result":result,"reads":scope.reads,"native":scope.native_reads,"observed":scope.observed,
-		"component_reads":scope.component_reads,"opaque_reads":scope.opaque_reads}
+		"projected_reads":scope.projected_reads,"opaque_reads":scope.opaque_reads}
 
-func _component_edge(entry: Dictionary, path: String) -> bool:
-	return entry.get("component_reads",{}).has(path) and not entry.get("opaque_reads",{}).has(path)
+func _projected_edge(entry: Dictionary, path: String) -> bool:
+	return entry.get("projected_reads",{}).has(path) and not entry.get("opaque_reads",{}).has(path)
 
 func _changed_consumers(entered: Dictionary, stable: Dictionary) -> Dictionary:
 	var invalid := {}
@@ -281,14 +281,14 @@ func _changed_consumers(entered: Dictionary, stable: Dictionary) -> Dictionary:
 		entered[path] = entry
 		if entry.result.ok and entry.result.import_projection==previous.result.import_projection:
 			stable[path] = _witness.files[path]
-	# Previous resolver reads include inherited component paths. Preserve the
+	# Previous metadata reads include inherited component paths. Preserve the
 	# conservative reverse closure for unknown, exported-layout and native-only
 	# edges, including dependencies reached through a recompiled consumer.
 	while not pending.is_empty():
 		var path: String = pending.pop_back()
 		for dependent in _memo.reverse.get(path,[]):
 			if invalid.has(dependent): continue
-			if stable.has(path) and _component_edge(_memo.entries.get(dependent,{}),path):
+			if stable.has(path) and _projected_edge(_memo.entries.get(dependent,{}),path):
 				_report.work.import_cutoffs += 1
 				continue
 			invalid[dependent] = true
@@ -298,7 +298,7 @@ func _changed_consumers(entered: Dictionary, stable: Dictionary) -> Dictionary:
 func _advance_observations(entry: Dictionary, stable: Dictionary) -> Dictionary:
 	var next := entry
 	for path in stable:
-		if not entry.observed.has(path) or not _component_edge(entry,path): continue
+		if not entry.observed.has(path) or not _projected_edge(entry,path): continue
 		if is_same(next,entry):
 			next = entry.duplicate()
 			next.observed = entry.observed.duplicate()
@@ -328,7 +328,7 @@ func _native_metadata_current(entry: Dictionary, stable: Dictionary) -> bool:
 		if not _observed_now.has(path):
 			_observed_now[path] = FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "<missing>"
 		if entry.observed[path]==_observed_now[path]: continue
-		if stable.get(path)!=_observed_now[path] or not _component_edge(entry,path): return false
+		if stable.get(path)!=_observed_now[path] or not _projected_edge(entry,path): return false
 	for path in entry.native:
 		var script: Script = entry.native[path]
 		if script==null: return false

@@ -14,12 +14,12 @@ const ComponentIDs = preload("component_ids.gd")
 const Data = preload("data.gd")
 
 static func analyze(text: String, source_name: String = "<source>", output_path: String = "", project_sources = null) -> Model.Result:
+	return analyze_source(Source.new(text,source_name,output_path,project_sources))
+
+static func analyze_source(file: Source) -> Model.Result:
+	var project_sources = file.project
 	var profile = project_sources.profiler if project_sources!=null else null
 	var start := Time.get_ticks_usec() if profile!=null else 0
-	var file := Source.new(text, source_name, output_path, project_sources)
-	if profile!=null:
-		profile.elapsed("frontend.index",start)
-		start = Time.get_ticks_usec()
 	var parser := Parser.new(file)
 	var result := Model.Result.new()
 	var module := parser.parse()
@@ -63,8 +63,8 @@ static func analyze(text: String, source_name: String = "<source>", output_path:
 	result.module = module if result.diagnostics.is_empty() else null
 	return result
 
-# This certificate only covers component metadata reads. The resolver walks
-# GDScript ranges, bindable declarations and literal IDs. Inline visual values
+# Component metadata, return types and the data-shape flag only consume
+# GDScript ranges, bindable declarations and literal IDs. These visual values
 # never enter those results. Preserve every other source slice, including
 # markup structure, expression code, lexical names and all line breaks.
 # Exported layouts have different consumers, so retain their complete source.

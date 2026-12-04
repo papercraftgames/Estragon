@@ -16,6 +16,7 @@ const Lexer = preload("lexer.gd")
 var file: Source
 var resolver
 var current_module
+var native_contracts: Dictionary = {}
 func _init(source: Source) -> void:
 	file = source
 	resolver = Resolver.new(source)
@@ -41,18 +42,18 @@ func _node(node: Model.SyntaxNode) -> void:
 func _error(message: String, span: Model.Span) -> void:
 	file.fail(message,span.start.index,span.end.index)
 
-func _component(node: Model.Component) -> void:
-	var resolved: Dictionary = node.preset.resolved if node.preset!=null else resolver.resolve(node.name, node.name_span)
-	if resolved.is_empty(): return
-	node.runtime_class = resolved.get("project_alias",resolved.get("runtime_alias",resolved.get("native_alias",node.name)))
-	if resolved.script!=null: node.runtime_script = resolved.script.resource_path
+# Native reflection is immutable for this frontend invocation. Caller-local
+# Gogo metadata is layered above the cached native property/signal lists.
+func _native_contract(native: String, script_type: Script) -> Dictionary:
+	var key := [native,script_type]
+	if native_contracts.has(key): return native_contracts[key]
 	var profile = file.project.profiler if file.project!=null else null
 	var started := Time.get_ticks_usec() if profile!=null else 0
 	var properties: Dictionary = {}
 	var signals: Dictionary = {}
-	for property in ClassDB.class_get_property_list(resolved.native): properties[property.name] = property
-	for event in ClassDB.class_get_signal_list(resolved.native): signals[event.name] = event
-	var script: Script = resolved.script
+	for property in ClassDB.class_get_property_list(native): properties[property.name] = property
+	for event in ClassDB.class_get_signal_list(native): signals[event.name] = event
+	var script := script_type
 	while script != null:
 		for property in script.get_script_property_list():
 			if not properties.has(property.name): properties[property.name] = property
@@ -60,8 +61,24 @@ func _component(node: Model.Component) -> void:
 			if not signals.has(event.name): signals[event.name] = resolver.signal_contract(script,event)
 		script = script.get_base_script()
 	if profile!=null: profile.elapsed("validator.native_reflection",started)
-	properties.merge(resolved.get("properties",{}),true)
-	signals.merge(resolved.get("signals",{}),true)
+	var contract := {"properties":properties,"signals":signals}
+	native_contracts[key] = contract
+	return contract
+
+func _component(node: Model.Component) -> void:
+	var resolved: Dictionary = node.preset.resolved if node.preset!=null else resolver.resolve(node.name, node.name_span)
+	if resolved.is_empty(): return
+	node.runtime_class = resolved.get("project_alias",resolved.get("runtime_alias",resolved.get("native_alias",node.name)))
+	if resolved.script!=null: node.runtime_script = resolved.script.resource_path
+	var contract := _native_contract(resolved.native,resolved.script)
+	var properties: Dictionary = contract.properties
+	var signals: Dictionary = contract.signals
+	if not resolved.get("properties",{}).is_empty():
+		properties = properties.duplicate()
+		properties.merge(resolved.properties,true)
+	if not resolved.get("signals",{}).is_empty():
+		signals = signals.duplicate()
+		signals.merge(resolved.signals,true)
 	if VisualStyle.marked(resolved.script,"ESTRAGON_OPTION") and not node.attributes.any(func(attribute): return attribute.name=="value" or attribute.kind=="spread"):
 		_error("Option requires a nonempty String value identifier",node.name_span)
 		return

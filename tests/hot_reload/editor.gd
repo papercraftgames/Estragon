@@ -446,7 +446,9 @@ func _cpu() -> Dictionary:
 	if tick_rate<=0: return values
 	var pids := {"editor":OS.get_process_id(),"game":bridge.ready.state.get("pid",0)}
 	for process in pids:
-		var stat := FileAccess.get_file_as_string("/proc/%s/stat"%pids[process])
+		var file := FileAccess.open("/proc/%s/stat"%pids[process],FileAccess.READ)
+		if file==null: continue
+		var stat := file.get_line()
 		var fields := stat.substr(stat.rfind(")")+2).split(" ",false)
 		if fields.size()>12: values[process] = 1000.0*(int(fields[11])+int(fields[12]))/tick_rate
 	return values

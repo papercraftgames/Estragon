@@ -19,13 +19,17 @@ class Compilation extends RefCounted:
 
 static func compile(source: String, source_name: String = "<source>", output_path: String = "", project_sources = null, collect_live := false) -> Compilation:
 	var result := Compilation.new()
-	var frontend := Frontend.analyze(source, source_name, output_path, project_sources)
+	var profile = project_sources.profiler if project_sources!=null else null
+	var started := Time.get_ticks_usec() if profile!=null else 0
+	var file := Source.new(source, source_name, output_path, project_sources)
+	if profile!=null: profile.elapsed("frontend.index",started)
+	var frontend := Frontend.analyze_source(file)
 	result.diagnostics = frontend.diagnostics
 	result.import_projection = frontend.import_projection
 	if not frontend.ok: return result
-	var profile = project_sources.profiler if project_sources!=null else null
-	var started := Time.get_ticks_usec() if profile!=null else 0
-	var file := Source.new(source, source_name, output_path)
+	# Only immutable text/index data belongs in a retained source map.
+	file.project = null
+	if profile!=null: started = Time.get_ticks_usec()
 	var emitter := Emitter.new(frontend.module,file,collect_live)
 	result.source_map = emitter.emit()
 	if profile!=null:
