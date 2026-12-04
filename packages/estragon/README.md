@@ -21,7 +21,7 @@ Install dependencies before opening the project, keep one Estragon tree and reta
 
 ## Run the Counter
 
-1. Get `Counter.gogo` and `Counter.tscn` from the [source Counter](https://github.com/papercraftgames/Estragon/tree/v0.1.0-beta.60/examples/counter). Place both under `examples/counter/` in your Godot project. The npm package contains the addon, so get these two example files from the repository.
+1. Get `Counter.gogo` and `Counter.tscn` from the [source Counter](https://github.com/papercraftgames/Estragon/tree/5478f0e6b4a23069db85e60ef7ad11566dc16865/examples/counter). Place both under `examples/counter/` in your Godot project. The npm package contains the addon, so get these two example files from the repository.
 2. In `Counter.gogo`, replace the preload prefix `../../../addons/estragon/` with `../../../node_modules/@papercraftgames/estragon/addons/estragon/`. Relative imports resolve from `examples/counter/generated/`, where the addon writes `Counter.gd`.
 3. Open the project with the plugin enabled. Open and save `Counter.gogo` to build it if needed, then open `Counter.tscn` and choose **Run Current Scene**. If you have configured `gogo.config.json`, include `examples/counter` in its source roots.
 4. Click **+**, then change the title text in the `.gogo` file and save while the local debug game is running. The title refreshes and the counter value stays.

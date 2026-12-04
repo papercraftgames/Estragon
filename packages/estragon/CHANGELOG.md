@@ -6,7 +6,7 @@
 
 ## Published beta snapshot
 
-[v0.1.0-beta.60](https://github.com/papercraftgames/Estragon/releases/tag/v0.1.0-beta.60) was published on the npm `beta` dist-tag. Its change from beta.59 is [large-file compiler analysis reuse](https://github.com/papercraftgames/Estragon/pull/266). The following summarizes capabilities shipped through beta.60 across multiple betas.
+[Beta.60](https://github.com/papercraftgames/Estragon/actions/runs/47275079160) was published on the npm `beta` dist-tag. Its change from beta.59 is [large-file compiler analysis reuse](https://github.com/papercraftgames/Estragon/pull/266). The following summarizes capabilities shipped through beta.60 across multiple betas.
 
 - **Gogo authoring.** Reactive GGX functions and render-call memoization, typed observable collections and plain-data hydration, implicit typed two-way values, and named component IDs. [CORE-01](https://github.com/papercraftgames/Estragon/issues/195) · [CORE-02](https://github.com/papercraftgames/Estragon/issues/200) · [CORE-03](https://github.com/papercraftgames/Estragon/issues/243).
 - **Native UI and layout.** Text, input and selection controls, bounded geometry, responsive Grid recipes, and scoped application-relative clip escape within an Entry2D. [Text](https://github.com/papercraftgames/Estragon/issues/205) · [Responsive layout](https://github.com/papercraftgames/Estragon/issues/207) · [Clip boundaries](https://github.com/papercraftgames/Estragon/issues/262).
