@@ -7,6 +7,9 @@ var name: String
 var output_path: String
 var project
 var diagnostics: Array[Model.Diagnostic] = []
+## Present only while an authored frontend is running. Keys are exact native
+## lexer entry offsets. Markup tokens and failed scans never enter this table.
+var native_tokens: Variant = null
 var _lines: PackedInt32Array = [0]
 var _utf16: PackedInt32Array = [0]
 

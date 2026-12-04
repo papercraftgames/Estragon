@@ -258,6 +258,12 @@ and an import read that depends only on component metadata, data shape or
 return signatures. Declarations, IDs, presets, unclassified edges and
 project or native dependency changes can trigger additional compilation.
 
+Within a compilation, lowering shares the original authored lexical scope.
+Live View also reuses emitted tokens for eligible method fingerprints.
+Fingerprints still account for diagnostic masking, method boundaries and
+lambda indentation. The compatibility contract uses its separately masked
+source. [Large-file measurements and equivalence proof](evidence/HOT01_FOCUSED_PERFORMANCE.md#large-file-analysis-reuse-on-the-merged-performance-baseline).
+
 The editor still validates all native output paths before publication.
 Ordinary Play always performs full compilation and actual-path validation.
 Runtime compatibility and debugger delivery continue to depend on the
