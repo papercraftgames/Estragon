@@ -99,7 +99,7 @@ Beta.16 certification stopped before publication on the package fixture's obsole
 
 ## Beta readiness audit — RELEASE-01 #206
 
-This is a development snapshot from 2026-12-04. The owner had already published beta.60, an [undrafted prerelease with ID `468735756`](https://api.github.com/repos/papercraftgames/Estragon/releases/468735756). The tag resolves to reviewed main `5478f0e6b4a23069db85e60ef7ad11566dc16865`, the merge of #266. At the time of the audit, the [npm registry](https://registry.npmjs.org/@papercraftgames%2festragon) reported beta.60 on `beta` and beta.3 on `latest`. Use the explicit `@beta` selector for the current beta channel.
+This is a development snapshot from 2026-12-04. The owner had already published beta.60, a [published prerelease with ID `468735756`](https://api.github.com/repos/papercraftgames/Estragon/releases/468735756). The tag resolves to reviewed main `5478f0e6b4a23069db85e60ef7ad11566dc16865`, the merge of #266. At the time of the audit, the [npm registry](https://registry.npmjs.org/@papercraftgames%2festragon) reported beta.60 on `beta` and beta.3 on `latest`. Use the explicit `@beta` selector for the current beta channel.
 
 ### Published package
 
@@ -118,7 +118,7 @@ Fresh development verification used the same clean merged source `5478f0e6b4a230
 
 Both used development tarball SHA-256 `e923c9207a9fd02ff4501b60b0f9202d8343d3369b9dafba44d4a9bd59e7f06a`, packed with npm 11.13.0. Every addon file hash matched the addon used in [#266's direct-Yarn revised editor and selected-resource pack proof](evidence/HOT01_FOCUSED_PERFORMANCE.md#native-regression-evidence-and-limits). That paired run exported a selected-resource pack in text-resource mode and launched it in a separate bare process on both engines. The current audit reused that export/reopen proof. Relative to the published tar, the addon hashes differ only in the plugin version line.
 
-The docs snapshot `9bb98e0653f694b01acfdf503960c703baffeb9f` packed cleanly with SHA-256 `87167ded63210cb67eeaec92e927c9bc729652e523620727766423ad9cc891e8`. Its 237-file payload differed from the fresh development consumer in the package README and CHANGELOG only. All addon bytes, UID sidecars and package version metadata matched.
+The docs snapshot `39cf8c032c3bd4f40a980dc34e4ab0ae9bfb0776` packed cleanly with SHA-256 `cf8079164287b1ba641d93bca476b59059694c993bd3a5239721c633ff01d849`. Its 237-file payload differed from the fresh development consumer in the package README and CHANGELOG only. All addon bytes, UID sidecars and package version metadata matched.
 
 ```sh
 export COREPACK_ENABLE_PROJECT_SPEC=0 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
