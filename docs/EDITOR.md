@@ -201,28 +201,53 @@ item deliberately ends the pairing. A killed editor can leave the stock
 toggle paused. Remote debug, multi-instance pairing beyond the first local
 session, and exported games are outside the Live View workflow.
 
-| Saved edit class | Godot 4.0.4 and pinned 4.7 |
-| --- | --- |
-| Literal `text` on Text and Button, `placeholder` on Input, and bounded `font_size` literals | Live |
-| Literal fixed number or `px` lengths for `width`, `height`, `padding`, `gap`, `border_width`, and quoted `background_color` or `border_color` on the supported native 2D widgets | Live |
-| Add, remove or reorder a nonempty group of direct, uniquely string-keyed and named literal Text rows under an existing Box, HBox, VBox or Entry2D | Live |
-| The same changes in nested or imported Gogo views or helpers | Live |
-| Dynamic expressions, spreads, presets, new property declarations, emptying a keyed group, other structural changes, and ordinary method, class, field, import or file changes | Restart required |
+Live View refreshes GGX inside a compatible named top-level render method. A body can
+change text, property values and geometry, including percent lengths. Use
+the usual GGX text bodies, attributes, spreads, keyed children and Gogo
+expressions. Named layout preset defaults can refresh while their generated
+layout structure and instance contract stay compatible. An imported Gogo
+view has its own boundary. A direct-path two-way binding can move to another
+compatible observable field. Computed expressions run on subsequent model
+changes through the same dependency collection as the initial view.
 
-Supported widgets for presentation literals are Text, Button, Input, Rect,
-Box, HBox, VBox and Entry2D where the property is valid. A standalone
-double-quoted string or decimal numeric expression inside braces can also
-qualify. Keep the rest of the authored source unchanged in the same revision.
-Fix a failed build and save again to resume. A valid unsupported edit is
-still compiled for the next Play. Restore the unsupported portion to the
-launch source to resume applying supported edits in that same game.
+The Gogo panel names the boundary or dependency that needs a restart. Play
+again after changing application fields, ordinary method bodies, render
+entry points, imports or preset interfaces. The detached native compiler
+also rejects unsupported receiver operations such as `super` and ambiguous
+lexical names. Repair a failed build or preflight and save again. Independent
+compatible changes can apply while another boundary requires a restart.
+Explicit keys retain compatible native instances. A removed key or changed
+node type uses the usual native lifecycle.
 
-The compiler keeps generated GDScript and maps on the existing publication
-path. Live View sends presentation data only after that build succeeds.
-The existing Element and reconciliation path updates compatible Nodes and
-retains their handlers, bindings and state. This avoids the native
-live-Script Callable failure reproduced on 4.0.4.
-[Architecture decision](DECISIONS.md#adr-0033--gogo-live-preview-uses-the-running-game) · [Native verification](evidence/HOT01_PRODUCTION.md)
+Removing an explicit shared paint attribute restores the native value from
+before the attribute took ownership, provided the widget still holds the last
+authored value. A supplying spread still provides its value. Imperative paint
+changes survive omission, and layout and binding fields keep their own rules.
+
+If a screen's launch Script is absent from the running game's resource
+cache, Live View defers that screen and proceeds with eligible independent
+changes. Its first ordinary load can use the latest validated files on disk.
+A Script loaded from a newer disk version needs a Play restart before Live
+View can refresh it against a new launch contract. Reverting its source on
+disk does not replace the already loaded Script. A paused debugger receives
+the latest queued compatible revision on continuation.
+
+Estragon checks saved Gogo bytes when associating a tab, processing observed
+source changes and preparing Play. A clean stale buffer refreshes from disk.
+If the Gogo build guard detects unsaved edits against changed disk bytes, it
+preserves both versions and blocks the build. Godot handles Save, Save All
+and its optional save-before-running step, which precedes the addon build.
+The addon has no cancellable hook for those native writes. Godot can miss
+an external write with an unchanged timestamp. After an external edit to a
+dirty tab, copy your unsaved text aside, reopen the disk version and merge
+your edits before Save or Play.
+
+Saved GDScript and range maps still publish transactionally. The local
+debugger carries accepted revision identifiers and digests for compiler
+artifacts in the project's hidden cache. No loaded application Script is
+replaced. Both approved engines use the same native compiler and retained
+composition path.
+[Architecture decision](DECISIONS.md#adr-0033--gogo-live-preview-uses-the-running-game) · [Verified edit classes, timings and limits](evidence/HOT01_REFRESH_BOUNDARIES.md)
 
 ## EDIT-02 — Native scenes after prototype retirement
 

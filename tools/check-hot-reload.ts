@@ -8,11 +8,19 @@ import { buttonImportsPackage } from './button-imports-package.ts';
 
 const modes = ['stock', 'retained', 'fresh', 'literal'];
 const large = process.argv.includes('--large');
+const review = process.argv.includes('--review');
+const reviewBaseline = process.argv.includes('--review-baseline');
+const revised = process.argv.includes('--revised');
+const baseline = process.argv.includes('--baseline');
+const scaling = process.argv.includes('--scaling');
+const countArg = process.argv.find(arg => arg.startsWith('--unaffected='));
+const unaffected = countArg ? Number(countArg.split('=')[1]) : 0;
+if (!Number.isInteger(unaffected) || unaffected < 0) throw Error('Expected a nonnegative --unaffected count');
 const modeIndex = process.argv.indexOf('--mode');
 const mode = modeIndex === -1 ? null : process.argv[modeIndex + 1];
 if (modeIndex !== -1 && ![...modes,'product'].includes(mode ?? '')) throw Error('Unknown probe mode');
-if (large && mode!=='product') throw Error('--large requires --mode product');
-const options = parseCLI(process.argv.slice(2).filter((arg, index) => arg!=='--large' && (modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2))));
+if ((review || reviewBaseline || large || revised || baseline || scaling || unaffected) && mode!=='product') throw Error('--large requires --mode product');
+const options = parseCLI(process.argv.slice(2).filter((arg, index) => !['--large','--revised','--baseline','--scaling','--review','--review-baseline',countArg].includes(arg) && (modeIndex === -1 || ![modeIndex, modeIndex + 1].includes(index + 2))));
 if (process.platform !== 'linux') throw Error('Use the approved Linux engines');
 const addon = 'node_modules/@papercraftgames/estragon/addons/estragon';
 const driver = 'tests/hot_reload';
@@ -41,7 +49,7 @@ for (const engine of options.engines) {
         const stage = async (label: string, command: string[], marker?: string, env = box.env) => {
             const log = path.join(out, label + '.log');
             const data = await runCommand(command, label === 'install' ? box.project : box.workspace, env, log, marker,
-                { timeout: 150000, abortOnError: label !== 'editor' });
+                { timeout: revised || scaling ? 300000 : 150000, abortOnError: label !== 'editor' });
             process.stdout.write(fs.readFileSync(log, 'utf8'));
             writeJSON(path.join(out, label + '.json'), data);
             return data;
@@ -79,7 +87,30 @@ for (const engine of options.engines) {
                     code = code.replace('\t\t<Leaf key="leaf" name="Leaf" />', '\t\t<Leaf key="leaf" name="Leaf" />\n' + rows);
                     code = code.replace('\t\t{self.helper()}', '\t\t{self.helper()}\n\t\t<Text name="HotCaption" text="Host caption one" />');
                 }
+                if ((revised || baseline || scaling) && file==='Host.gogo') {
+                    code = code.replace('func build_view() -> Element:', [
+                        'layout const <Recipe gap="4px">', '\t<Main />', '</Recipe>', '',
+                        'func build_view() -> Element:', '\tvar style := {"background_color": "#112233"}',
+                    ].join('\n'));
+                    code = code.replace('</Entry>', [
+                        '\t<Recipe name="Recipe" width="100%">',
+                        '\t\t\t<Main><Text name="BodyText" {...style}>Body one</Text></Main>',
+                        '\t\t</Recipe>', '\t</Entry>',
+                    ].join('\n'));
+                }
+                if ((revised || baseline) && file==='Base.gogo') {
+                    code = code.replace('@bindable var page', '@bindable var alternative: String = "Typxzed"\n@bindable var page');
+                }
                 fs.writeFileSync(path.join(directory, file), code);
+            }
+            if (review || reviewBaseline) {
+                const leaf = fs.readFileSync(path.join(box.project, 'app', 'Leaf.gogo'), 'utf8');
+                fs.writeFileSync(path.join(box.project, 'app', 'Lazy.gogo'), leaf.replace('Leaf one', 'Lazy one'));
+            }
+            if (review) fs.writeFileSync(path.join(box.project, driver, 'stock.txt'), 'Stock original\n');
+            for (let i = 0; i < unaffected; i++) {
+                fs.writeFileSync(path.join(box.project, 'app', 'Unrelated'+i+'.gogo'),
+                    'extends RefCounted\nstatic func label() -> String: return "Unrelated one"\n');
             }
             writeJSON(path.join(box.project, 'gogo.config.json'), { version: 1, source_roots: ['app'] });
             fs.writeFileSync(path.join(box.project, 'project.godot'), `config_version=5
@@ -119,12 +150,12 @@ run/main_run_args="--audio-driver Dummy --rendering-method gl_compatibility --re
             let editorPassed = false;
             try {
                 const editor = await stage('editor', [...args, '--rendering-method', 'gl_compatibility', '--rendering-driver', 'opengl3', '--editor'],
-                    'HOT01_EDITOR_OK', { ...box.env, HOT01_MODE: selection });
+                    'HOT01_EDITOR_OK', { ...box.env, HOT01_MODE: selection, HOT01_REVISED: revised ? '1' : '0', HOT01_BASELINE: baseline ? '1' : '0', HOT01_SCALING: scaling ? '1' : '0', HOT01_REVIEW: review ? '1' : '0', HOT01_REVIEW_BASELINE: reviewBaseline ? '1' : '0', HOT01_UNAFFECTED: String(unaffected) });
                 editorPassed = editor.status==='PASS';
                 if (!editorPassed) failed.push(engine.label + '/' + selection);
             } finally { stopKeys.abort(); }
             await playKeys;
-            if (selection==='product' && editorPassed && !large) {
+            if (selection==='product' && editorPassed && !large && !baseline && !scaling && !review && !reviewBaseline) {
                 fs.writeFileSync(project, Buffer.concat([plainSettings,Buffer.from('\n[editor]\nexport/convert_text_resources_to_binary=false\n')]));
                 const resources = ['res://' + driver + '/game.tscn', ...['Base','Leaf','Host'].map(name => 'res://app/generated/' + name + '.gd'),
                     ...Object.keys(packed.manifest.files).filter(file=>file.startsWith('addons/estragon/runtime/') && /\.(?:gd|tres)$/.test(file))

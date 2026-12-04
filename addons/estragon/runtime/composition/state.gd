@@ -86,29 +86,41 @@ func unmount(host: Node, rescue: Node = null) -> void:
 		records[id].dispose(true,rescue)
 		records.erase(id)
 
-func refresh_live_view(replacement: Dictionary) -> Dictionary:
-	var changed := {}
-	for site in live_view.overrides:
-		if replacement.get(site)!=live_view.overrides[site]: changed[site] = true
-	for site in replacement:
-		if live_view.overrides.get(site)!=replacement[site]: changed[site] = true
-	live_view.overrides = replacement
-	var affected := {}
-	for id in records:
-		var record = records[id]
-		if not record.active or not record.live_sites.keys().any(func(site): return changed.has(site)): continue
-		affected[id] = [record.runs,record.writes]
-		record.refresh_live_view()
-	return affected
-
-func live_view_result(affected: Dictionary) -> Dictionary:
-	var result := {"hosts":affected.size(),"renders":0,"writes":0,"rejected":0}
-	for id in affected:
-		if not records.has(id): continue
-		var record = records[id]
-		result.renders += record.runs-affected[id][0]
-		result.writes += record.writes-affected[id][1]
-		if record.active and record.runs==affected[id][0]: result.rejected += 1
+func commit_live_view(changed: Dictionary) -> Dictionary:
+	var affected := []
+	for record in records.values():
+		if record.active and record.live_sites.keys().any(func(site): return changed.has(site)):
+			affected.append(record)
+	affected.sort_custom(_parent_first)
+	var pending_views := []
+	var result := {"hosts":affected.size(),"renders":0,"writes":0,"created":0,"freed":0,"rejected":0}
+	for record in affected:
+		var candidate: Dictionary = record.prepare_live_view()
+		pending_views.append([record,candidate])
+		if candidate.prepared.is_empty():
+			result.rejected = 1
+			var sites: Array = candidate.previous.sites.keys()+record.live_sites.keys()
+			result.families = changed.keys().filter(func(family): return family in sites)
+			result.reason = record.validation_error if not record.validation_error.is_empty() else "Invalid composition output or foreign boundary conflict"
+			for pair in pending_views: pair[0].cancel_live_view(pair[1].previous)
+			return result
+	for pair in pending_views:
+		var record = pair[0]
+		if record.disposed or not record.active: continue
+		var previous_writes: int = record.writes
+		var previous_runs: int = record.runs
+		var allocations: int = record.allocations
+		var frees: int = record.frees
+		record._commit(pair[1].prepared)
+		if record.runs==previous_runs or not record.commit_error.is_empty():
+			result.rejected = 1
+			result.post_commit = true
+			result.reason = record.commit_error if not record.commit_error.is_empty() else "native commit did not complete"
+			return result
+		result.renders += 1
+		result.writes += record.writes-previous_writes
+		result.created += record.allocations-allocations
+		result.freed += record.frees-frees
 	return result
 
 # A function is the reactive unit. Ordinary bodies run behind an observation

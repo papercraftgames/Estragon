@@ -1,0 +1,74 @@
+extends SceneTree
+
+const Build = preload("res://addons/estragon/editor/build_service.gd")
+const Witness = preload("res://addons/estragon/editor/background_changes.gd")
+var watcher := Witness.new()
+var memo := {}
+var check_count := 0
+var failed := false
+
+func check(ok: bool, label: String) -> void:
+	check_count += 1
+	failed = failed or not ok
+	print("WARM ",label," ",ok)
+
+func write(path: String, text: String) -> void:
+	var file := FileAccess.open("res://"+path,FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+func build(warm := true) -> Dictionary:
+	var before := watcher.begin()
+	var result := Build.run_build("res://",watcher.retired(before),{},false,before,memo,warm)
+	watcher.accept(before,result)
+	return result
+
+func equivalent(expected: Dictionary) -> void:
+	var cold := build(false)
+	check(cold.ok and cold.changed.is_empty() and cold.background_artifacts==expected.background_artifacts, "cold byte and map equivalence")
+
+func _initialize() -> void:
+	DirAccess.make_dir_recursive_absolute("res://app")
+	DirAccess.make_dir_recursive_absolute("res://other")
+	write("gogo.config.json",'{"version":1,"source_roots":["app"]}')
+	var original := "extends RefCounted\nfunc value() -> int: return 1\n"
+	var peer := 'extends RefCounted\nconst Base = preload("Base.gd")\nfunc read() -> int: return Base.new().value()\n'
+	write("app/Base.gogo",original)
+	write("app/View.gogo",peer)
+	write("app/Other.gogo","extends RefCounted\n")
+	var cold := build(false)
+	check(cold.ok and cold.work.compiled==3,"cold snapshot")
+	var warm := build()
+	check(warm.ok and warm.work.compiled==0 and warm.work.validated==3 and warm.changed.is_empty(),"warm no-op validates retained native paths")
+	write("app/Base.gogo",original.replace("return 1","return 2"))
+	warm = build()
+	check(warm.ok and warm.work.compiled==2 and warm.work.reused==1,"dependency body invalidates only its importer")
+	equivalent(warm)
+	var base := load("res://app/generated/Base.gd") as GDScript
+	var code := base.source_code
+	base.source_code = code.replace("return 2","return 99")
+	check(base.reload()==OK and base.new().value()==99,"stale bytecode fixture")
+	base.source_code = code
+	warm = build()
+	check(warm.ok and warm.work.compiled==0 and base.new().value()==2,"warm unchanged source still validates actual bytecode")
+	write("app/generated/Base.gd","extends RefCounted\nfunc value() -> int: return 77\n")
+	warm = build()
+	check(warm.ok and warm.work.compiled==3 and "app/generated/Base.gd" in warm.changed and base.new().value()==2,"generated mutation forces cold repair")
+	write("app/Base.gogo","extends RefCounted\nfunc value() -> String: return 'bad interface'\n")
+	warm = build()
+	check(not warm.ok and warm.changed.is_empty() and base.new().value()==2,"changed dependency interface rolls back native publication")
+	write("app/Base.gogo",original.replace("return 1","return 2"))
+	warm = build()
+	check(warm.ok and warm.changed.is_empty(),"dependency repair retains exact bytes")
+	DirAccess.rename_absolute("res://app/Base.gogo","res://app/Renamed.gogo")
+	write("app/View.gogo",peer.replace("Base.gd","Renamed.gd"))
+	warm = build()
+	check(warm.ok and warm.work.compiled==3 and not FileAccess.file_exists("res://app/generated/Base.gd"),"rename forces discovery and retires old output")
+	equivalent(warm)
+	write("other/Next.gogo","extends RefCounted\n")
+	write("gogo.config.json",'{"version":1,"source_roots":["other"]}')
+	warm = build()
+	check(warm.ok and warm.outputs==["other/generated/Next.gd"] and not FileAccess.file_exists("res://app/generated/View.gd"),"configuration addition and removal update complete inventory")
+	equivalent(warm)
+	print("HOT01_WARM_PROBE checks=",check_count," failed=",failed)
+	quit(1 if failed else 0)

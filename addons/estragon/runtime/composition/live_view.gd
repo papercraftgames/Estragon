@@ -1,18 +1,23 @@
 @tool
 extends Resource
-## The debug transport carries presentation values only. No paths are opened
-## and no Script is loaded or mutated in response to a debugger message.
+## Only the paired local Play can use compiler-owned revision artifacts in the
+## project cache. Messages carry digests and family names, never code or paths.
 const CHANNEL := "estragon_live_view"
 const ENV := "ESTRAGON_LOCAL_LIVE_VIEW"
-var tracking: Dictionary
-var collecting := false
-var overrides: Dictionary = {}
+const DIRECTORY := "res://.godot/estragon/live/"
 var active := false
+var implementations: Dictionary = {}
+var tracking: Dictionary = {}
+var collecting := false
 var _attempted := false
 var _token := ""
 var _revision := 0
-var _mismatched := false
 var _manager: WeakRef
+var _frame_revision := 0
+var _frame_committed_at := 0
+
+static func artifact(token: String, revision: int, module: String) -> String:
+	return DIRECTORY + token + "/" + str(revision) + "-" + module.sha256_text() + ".gd"
 
 func start(manager: Resource) -> void:
 	if _attempted: return
@@ -27,86 +32,114 @@ func start(manager: Resource) -> void:
 	_token = fields[0]
 	_manager = weakref(manager)
 	EngineDebugger.register_message_capture(CHANNEL,_capture)
-	# Track initial composition even if the editor handshake completes later.
 	active = true
 	EngineDebugger.send_message(CHANNEL+":hello",[_token])
+
+func has_implementation(family: String) -> bool:
+	if collecting: tracking[family] = true
+	return implementations.has(family)
+
+func invoke(family: String, arguments: Array):
+	var entry: Array = implementations[family]
+	return entry[0].callv(entry[1],arguments)
 
 func _capture(name: String, data: Array) -> bool:
 	if data.is_empty() or data[0]!=_token: return false
 	if name=="stop" and data.size()==1:
 		_stop.call_deferred()
 		return true
-	if name!="apply" or data.size()!=3 or not data[1] is int or not data[2] is Dictionary: return false
-	_apply.call_deferred(data[1],data[2])
+	if name!="apply" or data.size()!=4 or not data[1] is int or not data[2] is Dictionary or not data[3] is Array: return false
+	_apply.call_deferred(data[1],data[2],data[3])
 	return true
 
-func _apply(revision: int, replacement: Dictionary) -> void:
+func _apply(revision: int, modules: Dictionary, removed: Array) -> void:
 	if not active or revision<=_revision: return
 	var manager = _manager.get_ref()
 	if manager==null: return
 	_revision = revision
-	_mismatched = false
-	var previous := overrides
-	var affected: Dictionary = manager.refresh_live_view(replacement)
-	_ack.call_deferred(revision,affected,previous)
+	var started := Time.get_ticks_usec()
+	var next := implementations.duplicate()
+	var touched := {}
+	for family in removed:
+		next.erase(family)
+		touched[family] = true
+	var deferred := {}
+	for module in modules:
+		var entry: Dictionary = modules[module]
+		var reason := _receiver_problem(module,entry.receiver,true)
+		if reason.is_empty():
+			for dependency in entry.dependencies:
+				reason = _receiver_problem(dependency,entry.dependencies[dependency],false)
+				if not reason.is_empty(): break
+		if not reason.is_empty():
+			for family in entry.methods: deferred[family] = reason
+			continue
+		var path := artifact(_token,revision,module)
+		var bytes := FileAccess.get_file_as_bytes(path)
+		if bytes.is_empty() or _digest(bytes)!=entry.digest:
+			_report(revision,{"rejected":1, "families":entry.methods.keys(),"reason":"Missing or changed local revision artifact for "+module})
+			return
+		var script := ResourceLoader.load(path,"GDScript") as GDScript
+		if script==null or script.source_code.sha256_text()!=entry.digest:
+			_report(revision,{"rejected":1, "families":entry.methods.keys(),"reason":"Native game compiler rejected the revision for "+module})
+			return
+		var native_methods := {}
+		for descriptor in script.get_script_method_list(): native_methods[str(descriptor.name)] = true
+		for family in entry.methods:
+			var method: String = entry.methods[family]
+			if not native_methods.has(method):
+				_report(revision,{"rejected":1, "families":entry.methods.keys(),"reason":"Missing native implementation for "+family})
+				return
+			next[family] = [script,method]
+			touched[family] = true
+	var previous := implementations
+	implementations = next
+	var loaded := Time.get_ticks_usec()
+	var result: Dictionary = manager.commit_live_view(touched)
+	result.deferred = deferred
+	result.touched = touched.size()
+	result.native_load_us = loaded-started
+	result.render_commit_us = Time.get_ticks_usec()-loaded
+	if result.rejected > 0:
+		if not result.get("post_commit",false): implementations = previous
+	elif result.renders > 0 and DisplayServer.get_name()!="headless":
+		_frame_revision = revision
+		_frame_committed_at = Time.get_ticks_usec()
+		if not RenderingServer.frame_post_draw.is_connected(_shown):
+			RenderingServer.frame_post_draw.connect(_shown,Object.CONNECT_ONE_SHOT)
+	_report(revision,result)
+	if result.get("post_commit",false): _stop()
 
-func _ack(revision: int, affected: Dictionary, previous: Dictionary) -> void:
-	if not active or revision!=_revision: return
-	var manager = _manager.get_ref()
-	if manager==null: return
-	var result: Dictionary = manager.live_view_result(affected)
-	if _mismatched: result.rejected += 1
-	if result.rejected>0:
-		manager.refresh_live_view(previous)
-		_report.call_deferred(revision,result)
-	else: _report(revision,result)
+# Observe resident launch identity without loading an application Script
+# from newly published disk bytes. An untouched lazy dependency is safe to
+# resolve normally when the fragment itself is loaded.
+func _receiver_problem(module, expected: String, receiver: bool) -> String:
+	if not module is String or module.is_absolute_path() or module.begins_with("../") or ":" in module or "\\" in module or module.simplify_path()!=module or not module.ends_with(".gd") or module.get_base_dir().get_file()!="generated":
+		return "Invalid compiler output identity"
+	var path: String = "res://"+module
+	if ResourceLoader.has_cached(path):
+		var script := ResourceLoader.load(path,"GDScript") as GDScript
+		if script!=null and script.source_code.replace("\r\n","\n").sha256_text()==expected: return ""
+		return "The running Script differs from the launch contract for "+module+"; restart Play to refresh it."
+	if not receiver and FileAccess.file_exists(path) and FileAccess.get_file_as_string(path).replace("\r\n","\n").sha256_text()==expected: return ""
+	return "No retained launch Script for "+module+". First navigation can load the validated disk version."
+
+static func _digest(bytes: PackedByteArray) -> String:
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_SHA256)
+	hash.update(bytes)
+	return hash.finish().hex_encode()
 
 func _report(revision: int, result: Dictionary) -> void:
-	if not active or revision!=_revision: return
-	EngineDebugger.send_message(CHANNEL+":applied",[_token,revision,result])
+	if active and revision==_revision: EngineDebugger.send_message(CHANNEL+":applied",[_token,revision,result])
+
+func _shown() -> void:
+	if active and _frame_revision==_revision:
+		EngineDebugger.send_message(CHANNEL+":shown",[_token,_revision,Time.get_ticks_usec()-_frame_committed_at])
 
 func _stop() -> void:
 	active = false
+	if RenderingServer.frame_post_draw.is_connected(_shown): RenderingServer.frame_post_draw.disconnect(_shown)
 	_token = ""
 	_manager = null
 	if EngineDebugger.has_capture(CHANNEL): EngineDebugger.unregister_message_capture(CHANNEL)
-
-func decorating() -> bool:
-	return collecting or not overrides.is_empty()
-
-func properties_for(script, site: String, props: Dictionary) -> Dictionary:
-	if collecting and script is Script and not site.is_empty(): tracking[site] = true
-	if not overrides.has(site) or not script is Script: return props
-	var update: Dictionary = overrides[site]
-	if update.script!=script.resource_path: return props
-	var result := props.duplicate()
-	for name in update.values:
-		if name=="@rows": continue
-		var pair: Array = update.values[name]
-		if props.has(name) and is_same(props[name],pair[0]): result[name] = pair[1]
-		elif not props.has(name) or not is_same(props[name],pair[1]): _mismatched = true
-	return result
-
-func rows_for(script, site: String, children: Array) -> Array:
-	if children.is_empty() or not overrides.has(site) or not script is Script: return children
-	var update: Dictionary = overrides[site]
-	if update.script!=script.resource_path or not update.values.has("@rows"): return children
-	var versions: Array = update.values["@rows"]
-	var original: Array = versions[0]
-	if children.size()!=original.size():
-		_mismatched = true
-		return children
-	var known := {}
-	for index in range(children.size()):
-		var child = children[index]
-		if child==null or not child.keyed or child.key!=original[index][0] or child.properties!=original[index][1]:
-			_mismatched = true
-			return children
-		known[child.key] = child
-	var prototype = children[0]
-	var result := []
-	for row in versions[1]:
-		var previous = known.get(row[0])
-		var location: String = previous.source if previous!=null else site
-		result.append(prototype.get_script().new(prototype.type,row[1].duplicate(),{},[],location,row[0],true))
-	return result

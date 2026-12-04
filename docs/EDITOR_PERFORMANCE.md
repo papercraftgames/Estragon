@@ -10,7 +10,7 @@ Switching native script tabs updates generated-editor protection without schedul
 
 ## Profiling and reproduction
 
-`addons/estragon/editor/profile.tres` is an opt-in Resource. `set_enabled(true)`, `reset()` and `snapshot()` record bounded timings/counters without product logging. Disabled profiling performs no clock reads or sample allocation. Read enabled state through `is_enabled()` so GDScript does not resolve a const Resource property statically. Counts cover caret hints, declaration/index misses, syntax revisions, layout parsing, native reflection, Script reads, project-item discovery, highlighter rebuild/line work, association refresh, and builds/scans. Profiling is separate from runtime composition profiling.
+`addons/estragon/editor/profile.tres` is an opt-in Resource. `set_enabled(true)`, `reset()` and `snapshot()` record bounded timings/counters without product logging. Disabled interaction profiling performs no clock reads or sample allocation. Read enabled state through `is_enabled()` so GDScript does not resolve a const Resource property statically. Counts cover caret hints, declaration/index misses, syntax revisions, layout parsing, native reflection, Script reads, project-item discovery, highlighter rebuild/line work, association refresh, and builds/scans. Profiling is separate from runtime composition profiling.
 
 Run the opt-in collector on a clean committed source checkout with official Linux4.0.4/pinned4.7, isolated self-contained settings, Xvfb/software Mesa and a new absolute output:
 
@@ -47,6 +47,26 @@ Formatting retains the existing structural parser, suite/refusal rules and leadi
 
 Each owned Gogo document retains one exact source/path/indentation-settings format report. Exact no-op/refusal hits skip equivalent parsing; successfully applied normalized text seeds the exact idempotent no-op report. New source/settings miss the cache. The formatter never auto-saves, accepts a caret-merge mutation or treats arbitrary whitespace as executable equivalence. A changed action enters the existing logical revision path once; deferred diagnostics/highlighting still operate on the exact current revision. Cold first parses and deferred feedback can exceed50ms on larger files, even when warm repeats are cheap.
 
-The measured necessary saved-change bottleneck was repeated Script dependency tokenization. The existing build service now accepts a plugin-owned bounded exact-text lexical reference cache. It stores only decoded literal/class-name syntax; generated-relative paths, global class names and UID mappings resolve fresh on every call. Diagnostic positions are copied for each consumer. Fresh source compilation, maps/code publication, mandatory actual-path native validation/cache identity and transactional rollback remain unconditional for explicit Play and actual saved changes. No whitespace-based build or map shortcut is introduced. Repeated settled refocus keeps #249's no-change behavior.
+The measured necessary saved-change bottleneck was repeated Script dependency tokenization. The existing build service now accepts a plugin-owned bounded exact-text lexical reference cache. It stores only decoded literal/class-name syntax; generated-relative paths, global class names and UID mappings resolve fresh on every call. Diagnostic positions are copied for each consumer. Explicit Play still compiles the full project and requires actual-path validation. The revised HOT-01 warm save path below may reuse compiler output from unchanged inputs. Publication, cache identity and transactional rollback retain their existing guarantees. Repeated settled refocus keeps #249's no-change behavior.
 
 Use `tools/check-editor-performance.ts --format` in the documented isolated approved Linux/Xvfb/Openbox environment for actual menu/Ctrl/Meta actions and format→idle→application-refocus probes. `--format --format-saved-only` isolates the saved-change stage during development. `--baseline --reference-package /absolute/packed/package-manifest.json` compares preserved instrumented bytes with a separately identified driver. Existing #245/#249 and native formatting/current/main Play/rollback/repair suites remain opt-in relevant regressions; routine CI/release gates are unchanged. [Exact before/after distributions, source qualifications, failures and platform limits](evidence/EDIT_PERF03_FORMATTING.md). No fresh macOS or manual interactive smoke claim is made.
+
+## HOT-01 warm builds
+
+The editor retains the last successful compiler results, range-map bytes
+and observed metadata inputs. A saved revision reuses results outside the
+transitive affected set. Changed source text and recorded metadata reads
+and resolved preload edges identify importers. Inventory, project settings,
+global-class resolution, external dependencies or generated-output
+divergence can force a wider rebuild. Compiler reuse requires current
+metadata Script identity and matching native source where the frontend
+consulted a native Script.
+
+The background detector still hashes the project inventory and known
+dependency bytes for exact change detection. It passes the observed inventory
+to the build to avoid repeating discovery within that save. Warm builds
+continue to validate each actual native Script path. Source bytes and a
+cached Script reference alone cannot establish a valid native compilation
+generation. Explicit Play always obtains a fresh source snapshot, compiles
+and validates before starting the game.
+[Measured costs and remaining limits](evidence/HOT01_REFRESH_BOUNDARIES.md)

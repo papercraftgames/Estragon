@@ -15,6 +15,8 @@ const NewScript = preload("new_script.gd")
 const SceneComponents = preload("scene_components.gd")
 const LiveView = preload("live_view.gd")
 var _live_view: LiveView
+var _warm_compiler: Dictionary = {}
+var _scheduled_at := 0
 var _live_status: Label
 var _gogo_panel: VBoxContainer
 var _waiting_saved_build := false
@@ -60,6 +62,7 @@ func _enter_tree() -> void:
 	_highlighter_association = HighlighterAssociation.new()
 	_navigation = Navigation.new(_interface)
 	_generated_editors = GeneratedEditors.new(self,_navigation,_highlighter_association)
+	_highlighter_association.associated.connect(_reconcile_buffer)
 	_highlighter_association.associated.connect(_generated_editors.attach)
 	_services = Services.new(_interface,_navigation)
 	add_child(_services)
@@ -88,7 +91,7 @@ func _enter_tree() -> void:
 	add_tool_menu_item("Format Gogo / Auto Indent",_services.format_current)
 	_timer = Timer.new()
 	_timer.one_shot = true
-	_timer.wait_time = 0.4
+	_timer.wait_time = 0.12
 	_timer.timeout.connect(_compile_saved)
 	add_child(_timer)
 	var live_timer := Timer.new()
@@ -148,6 +151,7 @@ func _apply_extension_setting() -> bool:
 func _schedule() -> void:
 	if Profile.is_enabled(): Profile.add("plugin.schedule")
 	if _active and not _building and not _play_save_failed:
+		if _timer.is_stopped(): _scheduled_at = Time.get_ticks_usec()
 		_timer.start()
 
 
@@ -187,6 +191,9 @@ func _save_external_data() -> void:
 	_schedule()
 
 
+func _reconcile_buffer(editor: ScriptEditorBase, code: TextEdit, path: String) -> void:
+	BufferGuard.reconcile(editor,code,path)
+
 func _compile_saved() -> void:
 	if _active and not _play_save_failed:
 		if _live_view.waiting_for_game():
@@ -202,8 +209,13 @@ func _compile_saved() -> void:
 			return
 		var changes: Dictionary = _background.poll()
 		if not changes.changed: return
+		for editor in _interface.get_script_editor().get_open_script_editors():
+			var code := editor.get_base_editor() as TextEdit
+			if code!=null:
+				var path: String = _highlighter_association._path(editor,code,false)
+				if path in changes.inputs: BufferGuard.reconcile(editor,code,path)
 		_services.invalidate_paths(changes.inputs,changes.inventory)
-		_compile()
+		_compile(changes.snapshot)
 
 
 func _build() -> bool:
@@ -242,19 +254,24 @@ func _generated_failure() -> bool:
 	_show_report()
 	return false
 
-func _compile() -> bool:
-	if not Profile.is_enabled(): return _compile_profiled()
+func _compile(snapshot: Dictionary = {}) -> bool:
+	if not Profile.is_enabled(): return _compile_profiled(snapshot)
 	var start := Time.get_ticks_usec()
-	var result: bool = _compile_profiled()
+	var result: bool = _compile_profiled(snapshot)
 	Profile.elapsed("plugin.build",start)
 	return result
-func _compile_profiled() -> bool:
+func _compile_profiled(snapshot: Dictionary) -> bool:
 	if not _active or _building: return false
 	if not _generated_editors.prepare(): return _generated_failure()
 	_building = true
 	build_count += 1
-	var before: Dictionary = _background.begin()
-	last_report = BuildService.run_build("res://",_background.retired(before),_dependency_tokens,_live_view.wants_metadata())
+	var started := Time.get_ticks_usec()
+	var before: Dictionary = _background.begin(snapshot)
+	var snapshotted := Time.get_ticks_usec()
+	last_report = BuildService.run_build("res://",_background.retired(before),_dependency_tokens,_live_view.wants_metadata(),before,_warm_compiler,not snapshot.is_empty())
+	if last_report.has("timing"):
+		last_report.timing.background_snapshot_us = snapshotted-started
+		if not snapshot.is_empty(): last_report.timing.event_to_build_us = started-_scheduled_at
 	_background.accept(before,last_report)
 	var refresh_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	_scene_components.refresh(last_report)

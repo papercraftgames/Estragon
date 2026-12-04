@@ -1,0 +1,431 @@
+{
+  "provenance": {
+    "source": "33a6934d3fe43fdc0b18e266540979343631d96a",
+    "engine": "4.7.stable.official.5b4e0cb0f",
+    "binary_sha256": "f85bbc6b15e22416c7d797cd60b63286dd67b9cb13498847056c18520ae55a75",
+    "package": "702639d5a521258c3d700631e0a1977884e74bb26eb76df582ca5856f95b86b2"
+  },
+  "warm_play_ready_ms": 2678,
+  "samples": [
+    {
+      "build": {
+        "compiled": 1,
+        "read": 3,
+        "reused": 12,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1400,
+      "draw_ms": 1399,
+      "frame_ms": 1559,
+      "timing": {
+        "actual_path_us": 167890,
+        "background_snapshot_us": 39657,
+        "compile_us": 559617,
+        "discovery_snapshot_us": 856,
+        "event_to_build_us": 105040,
+        "graph_us": 100427,
+        "stage_us": 17499
+      },
+      "work": {
+        "commit_to_draw_us": 5442,
+        "created": 0,
+        "debugger_bytes": 404,
+        "debugger_round_trip_us": 160147,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 43848,
+        "rejected": 0,
+        "render_commit_us": 68777,
+        "renders": 1,
+        "send_to_draw_observed_us": 160220,
+        "writes": 2
+      }
+    },
+    {
+      "build": {
+        "compiled": 2,
+        "read": 3,
+        "reused": 11,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1209,
+      "draw_ms": 1134,
+      "frame_ms": 1369,
+      "timing": {
+        "actual_path_us": 157958,
+        "background_snapshot_us": 13868,
+        "compile_us": 665142,
+        "discovery_snapshot_us": 949,
+        "event_to_build_us": 96157,
+        "graph_us": 24136,
+        "stage_us": 14990
+      },
+      "work": {
+        "commit_to_draw_us": 5026,
+        "created": 0,
+        "debugger_bytes": 404,
+        "debugger_round_trip_us": 83581,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 12964,
+        "rejected": 0,
+        "render_commit_us": 7314,
+        "renders": 1,
+        "send_to_draw_observed_us": 83651,
+        "writes": 1
+      }
+    },
+    {
+      "build": {
+        "compiled": 2,
+        "read": 3,
+        "reused": 11,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1211,
+      "draw_ms": 1210,
+      "frame_ms": 1323,
+      "timing": {
+        "actual_path_us": 151387,
+        "background_snapshot_us": 14410,
+        "compile_us": 687042,
+        "discovery_snapshot_us": 755,
+        "event_to_build_us": 170474,
+        "graph_us": 23926,
+        "stage_us": 12135
+      },
+      "work": {
+        "commit_to_draw_us": 7121,
+        "created": 0,
+        "debugger_bytes": 404,
+        "debugger_round_trip_us": 88960,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 14424,
+        "rejected": 0,
+        "render_commit_us": 7983,
+        "renders": 1,
+        "send_to_draw_observed_us": 89017,
+        "writes": 1
+      }
+    },
+    {
+      "build": {
+        "compiled": 2,
+        "read": 3,
+        "reused": 11,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1312,
+      "draw_ms": 1310,
+      "frame_ms": 1521,
+      "timing": {
+        "actual_path_us": 185925,
+        "background_snapshot_us": 12416,
+        "compile_us": 717234,
+        "discovery_snapshot_us": 759,
+        "event_to_build_us": 186980,
+        "graph_us": 30305,
+        "stage_us": 15760
+      },
+      "work": {
+        "commit_to_draw_us": 4852,
+        "created": 0,
+        "debugger_bytes": 404,
+        "debugger_round_trip_us": 92498,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 16456,
+        "rejected": 0,
+        "render_commit_us": 7137,
+        "renders": 1,
+        "send_to_draw_observed_us": 92553,
+        "writes": 1
+      }
+    },
+    {
+      "build": {
+        "compiled": 1,
+        "read": 3,
+        "reused": 12,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1585,
+      "draw_ms": 1669,
+      "frame_ms": 1743,
+      "timing": {
+        "actual_path_us": 175732,
+        "background_snapshot_us": 43388,
+        "compile_us": 632260,
+        "discovery_snapshot_us": 763,
+        "event_to_build_us": 170897,
+        "graph_us": 107509,
+        "stage_us": 12556
+      },
+      "work": {
+        "commit_to_draw_us": 10508,
+        "created": 1,
+        "debugger_bytes": 404,
+        "debugger_round_trip_us": 160848,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 47094,
+        "rejected": 0,
+        "render_commit_us": 68623,
+        "renders": 1,
+        "send_to_draw_observed_us": 245510,
+        "writes": 3
+      }
+    },
+    {
+      "build": {
+        "compiled": 2,
+        "read": 3,
+        "reused": 11,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1310,
+      "draw_ms": 1237,
+      "frame_ms": 1468,
+      "timing": {
+        "actual_path_us": 158853,
+        "background_snapshot_us": 14630,
+        "compile_us": 672429,
+        "discovery_snapshot_us": 1252,
+        "event_to_build_us": 187618,
+        "graph_us": 24457,
+        "stage_us": 16244
+      },
+      "work": {
+        "commit_to_draw_us": 8667,
+        "created": 0,
+        "debugger_bytes": 404,
+        "debugger_round_trip_us": 93041,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 18251,
+        "rejected": 0,
+        "render_commit_us": 8969,
+        "renders": 1,
+        "send_to_draw_observed_us": 93123,
+        "writes": 1
+      }
+    },
+    {
+      "build": {
+        "compiled": 1,
+        "read": 3,
+        "reused": 12,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1699,
+      "draw_ms": 1697,
+      "frame_ms": 1850,
+      "timing": {
+        "actual_path_us": 201891,
+        "background_snapshot_us": 48748,
+        "compile_us": 701834,
+        "discovery_snapshot_us": 957,
+        "event_to_build_us": 219754,
+        "graph_us": 133034,
+        "stage_us": 17691
+      },
+      "work": {
+        "commit_to_draw_us": 7637,
+        "created": 1,
+        "debugger_bytes": 404,
+        "debugger_round_trip_us": 171956,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 48736,
+        "rejected": 0,
+        "render_commit_us": 97228,
+        "renders": 1,
+        "send_to_draw_observed_us": 172022,
+        "writes": 4
+      }
+    },
+    {
+      "build": {
+        "compiled": 1,
+        "read": 3,
+        "reused": 12,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1591,
+      "draw_ms": 1588,
+      "frame_ms": 1688,
+      "timing": {
+        "actual_path_us": 222503,
+        "background_snapshot_us": 56300,
+        "compile_us": 777562,
+        "discovery_snapshot_us": 1354,
+        "event_to_build_us": 106143,
+        "graph_us": 173534,
+        "stage_us": 14487
+      },
+      "work": {
+        "commit_to_draw_us": 7350,
+        "created": 0,
+        "debugger_bytes": 456,
+        "debugger_round_trip_us": 171708,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 1388,
+        "rejected": 0,
+        "render_commit_us": 74231,
+        "renders": 1,
+        "send_to_draw_observed_us": 171792,
+        "writes": 2
+      }
+    },
+    {
+      "build": {
+        "compiled": 1,
+        "read": 3,
+        "reused": 12,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1465,
+      "draw_ms": 1462,
+      "frame_ms": 1665,
+      "timing": {
+        "actual_path_us": 157082,
+        "background_snapshot_us": 39906,
+        "compile_us": 560824,
+        "discovery_snapshot_us": 805,
+        "event_to_build_us": 177635,
+        "graph_us": 103720,
+        "stage_us": 17481
+      },
+      "work": {
+        "commit_to_draw_us": 9602,
+        "created": 0,
+        "debugger_bytes": 404,
+        "debugger_round_trip_us": 161372,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 39774,
+        "rejected": 0,
+        "render_commit_us": 70275,
+        "renders": 1,
+        "send_to_draw_observed_us": 161439,
+        "writes": 2
+      }
+    },
+    {
+      "build": {
+        "compiled": 1,
+        "read": 3,
+        "reused": 12,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1534,
+      "draw_ms": 1532,
+      "frame_ms": 1696,
+      "timing": {
+        "actual_path_us": 177919,
+        "background_snapshot_us": 44243,
+        "compile_us": 609205,
+        "discovery_snapshot_us": 1452,
+        "event_to_build_us": 175462,
+        "graph_us": 105787,
+        "stage_us": 12837
+      },
+      "work": {
+        "commit_to_draw_us": 7567,
+        "created": 0,
+        "debugger_bytes": 404,
+        "debugger_round_trip_us": 152320,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 43038,
+        "rejected": 0,
+        "render_commit_us": 71043,
+        "renders": 1,
+        "send_to_draw_observed_us": 152386,
+        "writes": 3
+      }
+    },
+    {
+      "build": {
+        "compiled": 1,
+        "read": 3,
+        "reused": 12,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1437,
+      "draw_ms": 1434,
+      "frame_ms": 1633,
+      "timing": {
+        "actual_path_us": 153675,
+        "background_snapshot_us": 41340,
+        "compile_us": 548930,
+        "discovery_snapshot_us": 691,
+        "event_to_build_us": 167089,
+        "graph_us": 93456,
+        "stage_us": 12409
+      },
+      "work": {
+        "commit_to_draw_us": 5733,
+        "created": 0,
+        "debugger_bytes": 404,
+        "debugger_round_trip_us": 175472,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 49079,
+        "rejected": 0,
+        "render_commit_us": 89209,
+        "renders": 1,
+        "send_to_draw_observed_us": 175677,
+        "writes": 1
+      }
+    },
+    {
+      "build": {
+        "compiled": 1,
+        "read": 3,
+        "reused": 12,
+        "validated": 13,
+        "written": 2
+      },
+      "commit_ms": 1735,
+      "draw_ms": 1732,
+      "frame_ms": 1957,
+      "timing": {
+        "actual_path_us": 216403,
+        "background_snapshot_us": 35855,
+        "compile_us": 671233,
+        "discovery_snapshot_us": 787,
+        "event_to_build_us": 178507,
+        "graph_us": 240704,
+        "stage_us": 20416
+      },
+      "work": {
+        "commit_to_draw_us": 8308,
+        "created": 0,
+        "debugger_bytes": 404,
+        "debugger_round_trip_us": 132734,
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 36410,
+        "rejected": 0,
+        "render_commit_us": 59863,
+        "renders": 1,
+        "send_to_draw_observed_us": 132810,
+        "writes": 3
+      }
+    }
+  ]
+}
