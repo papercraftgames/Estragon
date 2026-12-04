@@ -1,8 +1,8 @@
 # Estragon work status and session handoff
 
-> **LAYOUT-02D #262 — In review.** Application-positioned managed 2D subtrees can escape intervening Estragon clips within the nearest Entry. See the [contract](ABSOLUTE_POSITIONING.md#application-clip-boundaries--layout-02d-262) and [paired native evidence](evidence/LAYOUT02D_CLIP_ESCAPE.md). The sole PR tracks CI and owner review.
+> **HOT-01 #259 — Focused performance follow-up in review.** Imported presentation edits can reuse unchanged consumer compilation. Both approved Linux engines retain actual-path validation and pass the paired native proof. [Measurements, GogoDemo results and limits](evidence/HOT01_FOCUSED_PERFORMANCE.md). The owner merged the prior refresh pass in #263.
 >
-> **HOT-01 #259 — Merged.** The owner merged [PR #263](https://github.com/papercraftgames/Estragon/pull/263) at `ab3f53c`. [Paired evidence](evidence/HOT01_REFRESH_BOUNDARIES.md) covers omitted paint, unloaded-screen deferral, external Gogo buffer recovery and graph latency.
+> **LAYOUT-02D #262 — Merged.** The owner merged #264 at `2b736f7`. [Paired native evidence](evidence/LAYOUT02D_CLIP_ESCAPE.md).
 
 > **EDIT-02 #208:** The [scene-owned visual-authoring prototype is retired](DECISIONS.md#adr-0032--retire-scene-owned-visual-authoring). Stock Godot editing, native Gogo component attachment and explicit scene-child borrowing remain supported. PRs #256 and #257 are [historical prototype evidence](evidence/EDIT02_NATIVE_USABILITY.md). [Paired retirement verification](evidence/EDIT02_RETIREMENT.md). The live issue and retirement PR track owner review and merge.
 

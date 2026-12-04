@@ -249,6 +249,20 @@ replaced. Both approved engines use the same native compiler and retained
 composition path.
 [Architecture decision](DECISIONS.md#adr-0033--gogo-live-preview-uses-the-running-game) · [Verified edit classes, timings and limits](evidence/HOT01_REFRESH_BOUNDARIES.md)
 
+### Warm save compilation
+
+The editor can reuse a consumer's generated GDScript and source map for an
+imported component's single-line GGX text or supported quoted presentation
+or geometry edit. Reuse requires the current source and artifact witness
+and an import read that depends only on component metadata, data shape or
+return signatures. Declarations, IDs, presets, unclassified edges and
+project or native dependency changes can trigger additional compilation.
+
+The editor still validates all native output paths before publication.
+Ordinary Play always performs full compilation and actual-path validation.
+Runtime compatibility and debugger delivery continue to depend on the
+accepted compiled revision. See [paired latency, CPU and validation evidence](evidence/HOT01_FOCUSED_PERFORMANCE.md).
+
 ## EDIT-02 — Native scenes after prototype retirement
 
 [Issue #208](https://github.com/papercraftgames/Estragon/issues/208) retires the

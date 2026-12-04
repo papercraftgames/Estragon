@@ -4,6 +4,7 @@ extends RefCounted
 const Model = preload("model.gd")
 const Parser = preload("parser.gd")
 const Layouts = preload("layouts.gd")
+const ProjectSources = preload("project_sources.gd")
 const Resolver = preload("native/resolver.gd")
 const Source = preload("source.gd")
 const Lexer = preload("lexer.gd")
@@ -224,10 +225,10 @@ func _type(tokens: Array, begin: int, end: int) -> String:
 	if not resolver.aliases.has(alias): return ""
 	var path: String = resolver.aliases[alias]
 	var authored: String = path.get_base_dir().get_base_dir().path_join(path.get_file().get_basename()+".gogo")
-	if path.get_base_dir().get_file()=="generated" and FileAccess.file_exists(authored): path = authored
-	if not FileAccess.file_exists(path): return ""
 	var project = resolver.scope()
-	var text: String = project.read_path(path)
+	if path.get_base_dir().get_file()=="generated" and project.observe(authored): path = authored
+	if path!=authored and not project.observe(path): return ""
+	var text: String = project.read_path(path,ProjectSources.Read.RETURN_TYPES)
 	var source := Source.new(text,path)
 	var imported_module = Parser.new(source).parse()
 	if imported_module==null: return ""
@@ -322,10 +323,10 @@ func _inherited_returns(source, tokens: Array, seen: Dictionary) -> Dictionary:
 		if path.is_empty() or seen.has(path): return {}
 		seen[path] = true
 		var authored: String = path.get_base_dir().get_base_dir().path_join(path.get_file().get_basename()+".gogo")
-		if path.get_base_dir().get_file()=="generated" and FileAccess.file_exists(authored): path = authored
-		if not FileAccess.file_exists(path): return {}
 		var project = resolver.scope()
-		var text: String = project.read_path(path)
+		if path.get_base_dir().get_file()=="generated" and project.observe(authored): path = authored
+		if path!=authored and not project.observe(path): return {}
+		var text: String = project.read_path(path,ProjectSources.Read.RETURN_TYPES)
 		var imported = Source.new(text,path,path if path.get_extension()=="gd" else "")
 		var parsed = Parser.new(imported).parse()
 		if parsed==null: return {}

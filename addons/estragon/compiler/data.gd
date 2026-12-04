@@ -3,6 +3,7 @@ extends RefCounted
 ## Lexer/span typed-data boundaries. Ordinary .gd is never rewritten.
 const Model = preload("model.gd")
 const Lexer = preload("lexer.gd")
+const ProjectSources = preload("project_sources.gd")
 const Resolver = preload("native/resolver.gd")
 var file
 var module
@@ -105,7 +106,7 @@ func apply(value) -> void:
 func _shape_import(path: String) -> bool:
 	var authored := path.get_base_dir().get_base_dir().path_join(path.get_file().get_basename()+".gogo")
 	if not (file.project.observe(authored) if file.project!=null else FileAccess.file_exists(authored)): return false
-	var text = file.project.read_path(authored) if file.project!=null else FileAccess.get_file_as_string(authored)
+	var text = file.project.read_path(authored,ProjectSources.Read.DATA_SHAPE) if file.project!=null else FileAccess.get_file_as_string(authored)
 	var source = preload("source.gd").new(text,authored)
 	var imported = preload("parser.gd").new(source).parse()
 	if imported==null: return false

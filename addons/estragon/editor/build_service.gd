@@ -60,6 +60,7 @@ func _discover() -> void:
 static func output_for(source: String) -> String: return ProjectSources.output_for(source)
 
 func _run(retired: Array = []) -> Dictionary:
+	if Profile.is_enabled(): _scope().profiler = Profile
 	var directory := DirAccess.open(_project)
 	_report["symlink_checks"] = {"status": "PASS" if directory != null and directory.has_method("is_link") else "BLOCKED", "reason": "Symlink-free source/output paths are required; older engines cannot introspect links. Lexical path containment remains enforced."}
 	var discovery_start := Time.get_ticks_usec()
@@ -77,19 +78,11 @@ func _run(retired: Array = []) -> Dictionary:
 	var compiled: Array[Dictionary] = []
 	var environment := _environment()
 	var reuse: bool = _warm and _memo.get("environment") == environment and _memo.get("sources") == _sources and _memo.get("artifacts") == _witness.get("outputs") and _memo.get("live") == _collect_live
-	var invalid := {}
-	if reuse:
-		for path in _witness.files:
-			if _memo.files.get(path) != _witness.files[path]: invalid[path] = true
-		# Include every compiler metadata read and previous resolved preload edge.
-		# Invalidating a transitive importer is conservative even for body edits.
-		var pending: Array = invalid.keys()
-		while not pending.is_empty():
-			for dependent in _memo.reverse.get(pending.pop_back(),[]):
-				if invalid.has(dependent): continue
-				invalid[dependent] = true
-				pending.append(dependent)
-	_report.work = {"read":0,"compiled":0,"reused":0,"validated":0,"written":0}
+	_report.work = {"read":0,"compiled":0,"reused":0,"validated":0,"written":0,"import_cutoffs":0}
+	_scope().track_import_projection = not _witness.is_empty()
+	_scope().native_signal_tokens = _memo.get("signal_tokens",{}).duplicate()
+	var entered := {}
+	var stable := {}
 	# Cold Play retains a full coherent source snapshot. Warm source reads are
 	# lazy, and all compilers in the build share the same immutable snapshot.
 	if not reuse:
@@ -97,29 +90,21 @@ func _run(retired: Array = []) -> Dictionary:
 	if not _report.diagnostics.is_empty(): return _report
 	var compile_start := Time.get_ticks_usec()
 	_report.timing = {"discovery_snapshot_us":compile_start-discovery_start}
+	var invalid := _changed_consumers(entered,stable) if reuse else {}
 	var entries := {}
-	# The signal cache holds only exact native syntax, never reflected types
-	# or an authorizing validation result. It is bounded by the resolver.
-	_scope().native_signal_tokens = _memo.get("signal_tokens",{}).duplicate()
 	for source in sources:
 		var key := _resource_path(source)
 		var previous: Dictionary = _memo.get("entries",{}).get(key,{})
-		var reusable: bool = reuse and not invalid.has(key) and _native_metadata_current(previous)
+		var reusable: bool = reuse and not invalid.has(key) and _native_metadata_current(previous,stable)
 		if reusable:
 			_report.work.reused += 1
-			entries[key] = previous
+			entries[key] = _advance_observations(previous,stable)
 		else:
-			_scope().reads = {}
-			_scope().native_reads = {}
-			_scope().observed = {}
-			if not _scope().texts.has(source): _snapshot(source)
-			if not _report.diagnostics.is_empty(): return _report
-			_report.work.compiled += 1
-			var result := Compiler.compile(_scope().read(source),source,_resource_path(output_for(source)),_scope(),_collect_live)
-			if not result.ok:
-				for diagnostic in result.diagnostics: _fail_source(diagnostic)
+			entries[key] = entered[key] if entered.has(key) else _compile_entry(source)
+			if entries[key].is_empty(): return _report
+			if not entries[key].result.ok:
+				for diagnostic in entries[key].result.diagnostics: _fail_source(diagnostic)
 				continue
-			entries[key] = {"result":result,"reads":_scope().reads,"native":_scope().native_reads,"observed":_scope().observed}
 		compiled.append({"source":source,"output":output_for(source),"result":entries[key].result,"entry":entries[key],"reused":reusable})
 	if not _report.diagnostics.is_empty(): return _report
 
@@ -210,7 +195,9 @@ func _run(retired: Array = []) -> Dictionary:
 	if _report.diagnostics.is_empty():
 		for item in compiled:
 			if isolated:
+				var started := Time.get_ticks_usec() if Profile.is_enabled() else 0
 				var checked := Validation.validate(item.result, _resource_path(item.output))
+				if Profile.is_enabled(): Profile.elapsed("build.isolated_reload",started)
 				for diagnostic in checked.diagnostics: _fail_source(diagnostic)
 				if not checked.ok:
 					_report.isolated_preflight.status = "FAIL"
@@ -219,7 +206,9 @@ func _run(retired: Array = []) -> Dictionary:
 			# never simulated with a cached Script. Native actual-path reload is
 			# mandatory, including no-op builds, before this transaction can commit.
 			_report.work.validated += 1
+			var actual_started := Time.get_ticks_usec() if Profile.is_enabled() else 0
 			_refresh_cache(item, cache_state)
+			if Profile.is_enabled(): Profile.elapsed("build.actual_reload",actual_started)
 			if not _report.diagnostics.is_empty(): break
 	if Profile.is_enabled(): Profile.elapsed("build.validation",validation_start)
 	_report.timing.actual_path_us = Time.get_ticks_usec()-validation_start
@@ -231,6 +220,7 @@ func _run(retired: Array = []) -> Dictionary:
 		for operation in operations: _report.changed.append(operation.path)
 		_report.ok = true
 		_report.work.written = operations.size()
+		var bookkeeping := Time.get_ticks_usec() if Profile.is_enabled() else 0
 		var reverse := {}
 		for item in compiled:
 			var key := _resource_path(item.source)
@@ -252,8 +242,68 @@ func _run(retired: Array = []) -> Dictionary:
 				live[item.output].dependencies.sort()
 			_report.live_environment = environment
 			_report.live = live
+		if Profile.is_enabled(): Profile.elapsed("build.bookkeeping",bookkeeping)
 	_cleanup(operations)
 	return _report
+
+func _compile_entry(source: String) -> Dictionary:
+	var scope = _scope()
+	scope.reads = {}
+	scope.native_reads = {}
+	scope.observed = {}
+	scope.projected_reads = {}
+	scope.opaque_reads = {}
+	var before: int = _report.diagnostics.size()
+	if not scope.texts.has(source): _snapshot(source)
+	if _report.diagnostics.size()!=before: return {}
+	_report.work.compiled += 1
+	var result := Compiler.compile(scope.read(source),source,_resource_path(output_for(source)),scope,_collect_live)
+	return {"result":result,"reads":scope.reads,"native":scope.native_reads,"observed":scope.observed,
+		"projected_reads":scope.projected_reads,"opaque_reads":scope.opaque_reads}
+
+func _projected_edge(entry: Dictionary, path: String) -> bool:
+	return entry.get("projected_reads",{}).has(path) and not entry.get("opaque_reads",{}).has(path)
+
+func _changed_consumers(entered: Dictionary, stable: Dictionary) -> Dictionary:
+	var invalid := {}
+	var pending: Array = []
+	var changed: Array = _witness.files.keys()
+	changed.sort()
+	for path in changed:
+		if _memo.files.get(path)==_witness.files[path]: continue
+		invalid[path] = true
+		pending.append(path)
+		var source: String = _scope().authored(path)
+		var previous: Dictionary = _memo.entries.get(path,{})
+		if not _sources.has(source) or previous.is_empty() or previous.result.import_projection.is_empty(): continue
+		var entry := _compile_entry(source)
+		if entry.is_empty(): continue
+		entered[path] = entry
+		if entry.result.ok and entry.result.import_projection==previous.result.import_projection:
+			stable[path] = _witness.files[path]
+	# Previous metadata reads include inherited component paths. Preserve the
+	# conservative reverse closure for unknown, exported-layout and native-only
+	# edges, including dependencies reached through a recompiled consumer.
+	while not pending.is_empty():
+		var path: String = pending.pop_back()
+		for dependent in _memo.reverse.get(path,[]):
+			if invalid.has(dependent): continue
+			if stable.has(path) and _projected_edge(_memo.entries.get(dependent,{}),path):
+				_report.work.import_cutoffs += 1
+				continue
+			invalid[dependent] = true
+			pending.append(dependent)
+	return invalid
+
+func _advance_observations(entry: Dictionary, stable: Dictionary) -> Dictionary:
+	var next := entry
+	for path in stable:
+		if not entry.observed.has(path) or not _projected_edge(entry,path): continue
+		if is_same(next,entry):
+			next = entry.duplicate()
+			next.observed = entry.observed.duplicate()
+		next.observed[path] = stable[path]
+	return next
 
 func _snapshot(source: String) -> void:
 	var input := FileAccess.open(_project.path_join(source), FileAccess.READ)
@@ -272,12 +322,13 @@ func _environment() -> Dictionary:
 			external[path] = _witness.files[path]
 	return {"external":external,"classes":_witness.get("classes",[])}
 
-func _native_metadata_current(entry: Dictionary) -> bool:
+func _native_metadata_current(entry: Dictionary, stable: Dictionary) -> bool:
 	if entry.is_empty(): return false
 	for path in entry.observed:
 		if not _observed_now.has(path):
 			_observed_now[path] = FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "<missing>"
-		if entry.observed[path]!=_observed_now[path]: return false
+		if entry.observed[path]==_observed_now[path]: continue
+		if stable.get(path)!=_observed_now[path] or not _projected_edge(entry,path): return false
 	for path in entry.native:
 		var script: Script = entry.native[path]
 		if script==null: return false

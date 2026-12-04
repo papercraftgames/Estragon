@@ -144,6 +144,7 @@ class Module extends RefCounted:
 	var indentation: String = "\t"
 
 class Result extends RefCounted:
+	var import_projection := ""
 	var module: Module
 	var tokens: Array[Token] = []
 	var diagnostics: Array[Diagnostic] = []

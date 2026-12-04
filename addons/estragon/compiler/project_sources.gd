@@ -13,6 +13,11 @@ var reads: Dictionary = {}
 var observed: Dictionary = {}
 var native_reads: Dictionary = {}
 var native_signal_tokens: Dictionary = {}
+var profiler
+var track_import_projection := false
+enum Read { WHOLE, COMPONENT, DATA_SHAPE, RETURN_TYPES }
+var projected_reads: Dictionary = {}
+var opaque_reads: Dictionary = {}
 func _init(project: String = "res://") -> void:
 	root = ProjectSettings.globalize_path(project).simplify_path().trim_suffix("/")
 func _fail(message: String) -> void: errors.append(message)
@@ -102,7 +107,10 @@ func observe(path: String) -> bool:
 	observed[path] = FileAccess.get_sha256(path) if exists else "<missing>"
 	return exists
 
-func read_path(path: String) -> String:
+func read_path(path: String, kind: Read = Read.WHOLE) -> String:
+	if track_import_projection:
+		if kind==Read.WHOLE: opaque_reads[path] = true
+		else: projected_reads[path] = int(projected_reads.get(path,0)) | (1 << kind)
 	if sources.has(authored(path)) or overrides.has(path): return read(authored(path))
 	observe(path)
 	return FileAccess.get_file_as_string(path)
