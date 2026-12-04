@@ -109,7 +109,8 @@ func run() -> void:
 		if addon!=null: print("HOT01_BUILD ",addon.last_report)
 		finish(); return
 	if mode=="product":
-		await production()
+		if OS.get_environment("HOT01_DEMO")=="1": await demo()
+		else: await production()
 		finish(); return
 	# Historical probes explicitly exercise native Script reload, independently
 	# of the production path which keeps running Scripts intact.
@@ -181,6 +182,34 @@ func save_revision(session: EditorDebuggerSession, path: String, old: String, ne
 	var shown: int = work.get("draw_observed_at_ms",0)
 	result.samples.append({"commit_ms":committed,"frame_ms":Time.get_ticks_msec()-start,"draw_ms":shown-start if shown>0 else null,"build":build,"timing":timing,"work":work,"cpu_to_ack":cpu,"profile":stages})
 	return true
+
+func demo() -> void:
+	if not await wait_for(settled,"GogoDemo editor settles",45000): return
+	await play_product("main")
+	if not await wait_for(func(): return not bridge.ready.is_empty() and "connected" in addon._live_view.status,"GogoDemo runs and pairs",50000): return
+	var session := bridge.get_session(bridge.ready.session)
+	var before: Dictionary = bridge.ready.state
+	result.before = before
+	result.samples = []
+	check(before.text=="x" and before.focus and before.caret==1,"stock input updates the original GogoDemo binding")
+	var home := "res://app/Screens/Home.gogo"
+	var imported := "res://app/Screens/NamedComponents.gogo"
+	if not await save_revision(session,home,"Estragon App:","Estragon App updated:",1): return
+	var heading := await request(session,"heading")
+	check(heading.get("heading")=="Estragon App updated:","actual Home Save reaches the first rendered frame")
+	var source := FileAccess.get_file_as_string(imported)
+	check(source.contains("NAMED COMPONENTS / CORE-03"),"original imported view label is present")
+	check(external_write(imported,source.replace("NAMED COMPONENTS / CORE-03","NAMED COMPONENTS / updated")),"external imported edit writes saved bytes")
+	interface.get_resource_filesystem().scan()
+	if not await wait_for(func(): return addon._live_view.status.begins_with("Live View revision 2 applied"),"imported GogoDemo revision applies"):
+		print("HOT01_DEMO_STATUS ",addon._live_view.status)
+		return
+	var after := await request(session,"imported")
+	result.after = after
+	check(after.get("imported")=="NAMED COMPONENTS / updated","actual imported edit reaches the original view")
+	for key in ["pid","home","input","text","caret","focus","heading_id","imported_id","button"]:
+		check(after.get(key)==before[key],"GogoDemo retains "+key)
+	check((await request(session,"click")).get("clicks")==1,"native pointer reaches the retained app-positioned Button 2 once")
 
 func production() -> void:
 	if not await wait_for(settled,"native editor is settled before Play",30000): return
