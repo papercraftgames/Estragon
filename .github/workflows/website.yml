@@ -1,0 +1,76 @@
+name: Estragon website
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/website.yml'
+      - 'website/**'
+      - 'Assets/**'
+      - 'examples/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'packages/estragon/README.md'
+      - 'LICENSE'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/website.yml'
+      - 'website/**'
+      - 'Assets/**'
+      - 'examples/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'packages/estragon/README.md'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Check and build website
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: website
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - run: corepack yarn@1.22.22 install --frozen-lockfile --non-interactive
+      - run: corepack yarn@1.22.22 run check
+      - run: corepack yarn@1.22.22 run build
+      - run: corepack yarn@1.22.22 run check:dist
+      - uses: actions/upload-pages-artifact@v4
+        if: github.repository == 'papercraftgames/Estragon' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: website/dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.repository == 'papercraftgames/Estragon' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment

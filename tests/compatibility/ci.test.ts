@@ -17,6 +17,32 @@ test('routine PR and main always stay tiny, docs skip native, unknown paths cann
         assert.equal(planCI(event,[]).native,true);
     }
 });
+test('website-only diffs skip native smoke while mixed and unknown paths keep it', () => {
+    const website = [
+        'website/src/pages/index.astro',
+        'website/.gdignore',
+        'Assets/Website/estragon-threshold.html',
+        '.github/workflows/website.yml',
+        'docs/WORK_STATUS.md',
+    ];
+    for (const event of ['push', 'pull_request']) {
+        assert.deepEqual(planCI(event, website), {
+            mode: 'routine', native: false, smoke: 'none', budget_seconds: 60,
+        });
+        for (const file of [
+            'addons/estragon/runtime/node/button.gd',
+            'examples/counter/Counter.gogo',
+            'Assets/Fonts/LondonTwo.ttf',
+            'Assets/Website/other.html',
+            'website-other/script.ts',
+            '.github/workflows/website.yml.bak',
+        ]) {
+            assert.deepEqual(planCI(event, [...website, file]), {
+                mode: 'routine', native: true, smoke: 'compiler-bindable', budget_seconds: 60,
+            });
+        }
+    }
+});
 test('cache hits require exact regular-file checksum and version, corruption never reaches execution',()=>{
     const dir=fs.mkdtempSync(path.join(os.tmpdir(),'estragon-cache-test-'));try {
         const binary=path.join(dir,'godot');fs.writeFileSync(binary,'verified bytes');
