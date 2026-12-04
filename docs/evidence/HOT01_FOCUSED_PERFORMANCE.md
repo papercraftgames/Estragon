@@ -86,3 +86,91 @@ The probe copied the app at [f448f1e](https://github.com/resistdesign/GogoDemo/t
 Home compiled two sources in both runs, with higher observed editor CPU and first-draw time on the candidate. These are single observations, with overlapping verification load, and do not establish a repeatable Home regression or improvement. The external imported edit compiled one source instead of two while both retained ten native validations. The baseline probe used `123b756` and the candidate probe used `25bbc43`; their exact package and engine identities accompany the results. [4.7 before](hot01-focused/gogodemo-before.png) · [4.7 after](hot01-focused/gogodemo-after.png) · [GogoDemo observations](hot01-focused/gogodemo.json)
 
 Subsecond warm median was demonstrated for the importing fan-out workload on both engines. The 4.7 p95 and 500 ms typical targets remain outside the measured result. Native validation and editor event delivery are now substantial costs. Stop this pass at the measured change. Any future native validation shortcut needs independent freshness evidence and owner approval.
+
+## Large-file analysis reuse on the merged performance baseline
+
+This phase starts at owner-merged #265, `5c2d4b8c53bb221c54e54ffb17526d4a210f2a5b`. The verified compiler and test source is `c174e555d126babe1cd6c1565ed19d8a637445ee`. The measurements in this section use a fresh serial run. The earlier comparisons above are historical.
+
+The frontend shares successful native lexer results by exact offset while it processes one authored source. The layout scope index comes from the successful, original parse. Typed-data lowering reuses that index after other frontend passes have replaced parts of the tree. The cache is dropped at the end of the frontend. Each resolver still resolves aliases and paths in its own context and records its own dependency reads.
+
+The compiler uses the emitted token stream for method fingerprints when the body and appended factory ranges have valid lexical boundaries and diagnostic masking preserves the coordinates of subsequent tokens. It rebases indentation on the first line of an inline method and keeps lambda and delimiter depth across ranges. Other ranges use the existing masked-text lexer. The compatibility shell is built and signed from its separate masked source. Native validation, transactional rollback, debugger transport and explicit Play use the existing paths.
+
+### Isolated compiler comparison
+
+`tests/native_compiler/analysis_reuse.gd` emits two files, one with artifacts and one with opt-in timings. The artifact file includes generated GDScript, serialized maps, live method descriptors and contracts, diagnostics with line/column and UTF-16 offsets, and import projections. The same script produced 11 byte-identical records for baseline and candidate on each engine, including CRLF and moved lines, an astral character in the authored path, inline and multiline methods, nested lambdas, escaped aliases, malformed inputs and repair, typed data and shadowing, and original Estragon layout and data examples. All four artifact files had SHA-256 `a4118812a2ff2af7b99b3bc933c4cae2f6cda41637cbdf5dc8d977d2f641cb52`.
+
+In the headless wide probe, four compiles per engine processed 15,535 generated code points and 2,539 significant generated tokens per compile. These probe medians are from a separate headless run and use the same definitions of the timed stages. Baseline-only instrumentation measured the second parse and original scope indexing as one unit. The candidate used the generated token stream for all four wide fingerprints per engine. The astral-path mixed fixture exercised the masked-text fallback.
+
+| Headless wide compiler substage p50 (ms) | 4.0.4 baseline → candidate | 4.7 baseline → candidate |
+| --- | ---: | ---: |
+| Initial authored parse | 39 → 42 | 28 → 27 |
+| Duplicate authored parse and scope indexing | 45 → eliminated | 28 → eliminated |
+| Typed-data pass total | 55 → 2 | 33 → 2 |
+| Layout pass including retained scope index | <1 → 1 | <1 → 1 |
+| Generated lexical scan and location checks | 134 → 133 | 95 → 100 |
+| Live method construction and fingerprints | 160 → 16 | 119 → 13 |
+| Masked compatibility shell | 5 → 5 | 3 → 3 |
+
+Run the artifact probe against both revisions in separate clean checkouts. Put the candidate's `analysis_reuse.gd` at the same test path in the baseline checkout for this comparison. Use the same approved engine in both invocations, then repeat with the other engine.
+
+```sh
+"$engine" --headless --path /absolute/baseline --script res://tests/native_compiler/analysis_reuse.gd -- /absolute/before.json
+"$engine" --headless --path /absolute/candidate --script res://tests/native_compiler/analysis_reuse.gd -- /absolute/after.json
+cmp /absolute/before.json /absolute/after.json
+```
+
+### Matched wide-file editor measurements
+
+Eight real Script File > Save edits per engine used 72 extra rows and ten unrelated sources. Baseline and candidate ran serially with the same direct-Yarn fixture, Xvfb, llvmpipe, native first-draw witness, and opt-in profiling. Reported p50 and p95 use nearest ranks, so p95 is the maximum with eight samples. CPU samples are user plus system time for each process from Save to the editor ACK. The same idle sampling interval serves as a control.
+
+| Wide-file measurement (ms) | 4.0.4 baseline → candidate | 4.7 baseline → candidate |
+| --- | ---: | ---: |
+| Save to first draw p50 / p95 | 1921 / 2279 → 1648 / 1750 | 1556 / 1719 → 1404 / 1585 |
+| Save to first draw range | 1788–2279 → 1530–1750 | 1513–1719 → 1286–1585 |
+| Gogo compilation p50 / p95 | 693 / 842 → 447 / 510 | 525 / 600 → 347 / 423 |
+| Gogo compilation range | 673–842 → 437–510 | 510–600 → 342–423 |
+| Editor CPU to ACK p50 / p95 | 2020 / 2500 → 1730 / 1860 | 1640 / 1880 → 1440 / 1650 |
+| Editor CPU to ACK range | 1910–2500 → 1650–1860 | 1570–1880 → 1400–1650 |
+| Game CPU to ACK p50 / p95 | 2530 / 3010 → 2250 / 2430 | 2270 / 2510 → 2080 / 2320 |
+| Game CPU to ACK range | 2510–3010 → 2150–2430 | 2140–2510 → 1860–2320 |
+| Idle CPU editor / game | 390 / 1410 → 310 / 1450 | 340 / 1660 → 370 / 1660 |
+
+Median compiler time fell by about 35% on 4.0.4 and 34% on 4.7. Each save compiled one Gogo source, cut one import edge, read one source, reused twelve outputs, validated thirteen paths and wrote two files. Native property and signal reflection remained at two contracts per save.
+
+| Median phase time (ms) | 4.0.4 baseline → candidate | 4.7 baseline → candidate |
+| --- | ---: | ---: |
+| Initial authored parse | 40 → 39 | 27 → 27 |
+| Typed-data pass | 59 → 2 | 42 → 2 |
+| GGX validation | 157 → 151 | 129 → 122 |
+| Emit | 24 → 22 | 17 → 16 |
+| Live metadata and signatures | 346 → 196 | 256 → 149 |
+| Dependency graph | 179 → 175 | 131 → 132 |
+| Native validation including isolated preflight where available | 102 → 100 | 134 → 131 |
+| Save event to build | 85 → 86 | 86 → 143 |
+| Background source snapshot | 62 → 64 | 42 → 43 |
+| Staging | 12 → 11 | 9 → 9 |
+
+Candidate wide saves indexed 75 native authored tokens and processed 15,770 generated code points and 2,633 significant generated tokens. Each signed one method from existing tokens. The generated lex and location checks took 140 / 108 ms p50, method construction and signing 17 / 15 ms, and the separately masked shell 8 / 5 ms. These are nested observations. Their medians and the remaining editor and game timing cannot be added to reconstruct save-to-first-draw. The CPU samples describe work until the editor acknowledges the update. Steady-state game CPU was outside this workload.
+
+The two warm workloads used the engine binaries and SHA-256 digests listed above. The reproducible development tarballs were `8e99c49f5c831e4d1fd0bf6716c0986c97e50927f26a8470e897fef8267b250f` at baseline and `7d25d274903d4ae3155cce9b07aa9a06ecfd72c31961243193d020e56bdac9df` at candidate. Both installations used exact package bytes and isolated editor settings.
+
+A separate three-save fan-out spot check per engine used eight extra importers and ten unrelated sources. Each save compiled one source, cut nine classified edges, reused 20 outputs, validated all 21 native paths and wrote two files. First-draw p50/p95 was 623/685 ms on 4.0.4 and 607/626 ms on 4.7. This smaller workload checks the prior cutoff and is separate from the historical 100-unrelated-source timing series.
+
+Use the runner and engine environment above with `--mode product`. Run each pair serially and give each invocation its own absolute `--output` directory.
+
+| Workload | Additional arguments |
+| --- | --- |
+| Matched baseline and candidate wide | `--scaling --unaffected=10 --wide-method=72 --samples=8` |
+| Candidate fan-out spot check | `--scaling --unaffected=10 --fanout=8 --samples=3` |
+| Candidate editor, retained game and pack | `--revised --unaffected=10` |
+| Candidate review regressions | `--review` |
+| Candidate warm/cold and rollback | `--differential` |
+
+### Native regression evidence and limits
+
+- The revised editor sequence passed 42 assertions on each engine. It exercised native save and Play, retained input and keyed node identities, presets, computed expressions and bound endpoints, invalid-source rollback and recovery. The exported game pack launched and passed on both. Automated native captures from the wide fixture showed the updated label and the retained focused input.
+- The review sequence passed 24 assertions on 4.0.4 and 26 on 4.7. It covered the application-owned Callable, paused debugger and queued refresh, incompatible import and recovery, and native external-buffer conflict behavior.
+- The final differential at `3923c51f8b2e533a1455e61f6b657cbd620a2be2` passed 66 assertions per engine. It checks warm versus cold artifacts and diagnostics, all-path validation of stale executable code with identical source bytes, exported preset invalidation, native UID remapping and escaped preload resolution. Its imported typed-data test checks that a valid assignment's emitted hydration disappears and returns as the imported shape changes. The initial 4.0.4 differential at `5743b58` stopped at the fixture's hard native type diagnostic for assigning a Dictionary to an ordinary typed field. The final fixture observes both valid forms without changing compiler or build behavior. The final differential tarball was `8007be46f3d824f38ae2ea480f63e2ffb36280028252ca4e4ee934b7e3b77dfe`. All 237 packaged file hashes match the measured candidate, including 111 script UID sidecars.
+- `bun install --frozen-lockfile` and `bun run check` passed, including TypeScript checking and all 30 repository policy tests.
+
+These measurements cover official Linux 4.0.4 and pinned Linux 4.7 only. The user’s Intel Mac, manual interactive smoke, and current GogoDemo are outside this round. Stock Godot thermal behavior was outside these measurements. Remaining costs include dependency ordering, native validation, and the first generated lexical pass. The measured gains warrant stopping this compiler pass and deferring changes to those stages until a new profile identifies comparable redundant work.
