@@ -1,6 +1,6 @@
 # Estragon work status and session handoff
 
-> **HOT-01 #259 — Focused performance follow-up in review.** Imported presentation edits can reuse unchanged consumer compilation. Both approved Linux engines retain actual-path validation and pass the paired native proof. [Measurements, GogoDemo results and limits](evidence/HOT01_FOCUSED_PERFORMANCE.md). The owner merged the prior refresh pass in #263.
+> **HOT-01 #259 — Large-file compiler analysis reuse.** The owner merged the importer cutoff in #265 at `5c2d4b8`. This follow-up shares the authored lexical scope and reuses emitted tokens for eligible method fingerprints. On the matched wide fixture, median Gogo compiler time fell from 693 to 447 ms on Linux 4.0.4 and from 525 to 347 ms on Linux 4.7. The live issue and sole PR track owner review. [Paired measurements and verification](evidence/HOT01_FOCUSED_PERFORMANCE.md#large-file-analysis-reuse-on-the-merged-performance-baseline).
 >
 > **LAYOUT-02D #262 — Merged.** The owner merged #264 at `2b736f7`. [Paired native evidence](evidence/LAYOUT02D_CLIP_ESCAPE.md).
 
