@@ -1,26 +1,39 @@
 # Estragon
 
-A layout-first **Godot addon** with native Node2D UI, bounded Node3D layout/adapters and **Gogo**: a GDScript-like language with embedded **GGX** Node composition. Canonical repository: [papercraftgames/Estragon](https://github.com/papercraftgames/Estragon).
+Estragon is a layout-first [Godot](https://godotengine.org/) addon with native Node2D UI and bounded Node3D layout and adapters. Write components in **Gogo**, a GDScript-like language with **GGX** syntax for describing Godot Nodes. The addon compiles Gogo to typed, source-mapped GDScript inside Godot. Godot owns the SceneTree, rendering, input, transforms and physics.
 
-Godot plus the bundled addon is enough for authoring and Play; there is no external compiler. In this checkout, open `project.godot`, enable Estragon at `addons/estragon/editor/plugin.cfg`, and run the [Gogo Counter](examples/counter/Counter.gogo). Click **+** / **Reset** and resize. The [live example inventory](docs/PACKAGING.md#retained-live-scene-inventory) lists all supported demos and their verification paths.
+## Get started
 
-## Install in another Godot project
+In the root of a Godot project, install the [public beta from npm](https://www.npmjs.com/package/@papercraftgames/estragon):
 
-Estragon's public beta is available on [npm](https://www.npmjs.com/package/@papercraftgames/estragon). Install the current beta with `yarn add --exact --ignore-scripts @papercraftgames/estragon@beta`, keep the addon in `node_modules`, and enable its full `plugin.cfg` path in `editor_plugins/enabled`. P02 direct installation is pending an owner-published release; an earlier published beta may not contain this fix. Yarn alone does not register the plugin. The **only committed package release version** is the one in `addons/estragon/editor/plugin.cfg`; npm packaging generates its manifest version from that source. Root `estragon-tooling` remains private contributor tooling. See the [install/release contract](docs/PACKAGING.md), [package README](packages/estragon/README.md) and [P01 tracking #104](https://github.com/papercraftgames/Estragon/issues/104).
+```sh
+yarn add --exact --ignore-scripts @papercraftgames/estragon@beta
+```
 
-## React-like composition with Gogo signals
+Before opening Godot, add this configuration to `project.godot`. If `[editor_plugins]` already exists, append the path to its `enabled` array.
 
-Merged F01–F06 provide ordinary typed `build_view() -> Element` functions, signal-driven getter observation, descriptions reconciled with retained real Nodes, nested conditionals and keyed lists. F04 removed the eager/static binder path; F05 adds class-wide typed Gogo `@bindable` and a bounded native boolean `bind:value`; F06 adds opt-in profiling and measured LIS/preflight improvements. No hooks, manual refresh, per-frame rerender or reconciliation metadata on application objects.
+```ini
+[editor_plugins]
+enabled=PackedStringArray("res://node_modules/@papercraftgames/estragon/addons/estragon/editor/plugin.cfg")
+```
 
-Canonical widgets are `EstragonRect`, `EstragonText`, `EstragonButton`, `EstragonToggle`, `EstragonHBox` and `EstragonVBox`. They derive from Node2D and share a composed layout core with bounded 3D participants. Godot retains SceneTree lifetime, transforms, rendering, physics and input. Raw Array/Dictionary mutations do not notify; bindable reference replacement does.
+Keep one installation in Yarn's `node_modules`. After installation, Godot handles editing and Play with the bundled compiler. The published GitHub prerelease tag sets both the npm version and the installed plugin version. Source checkouts use the development marker. [Installation and package contract](docs/PACKAGING.md).
 
-Try [conditional/nested composition](examples/conditional/Counter.tscn), [keyed inventory](examples/inventory/Inventory.tscn), [class-wide models](examples/bindable/Demo.tscn), [controlled boolean input](examples/twoway/Demo.tscn), [reactive style/layout](examples/reactive/Demo.tscn), or [2D](examples/ggx/TwoD.tscn)/[3D](examples/ggx/ThreeD.tscn). These are bounded working slices; richer inputs/text/IME/focus, themes/accessibility, broader layout/editor UX and release readiness remain separately scoped. Estragon is pre-1.0, not a complete mature widget suite.
+- **Try the Counter.** Use the [package Counter walkthrough](packages/estragon/README.md#run-the-counter) in your project. In this repository, enable `res://addons/estragon/editor/plugin.cfg` and run [examples/counter/Counter.tscn](examples/counter/Counter.tscn) directly.
+- **Create your own scene.** Choose **Project > Tools > New Gogo Component (2D)…**, then select a Node2D scene root and use **Attach/Change Gogo Component…** in the Inspector. The starter's grouping node gives you a place to add GGX content. The Inspector's **Open Gogo Source** opens the authored file. Relative preloads resolve from the generated script's directory. [Component creation and scene attachment](docs/EDITOR.md#create-a-script).
 
-## Documentation
+## Authoring and Live View
 
-- [Current architecture](docs/ARCHITECTURE.md), [ADRs](docs/DECISIONS.md), [composition design](docs/REACTIVE_COMPOSITION_ARCHITECTURE.md)
-- [Gogo/GGX language](docs/GOGO_LANGUAGE.md), [editor](docs/EDITOR.md), [native UI](docs/NODE_UI.md), [runtime/adapters](docs/NODE_RUNTIME.md)
-- [Bindable models](docs/BINDABLE_PROPERTIES.md), [two-way bool contract](docs/TWO_WAY_BINDINGS.md), [F06 measurements](docs/F06_PROFILING.md)
-- [Packaging/release preparation](docs/PACKAGING.md), [work status](docs/WORK_STATUS.md), [execution plan](docs/EXECUTION_PLAN.md), [contributing](CONTRIBUTING.md), [testing/evidence](docs/TESTING.md)
+A Node host composes its `build_view() -> Element`. Functions that contain GGX react to bindable reads. Render-time calls reuse results by explicit arguments, so pass changing state into ordinary helpers. The reconciler retains compatible Nodes across conditional, keyed and property updates. Typed Gogo `@bindable` models support `ArrayCollection[T]` notifications, compatible plain-data hydration and `to_data()`. Raw Array and Dictionary mutations emit no automatic notifications. [Gogo/GGX](docs/GOGO_LANGUAGE.md) · [Render calls](docs/CORE01_REACTIVITY.md) · [Typed data](docs/TYPED_DATA.md).
 
-**Godot 4.0+ is the target; fresh proof covers only official 4.0.4 and pinned 4.7.0 on Linux.** No untested minor/platform certification or standalone application export requirement. The MIT license and original attribution are retained; repository transfer does not change historical copyright.
+Supported controls bind implicitly through writable observable typed paths, such as `<EstragonCheckbox value={self.enabled} />`. Computed values are one-way. Tags use canonical native class names or explicit Script aliases. An unimported `Button` is Godot's Button. Named IDs and reusable layout presets are available in authored Gogo. [Two-way values](docs/TWO_WAY_BINDINGS.md) · [Component IDs](docs/COMPONENT_IDS.md) · [Layout presets](docs/LAYOUT_DECLARATIONS.md).
+
+The editor provides highlighting, completion, formatting and authored diagnostics. While local debug Play is running, save a compatible GGX edit in a named render method to refresh the running view. The Counter's title is a quick test after clicking **+**. Compatible nodes and input state can survive the refresh. Application fields, ordinary method bodies, imports and incompatible render or preset contracts require restarting Play. A rejected save leaves the last accepted view available while you repair the source. [Live View and restart boundaries](docs/EDITOR.md#gogo-live-view).
+
+## UI and layout
+
+Use Estragon text, rects, buttons, checkboxes, text input, radio, select and numeric controls, or supported native Godot Controls. Box, Wrap and Grid provide intrinsic measurement, unit lengths, scrolling and responsive layout. Explicit application-relative positions can escape intermediate Estragon clips inside the nearest independent Entry2D, which still owns the outer boundary. Native Viewports and unsupported branches keep their native boundaries. [Native UI](docs/NODE_UI.md) · [Text](docs/TEXT.md) · [Responsive layout](docs/RESPONSIVE_LAYOUT.md) · [Geometry and clip escape](docs/ABSOLUTE_POSITIONING.md#application-clip-boundaries--layout-02d-262) · [3D and adapters](docs/NODE_RUNTIME.md).
+
+Estragon targets Godot 4.0+. Current native proof covers official Linux 4.0.4 and pinned Linux 4.7. The beta has bounded completion, input and accessibility coverage. See the editor and UI contracts for exact limits. [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Current work status](docs/WORK_STATUS.md) · [Contributing](CONTRIBUTING.md).
+
+MIT. See [LICENSE](LICENSE) for the original attribution.

@@ -15,7 +15,11 @@ Open the repository in an approved Godot editor with the Estragon plugin enabled
 
 Click **+**: Count changes and Reset enables. Click **Reset**: Count returns to zero. Resize the window: the accent and nested action row follow the viewport; buttons share the available width. The label and buttons retain identity and subscriptions. The Counter reads bindable count in its view; the manager applies changed Count/Reset declarations to retained Nodes. Input uses named native pressed handlers. Managed output is transient owner=null; PackedScene persists the authored host and reconstructs output once on mount.
 
-## Public components
+## Current UI references
+
+The beta includes [TextParagraph layout and shaping](TEXT.md), [keyboard and focus](FOCUS_KEYBOARD.md), [Checkbox](CHECKBOX.md), [Input](INPUT.md), [RadioGroup](RADIO.md), [Select](SELECT.md), [numeric controls](NUMERIC_INPUT.md) and [implicit typed values](TWO_WAY_BINDINGS.md). For current layout, see [lengths](LENGTHS.md), [responsive Box/Wrap/Grid](RESPONSIVE_LAYOUT.md) and [application clip boundaries](ABSOLUTE_POSITIONING.md#application-clip-boundaries--layout-02d-262). The original C4 inventory and proof follow.
+
+## Original C4 components
 
 All paths below are relative to `addons/estragon/runtime/node/`. Use explicit preload aliases in `.gogo` as shown in the Counter; registered class names are also supported by C2. Names have ordinary native/import meaning; there is no reserved legacy tag table.
 
