@@ -136,6 +136,7 @@ func interactions(home, entry, body, panel, local, app, field_panel, field, poin
 	var clip_point: Vector2 = view_clip.get_global_transform_with_canvas().affine_inverse()*wheel_point
 	check(Rect2(Vector2.ZERO,view_clip.size).has_point(clip_point),"native overlay input overlaps the original scroller")
 	await mouse_button(wheel_point,true,MOUSE_BUTTON_WHEEL_DOWN)
+	await mouse_button(wheel_point,false,MOUSE_BUTTON_WHEEL_DOWN)
 	check(body.scroll_offset.y==50,"wheel over an escaped native hit surface does not scroll the original parent")
 	home.anchor_x = "auto"
 	home.anchor = "@20px"
