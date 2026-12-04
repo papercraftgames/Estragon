@@ -34,6 +34,16 @@ func char_at(index: int) -> String:
 	return file.text[index] if index < file.text.length() else ""
 
 func next_token(start: int) -> Model.Token:
+	if file.native_tokens == null: return _scan_token(start)
+	var cached: Model.Token = file.native_tokens.get(start)
+	if cached != null:
+		tokens.append(cached)
+		return cached
+	var scanned := _scan_token(start)
+	if scanned != null: file.native_tokens[start] = scanned
+	return scanned
+
+func _scan_token(start: int) -> Model.Token:
 	var text := file.text
 	var character := char_at(start)
 	var end := start + 1

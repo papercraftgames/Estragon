@@ -36,7 +36,7 @@ static func compile(source: String, source_name: String = "<source>", output_pat
 		profile.elapsed("compiler.emit",started)
 		started = Time.get_ticks_usec()
 	if collect_live and not emitter.live_islands.is_empty():
-		result.live = LiveBoundaries.describe(result.source_map, emitter.live_islands, emitter.live_factories, emitter._factory_class, emitter._element_class, frontend.module.indentation)
+		result.live = LiveBoundaries.describe(result.source_map, emitter.live_islands, emitter.live_factories, emitter._factory_class, emitter._element_class, frontend.module.indentation, profile)
 	result.code = result.source_map.code
 	if collect_live:
 		if result.live.is_empty(): result.live = {"contract":LiveBoundaries.signature(result.code), "methods":{}, "source":source_name,"code":result.code.sha256_text()}

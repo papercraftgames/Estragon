@@ -20,10 +20,12 @@ var scopes: Array = [{"start":0,"end":0,"indent":0,"parent":-1}]
 var symbols: Array = []
 var _layout_declarations: Dictionary = {}
 func _init(source) -> void: file = source
-func apply(value) -> void:
+func apply(value, keep_authored_scope := false) -> void:
 	module = value
 	# Qualified instance exports can be used by modules without declarations too.
-	if not module.parts.any(func(part): return part is Model.Layout) and not _has_qualified(module.parts): return
+	if not module.parts.any(func(part): return part is Model.Layout) and not _has_qualified(module.parts):
+		if keep_authored_scope: _index()
+		return
 	resolver = Resolver.new(file)
 	resolver.source_only = source_only
 	resolver.scan(module)

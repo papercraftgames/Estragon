@@ -11,11 +11,11 @@ var aliases := {}
 var declarations: Array = []
 var lexical
 func _init(source): file = source
-func apply(value) -> void:
+func apply(value, authored_scope) -> void:
 	module = value
-	lexical = preload("layouts.gd").new(file)
-	lexical.module = preload("parser.gd").new(file).parse()
-	lexical._index()
+	# Layouts indexes the original Code ranges and layout anchors before
+	# Bindable and RenderCalls replace any parts of the module.
+	lexical = authored_scope
 	if module.data_shape:
 		var tokens: Array = lexical.tokens
 		for index in range(tokens.size()-5):
@@ -55,10 +55,12 @@ func apply(value) -> void:
 				return
 			if part.type_name.begins_with("ArrayCollection["): _collection_type(part.type_span)
 	var tokens: Array = lexical.tokens
+	var token_indices := {}
+	for index in range(tokens.size()):
+		var offset: int = tokens[index].span.start.index
+		if not token_indices.has(offset): token_indices[offset] = index
 	for symbol in lexical.symbols:
-		var index := -1
-		for cursor in range(tokens.size()):
-			if tokens[cursor].span.start.index==symbol.span.start.index: index = cursor; break
+		var index: int = token_indices.get(symbol.span.start.index,-1)
 		if index<0 or index+2>=tokens.size() or tokens[index+1].text!=":": continue
 		var end := index+2
 		var depth := 0

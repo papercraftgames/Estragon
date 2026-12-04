@@ -19,16 +19,19 @@ static func analyze(text: String, source_name: String = "<source>", output_path:
 static func analyze_source(file: Source) -> Model.Result:
 	var project_sources = file.project
 	var profile = project_sources.profiler if project_sources!=null else null
+	file.native_tokens = {}
 	var start := Time.get_ticks_usec() if profile!=null else 0
 	var parser := Parser.new(file)
 	var result := Model.Result.new()
 	var module := parser.parse()
+	var authored_layouts: Layouts
 	if profile!=null: profile.elapsed("frontend.parse",start)
 	if module!=null and project_sources!=null and project_sources.track_import_projection:
 		result.import_projection = _import_projection(file,module)
 	if module != null and file.diagnostics.is_empty():
 		if profile!=null: start = Time.get_ticks_usec()
-		Layouts.new(file).apply(module)
+		authored_layouts = Layouts.new(file)
+		authored_layouts.apply(module,true)
 		if profile!=null: profile.elapsed("frontend.layouts",start)
 	if module != null:
 		if profile!=null: start = Time.get_ticks_usec()
@@ -56,11 +59,13 @@ static func analyze_source(file: Source) -> Model.Result:
 		if profile!=null: profile.elapsed("frontend.render_calls",start)
 	if module != null and file.diagnostics.is_empty():
 		if profile!=null: start = Time.get_ticks_usec()
-		Data.new(file).apply(module)
+		Data.new(file).apply(module,authored_layouts)
 		if profile!=null: profile.elapsed("frontend.data",start)
 	result.tokens = parser.lexer.tokens
 	result.diagnostics = file.diagnostics
 	result.module = module if result.diagnostics.is_empty() else null
+	if profile!=null: profile.add("frontend.authored_native_tokens",file.native_tokens.size())
+	file.native_tokens = null
 	return result
 
 # Component metadata, return types and the data-shape flag only consume
