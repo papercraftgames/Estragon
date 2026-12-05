@@ -15,6 +15,8 @@ A GGX-bearing function observes bindable getters that the current execution actu
 
 Pass state explicitly to ordinary helpers in a render. Their cached results depend on their arguments, while GGX functions can observe getters when building descriptions. Put writes and side effects in event and lifecycle handlers.
 
+[Try the Counter](/demos/counter/) to see a bindable write update a retained Godot label.
+
 ## Connect a typed value
 
 Use a direct writable observable field path and a matching endpoint type. The checkbox excerpt contrasts a direct model path with a local snapshot and a computed expression. The direct path writes real edits back. Snapshot and computed values only display results. A compatible observable parameter path also works.

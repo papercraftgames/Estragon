@@ -100,4 +100,23 @@ const articles = defineCollection({
   }),
 });
 
-export const collections = { site, articles };
+const demos = defineCollection({
+  loader: glob({ base: './src/content/demos', pattern: '*.md' }),
+  schema: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    platform: z.enum(['Desktop', 'Browser + desktop']),
+    capabilities: z.array(z.string().min(1)).min(1),
+    source: link,
+    launch: link,
+    poster: z.object({
+      src: z.string().startsWith('/'),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      alt: z.string().min(1),
+      caption: z.string().min(1),
+    }),
+  }),
+});
+
+export const collections = { site, articles, demos };

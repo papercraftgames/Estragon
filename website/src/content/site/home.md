@@ -5,13 +5,13 @@ navigation:
   - { label: Docs, href: "/docs/" }
   - { label: API, href: "/api/" }
   - { label: Examples, href: "/examples/" }
-  - { label: Demos, href: "/#demo" }
+  - { label: Demos, href: "/demos/" }
   - { label: GitHub, href: "https://github.com/papercraftgames/Estragon" }
 explore:
   - { label: Language, href: "/docs/gogo/" }
   - { label: Native UI, href: "/api/" }
   - { label: Examples, href: "/examples/" }
-  - { label: Demos, href: "#demo" }
+  - { label: Demos, href: "/demos/" }
 hero:
   label: "Open-source UI for Godot / Public beta"
   lead: "Build without"

@@ -14,6 +14,9 @@ snippets:
 
 ## Try it
 
+[Try the Counter in the demo showcase](/demos/counter/), or open the native
+scene locally using the commands below.
+
 1. Click **+**. The text changes from **Count: 0** to **Count: 1**.
 2. Click **Reset**. The same view returns to zero and Reset becomes disabled.
 3. Resize the game window. The panel uses the Entry's viewport-relative width,

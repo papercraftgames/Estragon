@@ -1,0 +1,18 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  poster: CollectionEntry<'demos'>['data']['poster'];
+  lazy?: boolean;
+}
+const { poster, lazy = false } = Astro.props;
+---
+
+<img
+  src={poster.src}
+  width={poster.width}
+  height={poster.height}
+  alt={poster.alt}
+  loading={lazy ? 'lazy' : undefined}
+  decoding="async"
+/>

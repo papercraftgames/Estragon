@@ -35,6 +35,14 @@ interface SourcePage {
 }
 
 const manifestPath = 'docs/source-manifest.json';
+const demoRoutes = ['/demos/', '/demos/go-do/', '/demos/counter/'];
+const counterRevision = 'ab6b1c337441af80aa402b6023c35155dcaee7c1';
+const goDoRevision = '640ed698ab14b1c2ca6c2f023dfc9c3407db8445';
+const demoAssets = [
+  'demos/media/go-do-workspace.png',
+  ...['index.html', 'index.js', 'index.wasm', 'index.pck', 'index.audio.worklet.js',
+    'index.audio.position.worklet.js', 'notices.txt'].map(file => `demos/play/counter/${file}`),
+];
 const manifest: { revision: string; pages: SourcePage[] } = JSON.parse(read(manifestPath));
 assert.equal(manifest.revision, revision);
 const documentation = new Map(manifest.pages.map(page => [page.route, page]));
@@ -63,8 +71,11 @@ const allowed = [
   'threshold.svg',
   manifestPath,
   ...[...documentation.keys()].map(route => route.slice(1) + 'index.html'),
+  ...demoRoutes.map(route => route.slice(1) + 'index.html'),
+  ...demoAssets,
   ...css,
   findAsset(/^_astro\/CopyButton\.[\w.-]+\.js$/),
+  findAsset(/^_astro\/CounterStage\.[\w.-]+\.js$/),
 ];
 for (const { example } of documentation.values()) {
   if (example?.capture) allowed.push(example.capture.url.slice(1));
@@ -79,6 +90,19 @@ for (const [pattern, path] of [
   assert.deepEqual(readFileSync(new URL(file, dist)), readFileSync(new URL(path, repo)), file);
 }
 assert.deepEqual(output, new Set(allowed), 'Unexpected files in public artifact');
+const demoChecksums = read('website/demo-export/SHA256SUMS', repo).trim().split('\n');
+assert.equal(demoChecksums.length, demoAssets.length);
+const verifiedDemoAssets = new Set<string>();
+for (const line of demoChecksums) {
+  const match = line.match(/^([a-f0-9]{64})  (.+)$/);
+  assert(match, `Invalid demo checksum: ${line}`);
+  const [, digest, asset] = match;
+  assert(demoAssets.includes(asset) && !verifiedDemoAssets.has(asset), asset);
+  const data = readFileSync(new URL(asset, dist));
+  assert.equal(createHash('sha256').update(data).digest('hex'), digest, asset);
+  verifiedDemoAssets.add(asset);
+}
+const artifactBytes = [...output].reduce((bytes, file) => bytes + statSync(new URL(file, dist)).size, 0);
 const directories = new Set(allowed.flatMap(file => {
   const parents = [];
   for (let dir = dirname(file); dir !== '.'; dir = dirname(dir)) parents.push(dir);
@@ -100,7 +124,7 @@ const seamlessPoster = poster.replace(' class="threshold-art"', '')
   .replace("327.15989320676357", "308.15989320676357");
 assert.equal(read('threshold.svg').trimEnd(), seamlessPoster);
 
-const pages = new Map(['/', ...documentation.keys()].map(route => {
+const pages = new Map(['/', ...documentation.keys(), ...demoRoutes].map(route => {
   const nodes = elements(parse(read(route.slice(1) + 'index.html')));
   const ids = nodes.flatMap(node => attr(node, 'id') ?? []);
   assert.equal(new Set(ids).size, ids.length, `Duplicate HTML IDs on ${route}`);
@@ -124,7 +148,10 @@ function checkLink(href: string, route: string) {
     url.pathname.match(/^\/papercraftgames\/Estragon\/(blob|tree)\/(main|[a-f0-9]{40})(?:\/(.+))?$/);
   if (match) {
     const [, kind, ref, path = ''] = match;
-    assert(ref === 'main' || ref === revision || ref === examplesRevision, `Unexpected Estragon source revision: ${href}`);
+    const isCounterDemoSource = route === '/demos/counter/' &&
+      ref === counterRevision && path === 'examples/counter/Counter.gogo';
+    assert(ref === 'main' || ref === revision || ref === examplesRevision || isCounterDemoSource,
+      `Unexpected Estragon source revision: ${href}`);
     const anchor = url.hash.slice(1);
     assert.equal(statSync(new URL(path, repo)).isDirectory(), kind === 'tree', href);
     const span = anchor.match(/^L(\d+)-L(\d+)$/);
@@ -204,7 +231,18 @@ for (const [route, entry] of documentation) {
 
 const home = pages.get('/')!.nodes;
 assert.equal(text(home.find(node => node.tagName === 'h1')!).replace(/\s+/g, ' ').trim(), 'Build without waiting.');
-for (const route of ['/docs/', '/api/', '/examples/']) assert(select(home, 'a', 'href', route), `Missing homepage link: ${route}`);
+for (const route of ['/docs/', '/api/', '/examples/', '/demos/']) assert(select(home, 'a', 'href', route), `Missing homepage link: ${route}`);
+const showcase = pages.get('/demos/')!.nodes;
+for (const route of demoRoutes.slice(1)) assert(select(showcase, 'a', 'href', route), `Missing demo link: ${route}`);
+const goDo = pages.get('/demos/go-do/')!.nodes;
+assert(select(goDo, 'a', 'href', `https://github.com/papercraftgames/estragon-demos/tree/${goDoRevision}/go-do`));
+assert(select(goDo, 'img', 'src', '/demos/media/go-do-workspace.png'));
+const counter = pages.get('/demos/counter/')!.nodes;
+assert(select(counter, 'counter-stage', 'data-player', '/demos/play/counter/'));
+for (const { nodes } of pages.values()) assert(!nodes.some(node => node.tagName === 'iframe'), 'Demo must launch on demand');
+const webShell = elements(parse(read('demos/play/counter/index.html')));
+assert(select(webShell, 'script', 'src', 'index.js'));
+assert(select(webShell, 'canvas', 'tabindex', '0'));
 for (const [name, code] of Object.entries(counterExcerpts(read('examples/counter/Counter.gogo', repo)))) {
   const pre = select(home, 'pre', 'data-excerpt', name);
   assert(pre, `Missing homepage excerpt: ${name}`);
@@ -224,4 +262,4 @@ const settings = select(home, 'pre', 'data-plugin-settings', '');
 assert(settings);
 assert.equal(text(settings), pluginSettings);
 
-console.log(`Verified ${output.size} public files, ${pages.size} pages, ${links} links/assets, ${snippets} pinned excerpts, and ${examples} native examples.`);
+console.log(`Verified ${output.size} public files (${artifactBytes} bytes), ${pages.size} pages, ${links} links/assets, ${snippets} pinned excerpts, and ${examples} native examples.`);

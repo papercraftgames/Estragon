@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estragon Counter</title>
+<style>
+  html, body { width: 100%; height: 100%; margin: 0; background: #171717; color: #fff; font: 1rem/1.4 Arial, sans-serif; }
+  canvas { display: block; }
+  canvas:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+  p { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 1rem; }
+  [hidden] { display: none; }
+</style>
+<canvas id="canvas" tabindex="0" aria-label="Godot Counter. Press Escape to leave the demo."></canvas>
+<p id="status" role="status">Loading the Godot Counter…</p>
+<script src="index.js"></script>
+<script>
+  const status = document.getElementById('status');
+  const send = (state) => {
+    if (window.parent !== window) window.parent.postMessage({ counter: state }, location.origin);
+  };
+
+  function fail() {
+    status.textContent = 'The Counter could not start. It needs WebGL 2, WebAssembly and a working connection.';
+    send('error');
+  }
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && window.parent !== window) {
+      event.stopImmediatePropagation();
+      send('exit');
+    }
+  }, true);
+
+  if (typeof Engine !== 'function' || Engine.getMissingFeatures({ threads: false }).length) {
+    fail();
+  } else {
+    // Godot 4.7's loader can reject a WASM fetch without settling startGame().
+    window.addEventListener('unhandledrejection', fail, { once: true });
+    new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":344068,"index.wasm":39509339},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}).startGame().then(() => {
+      window.removeEventListener('unhandledrejection', fail);
+      status.hidden = true;
+      send('ready');
+    }, fail);
+  }
+</script>
+</html>

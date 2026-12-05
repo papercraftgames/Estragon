@@ -49,7 +49,7 @@ const socialImage = new URL(centeredLogo.src, canonical);
       </a>
       <nav class="site-nav" aria-label="Main navigation">
         {navigation.map(({ label, href }) => (
-          <a href={href} aria-current={href === Astro.url.pathname ? 'page' : undefined}>{label}</a>
+          <a href={href} aria-current={href === Astro.url.pathname ? 'page' : href === '/demos/' && Astro.url.pathname.startsWith(href) ? 'true' : undefined}>{label}</a>
         ))}
       </nav>
     </header>
@@ -65,7 +65,7 @@ const socialImage = new URL(centeredLogo.src, canonical);
       <p>
         An open-source <a href={footer.publisher.href}>{footer.publisher.label}</a> project.
         <br />
-        Made for Godot. <a href={footer.source.href}>{footer.source.label}</a>
+        Made for Godot. <a href="/demos/">Demos</a> · <a href={footer.source.href}>{footer.source.label}</a>
       </p>
     </footer>
   </body>

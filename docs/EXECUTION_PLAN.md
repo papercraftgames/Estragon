@@ -6,8 +6,8 @@ The owner configured the `estragon.papercraft.games` subdomain and selected the 
 
 1. [WEB-01 #268](https://github.com/papercraftgames/Estragon/issues/268) delivers the production Threshold homepage, Astro build and GitHub Pages workflow.
 2. [WEB-02 #269](https://github.com/papercraftgames/Estragon/issues/269) adds source-backed guides and API reference at `/docs/` and `/api/`. Both routes and the source manifest were verified after deployment.
-3. [WEB-03 #270](https://github.com/papercraftgames/Estragon/issues/270) adds `/examples/` with native scenes, runnable walkthroughs, copyable source and qualified native captures. Verify the live library after owner merge.
-4. [WEB-04 #271](https://github.com/papercraftgames/Estragon/issues/271) showcases real demos, including owner-approved Go Do material.
+3. [WEB-03 #270](https://github.com/papercraftgames/Estragon/issues/270) adds `/examples/` with native scenes, runnable walkthroughs, copyable source and qualified native captures. The live library was verified after owner merge.
+4. [WEB-04 #271](https://github.com/papercraftgames/Estragon/issues/271) prepares reviewed Go Do source in [estragon-demos](https://github.com/papercraftgames/estragon-demos), then integrates native captures and a bounded browser Counter into Threshold at `/demos/`. Verify the pages and actual browser launch after owner merge.
 5. [WEB-05](https://github.com/papercraftgames/papercraftgames-website/issues/5) adds the link from the PaperCraft Games website.
 
 Each step depends on owner acceptance of the preceding step. See [work status](WORK_STATUS.md#official-website) and the live issues for the review and deployment state.

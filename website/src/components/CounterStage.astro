@@ -1,0 +1,111 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import DemoImage from './DemoImage.astro';
+
+interface Props { poster: CollectionEntry<'demos'>['data']['poster'] }
+const { poster } = Astro.props;
+---
+
+<counter-stage data-player="/demos/play/counter/">
+  <div class="counter-controls">
+    <button class="demo-button" type="button" data-play hidden>Launch Counter</button>
+    <button class="demo-button" type="button" data-stop hidden>Close Counter</button>
+    <button class="demo-button" type="button" data-fullscreen hidden>Fullscreen</button>
+    <a href="/examples/counter/">Run in Godot</a>
+    <a href="/demos/play/counter/notices.txt">Third-party notices</a>
+  </div>
+  <p class="demo-poster-note" role="status" data-status>{poster.caption} The browser version downloads about 38 MiB on launch.</p>
+  <p class="demo-poster-note" data-static>To launch the browser demo, enable JavaScript. The Godot walkthrough above works without it.</p>
+  <div class="counter-screen">
+    <div data-preview><DemoImage {poster} /></div>
+    <div data-player-mount hidden></div>
+  </div>
+</counter-stage>
+
+<style>
+  counter-stage { display: block; }
+  .counter-screen { position: relative; background: #171717; border: 1px solid var(--ink); margin-top: .875rem; }
+  [data-preview] { display: grid; place-items: center; min-height: clamp(18rem, 39vw, 36rem); padding: clamp(.5rem, 3vw, 2rem); }
+  [data-preview] :global(img) { border: 1px solid #434343; }
+  [data-player-mount] { height: clamp(18rem, 35vw, 28rem); }
+  [data-player-mount][data-loading] { position: absolute; inset: 0; visibility: hidden; }
+  [data-player-mount]:fullscreen { height: 100%; width: 100%; }
+  [data-player-mount] :global(iframe) { display: block; border: 0; width: 100%; height: 100%; }
+  .counter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+  .counter-controls a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; }
+  [hidden] { display: none !important; }
+</style>
+
+<script>
+  class CounterStage extends HTMLElement {
+    connectedCallback() {
+      const launch = this.querySelector<HTMLButtonElement>('[data-play]')!;
+      const stop = this.querySelector<HTMLButtonElement>('[data-stop]')!;
+      const fullscreen = this.querySelector<HTMLButtonElement>('[data-fullscreen]')!;
+      const preview = this.querySelector<HTMLElement>('[data-preview]')!;
+      const mount = this.querySelector<HTMLElement>('[data-player-mount]')!;
+      const status = this.querySelector<HTMLElement>('[data-status]')!;
+      const staticHelp = this.querySelector<HTMLElement>('[data-static]')!;
+      const initial = status.textContent;
+      let player: HTMLIFrameElement | undefined;
+      let deadline: number | undefined;
+
+      const restore = (message: string | null) => {
+        window.clearTimeout(deadline);
+        window.removeEventListener('message', onMessage);
+        player?.remove();
+        player = undefined;
+        preview.hidden = false;
+        mount.hidden = true;
+        launch.hidden = false;
+        stop.hidden = true;
+        fullscreen.hidden = true;
+        status.textContent = message;
+        launch.focus({ preventScroll: true });
+      };
+
+      const fail = () => restore('The browser Counter could not start. Try again or use the Godot walkthrough.');
+      const onMessage = (event: MessageEvent) => {
+        if (event.origin !== location.origin || event.source !== player?.contentWindow) return;
+        if (event.data?.counter === 'ready') {
+          window.clearTimeout(deadline);
+          preview.hidden = true;
+          mount.removeAttribute('data-loading');
+          fullscreen.hidden = !document.fullscreenEnabled;
+          status.textContent = 'Counter ready. Use + and Reset in the scene. Press Escape from the game to return here.';
+        }
+        if (event.data?.counter === 'error') fail();
+        if (event.data?.counter === 'exit') restore(initial);
+      };
+
+      launch.hidden = false;
+      staticHelp.hidden = true;
+      launch.addEventListener('click', () => {
+        player = document.createElement('iframe');
+        player.title = 'Playable Godot Counter';
+        player.src = this.dataset.player!;
+        player.addEventListener('error', fail, { once: true });
+        window.addEventListener('message', onMessage);
+        mount.setAttribute('data-loading', '');
+        mount.hidden = false;
+        mount.replaceChildren(player);
+        launch.hidden = true;
+        stop.hidden = false;
+        stop.focus();
+        status.textContent = 'Loading the Godot Counter…';
+        deadline = window.setTimeout(fail, 90_000);
+      });
+      stop.addEventListener('click', () => restore(initial));
+      fullscreen.addEventListener('click', async () => {
+        try {
+          await mount.requestFullscreen();
+          player?.contentWindow?.focus();
+        } catch {
+          status.textContent = 'Fullscreen is unavailable. You can still play the Counter here.';
+        }
+      });
+    }
+  }
+
+  customElements.define('counter-stage', CounterStage);
+</script>

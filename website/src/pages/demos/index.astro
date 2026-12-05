@@ -1,0 +1,62 @@
+---
+import { getEntry } from 'astro:content';
+import DemoImage from '../../components/DemoImage.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/demos.css';
+
+const [home, goDo, counter] = await Promise.all([
+  getEntry('site', 'home'),
+  getEntry('demos', 'go-do'),
+  getEntry('demos', 'counter'),
+]);
+if (!home || !goDo || !counter) throw new Error('Missing showcase content');
+const { navigation, footer } = home.data;
+---
+
+<BaseLayout title="Demos · Estragon" description="Explore real Godot applications and scenes built with Estragon." {navigation} {footer}>
+  <div class="showcase frame">
+    <header class="showcase-header">
+      <div>
+        <p class="eyebrow">Estragon / Showcase</p>
+        <h1>Demos.</h1>
+      </div>
+      <p>See what a native Godot interface can do, from a complete desktop application to a single reactive control.</p>
+    </header>
+
+    <section class="showcase-project" aria-labelledby="go-do-title">
+      <div class="showcase-project-head">
+        <div>
+          <p class="eyebrow">{goDo.data.platform} application</p>
+          <h2 id="go-do-title">{goDo.data.title}</h2>
+        </div>
+        <div>
+          <p class="demo-lead">{goDo.data.description}</p>
+          <div class="demo-actions">
+            <a class="demo-button" href="/demos/go-do/">Explore Go Do <span aria-hidden="true">→</span></a>
+            <a href="/demos/go-do/#run">Run it locally</a>
+          </div>
+        </div>
+      </div>
+      <figure>
+        <div class="demo-poster"><DemoImage poster={goDo.data.poster} /></div>
+        <figcaption class="demo-poster-note">{goDo.data.poster.caption}</figcaption>
+      </figure>
+    </section>
+
+    <section class="showcase-project showcase-counter" aria-labelledby="counter-title">
+      <div>
+        <p class="eyebrow">{counter.data.platform}</p>
+        <h2 id="counter-title">{counter.data.title}</h2>
+        <p class="demo-lead">{counter.data.description}</p>
+        <div class="demo-actions">
+          <a class="demo-button" href="/demos/counter/">Try the Counter <span aria-hidden="true">→</span></a>
+          <a href="/examples/counter/">Read the walkthrough</a>
+        </div>
+      </div>
+      <figure>
+        <div class="demo-poster"><DemoImage poster={counter.data.poster} lazy /></div>
+        <figcaption class="demo-poster-note">{counter.data.poster.caption}</figcaption>
+      </figure>
+    </section>
+  </div>
+</BaseLayout>

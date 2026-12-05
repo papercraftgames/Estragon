@@ -57,6 +57,16 @@ their original bytes. The source manifest includes the reviewed scene, evidence
 revision and capture provenance. See the [WEB-03 review evidence](evidence/web03/README.md)
 for the selected fixtures and known limits.
 
+## Demo showcase
+
+The catalogue and detail pages read [typed demo content](src/content/demos/).
+Go Do's source and native capture are pinned to its reviewed public repo
+revision. The Counter is a single-thread Godot Web export that loads on request.
+The ordinary Astro build copies the reviewed static files. Use the separate
+[export recipe](demo-export/README.md) to regenerate and audit the Counter.
+The [WEB-04 review evidence](evidence/web04/README.md) records the layout
+comparison, native capture provenance and browser behavior.
+
 ## Artwork and LondonTwo
 
 The [approved Threshold reference](../Assets/Website/estragon-threshold.html) stays
