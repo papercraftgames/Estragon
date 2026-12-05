@@ -2,14 +2,14 @@
 title: "Estragon — Build without waiting."
 description: "Estragon is a layout-first Godot addon. Compose reactive native Node2D UI and bounded Node3D layouts in Gogo and GGX."
 navigation:
-  - { label: Docs, href: "https://github.com/papercraftgames/Estragon/blob/main/docs/GOGO_LANGUAGE.md" }
-  - { label: API, href: "https://github.com/papercraftgames/Estragon/blob/main/docs/NODE_UI.md" }
+  - { label: Docs, href: "/docs/" }
+  - { label: API, href: "/api/" }
   - { label: Examples, href: "https://github.com/papercraftgames/Estragon/tree/main/examples" }
-  - { label: Demos, href: "#demo" }
+  - { label: Demos, href: "/#demo" }
   - { label: GitHub, href: "https://github.com/papercraftgames/Estragon" }
 explore:
-  - { label: Language, href: "https://github.com/papercraftgames/Estragon/blob/main/docs/GOGO_LANGUAGE.md" }
-  - { label: Native UI, href: "https://github.com/papercraftgames/Estragon/blob/main/docs/NODE_UI.md" }
+  - { label: Language, href: "/docs/gogo/" }
+  - { label: Native UI, href: "/api/" }
   - { label: Examples, href: "https://github.com/papercraftgames/Estragon/tree/main/examples" }
   - { label: Demos, href: "#demo" }
 hero:

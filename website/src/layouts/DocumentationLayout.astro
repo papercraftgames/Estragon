@@ -1,0 +1,67 @@
+---
+import { getEntry, type render } from 'astro:content';
+import ArticleList from '../components/ArticleList.astro';
+import { articleURL, sections, type Article } from '../lib/documentation';
+import BaseLayout from './BaseLayout.astro';
+import '../styles/documentation.css';
+
+interface Props {
+  article: Article;
+  articles: Article[];
+  headings: Awaited<ReturnType<typeof render>>['headings'];
+}
+
+const { article, articles, headings } = Astro.props;
+const { section, title, description } = article.data;
+const home = await getEntry('site', 'home');
+if (!home) throw new Error('Missing shared site navigation');
+const { navigation, footer } = home.data;
+const current = articles.findIndex(peer => peer.id === article.id);
+const previous = articles[current - 1];
+const next = articles[current + 1];
+---
+
+<BaseLayout title={`${title} · Estragon`} {description} {navigation} {footer}>
+  <div class="documentation frame">
+    <div class="documentation-sidebar">
+      <nav class="documentation-sections" aria-label="Documentation sections">
+        <a href="/docs/" aria-current={section === 'docs' ? 'true' : undefined}>Guides</a>
+        <a href="/api/" aria-current={section === 'api' ? 'true' : undefined}>API reference</a>
+      </nav>
+      <nav class="documentation-menu" aria-label={sections[section]}>
+        <ArticleList {articles} current={article} />
+      </nav>
+      <details class="documentation-mobile">
+        <summary>{sections[section]} contents</summary>
+        <nav aria-label={sections[section]}>
+          <ArticleList {articles} current={article} />
+        </nav>
+      </details>
+    </div>
+
+    <article class="documentation-article">
+      <header class="documentation-title">
+        <p class="eyebrow">Estragon / {sections[section]}</p>
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </header>
+      {headings.length > 0 && (
+        <nav class="documentation-toc" aria-label="On this page">
+          <p class="eyebrow">On this page</p>
+          <ul>
+            {headings.map(({ slug, text, depth }) => <li class:list={[depth === 3 && 'subheading']}><a href={`#${slug}`}>{text}</a></li>)}
+          </ul>
+        </nav>
+      )}
+
+      <div class="documentation-prose"><slot /></div>
+
+      {(previous || next) && (
+        <nav class="documentation-page-links" aria-label="Previous and next">
+          {previous && <a href={articleURL(previous)} rel="prev"><span>Previous</span>{previous.data.title}</a>}
+          {next && <a href={articleURL(next)} rel="next"><span>Next</span>{next.data.title}</a>}
+        </nav>
+      )}
+    </article>
+  </div>
+</BaseLayout>

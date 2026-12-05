@@ -3,7 +3,8 @@ import { glob } from 'astro/loaders';
 
 const link = z.object({
   label: z.string().min(1),
-  href: z.string().refine(value => /^#[a-z][a-z0-9-]*$/.test(value) || /^https:\/\/[^\s]+$/.test(value)),
+  href: z.string().refine(value => /^#[a-z][a-z0-9-]*$/.test(value) ||
+    /^\/(?:[a-z][a-z0-9-]*\/)*(?:#[a-z][a-z0-9-]*)?$/.test(value) || /^https:\/\/[^\s]+$/.test(value)),
 });
 
 const site = defineCollection({
@@ -43,4 +44,33 @@ const site = defineCollection({
   }),
 });
 
-export const collections = { site };
+const slug = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+const path = z.string().regex(/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/)
+  .refine(value => value.split('/').every(part => !part.startsWith('.')));
+const articles = defineCollection({
+  loader: glob({
+    base: './src/content/articles',
+    pattern: '**/*.md',
+    generateId: ({ entry }) => entry,
+  }),
+  schema: z.object({
+    section: z.enum(['docs', 'api']),
+    slug,
+    order: z.number().int().nonnegative(),
+    title: z.string().min(1),
+    description: z.string().min(1),
+    sources: z.array(path).min(1),
+    snippets: z.array(z.object({
+      id: slug,
+      title: z.string().min(1),
+      note: z.string().min(1),
+      path,
+      from: z.number().int().positive(),
+      to: z.number().int().positive(),
+      sha256: z.string().regex(/^[a-f0-9]{64}$/),
+      lang: z.enum(['gogo', 'text']),
+    })).default([]),
+  }),
+});
+
+export const collections = { site, articles };

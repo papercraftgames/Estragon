@@ -1,0 +1,19 @@
+---
+import { articleURL, type Article } from '../lib/documentation';
+
+interface Props {
+  articles: Article[];
+  current?: Article;
+}
+const { articles, current } = Astro.props;
+---
+
+<ul class="article-list">
+  {articles.map(article => (
+    <li>
+      <a href={articleURL(article)} aria-current={article.id === current?.id ? 'page' : undefined}>
+        {article.data.title}
+      </a>
+    </li>
+  ))}
+</ul>

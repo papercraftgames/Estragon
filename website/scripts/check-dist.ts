@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse, type DefaultTreeAdapterTypes as HTML } from 'parse5';
 import { counterExcerpts, installationExamples } from '../src/lib/repository-source.ts';
+import { readExcerpt, readRepositoryFile, revision, sourceURL, type Excerpt } from '../src/lib/documentation-source.ts';
 
 const repo = new URL('../../', import.meta.url);
 const dist = new URL('../dist/', import.meta.url);
 const site = 'https://estragon.papercraft.games';
 const read = (path: string, from = dist) => readFileSync(new URL(path, from), 'utf8');
-const document = parse(read('index.html'));
 
 function elements(root: HTML.ParentNode): HTML.Element[] {
   return root.childNodes.flatMap(node => 'tagName' in node ? [node, ...elements(node)] : []);
@@ -19,103 +21,166 @@ function text(node: HTML.ChildNode): string {
   return 'childNodes' in node ? node.childNodes.map(text).join('') : '';
 }
 
-const nodes = elements(document);
 const attr = (node: HTML.Element, name: string) => node.attrs.find(item => item.name === name)?.value;
-const select = (tag: string, name: string, value: string) =>
+const select = (nodes: HTML.Element[], tag: string, name: string, value: string) =>
   nodes.find(node => node.tagName === tag && attr(node, name) === value);
+
+interface SourcePage {
+  route: string;
+  sources: { path: string; url: string }[];
+  snippets: (Excerpt & { id: string; url: string })[];
+}
+
+const manifestPath = 'docs/source-manifest.json';
+const manifest: { revision: string; pages: SourcePage[] } = JSON.parse(read(manifestPath));
+assert.equal(manifest.revision, revision);
+const documentation = new Map(manifest.pages.map(page => [page.route, page]));
+assert.equal(documentation.size, manifest.pages.length, 'Duplicate documentation routes');
+for (const route of documentation.keys()) {
+  assert(/^\/(docs|api)\/(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*\/)?$/.test(route), `Invalid documentation route: ${route}`);
+}
+for (const index of ['/docs/', '/api/']) assert(documentation.has(index), `Missing index: ${index}`);
 
 const files = readdirSync(dist, { recursive: true, withFileTypes: true });
 assert(files.every(file => file.isFile() || file.isDirectory()), 'Artifact must contain regular files');
-const output = new Set(files.filter(file => file.isFile()).map(file =>
-  file.parentPath.endsWith('/_astro') ? `_astro/${file.name}` : file.name));
-assert.deepEqual(files.filter(file => file.isDirectory()).map(file => file.name), ['_astro']);
-
-const expected = [
-  /^index\.html$/,
-  /^london_README\.txt$/,
-  /^threshold\.svg$/,
-  /^_astro\/Estragon Centered Logo\.[\w-]+\.png$/,
-  /^_astro\/Estragon Horizontal Logo Black\.[\w-]+\.svg$/,
-  /^_astro\/LondonTwo\.[\w-]+\.ttf$/,
-  /^_astro\/index\.[\w-]+\.css$/,
-  /^_astro\/CopyCommand\.[\w.-]+\.js$/,
+const artifactPath = (file: typeof files[number]) => relative(fileURLToPath(dist), join(file.parentPath, file.name));
+const output = new Set(files.filter(file => file.isFile()).map(artifactPath));
+const findAsset = (pattern: RegExp) => {
+  const matches = [...output].filter(file => pattern.test(file));
+  assert.equal(matches.length, 1, `Missing or duplicate output: ${pattern}`);
+  return matches[0];
+};
+const css = new Set([...output].filter(file => /^_astro\/[\w.-]+\.css$/.test(file)));
+assert(css.size > 0, 'Missing website stylesheets');
+const allowed = [
+  'index.html',
+  'london_README.txt',
+  'threshold.svg',
+  manifestPath,
+  ...[...documentation.keys()].map(route => route.slice(1) + 'index.html'),
+  ...css,
+  findAsset(/^_astro\/CopyCommand\.[\w.-]+\.js$/),
 ];
-assert.equal(output.size, expected.length, 'Unexpected artifact file count');
-for (const pattern of expected) {
-  assert.equal([...output].filter(file => pattern.test(file)).length, 1, `Missing or duplicate output: ${pattern}`);
-}
 for (const [pattern, path] of [
-  [/Centered Logo/, 'Assets/Estragon%20Centered%20Logo.png'],
-  [/Horizontal Logo/, 'Assets/Estragon%20Horizontal%20Logo%20Black.svg'],
-  [/\.ttf$/, 'Assets/Fonts/LondonTwo.ttf'],
+  [/^_astro\/Estragon Centered Logo\.[\w-]+\.png$/, 'Assets/Estragon%20Centered%20Logo.png'],
+  [/^_astro\/Estragon Horizontal Logo Black\.[\w-]+\.svg$/, 'Assets/Estragon%20Horizontal%20Logo%20Black.svg'],
+  [/^_astro\/LondonTwo\.[\w-]+\.ttf$/, 'Assets/Fonts/LondonTwo.ttf'],
 ] as const) {
-  const file = [...output].find(candidate => pattern.test(candidate))!;
+  const file = findAsset(pattern);
+  allowed.push(file);
   assert.deepEqual(readFileSync(new URL(file, dist)), readFileSync(new URL(path, repo)), file);
 }
+assert.deepEqual(output, new Set(allowed), 'Unexpected files in public artifact');
+const directories = new Set(allowed.flatMap(file => {
+  const parents = [];
+  for (let dir = dirname(file); dir !== '.'; dir = dirname(dir)) parents.push(dir);
+  return parents;
+}));
+assert.deepEqual(new Set(files.filter(file => file.isDirectory()).map(artifactPath)), directories);
+
 const referenceBytes = readFileSync(new URL('Assets/Website/estragon-threshold.html', repo));
 const referenceHash = createHash('sha1').update(`blob ${referenceBytes.length}\0`).update(referenceBytes).digest('hex');
 assert.equal(referenceHash, '1dc1488314ddd1c4778ad4beb3857d264fd7c0bb', 'Approved reference was edited');
 const poster = referenceBytes.toString().match(/<svg class="threshold-art"[\s\S]*?<\/svg>/)?.[0];
 assert.equal(read('threshold.svg').trimEnd(), poster?.replace(' class="threshold-art"', ''));
 
-assert.equal(attr(select('link', 'rel', 'canonical')!, 'href'), `${site}/`);
-assert.equal(attr(select('meta', 'property', 'og:url')!, 'content'), `${site}/`);
-assert.equal(attr(select('meta', 'name', 'color-scheme')!, 'content'), 'light');
-const headings = nodes.filter(node => node.tagName === 'h1');
-assert.equal(headings.length, 1);
-assert.equal(text(headings[0]).replace(/\s+/g, ' ').trim(), 'Build without waiting.');
+const pages = new Map(['/', ...documentation.keys()].map(route => {
+  const nodes = elements(parse(read(route.slice(1) + 'index.html')));
+  const ids = nodes.flatMap(node => attr(node, 'id') ?? []);
+  assert.equal(new Set(ids).size, ids.length, `Duplicate HTML IDs on ${route}`);
+  return [route, { nodes, ids }] as const;
+}));
+const usedCSS = new Set<string>();
+let links = 0;
 
-const ids = nodes.flatMap(node => attr(node, 'id') ?? []);
-assert.equal(new Set(ids).size, ids.length, 'Duplicate HTML IDs');
-function checkLink(href: string) {
-  const url = new URL(href, site);
-  assert.equal(url.protocol, 'https:');
+function checkLink(href: string, route: string) {
+  assert(href && href !== '#', `Empty link on ${route}`);
+  const url = new URL(href, site + route);
+  assert.equal(url.protocol, 'https:', href);
+  links++;
   if (url.origin === site) {
-    const path = decodeURIComponent(url.pathname).slice(1) || 'index.html';
-    assert(output.has(path), `Missing static link: ${href}`);
-    if (url.hash) assert(ids.includes(url.hash.slice(1)), `Missing anchor: ${href}`);
+    const path = decodeURIComponent(url.pathname);
+    assert(output.has(path.slice(1) + (path.endsWith('/') ? 'index.html' : '')), `Missing target ${href} on ${route}`);
+    if (css.has(path.slice(1))) usedCSS.add(path.slice(1));
+    if (url.hash) assert(pages.get(path)?.ids.includes(decodeURIComponent(url.hash.slice(1))), `Missing anchor ${href} on ${route}`);
   }
   const match = url.origin === 'https://github.com' &&
-    url.pathname.match(/^\/papercraftgames\/Estragon\/(blob|tree)\/main\/(.+)$/);
+    url.pathname.match(/^\/papercraftgames\/Estragon\/(blob|tree)\/(main|[a-f0-9]{40})\/(.+)$/);
   if (match) {
-    const [, kind, path] = match;
+    const [, kind, ref, path] = match;
+    assert(ref === 'main' || ref === revision, `Unexpected Estragon source revision: ${href}`);
     const anchor = url.hash.slice(1);
     assert.equal(statSync(new URL(path, repo)).isDirectory(), kind === 'tree', href);
-    if (anchor) {
+    const span = anchor.match(/^L(\d+)-L(\d+)$/);
+    if (span) {
+      assert(+span[1] >= 1 && +span[2] >= +span[1] && +span[2] <= read(path, repo).split('\n').length, href);
+    } else if (anchor) {
       const headings = read(path, repo).matchAll(/^#{1,6}\s+(.+)$/gm);
       assert([...headings].some(([, heading]) => heading.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-') === anchor),
         `Missing repository anchor: ${href}`);
     }
   }
 }
-for (const node of nodes) {
-  for (const name of ['href', 'src']) {
-    const value = attr(node, name);
-    if (value !== undefined) checkLink(value);
+
+for (const [route, { nodes }] of pages) {
+  assert.equal(attr(select(nodes, 'link', 'rel', 'canonical')!, 'href'), site + route);
+  assert.equal(attr(select(nodes, 'meta', 'property', 'og:url')!, 'content'), site + route);
+  assert.equal(attr(select(nodes, 'meta', 'name', 'color-scheme')!, 'content'), 'light');
+  assert.equal(nodes.filter(node => node.tagName === 'h1').length, 1, `Expected one H1 on ${route}`);
+  for (const node of nodes) {
+    for (const name of ['href', 'src']) {
+      const value = attr(node, name);
+      if (value !== undefined) checkLink(value, route);
+    }
+  }
+  checkLink(attr(select(nodes, 'meta', 'property', 'og:image')!, 'content')!, route);
+}
+assert.deepEqual(usedCSS, css, 'Unreferenced stylesheet');
+for (const file of css) {
+  for (const [, url] of read(file).matchAll(/url\(["']?([^"')]+)["']?\)/g)) checkLink(url, '/' + file);
+}
+
+let snippets = 0;
+for (const [route, entry] of documentation) {
+  const { nodes, ids } = pages.get(route)!;
+  const anchors = new Set(nodes.filter(node => node.tagName === 'a').map(node => attr(node, 'href')));
+  assert(entry.sources.length > 0, `Missing sources on ${route}`);
+  for (const { path, url } of entry.sources) {
+    assert.equal(url, sourceURL(path));
+    readRepositoryFile(path);
+    assert(anchors.has(url), `Missing source citation ${url} on ${route}`);
+  }
+  assert.equal(nodes.filter(node => node.tagName === 'pre').length, entry.snippets.length, `Untracked code block on ${route}`);
+  for (const snippet of entry.snippets) {
+    assert.equal(snippet.url, sourceURL(snippet.path, snippet));
+    assert(anchors.has(snippet.url) && ids.includes(snippet.id), `Missing excerpt citation on ${route}`);
+    const pre = select(nodes, 'pre', 'data-excerpt', snippet.id);
+    assert(pre, `Missing rendered excerpt: ${snippet.id} on ${route}`);
+    assert.equal(text(pre), readExcerpt(snippet), `Rendered excerpt drift on ${route}`);
+    snippets++;
   }
 }
-checkLink(attr(select('meta', 'property', 'og:image')!, 'content')!);
-const css = read([...output].find(file => file.endsWith('.css'))!);
-for (const [, url] of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) checkLink(url);
 
-const excerpts = counterExcerpts(read('examples/counter/Counter.gogo', repo));
-for (const [name, code] of Object.entries(excerpts)) {
-  const pre = select('pre', 'data-excerpt', name);
-  assert(pre, `Missing excerpt: ${name}`);
+const home = pages.get('/')!.nodes;
+assert.equal(text(home.find(node => node.tagName === 'h1')!).replace(/\s+/g, ' ').trim(), 'Build without waiting.');
+for (const route of ['/docs/', '/api/']) assert(select(home, 'a', 'href', route), `Missing homepage link: ${route}`);
+for (const [name, code] of Object.entries(counterExcerpts(read('examples/counter/Counter.gogo', repo)))) {
+  const pre = select(home, 'pre', 'data-excerpt', name);
+  assert(pre, `Missing homepage excerpt: ${name}`);
   assert.equal(text(pre), code);
 }
-const view = select('pre', 'data-excerpt', 'view')!;
+const view = select(home, 'pre', 'data-excerpt', 'view')!;
 assert(elements(view).some(node => node.tagName === 'span' && text(node) === 'Entry' && attr(node, 'style')),
   'GGX tags must be highlighted as tags');
 
 const { command, pluginSettings } = installationExamples(read('README.md', repo));
-const commandBlock = select('div', 'data-copy-command', '');
+const commandBlock = select(home, 'div', 'data-copy-command', '');
 assert(commandBlock);
 const commandCode = elements(commandBlock).find(node => node.tagName === 'code');
 assert(commandCode);
 assert.equal(text(commandCode), command);
-const settings = select('pre', 'data-plugin-settings', '');
+const settings = select(home, 'pre', 'data-plugin-settings', '');
 assert(settings);
 assert.equal(text(settings), pluginSettings);
 
-console.log(`Verified ${output.size} public files, homepage links, original brand assets and exact source excerpts.`);
+console.log(`Verified ${output.size} public files, ${pages.size} pages, ${links} links/assets, and ${snippets} pinned documentation excerpts.`);

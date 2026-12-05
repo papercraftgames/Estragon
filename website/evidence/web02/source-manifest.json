@@ -1,0 +1,1029 @@
+{
+  "revision": "1438d6e6e0ab023d853316f1085a6fda7891a088",
+  "pages": [
+    {
+      "route": "/api/",
+      "sources": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/README.md"
+        },
+        {
+          "path": "docs/GOGO_LANGUAGE.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/GOGO_LANGUAGE.md"
+        },
+        {
+          "path": "docs/NODE_UI.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NODE_UI.md"
+        },
+        {
+          "path": "docs/NODE_RUNTIME.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NODE_RUNTIME.md"
+        },
+        {
+          "path": "docs/EDITOR.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/EDITOR.md"
+        }
+      ],
+      "snippets": []
+    },
+    {
+      "route": "/api/composition/",
+      "sources": [
+        {
+          "path": "docs/GOGO_LANGUAGE.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/GOGO_LANGUAGE.md"
+        },
+        {
+          "path": "docs/CORE01_REACTIVITY.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/CORE01_REACTIVITY.md"
+        },
+        {
+          "path": "docs/COMPONENT_IDS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/COMPONENT_IDS.md"
+        },
+        {
+          "path": "docs/SCENE_CHILDREN.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/SCENE_CHILDREN.md"
+        },
+        {
+          "path": "docs/BUTTON_IMPORTS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/BUTTON_IMPORTS.md"
+        },
+        {
+          "path": "addons/estragon/runtime/composition/element.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/composition/element.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/composition/computation.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/composition/computation.gd"
+        },
+        {
+          "path": "addons/estragon/compiler/validator.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/compiler/validator.gd"
+        },
+        {
+          "path": "addons/estragon/compiler/native/resolver.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/compiler/native/resolver.gd"
+        },
+        {
+          "path": "examples/core_reactivity/Named.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/core_reactivity/Named.gogo"
+        },
+        {
+          "path": "examples/core_reactivity/Named.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/core_reactivity/Named.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "ready-signal",
+          "path": "examples/core_reactivity/Named.gogo",
+          "from": 13,
+          "to": 19,
+          "sha256": "6135b1c5846fc3a5695b5057711bb7260e03e44f46bb0bf4b7c73d8b3b7158a9",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/core_reactivity/Named.gogo#L13-L19"
+        },
+        {
+          "id": "keyed-row",
+          "path": "examples/core_reactivity/Named.gogo",
+          "from": 34,
+          "to": 35,
+          "sha256": "1e8eee506f177cf8d229b48180f60eafc760acadbe9e2357f534121b4113a3a1",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/core_reactivity/Named.gogo#L34-L35"
+        }
+      ]
+    },
+    {
+      "route": "/api/layout/",
+      "sources": [
+        {
+          "path": "docs/NODE_UI.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NODE_UI.md"
+        },
+        {
+          "path": "docs/LENGTHS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/LENGTHS.md"
+        },
+        {
+          "path": "docs/PARENT_PERCENTAGES.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/PARENT_PERCENTAGES.md"
+        },
+        {
+          "path": "docs/RESPONSIVE_LAYOUT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/RESPONSIVE_LAYOUT.md"
+        },
+        {
+          "path": "docs/ABSOLUTE_POSITIONING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/ABSOLUTE_POSITIONING.md"
+        },
+        {
+          "path": "docs/LAYOUT_DECLARATIONS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/LAYOUT_DECLARATIONS.md"
+        },
+        {
+          "path": "addons/estragon/runtime/node/component_2d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/component_2d.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/estragon_2d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/estragon_2d.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/box.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/box.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/grid.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/grid.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/hbox.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/hbox.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/vbox.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/vbox.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/spacer.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/spacer.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/internal/length.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/internal/length.gd"
+        },
+        {
+          "path": "examples/responsive/ResponsiveGallery.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/responsive/ResponsiveGallery.gogo"
+        },
+        {
+          "path": "examples/responsive/ResponsiveGallery.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/responsive/ResponsiveGallery.tscn"
+        },
+        {
+          "path": "examples/edges/Edges.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/edges/Edges.gogo"
+        },
+        {
+          "path": "examples/edges/Edges.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/edges/Edges.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "grid-example",
+          "path": "examples/responsive/ResponsiveGallery.gogo",
+          "from": 33,
+          "to": 40,
+          "sha256": "c1a767b3a6fac7aebd7add910084ba0c7b4b2fc475b5d9041856624b31117813",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/responsive/ResponsiveGallery.gogo#L33-L40"
+        },
+        {
+          "id": "anchored-box",
+          "path": "examples/edges/Edges.gogo",
+          "from": 33,
+          "to": 35,
+          "sha256": "3bcf0b7b69db17c751d3a7f0b56c4542f4dce19a84853b109b83aa1a6f1df9a1",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/edges/Edges.gogo#L33-L35"
+        },
+        {
+          "id": "grid-recipe",
+          "path": "tests/responsive/Recipes.gogo",
+          "from": 8,
+          "to": 20,
+          "sha256": "526ac4cf4125ff1b5fc81dff513f0eff34e6a8686b5c1da21cc84057125a3ab8",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/tests/responsive/Recipes.gogo#L8-L20"
+        }
+      ]
+    },
+    {
+      "route": "/api/surfaces/",
+      "sources": [
+        {
+          "path": "docs/STYLING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/STYLING.md"
+        },
+        {
+          "path": "docs/SCROLLING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/SCROLLING.md"
+        },
+        {
+          "path": "docs/LENGTHS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/LENGTHS.md"
+        },
+        {
+          "path": "docs/ABSOLUTE_POSITIONING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/ABSOLUTE_POSITIONING.md"
+        },
+        {
+          "path": "addons/estragon/runtime/node/component_2d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/component_2d.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/rect.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/rect.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/internal/visual_style_2d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/internal/visual_style_2d.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/internal/scrollbar_style.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/internal/scrollbar_style.gd"
+        },
+        {
+          "path": "examples/scrollbars/Scrollbars.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/scrollbars/Scrollbars.gogo"
+        },
+        {
+          "path": "examples/scrollbars/Scrollbars.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/scrollbars/Scrollbars.tscn"
+        },
+        {
+          "path": "examples/styling/WidgetGallery.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/styling/WidgetGallery.gogo"
+        },
+        {
+          "path": "examples/styling/WidgetGallery.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/styling/WidgetGallery.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "scrollbar-skin",
+          "path": "examples/scrollbars/Scrollbars.gogo",
+          "from": 23,
+          "to": 27,
+          "sha256": "fd88e775d57425acf681df14e68885c3f8c1ab0a0562d6299c873271511bb268",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/scrollbars/Scrollbars.gogo#L23-L27"
+        }
+      ]
+    },
+    {
+      "route": "/api/text-buttons/",
+      "sources": [
+        {
+          "path": "docs/TEXT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/TEXT.md"
+        },
+        {
+          "path": "docs/NODE_UI.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NODE_UI.md"
+        },
+        {
+          "path": "docs/STYLING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/STYLING.md"
+        },
+        {
+          "path": "docs/CHECKBOX.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/CHECKBOX.md"
+        },
+        {
+          "path": "docs/FOCUS_KEYBOARD.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/FOCUS_KEYBOARD.md"
+        },
+        {
+          "path": "docs/BUTTON_IMPORTS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/BUTTON_IMPORTS.md"
+        },
+        {
+          "path": "addons/estragon/runtime/node/text.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/text.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/button.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/button.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/toggle.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/toggle.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/checkbox.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/checkbox.gd"
+        },
+        {
+          "path": "examples/text/TextLayout.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/text/TextLayout.gogo"
+        },
+        {
+          "path": "examples/text/TextLayout.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/text/TextLayout.tscn"
+        },
+        {
+          "path": "examples/checkbox/Checkboxes.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/checkbox/Checkboxes.gogo"
+        },
+        {
+          "path": "examples/checkbox/Checkboxes.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/checkbox/Checkboxes.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "rtl-text",
+          "path": "examples/text/TextLayout.gogo",
+          "from": 22,
+          "to": 22,
+          "sha256": "50b649c22e674856bc4ae3dd527c18fa9c995c8c07d2374761cc3e6e5d679b8c",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/text/TextLayout.gogo#L22-L22"
+        },
+        {
+          "id": "checkbox-and-toggle",
+          "path": "examples/checkbox/Checkboxes.gogo",
+          "from": 25,
+          "to": 26,
+          "sha256": "bb7e0027159c1fe20dfaa4bdec1a590bf53932dd37f1f8475ed1d21476532fa4",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/checkbox/Checkboxes.gogo#L25-L26"
+        }
+      ]
+    },
+    {
+      "route": "/api/choices/",
+      "sources": [
+        {
+          "path": "docs/INPUT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/INPUT.md"
+        },
+        {
+          "path": "docs/RADIO.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/RADIO.md"
+        },
+        {
+          "path": "docs/SELECT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/SELECT.md"
+        },
+        {
+          "path": "docs/FOCUS_KEYBOARD.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/FOCUS_KEYBOARD.md"
+        },
+        {
+          "path": "docs/TWO_WAY_BINDINGS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/TWO_WAY_BINDINGS.md"
+        },
+        {
+          "path": "addons/estragon/runtime/node/input.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/input.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/radio_group.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/radio_group.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/radio.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/radio.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/select.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/select.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/option.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/option.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/internal/value_control.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/internal/value_control.gd"
+        },
+        {
+          "path": "examples/input/Inputs.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/input/Inputs.gogo"
+        },
+        {
+          "path": "examples/input/Inputs.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/input/Inputs.tscn"
+        },
+        {
+          "path": "examples/radio/Radios.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/radio/Radios.gogo"
+        },
+        {
+          "path": "examples/radio/Radios.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/radio/Radios.tscn"
+        },
+        {
+          "path": "examples/values/Values.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/values/Values.gogo"
+        },
+        {
+          "path": "examples/values/Values.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/values/Values.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "input-events",
+          "path": "examples/input/Inputs.gogo",
+          "from": 30,
+          "to": 30,
+          "sha256": "faa6bccd74d426bc052e211115135f9956a9127a897615d09981d9f4b19ad07b",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/input/Inputs.gogo#L30-L30"
+        },
+        {
+          "id": "radio-options",
+          "path": "examples/radio/Radios.gogo",
+          "from": 39,
+          "to": 43,
+          "sha256": "c48d2c269c7dd1ccc025ab62db8aa8645bcfbd4d01d9482ccbfedf0cf126951f",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/radio/Radios.gogo#L39-L43"
+        },
+        {
+          "id": "mapped-select",
+          "path": "examples/values/Values.gogo",
+          "from": 33,
+          "to": 35,
+          "sha256": "2db4f9c4b2a184f130ccecb6f4c4f6b8cc48f0bd5b475c7ab9a14f393ae7daa5",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/values/Values.gogo#L33-L35"
+        }
+      ]
+    },
+    {
+      "route": "/api/numeric/",
+      "sources": [
+        {
+          "path": "docs/NUMERIC_INPUT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NUMERIC_INPUT.md"
+        },
+        {
+          "path": "docs/TWO_WAY_BINDINGS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/TWO_WAY_BINDINGS.md"
+        },
+        {
+          "path": "docs/FOCUS_KEYBOARD.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/FOCUS_KEYBOARD.md"
+        },
+        {
+          "path": "addons/estragon/runtime/node/slider.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/slider.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/number_input.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/number_input.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/integer_input.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/integer_input.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/internal/numeric_contract.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/internal/numeric_contract.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/internal/value_control.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/internal/value_control.gd"
+        },
+        {
+          "path": "examples/values/Values.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/values/Values.gogo"
+        },
+        {
+          "path": "examples/values/Values.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/values/Values.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "typed-ranges",
+          "path": "examples/values/Values.gogo",
+          "from": 36,
+          "to": 43,
+          "sha256": "b2ac390980d1179735cf33c4f4a6289e79cd2f910dfe06f68549236636ca9681",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/values/Values.gogo#L36-L43"
+        }
+      ]
+    },
+    {
+      "route": "/api/data/",
+      "sources": [
+        {
+          "path": "docs/BINDABLE_PROPERTIES.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/BINDABLE_PROPERTIES.md"
+        },
+        {
+          "path": "docs/CORE01_REACTIVITY.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/CORE01_REACTIVITY.md"
+        },
+        {
+          "path": "docs/TWO_WAY_BINDINGS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/TWO_WAY_BINDINGS.md"
+        },
+        {
+          "path": "docs/TYPED_DATA.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/TYPED_DATA.md"
+        },
+        {
+          "path": "addons/estragon/compiler/bindable.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/compiler/bindable.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/composition/binding.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/composition/binding.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/data/array_collection.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/data/array_collection.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/data/state.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/data/state.gd"
+        },
+        {
+          "path": "examples/data/Inventory.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/data/Inventory.gogo"
+        },
+        {
+          "path": "examples/data/Gallery.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/data/Gallery.gogo"
+        },
+        {
+          "path": "examples/data/Gallery.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/data/Gallery.tscn"
+        },
+        {
+          "path": "examples/checkbox/Checkboxes.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/checkbox/Checkboxes.gogo"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "collection-model",
+          "path": "examples/data/Inventory.gogo",
+          "from": 1,
+          "to": 6,
+          "sha256": "783e2da41de4fa408990e1aec8a1d945eb8e8ffe4ef577695f7fa3b7c0e7dd43",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/data/Inventory.gogo#L1-L6"
+        },
+        {
+          "id": "plain-data-assignment",
+          "path": "examples/data/Gallery.gogo",
+          "from": 30,
+          "to": 31,
+          "sha256": "8915d25f1b50927babfbbaf5d391af20e5a87a26ff8bde9578a26c49965989ce",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/data/Gallery.gogo#L30-L31"
+        }
+      ]
+    },
+    {
+      "route": "/api/spatial/",
+      "sources": [
+        {
+          "path": "docs/NODE_RUNTIME.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NODE_RUNTIME.md"
+        },
+        {
+          "path": "docs/LENGTHS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/LENGTHS.md"
+        },
+        {
+          "path": "docs/NODE_UI.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NODE_UI.md"
+        },
+        {
+          "path": "addons/estragon/runtime/node/estragon_2d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/estragon_2d.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/estragon_3d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/estragon_3d.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/component_2d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/component_2d.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/component_3d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/component_3d.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/native_2d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/native_2d.gd"
+        },
+        {
+          "path": "addons/estragon/runtime/node/native_3d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/native_3d.gd"
+        },
+        {
+          "path": "examples/ggx/ThreeD.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/ggx/ThreeD.gogo"
+        },
+        {
+          "path": "examples/ggx/ThreeD.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/ggx/ThreeD.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "native-adapters",
+          "path": "examples/ggx/ThreeD.gogo",
+          "from": 9,
+          "to": 14,
+          "sha256": "f584ce1c4ec67ae8c9949ffdaa9ab62d20284305686eada0c20e9039a1927bf0",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/ggx/ThreeD.gogo#L9-L14"
+        }
+      ]
+    },
+    {
+      "route": "/docs/",
+      "sources": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/README.md"
+        },
+        {
+          "path": "docs/GOGO_LANGUAGE.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/GOGO_LANGUAGE.md"
+        },
+        {
+          "path": "docs/EDITOR.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/EDITOR.md"
+        },
+        {
+          "path": "docs/PACKAGING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/PACKAGING.md"
+        }
+      ],
+      "snippets": []
+    },
+    {
+      "route": "/docs/get-started/",
+      "sources": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/README.md"
+        },
+        {
+          "path": "packages/estragon/README.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/packages/estragon/README.md"
+        },
+        {
+          "path": "docs/PACKAGING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/PACKAGING.md"
+        },
+        {
+          "path": "docs/EDITOR.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/EDITOR.md"
+        },
+        {
+          "path": "examples/counter/Counter.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.gogo"
+        },
+        {
+          "path": "examples/counter/Counter.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "yarn-install",
+          "path": "README.md",
+          "from": 10,
+          "to": 10,
+          "sha256": "d0116f30a18ade9ecd2e97875fee703b9ab7196275e1a1d912a793c4bed21c20",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/README.md#L10-L10"
+        },
+        {
+          "id": "enable-plugin",
+          "path": "README.md",
+          "from": 16,
+          "to": 17,
+          "sha256": "bcb39b95841db687a815339660eecdfefa7bc391fd239bd1d8a05e46a148d03f",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/README.md#L16-L17"
+        }
+      ]
+    },
+    {
+      "route": "/docs/gogo/",
+      "sources": [
+        {
+          "path": "docs/GOGO_LANGUAGE.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/GOGO_LANGUAGE.md"
+        },
+        {
+          "path": "docs/BINDABLE_PROPERTIES.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/BINDABLE_PROPERTIES.md"
+        },
+        {
+          "path": "docs/EDITOR.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/EDITOR.md"
+        },
+        {
+          "path": "examples/counter/Counter.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.gogo"
+        },
+        {
+          "path": "examples/bindable/Model.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/bindable/Model.gogo"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "counter-state",
+          "path": "examples/counter/Counter.gogo",
+          "from": 9,
+          "to": 9,
+          "sha256": "caf863d48c754cf9d2c7a7ebf310b4c92097f8a109b45661af10d720c9e3b066",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.gogo#L9-L9"
+        },
+        {
+          "id": "bindable-model",
+          "path": "examples/bindable/Model.gogo",
+          "from": 1,
+          "to": 11,
+          "sha256": "496190f03c36188384101badf3210aeeaa433ae8316a53905f08b6421947e9c2",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/bindable/Model.gogo#L1-L11"
+        }
+      ]
+    },
+    {
+      "route": "/docs/ggx/",
+      "sources": [
+        {
+          "path": "docs/GOGO_LANGUAGE.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/GOGO_LANGUAGE.md"
+        },
+        {
+          "path": "docs/BUTTON_IMPORTS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/BUTTON_IMPORTS.md"
+        },
+        {
+          "path": "docs/COMPONENT_IDS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/COMPONENT_IDS.md"
+        },
+        {
+          "path": "docs/SCENE_CHILDREN.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/SCENE_CHILDREN.md"
+        },
+        {
+          "path": "addons/estragon/runtime/composition/element.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/composition/element.gd"
+        },
+        {
+          "path": "examples/counter/Counter.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.gogo"
+        },
+        {
+          "path": "examples/counter/Counter.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "counter-imports",
+          "path": "examples/counter/Counter.gogo",
+          "from": 1,
+          "to": 9,
+          "sha256": "3ac64bb245b0009dfbad06b544e44a8c30891bf35f12bf4cd4459bb1806a83c4",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.gogo#L1-L9"
+        },
+        {
+          "id": "counter-view",
+          "path": "examples/counter/Counter.gogo",
+          "from": 16,
+          "to": 31,
+          "sha256": "482059a30e12bf54ea9089927edbcc4b98eb1af849e4d7e8d83a818dff2758a2",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.gogo#L16-L31"
+        },
+        {
+          "id": "counter-handlers",
+          "path": "examples/counter/Counter.gogo",
+          "from": 33,
+          "to": 37,
+          "sha256": "7fc2c557321c0abd71f5701bdbcc5616fff22114921218b82ca29b63218fd5dd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.gogo#L33-L37"
+        }
+      ]
+    },
+    {
+      "route": "/docs/layout/",
+      "sources": [
+        {
+          "path": "docs/NODE_UI.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NODE_UI.md"
+        },
+        {
+          "path": "docs/LENGTHS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/LENGTHS.md"
+        },
+        {
+          "path": "docs/PARENT_PERCENTAGES.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/PARENT_PERCENTAGES.md"
+        },
+        {
+          "path": "docs/LAYOUT_DECLARATIONS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/LAYOUT_DECLARATIONS.md"
+        },
+        {
+          "path": "docs/RESPONSIVE_LAYOUT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/RESPONSIVE_LAYOUT.md"
+        },
+        {
+          "path": "docs/ABSOLUTE_POSITIONING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/ABSOLUTE_POSITIONING.md"
+        },
+        {
+          "path": "docs/SCROLLING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/SCROLLING.md"
+        },
+        {
+          "path": "examples/layouts/Layouts.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/layouts/Layouts.gogo"
+        },
+        {
+          "path": "examples/layouts/Layouts.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/layouts/Layouts.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "grid-presets",
+          "path": "examples/layouts/Layouts.gogo",
+          "from": 23,
+          "to": 35,
+          "sha256": "bcaf98a9b38bf8dd56f2141185ad8f1a7b6d32a66d2e42b4ef17c67afd41ea32",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/layouts/Layouts.gogo#L23-L35"
+        }
+      ]
+    },
+    {
+      "route": "/docs/controls/",
+      "sources": [
+        {
+          "path": "docs/STYLING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/STYLING.md"
+        },
+        {
+          "path": "docs/TEXT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/TEXT.md"
+        },
+        {
+          "path": "docs/NODE_UI.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NODE_UI.md"
+        },
+        {
+          "path": "docs/FOCUS_KEYBOARD.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/FOCUS_KEYBOARD.md"
+        },
+        {
+          "path": "docs/INPUT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/INPUT.md"
+        },
+        {
+          "path": "docs/CHECKBOX.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/CHECKBOX.md"
+        },
+        {
+          "path": "docs/RADIO.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/RADIO.md"
+        },
+        {
+          "path": "docs/SELECT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/SELECT.md"
+        },
+        {
+          "path": "docs/NUMERIC_INPUT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NUMERIC_INPUT.md"
+        },
+        {
+          "path": "examples/text/TextLayout.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/text/TextLayout.gogo"
+        },
+        {
+          "path": "examples/text/TextLayout.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/text/TextLayout.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "wrapped-text",
+          "path": "examples/text/TextLayout.gogo",
+          "from": 19,
+          "to": 19,
+          "sha256": "6435bbd4a750efd30e22c121b63fc55820ee872fc645890588e5d3f930ecda1e",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/text/TextLayout.gogo#L19-L19"
+        }
+      ]
+    },
+    {
+      "route": "/docs/state/",
+      "sources": [
+        {
+          "path": "docs/BINDABLE_PROPERTIES.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/BINDABLE_PROPERTIES.md"
+        },
+        {
+          "path": "docs/CORE01_REACTIVITY.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/CORE01_REACTIVITY.md"
+        },
+        {
+          "path": "docs/TWO_WAY_BINDINGS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/TWO_WAY_BINDINGS.md"
+        },
+        {
+          "path": "docs/TYPED_DATA.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/TYPED_DATA.md"
+        },
+        {
+          "path": "docs/COMPONENT_IDS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/COMPONENT_IDS.md"
+        },
+        {
+          "path": "examples/checkbox/Checkboxes.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/checkbox/Checkboxes.gogo"
+        },
+        {
+          "path": "examples/checkbox/Checkboxes.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/checkbox/Checkboxes.tscn"
+        },
+        {
+          "path": "examples/data/Inventory.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/data/Inventory.gogo"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "bool-paths",
+          "path": "examples/checkbox/Checkboxes.gogo",
+          "from": 24,
+          "to": 30,
+          "sha256": "bfccaf9de8c6dd6c676316e049906fb911ea1909e666ceb845057c37cd9daee7",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/checkbox/Checkboxes.gogo#L24-L30"
+        }
+      ]
+    },
+    {
+      "route": "/docs/editor/",
+      "sources": [
+        {
+          "path": "docs/EDITOR.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/EDITOR.md"
+        },
+        {
+          "path": "docs/PACKAGING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/PACKAGING.md"
+        },
+        {
+          "path": "README.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/README.md"
+        },
+        {
+          "path": "examples/counter/Counter.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.gogo"
+        },
+        {
+          "path": "examples/counter/Counter.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "live-title",
+          "path": "examples/counter/Counter.gogo",
+          "from": 20,
+          "to": 20,
+          "sha256": "5d433b594ed55786fc01dc205f4d23eea7027e1c52b4be29155e2f15bda4e9b6",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/counter/Counter.gogo#L20-L20"
+        }
+      ]
+    },
+    {
+      "route": "/docs/spatial/",
+      "sources": [
+        {
+          "path": "docs/NODE_RUNTIME.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NODE_RUNTIME.md"
+        },
+        {
+          "path": "docs/NODE_UI.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/NODE_UI.md"
+        },
+        {
+          "path": "docs/LENGTHS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/docs/LENGTHS.md"
+        },
+        {
+          "path": "examples/ggx/ThreeD.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/ggx/ThreeD.gogo"
+        },
+        {
+          "path": "examples/ggx/ThreeD.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/ggx/ThreeD.tscn"
+        },
+        {
+          "path": "addons/estragon/runtime/node/native_3d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/addons/estragon/runtime/node/native_3d.gd"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "spatial-view",
+          "path": "examples/ggx/ThreeD.gogo",
+          "from": 7,
+          "to": 21,
+          "sha256": "821e67421b655e44db068767fc7e611926ec8b20e1f247ff73576243a7b8f43b",
+          "url": "https://github.com/papercraftgames/Estragon/blob/1438d6e6e0ab023d853316f1085a6fda7891a088/examples/ggx/ThreeD.gogo#L7-L21"
+        }
+      ]
+    }
+  ]
+}

@@ -2,9 +2,9 @@
 
 ## Official website
 
-[WEB-01 #268](https://github.com/papercraftgames/Estragon/issues/268) is **In review** on `website/threshold-foundation`, based on merged PR #267. The [Threshold homepage and Pages workflow](../website/README.md) are ready for owner review. The domain uses the GitHub Actions publishing source and enforces HTTPS. First public deployment and canonical HTTPS verification are pending owner merge.
+[WEB-01 #268](https://github.com/papercraftgames/Estragon/issues/268) is **Done**. The owner merged PR #272 at `1438d6e`. The first [Pages deployment](https://github.com/papercraftgames/Estragon/actions/runs/47433366578) succeeded, and the canonical HTTPS homepage, poster and stylesheet returned HTTP 200.
 
-WEB-02 through WEB-05 are queued in [execution order](EXECUTION_PLAN.md#official-website).
+[WEB-02 #269](https://github.com/papercraftgames/Estragon/issues/269) is **In review** on `website/source-backed-docs`. Guides and API entries map to the reviewed native revision `1438d6e`. See the [source inventory and browser evidence](../website/evidence/web02/README.md). The first deployment of the documentation routes follows owner merge. WEB-03 through WEB-05 remain queued in [execution order](EXECUTION_PLAN.md#official-website).
 
 > **RELEASE-01 #206 — Beta readiness.** The current milestone closes out the [core-first roadmap](PROJECT_BASELINE_2026-11-18.md) with corrected public docs and a bounded distribution check. The live issue and sole PR track review. The owner merges and controls any subsequent publication. [Beta.60 audit and current-source evidence](PACKAGING.md#beta-readiness-audit--release-01-206).
 >
