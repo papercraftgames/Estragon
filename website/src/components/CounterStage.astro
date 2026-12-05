@@ -7,11 +7,11 @@ const { poster } = Astro.props;
 ---
 
 <counter-stage data-player="/demos/play/counter/">
-  <div class="counter-controls">
+  <div class="counter-controls" data-analytics-section="demo_stage">
     <button class="demo-button" type="button" data-play hidden>Launch Counter</button>
     <button class="demo-button" type="button" data-stop hidden>Close Counter</button>
     <button class="demo-button" type="button" data-fullscreen hidden>Fullscreen</button>
-    <a href="/examples/counter/">Run in Godot</a>
+    <a href="/examples/counter/" data-analytics-run>Run in Godot</a>
     <a href="/demos/play/counter/notices.txt">Third-party notices</a>
   </div>
   <p class="demo-poster-note" role="status" data-status>{poster.caption} The browser version downloads about 38 MiB on launch.</p>
@@ -37,6 +37,9 @@ const { poster } = Astro.props;
 </style>
 
 <script>
+  import { analyticsEnabled, track } from '../lib/analytics';
+  import type { DemoFailure } from '../lib/analytics-events';
+
   class CounterStage extends HTMLElement {
     connectedCallback() {
       const launch = this.querySelector<HTMLButtonElement>('[data-play]')!;
@@ -49,12 +52,20 @@ const { poster } = Astro.props;
       const initial = status.textContent;
       let player: HTMLIFrameElement | undefined;
       let deadline: number | undefined;
+      let attempted = false;
+      let measure = false;
+      let started = 0;
+      let readyAt: number | undefined;
+      let input: AbortController | undefined;
+      const duration = (from: number) => Math.min(3_600_000, Math.max(0, Math.round(performance.now() - from)));
 
       const restore = (message: string | null) => {
         window.clearTimeout(deadline);
         window.removeEventListener('message', onMessage);
+        input?.abort();
         player?.remove();
         player = undefined;
+        readyAt = undefined;
         preview.hidden = false;
         mount.hidden = true;
         launch.hidden = false;
@@ -64,27 +75,66 @@ const { poster } = Astro.props;
         launch.focus({ preventScroll: true });
       };
 
-      const fail = () => restore('The browser Counter could not start. Try again or use the Godot walkthrough.');
+      const fail = (category: DemoFailure) => {
+        if (!player || readyAt !== undefined) return;
+        if (measure) track('demo_error', { error_category: category, duration_ms: duration(started) });
+        restore('The browser Counter could not start. Try again or use the Godot walkthrough.');
+      };
+      const close = (reason: 'button' | 'escape') => {
+        if (!player) return;
+        if (measure) track('demo_close', {
+          close_reason: reason,
+          ...(readyAt === undefined ? {} : { active_ms: duration(readyAt) }),
+        });
+        restore(initial);
+      };
       const onMessage = (event: MessageEvent) => {
-        if (event.origin !== location.origin || event.source !== player?.contentWindow) return;
-        if (event.data?.counter === 'ready') {
+        if (!player || event.origin !== location.origin || event.source !== player.contentWindow) return;
+        if (event.data?.counter === 'ready' && readyAt === undefined) {
+          readyAt = performance.now();
+          if (measure) track('demo_ready', { duration_ms: duration(started) });
           window.clearTimeout(deadline);
           preview.hidden = true;
           mount.removeAttribute('data-loading');
           fullscreen.hidden = !document.fullscreenEnabled;
           status.textContent = 'Counter ready. Use + and Reset in the scene. Press Escape from the game to return here.';
+          if (measure) {
+            const canvas = player.contentDocument?.querySelector('canvas');
+            if (canvas) {
+              input = new AbortController();
+              const firstInput = (inputEvent: Event) => {
+                if (!inputEvent.isTrusted) return;
+                if (inputEvent.type === 'pointerdown' && (inputEvent as PointerEvent).button !== 0) return;
+                if (inputEvent.type === 'keydown' && !['Enter', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
+                  .includes((inputEvent as KeyboardEvent).key)) return;
+                input?.abort();
+                track('demo_first_interaction', {});
+              };
+              canvas.addEventListener('pointerdown', firstInput, { signal: input.signal });
+              canvas.addEventListener('keydown', firstInput, { signal: input.signal });
+            }
+          }
         }
-        if (event.data?.counter === 'error') fail();
-        if (event.data?.counter === 'exit') restore(initial);
+        if (event.data?.counter === 'error') fail(typeof WebGL2RenderingContext === 'undefined' ||
+          typeof WebAssembly === 'undefined' ? 'unsupported' : 'load');
+        if (event.data?.counter === 'exit') close('escape');
       };
 
       launch.hidden = false;
       staticHelp.hidden = true;
       launch.addEventListener('click', () => {
+        if (player) return;
+        measure = analyticsEnabled();
+        started = performance.now();
+        if (measure) {
+          track('demo_launch', { attempt: attempted ? 'retry' : 'initial' });
+          attempted = true;
+        }
         player = document.createElement('iframe');
+        const current = player;
         player.title = 'Playable Godot Counter';
         player.src = this.dataset.player!;
-        player.addEventListener('error', fail, { once: true });
+        player.addEventListener('error', () => { if (player === current) fail('load'); }, { once: true });
         window.addEventListener('message', onMessage);
         mount.setAttribute('data-loading', '');
         mount.hidden = false;
@@ -93,12 +143,14 @@ const { poster } = Astro.props;
         stop.hidden = false;
         stop.focus();
         status.textContent = 'Loading the Godot Counter…';
-        deadline = window.setTimeout(fail, 90_000);
+        deadline = window.setTimeout(() => { if (player === current) fail('timeout'); }, 90_000);
       });
-      stop.addEventListener('click', () => restore(initial));
+      stop.addEventListener('click', () => close('button'));
       fullscreen.addEventListener('click', async () => {
+        const current = player;
         try {
           await mount.requestFullscreen();
+          if (measure && current && player === current && document.fullscreenElement === mount) track('demo_fullscreen', {});
           player?.contentWindow?.focus();
         } catch {
           status.textContent = 'Fullscreen is unavailable. You can still play the Counter here.';

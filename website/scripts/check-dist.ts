@@ -77,6 +77,8 @@ const allowed = [
   ...css,
   findAsset(/^_astro\/CopyButton\.[\w.-]+\.js$/),
   findAsset(/^_astro\/CounterStage\.[\w.-]+\.js$/),
+  findAsset(/^_astro\/AnalyticsConsent\.[\w.-]+\.js$/),
+  findAsset(/^_astro\/analytics\.[\w.-]+\.js$/),
 ];
 for (const { example } of documentation.values()) {
   if (example?.capture) allowed.push(example.capture.url.slice(1));
@@ -167,6 +169,13 @@ function checkLink(href: string, route: string) {
 }
 
 for (const [route, { nodes }] of pages) {
+  const consent = nodes.filter(node => attr(node, 'data-analytics-consent') !== undefined);
+  assert.equal(consent.length, 1, `Expected one analytics consent control on ${route}`);
+  assert.equal(attr(consent[0], 'data-canonical-path'), route);
+  assert.equal(attr(consent[0], 'data-enabled'), process.env.PUBLIC_ESTRAGON_ANALYTICS_READY === 'true' ? 'true' : 'false');
+  assert.equal(attr(select(nodes, 'meta', 'name', 'referrer')!, 'content'), 'strict-origin');
+  assert.deepEqual(new Set(attr(consent[0], 'data-routes')?.split(' ')), new Set(pages.keys()));
+  assert(!read(route.slice(1) + 'index.html').includes('googletagmanager.com'), 'Analytics must load only after consent');
   assert.equal(attr(select(nodes, 'link', 'rel', 'canonical')!, 'href'), site + route);
   assert.equal(attr(select(nodes, 'meta', 'property', 'og:url')!, 'content'), site + route);
   assert.equal(attr(select(nodes, 'meta', 'name', 'color-scheme')!, 'content'), 'light');
@@ -254,6 +263,7 @@ assert(select(counter, 'a', 'href', '/examples/counter/#run-this-scene'));
 assert(select(counter, 'counter-stage', 'data-player', '/demos/play/counter/'));
 for (const { nodes } of pages.values()) assert(!nodes.some(node => node.tagName === 'iframe'), 'Demo must launch on demand');
 const webShell = elements(parse(read('demos/play/counter/index.html')));
+assert(!read('demos/play/counter/index.html').includes('googletagmanager.com'));
 assert(select(webShell, 'script', 'src', 'index.js'));
 assert(select(webShell, 'canvas', 'tabindex', '0'));
 for (const [name, code] of Object.entries(counterExcerpts(read('examples/counter/Counter.gogo', repo)))) {

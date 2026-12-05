@@ -4,7 +4,7 @@ import RunEnvironment from './RunEnvironment.astro';
 import { goDoInstructions, goDoRun } from '../lib/run-instructions';
 ---
 
-<h2>Run Go Do locally</h2>
+<h2 data-analytics-section="demo_run" data-analytics-run-view data-run-recipe="go-do">Run Go Do locally</h2>
 <RunEnvironment folder="estragon-demos" usesYarn />
 <CopyCommand command={goDoRun()} label="Copy Go Do commands" subject="Go Do commands" recipe="go-do" />
 <p>

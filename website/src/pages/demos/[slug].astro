@@ -34,8 +34,8 @@ const { Content } = await render(demo);
       <div>
         <p class="demo-lead">{description}</p>
         <div class="demo-actions">
-          <a class="demo-button" href={launch.href}>{launch.label} <span aria-hidden="true">→</span></a>
-          <a href={source.href}>{source.label}</a>
+          <a class="demo-button" href={launch.href} data-analytics-run={demo.id === "go-do" ? "" : undefined}>{launch.label} <span aria-hidden="true">→</span></a>
+          <a href={source.href} data-analytics-demo-source>{source.label}</a>
         </div>
       </div>
     </header>
@@ -48,7 +48,7 @@ const { Content } = await render(demo);
         <p class="eyebrow">Estragon features</p>
         <ul>{capabilities.map(capability => <li>{capability}</li>)}</ul>
       </aside>
-      <div class="demo-prose">
+      <div class="demo-prose" data-analytics-section={demo.id === "counter" ? "demo_run" : undefined}>
         {demo.id === 'go-do' && <GoDoRun />}
         <Content />
       </div>

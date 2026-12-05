@@ -14,7 +14,7 @@ const groups = [
 
 {groups.map(({ id, title }) => (
   <section aria-labelledby={id}>
-    <h2 id={id}>{title}</h2>
+    <h2 id={id} data-analytics-section={id}>{title}</h2>
     <ul class="example-catalog">
       {articles.filter(article => article.data.example?.group === id).map(article => (
         <li>

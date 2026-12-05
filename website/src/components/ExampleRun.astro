@@ -23,7 +23,7 @@ const url = (path: string) => sourceURL(path, undefined, examplesRevision);
   <a href="#full-source">Full Gogo source</a>
 </div>
 <section aria-labelledby="run-this-scene">
-  <h2 id="run-this-scene">Run this scene</h2>
+  <h2 id="run-this-scene" data-analytics-section="native_run" data-analytics-run-view>Run this scene</h2>
   <RunEnvironment folder="Estragon" />
   <CopyCommand
     command={checkoutRun(example.scene, details.generated)}

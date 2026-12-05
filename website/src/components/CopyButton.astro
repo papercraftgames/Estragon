@@ -1,15 +1,21 @@
 ---
+import type { CopyType } from '../lib/analytics-events';
+
 interface Props {
   label: string;
   subject: string;
+  copyType?: CopyType;
 }
-const { label, subject } = Astro.props;
+const { label, subject, copyType } = Astro.props;
 ---
 
-<button type="button" data-copy-button={subject} hidden>{label}</button>
+<button type="button" data-copy-button={subject} data-copy-type={copyType} hidden>{label}</button>
 <span class="copy-status" role="status"></span>
 
 <script>
+  import { analyticsEnabled, trackCopy } from '../lib/analytics';
+  import type { CopyOutcome } from '../lib/analytics-events';
+
   for (const container of document.querySelectorAll('[data-copy-container]')) {
     const code = container.querySelector<HTMLElement>('[data-copy-target] code, code[data-copy-target]');
     const button = container.querySelector<HTMLButtonElement>('[data-copy-button]');
@@ -19,14 +25,21 @@ const { label, subject } = Astro.props;
     const subject = button.dataset.copyButton ?? 'Text';
     button.hidden = false;
     button.addEventListener('click', async () => {
+      const measure = analyticsEnabled();
+      const type = button.dataset.copyType;
+      const report = (outcome: CopyOutcome) => {
+        if (measure && (type === 'run' || type === 'install' || type === 'full_source')) trackCopy(type, outcome);
+      };
       status.textContent = '';
       try {
         await navigator.clipboard.writeText(code.textContent ?? '');
         status.textContent = `${subject} copied.`;
+        report('success');
       } catch {
         const selection = window.getSelection();
         if (!selection) {
           status.textContent = `Select the ${subject.toLowerCase()} to copy it.`;
+          report('unavailable');
           return;
         }
         const range = document.createRange();
@@ -34,6 +47,7 @@ const { label, subject } = Astro.props;
         selection.removeAllRanges();
         selection.addRange(range);
         status.textContent = `${subject} selected. Use your copy shortcut.`;
+        report('selection_fallback');
       }
     });
   }

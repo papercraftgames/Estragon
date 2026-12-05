@@ -2,6 +2,7 @@
 import centeredLogo from '../../../Assets/Estragon Centered Logo.png';
 import logo from '../../../Assets/Estragon Horizontal Logo Black.svg?url';
 import '../styles/global.css';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 
 interface Link {
   label: string;
@@ -26,6 +27,7 @@ const socialImage = new URL(centeredLogo.src, canonical);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="strict-origin" />
     <meta name="theme-color" content="#ffffff" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -43,7 +45,7 @@ const socialImage = new URL(centeredLogo.src, canonical);
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header frame">
+    <header class="site-header frame" data-analytics-placement="header">
       <a class="brand" href="/" aria-label="Estragon home">
         <img src={logo} alt="" width="349" height="122" />
       </a>
@@ -58,7 +60,7 @@ const socialImage = new URL(centeredLogo.src, canonical);
       <slot />
     </main>
 
-    <footer class="site-footer frame">
+    <footer class="site-footer frame" data-analytics-placement="footer">
       <a class="brand" href="/" aria-label="Estragon home">
         <img src={logo} alt="" width="349" height="122" />
       </a>
@@ -67,6 +69,7 @@ const socialImage = new URL(centeredLogo.src, canonical);
         <br />
         Made for Godot. <a href="/demos/">Demos</a> · <a href={footer.source.href}>{footer.source.label}</a>
       </p>
+      <AnalyticsConsent pathname={canonical.pathname} />
     </footer>
   </body>
 </html>

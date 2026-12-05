@@ -23,7 +23,7 @@ const next = articles[current + 1];
 
 <BaseLayout title={`${title} · Estragon`} {description} {navigation} {footer}>
   <div class="documentation frame">
-    <div class="documentation-sidebar">
+    <div class="documentation-sidebar" data-analytics-placement="side">
       <nav class="documentation-sections" aria-label="Documentation sections">
         {Object.entries(sections).map(([name, label]) => (
           <a href={`/${name}/`} aria-current={section === name ? 'true' : undefined}>{label}</a>
@@ -41,13 +41,13 @@ const next = articles[current + 1];
     </div>
 
     <article class="documentation-article">
-      <header class="documentation-title">
+      <header class="documentation-title" data-analytics-section="article">
         <p class="eyebrow">Estragon / {sections[section]}</p>
         <h1>{title}</h1>
         <p>{description}</p>
       </header>
       {headings.length > 0 && (
-        <nav class="documentation-toc" aria-label="On this page">
+        <nav class="documentation-toc" data-analytics-placement="toc" aria-label="On this page">
           <p class="eyebrow">On this page</p>
           <ul>
             {headings.map(({ slug, text, depth }) => <li class:list={[depth === 3 && 'subheading']}><a href={`#${slug}`}>{text}</a></li>)}
@@ -58,7 +58,7 @@ const next = articles[current + 1];
       <div class="documentation-prose"><slot /></div>
 
       {(previous || next) && (
-        <nav class="documentation-page-links" aria-label="Previous and next">
+        <nav class="documentation-page-links" data-analytics-placement="prev_next" aria-label="Previous and next">
           {previous && <a href={articleURL(previous)} rel="prev"><span>Previous</span>{previous.data.title}</a>}
           {next && <a href={articleURL(next)} rel="next"><span>Next</span>{next.data.title}</a>}
         </nav>

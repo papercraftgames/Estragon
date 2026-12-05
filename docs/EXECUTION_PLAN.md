@@ -11,6 +11,11 @@ The owner configured the `estragon.papercraft.games` subdomain and selected the 
 5. [WEB-04A #278](https://github.com/papercraftgames/Estragon/issues/278) corrects the public Go Do quickstart first, then the website run commands for both demos and all nine tutorials. Verify the deployed instructions before WEB-05.
 6. [WEB-05](https://github.com/papercraftgames/papercraftgames-website/issues/5) adds the link from the PaperCraft Games website.
 
+[WEB-06 #280](https://github.com/papercraftgames/Estragon/issues/280) follows
+WEB-04A and adds consent-gated analytics on the Estragon site. It is independent
+of the parent-site link and requires [account configuration and live receipt
+verification](../website/docs/analytics.md) before activation is complete.
+
 Each step depends on owner acceptance of the preceding step. See [work status](WORK_STATUS.md#official-website) and the live issues for the review and deployment state.
 
 > **Current beta milestone:** [RELEASE-01 #206](https://github.com/papercraftgames/Estragon/issues/206) closes out the existing core-first roadmap with public documentation and a bounded distribution audit. [WORK_STATUS](WORK_STATUS.md) tracks current delivery. The owner accepted [HOT-01 #259](https://github.com/papercraftgames/Estragon/issues/259) after #266 and beta.60. The [current publish-only policy](PACKAGING.md#github-release--npm-publishing-owner-policy-2026-11-25) supersedes the historical release gates below. Future implementation follows actual use and a scoped owner-approved issue.

@@ -94,3 +94,10 @@ homepage and its assets.
 
 The [review evidence](evidence/README.md) records the browser comparisons and
 package-boundary checks for WEB-01.
+
+## Analytics
+
+The canonical site uses a consent-gated Google Tag Manager integration.
+Collection is disabled until the owner reviews the Estragon GA4 destination
+and enables the repository variable. See the [analytics guide](docs/analytics.md)
+for configuration, event definitions and verification.

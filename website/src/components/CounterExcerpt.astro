@@ -17,11 +17,11 @@ const { excerpts, source, scene } = Astro.props;
 ---
 
 <figure class="source">
-  <figcaption>
+  <figcaption data-analytics-section="counter_source">
     <strong>Counter.gogo</strong>
     <span>Gogo + GGX excerpts</span>
   </figcaption>
-  <details class="source-imports">
+  <details class="source-imports" data-analytics-snippet="counter_imports">
     <summary>Show Node preload aliases</summary>
     <Fragment set:html={await highlightExcerpt(excerpts.imports, 'imports')} />
   </details>

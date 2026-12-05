@@ -10,7 +10,9 @@
 
 [WEB-04 #271](https://github.com/papercraftgames/Estragon/issues/271) merged the [Go Do source](https://github.com/papercraftgames/estragon-demos/pull/1) at `640ed698` and the Threshold showcase in PR #277 at `91a1a352`. The [Pages deployment](https://github.com/papercraftgames/Estragon/actions/runs/47478165053) succeeded. The owner reported a live Go Do quickstart problem in WEB-04A.
 
-[WEB-04A #278](https://github.com/papercraftgames/Estragon/issues/278) merged the [Go Do source instructions](https://github.com/papercraftgames/estragon-demos/pull/2) at `54059d3`. The website phase on `website/demo-run-instructions` adds guarded copyable commands for Go Do, the native Counter and the other example scenes. The [review evidence](../website/evidence/web04a/README.md) records locally verified commands. The live issue tracks PR review and verification after deployment. WEB-05 remains queued.
+[WEB-04A #278](https://github.com/papercraftgames/Estragon/issues/278) merged the [Go Do source instructions](https://github.com/papercraftgames/estragon-demos/pull/2) at `54059d3` and the website correction in PR #279 at `bf342f7f`. The [deployed checks](https://github.com/papercraftgames/Estragon/issues/278#issuecomment-7432233583) passed for Go Do, all nine tutorials and the homepage. WEB-05 remains separate.
+
+[WEB-06 #280](https://github.com/papercraftgames/Estragon/issues/280) adds consent-gated analytics instrumentation on `website/analytics`. The [analytics guide](../website/docs/analytics.md) records the event mapping and Google account review. Live collection and destination receipt depend on owner configuration and activation.
 
 > **RELEASE-01 #206 — Beta readiness.** The current milestone closes out the [core-first roadmap](PROJECT_BASELINE_2026-11-18.md) with corrected public docs and a bounded distribution check. The live issue and sole PR track review. The owner merges and controls any subsequent publication. [Beta.60 audit and current-source evidence](PACKAGING.md#beta-readiness-audit--release-01-206).
 >
