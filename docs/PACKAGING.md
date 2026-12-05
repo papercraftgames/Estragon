@@ -40,6 +40,50 @@ corepack yarn@1.22.22 node --experimental-strip-types /absolute/Estragon/tools/p
 
 This plain command produces a development-version package. The publish job supplies the actual event context via `--release-context`; that option cannot accept a release version from an arbitrary CLI argument. Omit `--require-clean` only for truthful development inspection (manifest then records dirty source); release/CI requires clean source. The tool invokes npm pack locally, not registry publication. Same-source repeated pack is checked; do not assume byte identity across arbitrary npm versions. Per-file/content hashes remain the semantic identity and CI pins the pack implementation.
 
+## Standalone Godot addon ZIP
+
+DIST-01 adds a conventional Godot addon archive for the Asset Store and itch.io. Use the versioned `estragon-*.zip` listed under **Assets** on the matching [GitHub prerelease](https://github.com/papercraftgames/Estragon/releases) when available. Extract it into the existing project root and enable **Estragon** in **Project > Project Settings > Plugins**. The configuration is `res://addons/estragon/editor/plugin.cfg`. The [ZIP README](../packages/estragon/ZIP-README.md) covers switching from Yarn and running the Counter.
+
+Every shipped script, resource, UID and config comes from the tag's own npm packer, including its tag-derived plugin version. The ZIP adds the original MIT license and a standalone README beneath `addons/estragon/`. npm-specific metadata stays in the npm tarball. The archive uses sorted, uncompressed entries and fixed ZIP metadata for reproducibility.
+
+Publishing a future reviewed prerelease automatically starts the independent **Attach standalone Godot addon ZIP** workflow. It checks the exact prerelease, canonical tag and reviewed-main ancestry and attaches a ZIP and its SHA-256 checksum. If both existing assets match, a rerun succeeds without writing. An exact partial upload can be resumed. A mismatch or incomplete asset fails for owner review. The workflow does not replace assets.
+
+### Backfill beta.61 after merge
+
+An owner can run this with authenticated GitHub CLI, using the exact published tag recorded in the [DIST-01 handoff](https://github.com/papercraftgames/Estragon/issues/284):
+
+```sh
+gh workflow run addon-zip.yml --repo papercraftgames/Estragon --ref main -f tag="$TAG"
+```
+
+The dispatch re-packs the published tag and verifies the npm registry tarball's exact integrity and provenance. It uses the reviewed ZIP README from main for beta.61, whose source tag predates the ZIP tooling. Later tags supply their own README. After the workflow succeeds, download the two attached files into a fresh directory and verify the checksum:
+
+```sh
+gh release download "$TAG" --repo papercraftgames/Estragon --pattern "estragon-${TAG#v}.zip*"
+shasum -a 256 -c "estragon-${TAG#v}.zip.sha256"
+```
+
+Use the same verified ZIP for both storefronts. The workflow handles GitHub attachments only. The owner enters the version and submits it in the storefront.
+
+### Read-only candidate and focused consumer
+
+Use Node 24, npm 11.21.2, GitHub CLI and unzip from a checkout with up-to-date canonical main and tags. The candidate command reads GitHub and npm and writes into a new absolute output directory:
+
+```sh
+node --experimental-strip-types tools/release-addon-zip.ts preview /absolute/new-zip-output "$TAG"
+```
+
+On Linux with Xvfb, software OpenGL and the two verified engines, exercise that candidate through the standard package consumer:
+
+```sh
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a node --experimental-strip-types tools/check-package.ts \
+  --zip-only=/absolute/new-zip-output --output /absolute/new-zip-proof \
+  --engine 4.0.4=/absolute/official/linux/godot-4.0.4 \
+  --engine 4.7=/absolute/pinned/linux/godot-4.7
+```
+
+The consumer extracts the exact ZIP into a fresh project, uses the standard plugin location and checks generated Gogo output, native input and Live View. See [testing setup](TESTING.md) for Linux engine authentication and graphics dependencies.
+
 ## Yarn-to-Godot install contract
 
 See the standalone [package README](../packages/estragon/README.md).

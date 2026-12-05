@@ -1,5 +1,7 @@
 # Estragon work status and session handoff
 
+[DIST-01 #284](https://github.com/papercraftgames/Estragon/issues/284) introduces the [standalone Godot addon ZIP](PACKAGING.md#standalone-godot-addon-zip). The live issue tracks native verification and review. The owner controls the [beta.61 backfill](PACKAGING.md#backfill-beta61-after-merge) and the storefront submissions.
+
 ## Official website
 
 [WEB-01 #268](https://github.com/papercraftgames/Estragon/issues/268) is **Done**. The owner merged PR #272 at `1438d6e`. The first [Pages deployment](https://github.com/papercraftgames/Estragon/actions/runs/47433366578) succeeded, and the canonical HTTPS homepage, poster and stylesheet returned HTTP 200.

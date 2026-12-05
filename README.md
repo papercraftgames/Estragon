@@ -19,6 +19,8 @@ enabled=PackedStringArray("res://node_modules/@papercraftgames/estragon/addons/e
 
 Keep one installation in Yarn's `node_modules`. After installation, Godot handles editing and Play with the bundled compiler. The published GitHub prerelease tag sets both the npm version and the installed plugin version. Source checkouts use the development marker. [Installation and package contract](docs/PACKAGING.md).
 
+If the [GitHub release](https://github.com/papercraftgames/Estragon/releases) includes a versioned `estragon-*.zip` asset, you can use it with Godot alone. Extract it beside `project.godot` and enable **Estragon** in **Project > Project Settings > Plugins**. Keep one addon tree. [Standalone installation and Counter walkthrough](packages/estragon/ZIP-README.md).
+
 - **Try the Counter.** Use the [package Counter walkthrough](packages/estragon/README.md#run-the-counter) in your project. In this repository, enable `res://addons/estragon/editor/plugin.cfg` and run [examples/counter/Counter.tscn](examples/counter/Counter.tscn) directly.
 - **Create your own scene.** Choose **Project > Tools > New Gogo Component (2D)…**, then select a Node2D scene root and use **Attach/Change Gogo Component…** in the Inspector. The starter's grouping node gives you a place to add GGX content. The Inspector's **Open Gogo Source** opens the authored file. Relative preloads resolve from the generated script's directory. [Component creation and scene attachment](docs/EDITOR.md#create-a-script).
 
