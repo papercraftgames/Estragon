@@ -1,7 +1,8 @@
-import { analyticsSections, snippetIds, type AnalyticsEvents, type Category, type CopyOutcome,
+import { analyticsSections, snippetIds, type AnalyticsAttribution, type AnalyticsEvents, type Category, type CopyOutcome,
   type CopyType, type Placement } from './analytics-events';
 
 const container = 'GTM-KSP6B8XZ';
+const measurementId = 'G-8P9KBTDGF7';
 const canonicalOrigin = 'https://estragon.papercraft.games';
 const storageKey = 'estragon.analytics.v1';
 const denied = {
@@ -30,6 +31,7 @@ type EventName = keyof AnalyticsEvents;
 let active = false;
 let initialized = false;
 let context: Record<string, string>;
+let page: AnalyticsAttribution;
 let dataLayer: unknown[];
 let routes: Set<string>;
 let cleanUp: (() => void) | undefined;
@@ -40,10 +42,8 @@ export function analyticsEnabled() {
 
 export function track<K extends EventName>(event: K, parameters: AnalyticsEvents[K]) {
   if (!active) return;
-  // GTM variables persist within a page. Clear optional values on later events in the same family.
-  const reset = event === 'demo_close' ? { active_ms: undefined } :
-    'destination_category' in parameters ? { destination_route: undefined } : {};
-  dataLayer.push({ ...context, ...reset, ...parameters, event });
+  // Event parameters have command scope. No shared keys to clear between actions.
+  pushCommand('event', event, { ...context, ...page, ...parameters, send_to: measurementId });
 }
 
 function pushCommand(...values: unknown[]) {
@@ -90,14 +90,14 @@ function privacySignal() {
     navigator.doNotTrack === '1';
 }
 
-function attribution(): AnalyticsEvents['estragon_page_view'] {
+function attribution(): AnalyticsAttribution {
   const page_location = canonicalOrigin + context.canonical_path;
   let page_referrer = '';
   try {
     const referrer = new URL(document.referrer);
     if (externalOrigins.includes(referrer.origin)) page_referrer = referrer.origin + '/';
   } catch { /* Direct entry */ }
-  const result: AnalyticsEvents['estragon_page_view'] = { page_location, page_referrer };
+  const result: AnalyticsAttribution = { page_location, page_referrer };
   const search = new URLSearchParams(location.search);
   for (const key of Object.keys(campaignValues) as (keyof typeof campaignValues)[]) {
     const value = search.get(key);
@@ -253,7 +253,10 @@ export function initAnalytics(panel: HTMLElement) {
     context.platform = slug === 'counter' ? 'browser_desktop' : 'desktop';
   }
 
-  const analyticsWindow = window as Window & { dataLayer?: unknown[] };
+  const analyticsWindow = window as Window & {
+    dataLayer?: unknown[];
+    estragonAnalytics?: Readonly<AnalyticsAttribution & Record<string, string>>;
+  };
   dataLayer = analyticsWindow.dataLayer ??= [];
   pushCommand('consent', 'default', denied);
   const open = panel.querySelector<HTMLButtonElement>('[data-privacy-open]')!;
@@ -265,15 +268,20 @@ export function initAnalytics(panel: HTMLElement) {
 
   const start = () => {
     if (active || privacySignal()) return;
-    const page = attribution();
+    page = attribution();
+    // Initialization can run before queued set commands. The single destination
+    // tag can read these sanitized settings synchronously via GTM JS Variables.
+    analyticsWindow.estragonAnalytics = Object.freeze({ ...context, ...page });
     active = true;
     pushCommand('consent', 'update', { ...denied, analytics_storage: 'granted' });
     pushCommand('js', new Date());
     pushCommand('set', {
-      ...page, allow_google_signals: false, allow_ad_personalization_signals: false,
+      ...context, ...page,
+      allow_google_signals: false, allow_ad_personalization_signals: false,
+      cookie_prefix: 'estragon', cookie_domain: location.hostname, cookie_path: '/',
     });
     dataLayer.push(context, { 'gtm.start': Date.now(), event: 'gtm.js' });
-    track('estragon_page_view', page);
+    // The optimized destination emits its initial page view. No page_view or config command here.
     cleanUp = collectEngagement();
     const script = document.createElement('script');
     script.async = true;
@@ -289,6 +297,7 @@ export function initAnalytics(panel: HTMLElement) {
   const stop = () => {
     const wasActive = active;
     active = false;
+    delete analyticsWindow.estragonAnalytics;
     cleanUp?.();
     cleanUp = undefined;
     const remembered = storeChoice('denied');

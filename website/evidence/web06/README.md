@@ -43,3 +43,36 @@ sanitization boundary.
 
 The files show the existing Threshold site with the consent UI enabled in
 the mock browser. They do not show account-side analytics or live collection.
+
+## Direct delivery continuation
+
+The mocked test now checks the Google event argument objects, including
+`send_to`, and confirms the app queues neither a second config nor an
+explicit page view. It tests that a later external link or early player
+close has no stale destination path or duration.
+
+The [real-tag smoke](real-tag-smoke.ts) runs the actual published GTM script
+against the local flagged build through an intercepted canonical origin.
+All external requests are fulfilled or blocked. Collection requests are
+inspected locally and are never forwarded. Download the current public
+script separately, then use the same preview.
+
+```sh
+curl --fail --silent --show-error 'https://www.googletagmanager.com/gtm.js?id=GTM-KSP6B8XZ' -o /tmp/estragon-public-tag.js
+node --experimental-strip-types real-tag-smoke.ts http://127.0.0.1:4330 /tmp/estragon-public-tag.js
+```
+
+Append `--require-privacy` after the reviewed destination configuration is
+available. That mode requires safe automatic page-view context and isolated
+cookies in addition to direct custom delivery. The observed public script
+at review had SHA-256
+`711dd50e16f22557da3fcd22dd240214c8cd34d841ef02005c37d35897daa450`.
+It emitted one automatic page view plus sanitized `section_view` and
+`source_copy` requests with the expected destination, section ID and copy
+outcome. It also put a synthetic
+raw query and referrer into the automatic page view and created
+parent-domain `_ga` cookies. Withdrawal removed the Estragon-scoped cookie.
+The privacy acceptance mode therefore remains blocked on the existing
+destination tag configuration. This proves browser request construction.
+Tag Assistant and actual GA4 receipt still need owner verification after
+the reviewed configuration and site deploy.

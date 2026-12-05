@@ -97,7 +97,7 @@ package-boundary checks for WEB-01.
 
 ## Analytics
 
-The canonical site uses a consent-gated Google Tag Manager integration.
-Collection is disabled until the owner reviews the Estragon GA4 destination
-and enables the repository variable. See the [analytics guide](docs/analytics.md)
-for configuration, event definitions and verification.
+The canonical site's consent-gated integration sends custom events directly
+through the existing Google tag to the Estragon GA4 stream. See the
+[analytics guide](docs/analytics.md) for the automatic page-view privacy
+settings, activation, event definitions and receipt verification.

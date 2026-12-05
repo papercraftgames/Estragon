@@ -15,14 +15,15 @@ type LinkParameters = { placement: Placement; destination_category: Category; de
 export type Placement = 'header' | 'footer' | 'home' | 'side' | 'toc' | 'prev_next' | 'body';
 export type Category = 'internal' | 'anchor' | 'repository' | 'source' | 'scene' | 'npm' | 'package_docs' | 'godot' | 'publisher';
 
+export interface AnalyticsAttribution {
+  page_location: string;
+  page_referrer: string;
+  campaign_source?: string;
+  campaign_medium?: string;
+  campaign_name?: string;
+}
+
 export interface AnalyticsEvents {
-  estragon_page_view: {
-    page_location: string;
-    page_referrer: string;
-    campaign_source?: string;
-    campaign_medium?: string;
-    campaign_name?: string;
-  };
   navigation_click: LinkParameters;
   doc_navigation: LinkParameters;
   get_started_click: LinkParameters;
