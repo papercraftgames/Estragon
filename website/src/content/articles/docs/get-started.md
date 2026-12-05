@@ -12,14 +12,22 @@ snippets:
 
 ## Install and enable
 
-To add the published beta to an existing project, install Godot, Node.js and Yarn first. Open a terminal in the folder containing your `project.godot` and `package.json`, then use the [copyable install block](/#start). Keep the package in its installed `node_modules` location. Set the [full plugin path](#enable-plugin) in `project.godot`. If `[editor_plugins]` already exists, append the path to its `enabled` array and keep the other entries. Godot handles editing, compiling and Play after installation.
+### Standalone addon
+
+When a [GitHub prerelease](https://github.com/papercraftgames/Estragon/releases) has a versioned `estragon-*.zip` in its Assets list, extract it beside `project.godot`. The addon configuration lives at `res://addons/estragon/editor/plugin.cfg`. Enable **Estragon** in **Project > Project Settings > Plugins**. If you install through the Godot Asset Store, select the addon files for installation in your project and enable the plugin in the same panel. Godot handles authoring, compilation, and Play.
+
+Keep one addon tree. If you move from Yarn, disable and remove the old plugin entry, uninstall the npm copy, and update authored preloads that point into `node_modules`. Save your Gogo sources to regenerate their scripts.
+
+### Yarn
+
+With Node.js and Yarn installed, open a terminal in the folder containing your `project.godot` and `package.json`, then use the [copyable install block](/#start). Keep the package in its installed `node_modules` location. Set the [full plugin path](#enable-plugin) in `project.godot`. If `[editor_plugins]` already exists, append the path to its `enabled` array and keep the other entries.
 
 ## Run the Counter
 
-1. Open the [packaged Counter walkthrough](#source-revision) for the example files and installation paths. Put `Counter.gogo` and `Counter.tscn` under `examples/counter/` in your project.
-2. In `Counter.gogo`, replace the preload prefix `../../../addons/estragon/` with `../../../node_modules/@papercraftgames/estragon/addons/estragon/`. Relative preloads resolve from `examples/counter/generated/`, where the addon writes `Counter.gd`.
+1. From the source revision matching your installed release, put `examples/counter/Counter.gogo` and `examples/counter/Counter.tscn` under `examples/counter/` in your project.
+2. The example already uses the standalone addon path. If you installed with Yarn, replace the preload prefix `../../../addons/estragon/` with `../../../node_modules/@papercraftgames/estragon/addons/estragon/` in `Counter.gogo`. Relative preloads resolve from `examples/counter/generated/`.
 3. Open Godot with the plugin enabled. Save `Counter.gogo` if it needs compiling, then open `Counter.tscn` and choose **Run Current Scene**. Include `examples/counter` in the source roots if you use a custom `gogo.config.json`.
-4. Click **+**. The named handler increments a bindable integer, and the text updates on the retained native view.
+4. Click **+**. The named handler increments a bindable integer, and the text updates on the retained native view. During local debug Play, change the title string inside `build_view()` and save. Live View updates the title while keeping the count.
 
 For a fresh or existing Estragon checkout, use the [native Counter commands](/examples/counter/#run-this-scene). That checkout already includes the addon and the generated example.
 

@@ -5,6 +5,7 @@ var SOURCE := "res://examples/counter/Counter.gogo"
 
 var OUTPUT := "res://examples/counter/generated/Counter.gd"
 const PROOF := "res://.godot/c3-play.json"
+const ZIP_PLUGIN := "res://addons/estragon/editor/plugin.cfg"
 var _interface: EditorInterface
 var _failed := false
 var _checks := 0
@@ -114,6 +115,10 @@ func _blocked(mode: String, diagnostic: String) -> void:
 	print("CI_EDITOR_TIMING rejected_", mode, " ", (Time.get_ticks_msec() - scenario_started) / 1000.0)
 
 func _run() -> void:
+	if OS.get_environment("ESTRAGON_ZIP_CONSUMER") == "1":
+		await _zip_run()
+		_finish()
+		return
 	if not await _until(_find_plugin,"native addon startup"):
 		_finish()
 		return
@@ -155,6 +160,81 @@ func _run() -> void:
 		_counter.text = _source
 		await _success(mode,0)
 	_finish()
+
+func _menu_item(root: Node, label: String, neighbor := "") -> Dictionary:
+	for popup in root.find_children("*", "PopupMenu", true, false):
+		var item := -1
+		var other := neighbor.is_empty()
+		for index in range(popup.item_count):
+			if popup.get_item_text(index).trim_suffix("…").trim_suffix("...") == label:
+				item = index
+			if popup.get_item_text(index) == neighbor:
+				other = true
+		if other and item >= 0:
+			return {"menu": popup, "id": popup.get_item_id(item)}
+	return {}
+
+func _zip_plugin_row() -> Dictionary:
+	for tree in get_tree().root.find_children("*", "Tree", true, false):
+		var root: TreeItem = tree.get_root()
+		if root == null: continue
+		for item in root.get_children():
+			var path_found := false
+			var version_found := false
+			var status := -1
+			for column in range(tree.columns):
+				if item.get_metadata(column) == ZIP_PLUGIN and item.get_text(column) == "Estragon":
+					path_found = true
+				if item.get_text(column) == OS.get_environment("ESTRAGON_EXPECTED_PACKAGE_VERSION"):
+					version_found = true
+				if item.get_cell_mode(column) == TreeItem.CELL_MODE_CHECK and item.is_editable(column):
+					status = column
+			if path_found and version_found and status >= 0:
+				return {"row": item, "status": status}
+	return {}
+
+func _zip_proof(step: String) -> bool:
+	var file := "res://.godot/zip-" + step
+	return FileAccess.file_exists(file) and FileAccess.get_file_as_string(file) == "ok"
+
+func _zip_run() -> void:
+	var settings := _menu_item(_interface.get_base_control(), "Project Settings")
+	_check(not settings.is_empty(), "stock Project Settings menu")
+	if settings.is_empty(): return
+	settings.menu.id_pressed.emit(settings.id)
+	if not await _until(func(): return not _zip_plugin_row().is_empty(), "stock Plugins panel discovers the ZIP addon and release version"): return
+	var entry := _zip_plugin_row()
+	var row: TreeItem = entry.row
+	_check(not row.is_checked(entry.status), "standard plugin path is discovered before activation")
+	var settings_window := row.get_tree().get_window()
+	if settings_window != get_tree().root:
+		settings_window.hide()
+	_interface.set_plugin_enabled(ZIP_PLUGIN, true)
+	if not await _until(_find_plugin, "discovered addon activates and compiles cold source"): return
+	_check(FileAccess.file_exists(OUTPUT) and FileAccess.file_exists(OUTPUT + ".map.json"), "cold plugin activation generates code and source map")
+	var scene := "res://examples/counter/Counter.tscn"
+	var restored := DirAccess.rename_absolute(scene + ".pending", scene) == OK
+	_check(restored, "Counter scene becomes available after cold compilation")
+	if not restored: return
+	ProjectSettings.set_setting("application/run/main_scene", scene)
+	ProjectSettings.save()
+	_counter = await _open(SOURCE)
+	if _counter == null: return
+	await _wait(0.3)
+	if not await _until(_find_plugin, "generated Counter is indexed before Play"): return
+	_interface.play_main_scene.call_deferred()
+	if not await _until(func(): return _zip_proof("clicked") and "connected" in _plugin._live_view.status, "native child pointer click and Live View connection"):
+		await _stop()
+		return
+	_counter.text = _counter.text.replace("Estragon native Gogo Counter", "Estragon ZIP Live View")
+	var save := _menu_item(_interface.get_script_editor(), "Save", "Save All")
+	_check(not save.is_empty(), "stock Script File Save action")
+	if not save.is_empty():
+		save.menu.id_pressed.emit(save.id)
+		if await _until(func(): return _zip_proof("live"), "rendered child receives saved title and retains count and Nodes"):
+			_check(_interface.is_playing_scene() and FileAccess.get_file_as_string(OUTPUT).contains("Estragon ZIP Live View"), "saved Gogo edit reaches code and the running game")
+	await _stop()
+
 func _finish() -> void:
 	print("PACKAGE_EDITOR_ASSERTIONS ",_checks)
 	if not _failed: print("PACKAGE_EDITOR_OK")

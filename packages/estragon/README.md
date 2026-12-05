@@ -4,6 +4,10 @@ A Godot addon for native Node2D UI and bounded Node3D layout and adapters. Gogo 
 
 ## Install in a Godot project
 
+For a Godot-only install, check the [GitHub release assets](https://github.com/papercraftgames/Estragon/releases) for a versioned `estragon-*.zip`. When available, extract it beside `project.godot` and enable **Estragon** in **Project > Project Settings > Plugins**. Keep one addon tree. [Standalone installation and Counter walkthrough](https://github.com/papercraftgames/Estragon/blob/main/packages/estragon/ZIP-README.md).
+
+### Install with Yarn
+
 From the project root, install the beta explicitly:
 
 ```sh
