@@ -12,7 +12,7 @@ snippets:
 
 ## Install and enable
 
-From your Godot project root, run the [Yarn install command](#yarn-install) and keep the package in its installed `node_modules` location. Set the [full plugin path](#enable-plugin) in `project.godot`. If `[editor_plugins]` already exists, append the path to its `enabled` array and keep the other entries. Godot handles editing, compiling and Play after installation.
+To add the published beta to an existing project, install Godot, Node.js and Yarn first. Open a terminal in the folder containing your `project.godot` and `package.json`, then use the [copyable install block](/#start). Keep the package in its installed `node_modules` location. Set the [full plugin path](#enable-plugin) in `project.godot`. If `[editor_plugins]` already exists, append the path to its `enabled` array and keep the other entries. Godot handles editing, compiling and Play after installation.
 
 ## Run the Counter
 
@@ -21,7 +21,7 @@ From your Godot project root, run the [Yarn install command](#yarn-install) and 
 3. Open Godot with the plugin enabled. Save `Counter.gogo` if it needs compiling, then open `Counter.tscn` and choose **Run Current Scene**. Include `examples/counter` in the source roots if you use a custom `gogo.config.json`.
 4. Click **+**. The named handler increments a bindable integer, and the text updates on the retained native view.
 
-In a checkout of Estragon itself, enable the addon under `res://addons/estragon/editor/plugin.cfg` and run the existing scene with its repository imports.
+For a fresh or existing Estragon checkout, use the [native Counter commands](/examples/counter/#run-this-scene). That checkout already includes the addon and the generated example.
 
 Follow the [Counter walkthrough](/examples/counter/) to trace the source, native handlers and expected result.
 

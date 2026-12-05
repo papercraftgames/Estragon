@@ -1,0 +1,14 @@
+---
+import CopyCommand from './CopyCommand.astro';
+import RunEnvironment from './RunEnvironment.astro';
+import { goDoInstructions, goDoRun } from '../lib/run-instructions';
+---
+
+<h2>Run Go Do locally</h2>
+<RunEnvironment folder="estragon-demos" usesYarn />
+<CopyCommand command={goDoRun()} label="Copy Go Do commands" subject="Go Do commands" recipe="go-do" />
+<p>
+  In Godot, choose <strong>Run Project</strong> to open <code>app/GoDo.tscn</code>.
+  Use a wide window for the project list, task list and detail pane.
+</p>
+<p><a href={`${goDoInstructions}#run-from-source`}>Reviewed Go Do quickstart and contributor instructions</a></p>

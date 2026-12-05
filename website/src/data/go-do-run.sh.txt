@@ -1,0 +1,42 @@
+(
+  set -e
+  godot=""
+  existing_checkout=""
+
+  fail() { printf '%s\n' "$1" >&2; exit 1; }
+  command -v git >/dev/null || fail "Install Git first."
+  command -v node >/dev/null || fail "Install Node.js first."
+  command -v corepack >/dev/null || fail "Install Corepack first."
+
+  if [ -z "$godot" ]; then
+    case "$(uname -s)" in
+      Darwin) godot="/Applications/Godot.app/Contents/MacOS/Godot" ;;
+      Linux) godot="$(command -v godot || command -v godot4 || true)" ;;
+      *) fail "Set godot above to an absolute executable path." ;;
+    esac
+  fi
+  case "$godot" in /*) ;; *) fail "Set godot above to an absolute executable path." ;; esac
+  [ -x "$godot" ] || fail "Set godot above to your Godot 4.7 executable."
+  case "$("$godot" --version)" in
+    4.7.stable.*|4.7.0.stable.*) ;;
+    *) fail "Go Do uses Godot 4.7 stable. Check the godot path above." ;;
+  esac
+
+  checkout="${existing_checkout:-$PWD/estragon-demos}"
+  case "$checkout" in /*) ;; *) fail "Use an absolute checkout path." ;; esac
+  if [ -z "$existing_checkout" ]; then
+    if [ -e "$checkout" ] || [ -L "$checkout" ]; then
+      fail "estragon-demos already exists. Set existing_checkout above or use another directory."
+    fi
+    git clone https://github.com/papercraftgames/estragon-demos.git "$checkout"
+    git -C "$checkout" switch --detach 640ed698ab14b1c2ca6c2f023dfc9c3407db8445
+  fi
+
+  cd "$checkout/go-do" || fail "Go Do project directory is missing."
+  [ -f project.godot ] && [ -f tests/build.gd ] &&
+    [ -f package.json ] && [ -f yarn.lock ] ||
+    fail "Select the estragon-demos checkout containing the complete Go Do project."
+  corepack yarn@1.22.22 install --frozen-lockfile --ignore-scripts
+  "$godot" --headless --path . --script res://tests/build.gd
+  "$godot" --editor --path .
+)

@@ -45,4 +45,4 @@ Open Godot after saving the setting. Godot handles editing and Play from then on
 Follow the [package Counter walkthrough](https://github.com/papercraftgames/Estragon/blob/main/packages/estragon/README.md#run-the-counter)
 to run the example in your own project. Its relative preloads resolve from
 `examples/counter/generated/`, where Godot writes the compiled script.
-If you’re working from this repository, open the Counter scene and choose **Run Current Scene**.
+For a fresh or existing Estragon checkout, use the [native Counter commands](/examples/counter/#run-this-scene).

@@ -7,6 +7,7 @@ import CounterExcerpt from '../components/CounterExcerpt.astro';
 import DemoImage from '../components/DemoImage.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { counterExcerpts, installationExamples } from '../lib/repository-source';
+import { packageInstall } from '../lib/run-instructions';
 import '../styles/demos.css';
 
 const [home, goDo] = await Promise.all([getEntry('site', 'home'), getEntry('demos', 'go-do')]);
@@ -82,7 +83,9 @@ const { command, pluginSettings } = installationExamples(readme);
       <p>{start.intro}</p>
     </div>
     <div class="install">
-      <CopyCommand {command} />
+      <p>For an existing Godot project, install Node.js and Yarn. Open a terminal in the folder containing your
+        <code>project.godot</code> and <code>package.json</code>.</p>
+      <CopyCommand command={packageInstall(command)} />
       <pre data-plugin-settings><code>{pluginSettings}</code></pre>
       <div class="install-guide"><Content /></div>
       <a href={start.package.href}>{start.package.label}</a>

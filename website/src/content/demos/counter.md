@@ -22,8 +22,9 @@ poster:
 
 ## Try the Counter locally
 
-Open the [Counter walkthrough](/examples/counter/) for the scene, exact run
-commands and annotated Gogo. Press **+** to change the count, then **Reset**.
+Copy the [native Counter commands](/examples/counter/#run-this-scene) for a
+fresh or existing Estragon checkout. The walkthrough includes the scene and
+annotated Gogo. Press **+** to change the count, then **Reset**.
 Resize the window to see how the nested layout follows the viewport.
 
 The browser Counter keeps its value for the running session. Closing the demo

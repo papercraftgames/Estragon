@@ -213,6 +213,7 @@ img { display: block; max-width: 100%; height: auto; }
 .start > div:first-child p { max-width: 32ch; margin-top: .875rem; }
 .install { display: grid; gap: 1rem; justify-items: start; }
 .command, .install pre { width: 100%; background: var(--panel); border-left: 4px solid var(--ink); padding: 1rem; }
+.command code { display: block; }
 .command button {
   display: block;
   min-height: 44px;

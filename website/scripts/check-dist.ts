@@ -7,6 +7,7 @@ import { parse, type DefaultTreeAdapterTypes as HTML } from 'parse5';
 import { counterExcerpts, installationExamples } from '../src/lib/repository-source.ts';
 import { examplesRevision, readExcerpt, readRepositoryFile, repository, revision, sourceURL, type Excerpt } from '../src/lib/documentation-source.ts';
 import { exampleManifest, inspectExample, readCapture } from '../src/lib/native-example.ts';
+import { checkoutRun, goDoInstructions, goDoRun, packageInstall } from '../src/lib/run-instructions.ts';
 
 const repo = new URL('../../', import.meta.url);
 const dist = new URL('../dist/', import.meta.url);
@@ -219,6 +220,11 @@ for (const [route, entry] of documentation) {
     assert(full, `Missing full source on ${route}`);
     assert.equal(text(full), inspectExample(example).code, `Full source drift on ${route}`);
     assert(select(nodes, 'button', 'data-copy-button', 'Source'), `Missing full source copy control on ${route}`);
+    const recipe = select(nodes, 'div', 'data-run-recipe', slug);
+    assert(recipe, `Missing run instructions on ${route}`);
+    const recipeCode = select(elements(recipe), 'code', 'data-copy-target', '');
+    assert(recipeCode && text(recipeCode) === checkoutRun(example.scene, example.generated), route);
+    assert(select(elements(recipe), 'button', 'data-copy-button', 'Scene commands'), route);
     if (example.capture) {
       const capture = select(nodes, 'img', 'src', example.capture.url);
       assert(capture && attr(capture, 'alt') === example.capture.alt, `Missing capture or alternative text on ${route}`);
@@ -237,7 +243,14 @@ for (const route of demoRoutes.slice(1)) assert(select(showcase, 'a', 'href', ro
 const goDo = pages.get('/demos/go-do/')!.nodes;
 assert(select(goDo, 'a', 'href', `https://github.com/papercraftgames/estragon-demos/tree/${goDoRevision}/go-do`));
 assert(select(goDo, 'img', 'src', '/demos/media/go-do-workspace.png'));
+const goDoRecipe = select(goDo, 'div', 'data-run-recipe', 'go-do');
+assert(goDoRecipe);
+const goDoRecipeCode = select(elements(goDoRecipe), 'code', 'data-copy-target', '');
+assert(goDoRecipeCode && text(goDoRecipeCode) === goDoRun());
+assert(select(elements(goDoRecipe), 'button', 'data-copy-button', 'Go Do commands'));
+assert(select(goDo, 'a', 'href', `${goDoInstructions}#run-from-source`));
 const counter = pages.get('/demos/counter/')!.nodes;
+assert(select(counter, 'a', 'href', '/examples/counter/#run-this-scene'));
 assert(select(counter, 'counter-stage', 'data-player', '/demos/play/counter/'));
 for (const { nodes } of pages.values()) assert(!nodes.some(node => node.tagName === 'iframe'), 'Demo must launch on demand');
 const webShell = elements(parse(read('demos/play/counter/index.html')));
@@ -257,7 +270,7 @@ const commandBlock = select(home, 'div', 'data-copy-command', '');
 assert(commandBlock);
 const commandCode = elements(commandBlock).find(node => node.tagName === 'code');
 assert(commandCode);
-assert.equal(text(commandCode), command);
+assert.equal(text(commandCode), packageInstall(command));
 const settings = select(home, 'pre', 'data-plugin-settings', '');
 assert(settings);
 assert.equal(text(settings), pluginSettings);

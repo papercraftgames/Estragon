@@ -2,6 +2,7 @@
 import { getCollection, getEntry, render } from 'astro:content';
 import DemoImage from '../../components/DemoImage.astro';
 import CounterStage from '../../components/CounterStage.astro';
+import GoDoRun from '../../components/GoDoRun.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/demos.css';
 
@@ -47,7 +48,10 @@ const { Content } = await render(demo);
         <p class="eyebrow">Estragon features</p>
         <ul>{capabilities.map(capability => <li>{capability}</li>)}</ul>
       </aside>
-      <div class="demo-prose"><Content /></div>
+      <div class="demo-prose">
+        {demo.id === 'go-do' && <GoDoRun />}
+        <Content />
+      </div>
     </div>
   </article>
 </BaseLayout>
