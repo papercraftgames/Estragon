@@ -1,84 +1,76 @@
 # Estragon website analytics
 
-WEB-06 ([#280](https://github.com/papercraftgames/Estragon/issues/280)) uses
-basic consent and the owner-supplied GTM container `GTM-KSP6B8XZ`. A read-only
-request for the public container showed one GA4 destination, `G-8P9KBTDGF7`,
-and enabled enhanced measurement rules. Verify that measurement ID in the
-Estragon account before activation. Property ownership, the reviewed GTM
-mapping, and receipt in GA4 are pending account access and owner review.
+WEB-06 ([#280](https://github.com/papercraftgames/Estragon/issues/280)) uses the
+existing unified Tag Manager container `GTM-KSP6B8XZ` and the owner-confirmed
+Estragon GA4 stream `G-8P9KBTDGF7`. The owner enabled
+`ESTRAGON_ANALYTICS_READY` and disabled enhanced measurement in the stream.
+The Pages build still reads that activation variable. The code requires the
+canonical HTTPS origin, a published editorial route, the top-level document
+and an explicit analytics grant or remembered grant.
 
-The website keeps analytics disabled until the GitHub Actions repository
-variable `ESTRAGON_ANALYTICS_READY` is exactly `true`. The existing Pages build
-reads it as `PUBLIC_ESTRAGON_ANALYTICS_READY`. Enable it only after reviewing
-the settings below. The website always requires the exact
-`https://estragon.papercraft.games` origin, the editorial route and the
-top-level document. Use the isolated browser proof for preview. No GA
-destination ID belongs in the site code.
+The site queues one `gtag('event', name, parameters)` command per action.
+Each command targets `G-8P9KBTDGF7` with `send_to`. Parameters belong to that
+event and optional keys are omitted. The existing optimized destination on
+**Initialization – All Pages** produces the automatic page view. The site
+sends no additional page-view command or configuration command and loads
+one script. Custom delivery needs no GTM custom triggers, GA4 Event tags or
+per-event variables.
 
-## Owner setup and activation
+## Remaining account-side privacy settings
 
-1. In GA4 **Admin → Data streams**, open the Estragon web stream. Confirm
-   the domain, property, and measurement ID against the destination above.
-   In GTM, open that exact container and inspect its current published
-   version and destinations. Keep the parent site's property and container
-   out of this workspace.
-2. In the Estragon stream, turn off enhanced measurement. In particular,
-   disable history-driven page views, scroll, outbound clicks, file
-   downloads, site search, forms and video. The repo supplies page views,
-   contextual clicks and depth. There is no download, search or form
-   measurement. GA's ordinary `session_start`, `first_visit` and
-   `user_engagement` may remain available with consent.
-3. Configure one **Google tag** for the verified destination. Fire it at
-   Container Loaded on the canonical HTTPS hostname only, with
-   `analytics_storage` required. The page pushes default denied and the
-   analytics-only grant before loading GTM. Do not add a template that
-   replaces that grant or another Google tag or noscript installation.
-   Set `send_page_view` to boolean false, `cookie_prefix` to `estragon`,
-   `cookie_domain` to `estragon.papercraft.games` and `cookie_path` to `/`.
-   Set `allow_google_signals` and `allow_ad_personalization_signals` to
-   boolean false. Review the configuration and cookie names in Preview.
-4. Create Data Layer Variables for the common context and relevant event
-   parameters below. Map `page_location` and `page_referrer` from the
-   sanitized data layer in the Google tag configuration and shared event
-   settings. Map `campaign_source`, `campaign_medium` and `campaign_name`
-   in the Google tag configuration using the corresponding Data Layer
-   Variables. Where a URL/referrer is needed use these fields, not GTM's
-   built-in Page URL, Referrer or Click URL variables. Review automatic
-   requests for actual values, including page view and engagement.
-5. Use an exact Custom Event trigger for `estragon_page_view` and one GA4
-   Event tag named `page_view` for that trigger. For other events use anchored
-   Custom Event trigger patterns drawn from the event dictionary and GA4
-   Event tags with the built-in **Event** variable as event name. Group
-   events with identical parameter sets and reuse common Google tag event
-   settings. Keep `analytics_storage` and the canonical hostname on each
-   trigger/tag setup. Map only the parameters for that event group
-   so persistent Data Layer Variables from earlier actions do not appear on
-   unrelated events. Omit absent optional parameters, especially
-   `destination_route` on external links and `active_ms` on early close.
-6. Keep Ads destinations, Signals, personalization and cross-domain linking
-   disabled for this integration. Enable email redaction and review URL
-   query redaction for known sensitive keys such as `email`, `token`,
-   `search`, and `q`. Choose the shortest useful data retention. Define
-   internal/developer traffic filters and test in **Testing** mode before
-   making them active. Review the visitor disclosure and data access.
-7. Preview a candidate in Tag Assistant with an owner-controlled test
-   release of this site and an isolated browser profile. For a clean
-   post-merge path, first deploy with the flag off, review/publish the
-   container after Preview, then set the repository variable and run the
-   existing website workflow on main. This only enables the consent UI and
-   eligible loader. Verify denied, granted, declined and withdrawn states,
-   and verify parameters and receipt in the Estragon property's DebugView
-   and Realtime. Inspect collection requests with deliberately disallowed
-   queries/referrers to ensure the configured tag never sends them. Confirm
-   the correct destination and one page view per editorial navigation.
-   If review fails, unset the variable and redeploy to disable the loader.
+**Review before deploying with analytics enabled.** An isolated Chrome
+test using the actual published container intercepted a single automatic
+page view and separate direct custom event requests. The custom event
+carried the confirmed destination and sanitized values. The automatic page
+view used the unsanitized query/referrer and created parent-domain
+`_ga` cookies even though the page queued sanitized settings. The queued
+settings apply to later events in that runtime. The existing destination's
+Initialization trigger must receive its settings when it fires. Adding a
+second config command is unnecessary for event delivery and does not fix
+the already-observed initialization. If the existing destination cannot
+be edited and verified, pause collection with the existing repository
+variable and redeploy. No account settings were changed in this PR.
 
-[Consent mode setup](https://developers.google.com/tag-platform/security/guides/consent) ·
-[Tag Assistant consent checks](https://developers.google.com/tag-platform/security/guides/consent-debugging) ·
-[GA4 page views](https://developers.google.com/analytics/devguides/collection/ga4/views) ·
-[Enhanced measurement](https://support.google.com/analytics/answer/9216061) ·
-[Data redaction](https://support.google.com/analytics/answer/13544947) ·
-[Tag Manager data layer](https://developers.google.com/tag-platform/tag-manager/datalayer)
+1. In the existing **Google Analytics destination tag** in GTM, use
+   **Configuration settings** on the current tag. Keep its Initialization
+   trigger and one automatic page view. Leave enhanced measurement off.
+2. For `page_location` and `page_referrer`, create GTM **JavaScript Variable**
+   variables with Global Variable Name `estragonAnalytics.page_location`
+   and `estragonAnalytics.page_referrer`, and set the respective configuration
+   fields to those variables. The consented page sets this frozen,
+   sanitized object synchronously before inserting the loader. Map
+   `campaign_source`, `campaign_medium` and `campaign_name` the same
+   way when present. Use the object for shared page-view context fields
+   `canonical_path`, `page_type`, `content_slug` and optional
+   `example_slug`, `demo_slug`, `platform`. Keep those fields in the
+   destination's **Shared event settings**, or in its initialization
+   configuration if that is where Preview shows them on the initial hit.
+   Avoid built-in Page URL, Referrer and Click URL variables.
+3. Set `cookie_prefix=estragon`, `cookie_domain=estragon.papercraft.games`,
+   `cookie_path=/`, and boolean false for `allow_google_signals` and
+   `allow_ad_personalization_signals`. Keep Ads destinations, cross-domain
+   linking and user-provided data disabled. Review email and query redaction
+   as defense in depth, and keep the authorization and retention appropriate
+   to the project. Test internal/developer filters before activating them.
+   The site deliberately leaves legacy parent-domain cookies alone.
+4. In Tag Assistant, verify consent and the initial request with controlled
+   URL query and referrer values. Check for one page view, canonical URL
+   and bounded context, the prefix and domain of the actual GA cookies,
+   and absence of any hit before grant or after withdrawal. The
+   [intercepted real-tag smoke](../evidence/web06/README.md) has a
+   `--require-privacy` acceptance mode for the reviewed tag. After review
+   and owner-controlled publication, leave the existing site flag on or
+   re-enable it if paused. Confirm representative events and parameters in
+   Hits Sent and the Estragon GA4 property's Realtime/DebugView after
+   deploying. The browser proof intercepts requests locally and does not
+   establish receipt.
+
+[Unified tag release notes](https://support.google.com/tagmanager/answer/4620708?hl=en) ·
+[GA4 destination configuration](https://support.google.com/tagmanager/answer/9442095?hl=en) ·
+[Initialization trigger behavior](https://support.google.com/analytics/answer/18411054) ·
+[Google event command](https://developers.google.com/tag-platform/gtagjs/reference#event) ·
+[Consent checks](https://developers.google.com/tag-platform/security/guides/consent-debugging) ·
+[Data redaction](https://support.google.com/analytics/answer/13544947)
 
 ## Data and consent boundaries
 
@@ -104,10 +96,11 @@ Campaign tags are exact, case-sensitive tokens:
 - `utm_campaign`: `estragon`, `beta`, `showcase`
 
 Other campaign values, click IDs, URL queries and fragments are not
-forwarded by the repository. The configured Google tag can independently
-read document URLs. The flag stays off until GTM/GA overrides and redaction
-have been checked against actual requests. The HTTP referrer policy limits
-outgoing referrer headers to origins, and the loader requests no referrer.
+forwarded by the repository. The automatic destination can independently
+read document URLs. Its initialization settings and redaction must be
+checked against actual requests before further collection. The HTTP referrer
+policy limits outgoing referrer headers to origins, and the loader requests
+no referrer.
 GA's built-in session and engagement signals remain subject to Google tag
 configuration, consent, filtering and blockers.
 
@@ -121,9 +114,9 @@ and `platform` (`desktop` or `browser_desktop`). Names and enumerations are
 defined in [analytics-events.ts](../src/lib/analytics-events.ts). Use the
 page-view context for example and demo visits.
 
-| Data layer event | Parameters and trigger |
+| Analytics event | Parameters and trigger |
 | --- | --- |
-| `estragon_page_view` | Tag maps to GA4 `page_view`. One per eligible document after grant or remembered grant. Sanitized `page_location`, `page_referrer`, and allowed campaign fields. The raw Counter iframe has no tag. |
+| `page_view` (automatic) | Existing optimized destination, once per eligible document after grant. The iframe has no tag and the site sends no explicit page view. Verify canonical location, referrer, campaign and page context at initialization. |
 | `navigation_click`, `doc_navigation` | One delegated event per eligible link activation. The latter identifies docs, API or examples destinations unless the link has a more specific action. |
 | `get_started_click`, `install_intent`, `source_link_click` | Get Started CTA, published npm link, or source/scene/repository/package guide link. They represent intent. |
 | `demo_source_click`, `local_run_click` | Dedicated demo source link or native-run link, including the Counter stage and Go Do. Uses the same link parameters. |
@@ -144,11 +137,12 @@ Link parameters are `placement` (`header`, `footer`, `home`, `side`, `toc`,
 `repository`, `source`, `scene`, `npm`, `package_docs`, `godot`,
 `publisher`) and optional `destination_route` (curated internal targets).
 No click text or full external URL is included. Context and measured values
-are plain objects pushed to the single data layer.
+are passed as the third argument of the Google event command in the single
+data layer.
 
 ```json
 {
-  "event": "run_command_copy",
+  "send_to": "G-8P9KBTDGF7",
   "canonical_path": "/examples/counter/",
   "content_slug": "counter",
   "page_type": "examples",
@@ -159,6 +153,11 @@ are plain objects pushed to the single data layer.
   "recipe_os": "macos_linux"
 }
 ```
+
+This is the parameter object for `gtag('event', 'run_command_copy', parameters)`.
+The configured stream may also record its ordinary `session_start`, `first_visit`
+and `user_engagement`. Enhanced scroll, link, download, search, form and
+history-page measurements stay off.
 
 ## Reports and limits
 

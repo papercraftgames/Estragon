@@ -10,7 +10,8 @@ const browser = await chromium.launch({
   channel: 'chrome',
   args: ['--enable-webgl', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
-type LayerEntry = { event?: string; [key: string]: unknown };
+type LayerEntry = { 0?: string; 1?: string; 2?: Record<string, unknown>; event?: string };
+const measurementId = 'G-8P9KBTDGF7';
 
 try {
   let loads = 0;
@@ -40,7 +41,18 @@ try {
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   const layer = (p = page) => p.evaluate(() => (window as Window & { dataLayer?: unknown[] }).dataLayer ?? []);
-  const events = async (name: string, p = page) => (await layer(p) as LayerEntry[]).filter(item => item.event === name);
+  const events = async (name: string, p = page) => (await layer(p) as LayerEntry[])
+    .filter(item => item[0] === 'event' && item[1] === name)
+    .map(item => {
+      assert.equal(item[2]?.send_to, measurementId);
+      return item[2]!;
+    });
+  const singleBootstrap = async () => {
+    const entries = await layer() as LayerEntry[];
+    assert.equal(entries.filter(item => item.event === 'gtm.js').length, 1);
+    assert(!entries.some(item => item[0] === 'config' || item.event === 'estragon_page_view'));
+    assert.equal((await events('page_view')).length, 0, 'The destination owns the automatic page view');
+  };
   const openPrivacy = () => page.getByRole('button', { name: 'Privacy settings' }).click();
   const allow = () => page.getByRole('button', { name: 'Allow analytics' }).click();
   const decline = () => page.getByRole('button', { name: 'Decline analytics' }).click();
@@ -90,19 +102,26 @@ try {
   assert.deepEqual(granted[1][2], {
     analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
   });
-  assert.equal((await events('estragon_page_view')).length, 1);
-  assert.equal((await events('estragon_page_view'))[0].campaign_source, 'github');
-  assert.equal((await events('estragon_page_view'))[0].campaign_medium, 'email');
-  assert.equal((await events('estragon_page_view'))[0].campaign_name, undefined);
+  await singleBootstrap();
+  const settings = granted.find(entry => entry[0] === 'set')?.[1] as Record<string, unknown>;
+  assert.equal(settings.campaign_source, 'github');
+  assert.equal(settings.campaign_medium, 'email');
+  assert.equal(settings.campaign_name, undefined);
+  assert.equal(settings.page_location, canonical + '/');
+  assert.equal(settings.page_type, 'home');
+  assert.deepEqual(await page.evaluate(() => (window as Window & { estragonAnalytics?: object }).estragonAnalytics),
+    { canonical_path: '/', content_slug: 'home', page_type: 'home', page_location: canonical + '/', page_referrer: 'https://github.com/',
+      campaign_source: 'github', campaign_medium: 'email' });
   assert(!JSON.stringify(granted).includes('private-token'));
   assert.equal((await events('source_copy')).length, 0);
   await page.locator('[data-analytics-section="hero"]').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => (window as Window & { dataLayer: LayerEntry[] }).dataLayer
-    .some(entry => entry.event === 'section_view' && entry.section_id === 'hero'));
+    .some(entry => entry[0] === 'event' && entry[1] === 'section_view' && entry[2]?.section_id === 'hero'));
   await page.getByRole('button', { name: 'Copy command', exact: true }).focus();
   await page.keyboard.press('Enter');
   await page.getByText('Command copied.', { exact: true }).waitFor();
   assert.equal((await events('source_copy'))[0].copy_outcome, 'success');
+  assert.equal((await events('source_copy'))[0].campaign_source, 'github');
   await page.evaluate(() => {
     const link = document.querySelector<HTMLAnchorElement>('a[href="#start"]')!;
     const child = link.querySelector('span')!;
@@ -118,7 +137,7 @@ try {
   assert.equal((await events('scroll_depth')).filter(item => item.percent === 100).length, 1);
 
   await page.goto(canonical + '/examples/counter/#run-this-scene');
-  assert.equal((await events('estragon_page_view')).length, 1);
+  await singleBootstrap();
   await page.locator('#run-this-scene').scrollIntoViewIfNeeded();
   await page.waitForTimeout(850);
   assert.equal((await events('run_instructions_view')).length, 1);
@@ -143,6 +162,7 @@ try {
     link.click();
   });
   assert.equal((await events('demo_source_click')).length, 1);
+  assert.equal(Object.hasOwn((await events('demo_source_click'))[0], 'destination_route'), false);
   assert(!JSON.stringify(await layer()).includes('private-token'));
   console.log('Native recipe visibility, copy fallback, snippet and demo source/run links passed.');
   for (const tab of context.pages()) if (tab !== page) await tab.close();
@@ -152,7 +172,7 @@ try {
   await launch.click();
   await page.evaluate(() => window.postMessage({ counter: 'ready', secret: 'injected' }, location.origin));
   await page.getByText('Counter ready.', { exact: false }).waitFor();
-  assert.equal((await events('estragon_page_view')).length, 1);
+  await singleBootstrap();
   assert.equal((await events('demo_launch')).length, 1);
   assert.equal((await events('demo_ready')).length, 1);
   assert.equal((await events('demo_launch'))[0].attempt, 'initial');
@@ -194,6 +214,7 @@ try {
   await launch.click();
   await page.getByRole('button', { name: 'Close Counter' }).click();
   assert.equal((await events('demo_close'))[1].close_reason, 'button');
+  assert.equal(Object.hasOwn((await events('demo_close'))[1], 'active_ms'), false);
   assert.equal((await events('demo_error')).length, 2);
   assert(!JSON.stringify(await layer()).includes('injected'));
   const privacyCount = loads;
@@ -212,7 +233,7 @@ try {
   await allow();
   await page.getByRole('link', { name: 'Examples', exact: true }).first().click();
   await page.waitForURL('**/examples/');
-  assert.equal((await events('estragon_page_view')).length, 1);
+  await singleBootstrap();
   assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
 
   const beforeSignals = loads;

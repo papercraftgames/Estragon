@@ -12,9 +12,10 @@ The owner configured the `estragon.papercraft.games` subdomain and selected the 
 6. [WEB-05](https://github.com/papercraftgames/papercraftgames-website/issues/5) adds the link from the PaperCraft Games website.
 
 [WEB-06 #280](https://github.com/papercraftgames/Estragon/issues/280) follows
-WEB-04A and adds consent-gated analytics on the Estragon site. It is independent
-of the parent-site link and requires [account configuration and live receipt
-verification](../website/docs/analytics.md) before activation is complete.
+WEB-04A and adds consent-gated analytics on the Estragon site. The direct
+delivery continuation uses the owner-confirmed GA4 destination. Verify
+[initialization privacy and live receipt](../website/docs/analytics.md)
+before closing the issue and resuming the parent-site link.
 
 Each step depends on owner acceptance of the preceding step. See [work status](WORK_STATUS.md#official-website) and the live issues for the review and deployment state.
 
