@@ -12,7 +12,7 @@
 
 [WEB-04A #278](https://github.com/papercraftgames/Estragon/issues/278) merged the [Go Do source instructions](https://github.com/papercraftgames/estragon-demos/pull/2) at `54059d3` and the website correction in PR #279 at `bf342f7f`. The [deployed checks](https://github.com/papercraftgames/Estragon/issues/278#issuecomment-7432233583) passed for Go Do, all nine tutorials and the homepage. WEB-05 remains separate.
 
-[WEB-06 #280](https://github.com/papercraftgames/Estragon/issues/280) merged consent-gated analytics in PR #281 at `b3cb4d86`. The owner activated the tag, confirmed the Estragon stream and disabled enhanced measurement. The direct-delivery continuation sends destination-scoped commands. The [analytics guide](../website/docs/analytics.md) records intercepted request evidence and the outstanding automatic page-view privacy review and GA4 receipt checks.
+[WEB-06 #280](https://github.com/papercraftgames/Estragon/issues/280) merged consent-gated analytics in PR #281 at `b3cb4d86` and direct event delivery in PR #282 at `89ae9eef`. The initialization continuation tested the published tag and a local configuration fixture. The [analytics guide](../website/docs/analytics.md#remaining-account-side-privacy-settings) identifies the existing destination settings required before collecting again. Live GA4 receipt remains pending.
 
 > **RELEASE-01 #206 — Beta readiness.** The current milestone closes out the [core-first roadmap](PROJECT_BASELINE_2026-11-18.md) with corrected public docs and a bounded distribution check. The live issue and sole PR track review. The owner merges and controls any subsequent publication. [Beta.60 audit and current-source evidence](PACKAGING.md#beta-readiness-audit--release-01-206).
 >

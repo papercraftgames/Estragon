@@ -18,58 +18,59 @@ per-event variables.
 
 ## Remaining account-side privacy settings
 
-**Review before deploying with analytics enabled.** An isolated Chrome
-test using the actual published container intercepted a single automatic
-page view and separate direct custom event requests. The custom event
-carried the confirmed destination and sanitized values. The automatic page
-view used the unsanitized query/referrer and created parent-domain
-`_ga` cookies even though the page queued sanitized settings. The queued
-settings apply to later events in that runtime. The existing destination's
-Initialization trigger must receive its settings when it fires. Adding a
-second config command is unnecessary for event delivery and does not fix
-the already-observed initialization. If the existing destination cannot
-be edited and verified, pause collection with the existing repository
-variable and redeploy. No account settings were changed in this PR.
+**Pause current collection until the corrected destination passes review.**
+Set the Estragon repository variable `ESTRAGON_ANALYTICS_READY=false` and
+rerun the website workflow on main to pause collection. The current
+published tag still used raw URL/referrer values and parent-domain GA
+cookies in intercepted testing. Queued settings sanitized later hits.
 
-1. In the existing **Google Analytics destination tag** in GTM, use
-   **Configuration settings** on the current tag. Keep its Initialization
-   trigger and one automatic page view. Leave enhanced measurement off.
-2. For `page_location` and `page_referrer`, create GTM **JavaScript Variable**
-   variables with Global Variable Name `estragonAnalytics.page_location`
-   and `estragonAnalytics.page_referrer`, and set the respective configuration
-   fields to those variables. The consented page sets this frozen,
-   sanitized object synchronously before inserting the loader. Map
-   `campaign_source`, `campaign_medium` and `campaign_name` the same
-   way when present. Use the object for shared page-view context fields
-   `canonical_path`, `page_type`, `content_slug` and optional
-   `example_slug`, `demo_slug`, `platform`. Keep those fields in the
-   destination's **Shared event settings**, or in its initialization
-   configuration if that is where Preview shows them on the initial hit.
-   Avoid built-in Page URL, Referrer and Click URL variables.
-3. Set `cookie_prefix=estragon`, `cookie_domain=estragon.papercraft.games`,
-   `cookie_path=/`, and boolean false for `allow_google_signals` and
-   `allow_ad_personalization_signals`. Keep Ads destinations, cross-domain
-   linking and user-provided data disabled. Review email and query redaction
-   as defense in depth, and keep the authorization and retention appropriate
-   to the project. Test internal/developer filters before activating them.
-   The site deliberately leaves legacy parent-domain cookies alone.
-4. In Tag Assistant, verify consent and the initial request with controlled
-   URL query and referrer values. Check for one page view, canonical URL
-   and bounded context, the prefix and domain of the actual GA cookies,
-   and absence of any hit before grant or after withdrawal. The
-   [intercepted real-tag smoke](../evidence/web06/README.md) has a
-   `--require-privacy` acceptance mode for the reviewed tag. After review
-   and owner-controlled publication, leave the existing site flag on or
-   re-enable it if paused. Confirm representative events and parameters in
-   Hits Sent and the Estragon GA4 property's Realtime/DebugView after
-   deploying. The browser proof intercepts requests locally and does not
-   establish receipt.
+**Required GTM edit.** Open **Workspace → Tags → the existing Google
+Analytics destination for `G-8P9KBTDGF7` → Tag Configuration → Configuration
+settings**. Put these values on that one tag, directly or in a Google Tag
+Configuration Settings variable. Keep **Initialization – All Pages**, its
+automatic page view, and enhanced measurement off.
+
+| Parameter | Value at initialization |
+| --- | --- |
+| `page_location` | JavaScript Variable `estragonAnalytics.page_location` |
+| `page_referrer` | JavaScript Variable `estragonAnalytics.page_referrer` |
+| `cookie_prefix` | `estragon` |
+| `cookie_domain` | `estragon.papercraft.games` |
+| `cookie_path` | `/` |
+| `allow_google_signals` | Boolean false |
+| `allow_ad_personalization_signals` | Boolean false |
+| `page_type`, `content_slug`, `canonical_path` | Corresponding `estragonAnalytics` JavaScript Variables for page-view reporting |
+
+Use **Variables → New → JavaScript Variable** and enter each dotted name
+as the **Global Variable Name**. The site provides the frozen values
+synchronously after consent, before loading the script. The consented
+object also provides allowlisted `campaign_source`, `campaign_medium` and
+`campaign_name`, and optional `example_slug`, `demo_slug` and `platform`
+for page-view reporting. Review the mapped values in the first request.
+Keep Ads destinations, cross-domain linking, and user-provided data
+disabled. Review email and query redaction and test internal traffic
+filters before activating them.
+
+The legacy `/gtag/js` experiments with both IDs still initialized the
+published destination immediately. The explicit page-view command added
+a duplicate. Google's compatibility option depends on the migrated tag
+and matching Initialization trigger. The existing destination settings
+are the supported path shown by the local configuration experiment.
+
+Verify the reviewed tag with Tag Assistant and the
+[strict intercepted smoke](../evidence/web06/README.md). Check for one
+sanitized initial page view, scoped cookies, and zero requests before
+grant or after withdrawal. After owner-controlled publication, restore
+the activation flag and deploy. Confirm representative hits in Hits Sent
+and Estragon's GA4 Realtime or DebugView. No account settings were changed
+in this review.
 
 [Unified tag release notes](https://support.google.com/tagmanager/answer/4620708?hl=en) ·
 [GA4 destination configuration](https://support.google.com/tagmanager/answer/9442095?hl=en) ·
 [Initialization trigger behavior](https://support.google.com/analytics/answer/18411054) ·
 [Google event command](https://developers.google.com/tag-platform/gtagjs/reference#event) ·
 [Consent checks](https://developers.google.com/tag-platform/security/guides/consent-debugging) ·
+[Destination opt-out](https://developers.google.com/tag-platform/security/guides/privacy#turn_off_google_analytics) ·
 [Data redaction](https://support.google.com/analytics/answer/13544947)
 
 ## Data and consent boundaries
@@ -78,7 +79,8 @@ The controls offer equal allow and decline choices and a persistent footer
 setting. The choice lives in local storage. GPC and Do Not Track suppress
 collection even with a saved grant. Before consent, the only GTM-shaped value
 is the local default-denied command. On withdrawal, the site stops its own
-collection and listeners, sends a consent update, expires the visible
+collection and listeners, sets Google’s destination opt-out flag before the
+consent update, and expires the visible
 site-prefixed GA cookies at path `/` and reloads to unload the container.
 Other cookie prefixes stay alone. Withdrawal does not erase historical GA
 records. The site never observes Go Do documents, user text or clipboard
