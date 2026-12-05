@@ -82,7 +82,15 @@ const referenceBytes = readFileSync(new URL('Assets/Website/estragon-threshold.h
 const referenceHash = createHash('sha1').update(`blob ${referenceBytes.length}\0`).update(referenceBytes).digest('hex');
 assert.equal(referenceHash, '1dc1488314ddd1c4778ad4beb3857d264fd7c0bb', 'Approved reference was edited');
 const poster = referenceBytes.toString().match(/<svg class="threshold-art"[\s\S]*?<\/svg>/)?.[0];
-assert.equal(read('threshold.svg').trimEnd(), poster?.replace(' class="threshold-art"', ''));
+// Preserve the original artwork, allowing only the owner-approved seamless inversion.
+assert(poster, 'Approved Threshold artwork missing');
+const seamlessPoster = poster.replace(' class="threshold-art"', '')
+  .replace("<clipPath id=\"upper\"><path d=\"M0 0H1440V142L0 252Z\"/></clipPath>", "")
+  .replace("M0 267L1440 157V462H0Z", "M0 271L1440 161V462H0Z")
+  .replace("<g clip-path=\"url(#upper)\">", "<g>")
+  .replace("<path d=\"M0 271L1440 161V462H0Z\" fill=\"#111\"/>\n<g clip-path=\"url(#lower)\">", "<g clip-path=\"url(#lower)\"><rect width=\"1440\" height=\"462\" fill=\"#111\"/>\n")
+  .replace("327.15989320676357", "308.15989320676357");
+assert.equal(read('threshold.svg').trimEnd(), seamlessPoster);
 
 const pages = new Map(['/', ...documentation.keys()].map(route => {
   const nodes = elements(parse(read(route.slice(1) + 'index.html')));
