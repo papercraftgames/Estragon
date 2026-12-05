@@ -1,8 +1,11 @@
 ---
 import { render } from 'astro:content';
+import CopyButton from '../../components/CopyButton.astro';
+import ExampleCatalog from '../../components/ExampleCatalog.astro';
+import ExampleRun from '../../components/ExampleRun.astro';
 import DocumentationLayout from '../../layouts/DocumentationLayout.astro';
-import { getArticles, reviewedSources, type Article } from '../../lib/documentation';
-import { readExcerpt, revision, sourceURL } from '../../lib/documentation-source';
+import { articleRevision, getArticles, reviewedSources, type Article } from '../../lib/documentation';
+import { readExcerpt, readRepositoryFile, sourceURL } from '../../lib/documentation-source';
 import { highlightExcerpt } from '../../lib/gogo-highlight';
 
 export async function getStaticPaths() {
@@ -20,17 +23,24 @@ interface Props {
 
 const { article, articles } = Astro.props;
 const { Content, headings } = await render(article);
-const { snippets } = article.data;
+const { snippets, example, slug, section } = article.data;
+const catalogue = section === 'examples' && slug === 'index';
+const revision = articleRevision(article);
+const fullSource = example ? await highlightExcerpt(readRepositoryFile(example.source), 'full-source') : undefined;
 const sources = reviewedSources(article);
-const toc = [
+const toc = catalogue ? [] : [
+  ...(example ? [{ depth: 2, slug: 'run-this-scene', text: 'Run this scene' }] : []),
   ...headings.filter(heading => heading.depth === 2 || heading.depth === 3),
   ...(snippets.length ? [{ depth: 2, slug: 'source-excerpts', text: 'Source excerpts' }] : []),
+  ...(example ? [{ depth: 2, slug: 'full-source', text: 'Full Gogo source' }] : []),
   { depth: 2, slug: 'source-revision', text: 'Source revision' },
 ];
 ---
 
 <DocumentationLayout {article} {articles} headings={toc}>
+  {example && <ExampleRun {example} {slug} />}
   <Content />
+  {catalogue && <ExampleCatalog {articles} />}
 
   {snippets.length > 0 && (
     <section aria-labelledby="source-excerpts">
@@ -41,7 +51,7 @@ const toc = [
           <figure id={snippet.id} class="documentation-excerpt">
             <figcaption>
               <strong>{snippet.title} · excerpt</strong>
-              <a href={sourceURL(snippet.path, snippet)}>View source lines {snippet.from}–{snippet.to}</a>
+              <a href={sourceURL(snippet.path, snippet, revision)}>View source lines {snippet.from}–{snippet.to}</a>
               <p>{snippet.note}</p>
             </figcaption>
             {snippet.lang === 'gogo'
@@ -51,6 +61,19 @@ const toc = [
         );
       })}
     </section>
+  )}
+
+  {example && fullSource && (
+    <details class="example-full-source">
+      <summary>Full Gogo source</summary>
+      <div id="full-source" data-copy-container>
+        <div class="example-source-actions">
+          <a href={sourceURL(example.source, undefined, revision)}>Open complete Gogo file</a>
+          <CopyButton label="Copy full source" subject="Source" />
+        </div>
+        <div class="example-source-code" data-copy-target><Fragment set:html={fullSource} /></div>
+      </div>
+    </details>
   )}
 
   <section class="documentation-sources" aria-labelledby="source-revision">

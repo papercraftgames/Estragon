@@ -23,6 +23,8 @@ From your Godot project root, run the [Yarn install command](#yarn-install) and 
 
 In a checkout of Estragon itself, enable the addon under `res://addons/estragon/editor/plugin.cfg` and run the existing scene with its repository imports.
 
+Follow the [Counter walkthrough](/examples/counter/) to trace the source, native handlers and expected result.
+
 ## Create your first component
 
 Choose **Project > Tools > New Gogo Component (2D)…**, select a Node2D scene root, and use **Attach/Change Gogo Component…** in the Inspector. Open the authored file with **Open Gogo Source**. The starter declares a `build_view()` method. Use [GGX composition](/docs/ggx/) to add native child Nodes. Keep scene resource references to the generated Script and edit the `.gogo` source.

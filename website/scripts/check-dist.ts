@@ -5,7 +5,8 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, type DefaultTreeAdapterTypes as HTML } from 'parse5';
 import { counterExcerpts, installationExamples } from '../src/lib/repository-source.ts';
-import { readExcerpt, readRepositoryFile, revision, sourceURL, type Excerpt } from '../src/lib/documentation-source.ts';
+import { examplesRevision, readExcerpt, readRepositoryFile, repository, revision, sourceURL, type Excerpt } from '../src/lib/documentation-source.ts';
+import { exampleManifest, inspectExample, readCapture } from '../src/lib/native-example.ts';
 
 const repo = new URL('../../', import.meta.url);
 const dist = new URL('../dist/', import.meta.url);
@@ -27,8 +28,10 @@ const select = (nodes: HTML.Element[], tag: string, name: string, value: string)
 
 interface SourcePage {
   route: string;
+  revision: string;
   sources: { path: string; url: string }[];
   snippets: (Excerpt & { id: string; url: string })[];
+  example?: ReturnType<typeof exampleManifest>;
 }
 
 const manifestPath = 'docs/source-manifest.json';
@@ -36,10 +39,12 @@ const manifest: { revision: string; pages: SourcePage[] } = JSON.parse(read(mani
 assert.equal(manifest.revision, revision);
 const documentation = new Map(manifest.pages.map(page => [page.route, page]));
 assert.equal(documentation.size, manifest.pages.length, 'Duplicate documentation routes');
-for (const route of documentation.keys()) {
-  assert(/^\/(docs|api)\/(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*\/)?$/.test(route), `Invalid documentation route: ${route}`);
+for (const [route, entry] of documentation) {
+  assert(/^\/(docs|api|examples)\/(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*\/)?$/.test(route), `Invalid article route: ${route}`);
+  assert.equal(entry.revision, route.startsWith('/examples/') ? examplesRevision : revision);
+  assert.equal(Boolean(entry.example), route.startsWith('/examples/') && route !== '/examples/');
 }
-for (const index of ['/docs/', '/api/']) assert(documentation.has(index), `Missing index: ${index}`);
+for (const index of ['/docs/', '/api/', '/examples/']) assert(documentation.has(index), `Missing index: ${index}`);
 
 const files = readdirSync(dist, { recursive: true, withFileTypes: true });
 assert(files.every(file => file.isFile() || file.isDirectory()), 'Artifact must contain regular files');
@@ -59,8 +64,11 @@ const allowed = [
   manifestPath,
   ...[...documentation.keys()].map(route => route.slice(1) + 'index.html'),
   ...css,
-  findAsset(/^_astro\/CopyCommand\.[\w.-]+\.js$/),
+  findAsset(/^_astro\/CopyButton\.[\w.-]+\.js$/),
 ];
+for (const { example } of documentation.values()) {
+  if (example?.capture) allowed.push(example.capture.url.slice(1));
+}
 for (const [pattern, path] of [
   [/^_astro\/Estragon Centered Logo\.[\w-]+\.png$/, 'Assets/Estragon%20Centered%20Logo.png'],
   [/^_astro\/Estragon Horizontal Logo Black\.[\w-]+\.svg$/, 'Assets/Estragon%20Horizontal%20Logo%20Black.svg'],
@@ -113,10 +121,10 @@ function checkLink(href: string, route: string) {
     if (url.hash) assert(pages.get(path)?.ids.includes(decodeURIComponent(url.hash.slice(1))), `Missing anchor ${href} on ${route}`);
   }
   const match = url.origin === 'https://github.com' &&
-    url.pathname.match(/^\/papercraftgames\/Estragon\/(blob|tree)\/(main|[a-f0-9]{40})\/(.+)$/);
+    url.pathname.match(/^\/papercraftgames\/Estragon\/(blob|tree)\/(main|[a-f0-9]{40})(?:\/(.+))?$/);
   if (match) {
-    const [, kind, ref, path] = match;
-    assert(ref === 'main' || ref === revision, `Unexpected Estragon source revision: ${href}`);
+    const [, kind, ref, path = ''] = match;
+    assert(ref === 'main' || ref === revision || ref === examplesRevision, `Unexpected Estragon source revision: ${href}`);
     const anchor = url.hash.slice(1);
     assert.equal(statSync(new URL(path, repo)).isDirectory(), kind === 'tree', href);
     const span = anchor.match(/^L(\d+)-L(\d+)$/);
@@ -149,29 +157,54 @@ for (const file of css) {
 }
 
 let snippets = 0;
+let examples = 0;
 for (const [route, entry] of documentation) {
   const { nodes, ids } = pages.get(route)!;
   const anchors = new Set(nodes.filter(node => node.tagName === 'a').map(node => attr(node, 'href')));
   assert(entry.sources.length > 0, `Missing sources on ${route}`);
   for (const { path, url } of entry.sources) {
-    assert.equal(url, sourceURL(path));
+    assert.equal(url, sourceURL(path, undefined, entry.revision));
     readRepositoryFile(path);
     assert(anchors.has(url), `Missing source citation ${url} on ${route}`);
   }
-  assert.equal(nodes.filter(node => node.tagName === 'pre').length, entry.snippets.length, `Untracked code block on ${route}`);
+  assert.equal(nodes.filter(node => node.tagName === 'pre').length, entry.snippets.length + Number(Boolean(entry.example)),
+    `Untracked code block on ${route}`);
   for (const snippet of entry.snippets) {
-    assert.equal(snippet.url, sourceURL(snippet.path, snippet));
+    assert.equal(snippet.url, sourceURL(snippet.path, snippet, entry.revision));
     assert(anchors.has(snippet.url) && ids.includes(snippet.id), `Missing excerpt citation on ${route}`);
     const pre = select(nodes, 'pre', 'data-excerpt', snippet.id);
     assert(pre, `Missing rendered excerpt: ${snippet.id} on ${route}`);
     assert.equal(text(pre), readExcerpt(snippet), `Rendered excerpt drift on ${route}`);
     snippets++;
   }
+  if (entry.example) {
+    const { example } = entry;
+    examples++;
+    const slug = route.split('/')[2];
+    assert.deepEqual(example, exampleManifest(example, slug), `Inconsistent native scene manifest on ${route}`);
+    for (const url of [
+      example.sourceURL,
+      example.sceneURL,
+      sourceURL(example.proof.report, undefined, examplesRevision),
+      `${repository}/commit/${example.proof.revision}`,
+    ]) assert(anchors.has(url), `Missing tutorial source link: ${url}`);
+    const full = select(nodes, 'pre', 'data-excerpt', 'full-source');
+    assert(full, `Missing full source on ${route}`);
+    assert.equal(text(full), inspectExample(example).code, `Full source drift on ${route}`);
+    assert(select(nodes, 'button', 'data-copy-button', 'Source'), `Missing full source copy control on ${route}`);
+    if (example.capture) {
+      const capture = select(nodes, 'img', 'src', example.capture.url);
+      assert(capture && attr(capture, 'alt') === example.capture.alt, `Missing capture or alternative text on ${route}`);
+      assert.deepEqual(readFileSync(new URL(example.capture.url.slice(1), dist)), readCapture(example.capture).png);
+      assert(anchors.has(sourceURL(example.capture.path, undefined, examplesRevision)), `Missing native capture citation on ${route}`);
+    }
+    assert(select(pages.get('/examples/')!.nodes, 'a', 'href', route), `Tutorial missing from the examples index: ${route}`);
+  }
 }
 
 const home = pages.get('/')!.nodes;
 assert.equal(text(home.find(node => node.tagName === 'h1')!).replace(/\s+/g, ' ').trim(), 'Build without waiting.');
-for (const route of ['/docs/', '/api/']) assert(select(home, 'a', 'href', route), `Missing homepage link: ${route}`);
+for (const route of ['/docs/', '/api/', '/examples/']) assert(select(home, 'a', 'href', route), `Missing homepage link: ${route}`);
 for (const [name, code] of Object.entries(counterExcerpts(read('examples/counter/Counter.gogo', repo)))) {
   const pre = select(home, 'pre', 'data-excerpt', name);
   assert(pre, `Missing homepage excerpt: ${name}`);
@@ -191,4 +224,4 @@ const settings = select(home, 'pre', 'data-plugin-settings', '');
 assert(settings);
 assert.equal(text(settings), pluginSettings);
 
-console.log(`Verified ${output.size} public files, ${pages.size} pages, ${links} links/assets, and ${snippets} pinned documentation excerpts.`);
+console.log(`Verified ${output.size} public files, ${pages.size} pages, ${links} links/assets, ${snippets} pinned excerpts, and ${examples} native examples.`);

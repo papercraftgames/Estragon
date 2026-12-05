@@ -4,13 +4,13 @@ description: "Estragon is a layout-first Godot addon. Compose reactive native No
 navigation:
   - { label: Docs, href: "/docs/" }
   - { label: API, href: "/api/" }
-  - { label: Examples, href: "https://github.com/papercraftgames/Estragon/tree/main/examples" }
+  - { label: Examples, href: "/examples/" }
   - { label: Demos, href: "/#demo" }
   - { label: GitHub, href: "https://github.com/papercraftgames/Estragon" }
 explore:
   - { label: Language, href: "/docs/gogo/" }
   - { label: Native UI, href: "/api/" }
-  - { label: Examples, href: "https://github.com/papercraftgames/Estragon/tree/main/examples" }
+  - { label: Examples, href: "/examples/" }
   - { label: Demos, href: "#demo" }
 hero:
   label: "Open-source UI for Godot / Public beta"

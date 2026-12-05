@@ -15,6 +15,8 @@ sources: [README.md, docs/GOGO_LANGUAGE.md, docs/EDITOR.md, docs/PACKAGING.md]
 
 ## Work on a real project
 
+- [Run the native examples](/examples/) for complete scenes, focused code walkthroughs and observed results.
+
 - [State and reactivity](/docs/state/) covers retained Nodes, implicit two-way values and observable collections.
 - [Editor workflow](/docs/editor/) covers diagnostics, normal Play and the scope of Live View.
 - [3D and native Nodes](/docs/spatial/) covers spatial entries, measurement adapters and scene boundaries.

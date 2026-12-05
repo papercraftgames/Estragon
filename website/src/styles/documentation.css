@@ -126,3 +126,49 @@
   .documentation-prose :is(th, td) { padding: .45rem .35rem; }
   .documentation-prose td:first-child { width: 34%; }
 }
+
+.example-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+  padding-block: .75rem;
+  border-block: 1px solid var(--rule);
+  font-weight: 700;
+}
+.example-capture img { border: 1px solid var(--rule); }
+.example-capture figcaption { padding-top: .5rem; color: var(--gray); font-size: .9375rem; }
+.documentation-prose .example-catalog { padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.example-catalog li { padding-block: .875rem; border-bottom: 1px solid var(--rule); }
+.example-catalog li a { font-weight: 700; }
+.example-catalog li p { margin: .25rem 0 0; color: var(--gray); }
+.example-full-source { margin-top: 1.5rem; border-top: 3px solid var(--ink); }
+.example-full-source summary { width: fit-content; padding-block: .75rem; cursor: pointer; font-weight: 700; }
+.example-source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  padding-bottom: .75rem;
+  font-size: .9375rem;
+}
+.example-source-actions button {
+  min-height: 44px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: .5rem .875rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.example-source-actions button:hover { background: var(--paper); color: var(--ink); }
+.example-source-actions button:focus-visible { outline-color: var(--ink); }
+.example-source-code pre {
+  background: var(--panel);
+  padding: clamp(.75rem, 2vw, 1.375rem);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: .875rem/1.55 var(--mono);
+}
+.example-source-code pre code { font: inherit; }

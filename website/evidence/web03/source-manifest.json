@@ -1,0 +1,767 @@
+{
+  "pages": [
+    {
+      "route": "/examples/",
+      "revision": "a9ec4e8d2c76de81eae5eba68648d94f250e31d4",
+      "sources": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/README.md"
+        },
+        {
+          "path": "docs/TESTING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/TESTING.md"
+        },
+        {
+          "path": "docs/PACKAGING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/PACKAGING.md"
+        }
+      ],
+      "snippets": []
+    },
+    {
+      "route": "/examples/counter/",
+      "revision": "a9ec4e8d2c76de81eae5eba68648d94f250e31d4",
+      "sources": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/README.md"
+        },
+        {
+          "path": "packages/estragon/README.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/packages/estragon/README.md"
+        },
+        {
+          "path": "docs/PACKAGING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/PACKAGING.md"
+        },
+        {
+          "path": "examples/counter/Counter.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/counter/Counter.gogo"
+        },
+        {
+          "path": "examples/counter/Counter.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/counter/Counter.tscn"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "imports-and-count",
+          "path": "examples/counter/Counter.gogo",
+          "from": 1,
+          "to": 9,
+          "sha256": "3ac64bb245b0009dfbad06b544e44a8c30891bf35f12bf4cd4459bb1806a83c4",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/counter/Counter.gogo#L1-L9"
+        },
+        {
+          "id": "counter-view",
+          "path": "examples/counter/Counter.gogo",
+          "from": 16,
+          "to": 31,
+          "sha256": "482059a30e12bf54ea9089927edbcc4b98eb1af849e4d7e8d83a818dff2758a2",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/counter/Counter.gogo#L16-L31"
+        },
+        {
+          "id": "counter-handlers",
+          "path": "examples/counter/Counter.gogo",
+          "from": 33,
+          "to": 37,
+          "sha256": "7fc2c557321c0abd71f5701bdbcc5616fff22114921218b82ca29b63218fd5dd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/counter/Counter.gogo#L33-L37"
+        }
+      ],
+      "example": {
+        "source": "examples/counter/Counter.gogo",
+        "sourceSha256": "450cee217bfe1bdf38237ae66b0aca1b6dd007765a1222b02b19ca110f92b2b1",
+        "sourceURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/counter/Counter.gogo",
+        "scene": "examples/counter/Counter.tscn",
+        "sceneSha256": "0bb5756251b6cf841890dfab11d321d6f4da98c25993407018125f1469ce95f3",
+        "sceneURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/counter/Counter.tscn",
+        "folder": "examples/counter",
+        "generated": "examples/counter/generated/Counter.gd",
+        "rootName": "NativeCounter",
+        "rootType": "Node2D",
+        "proof": {
+          "report": "docs/PACKAGING.md",
+          "revision": "5478f0e6b4a23069db85e60ef7ad11566dc16865",
+          "engines": [
+            "Linux 4.0.4",
+            "Linux 4.7.0"
+          ],
+          "qualification": "The current-source consumer report covers increment, reset, resize and regeneration in a direct Yarn project."
+        },
+        "capture": {
+          "path": "docs/evidence/p05/fast-release/4.7/package/4.7/direct-package-one.png",
+          "sha256": "53e681cae08e1f377b5f56add4322372a89d717d77b2a7053bb5a128e8a5af53",
+          "engine": "Linux 4.7.0",
+          "alt": "The native Counter reads Count: 1 with increment and reset buttons.",
+          "caption": "Archived P05 installed-package run at 1585cac.",
+          "url": "/examples/captures/counter.png"
+        }
+      }
+    },
+    {
+      "route": "/examples/native-composition/",
+      "revision": "a9ec4e8d2c76de81eae5eba68648d94f250e31d4",
+      "sources": [
+        {
+          "path": "examples/ggx/TwoD.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/TwoD.gogo"
+        },
+        {
+          "path": "examples/ggx/TwoD.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/TwoD.tscn"
+        },
+        {
+          "path": "examples/ggx/base.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/base.gd"
+        },
+        {
+          "path": "examples/ggx/probe_2d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/probe_2d.gd"
+        },
+        {
+          "path": "docs/GOGO_LANGUAGE.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/GOGO_LANGUAGE.md"
+        },
+        {
+          "path": "docs/NODE_RUNTIME.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/NODE_RUNTIME.md"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "node-imports",
+          "path": "examples/ggx/TwoD.gogo",
+          "from": 1,
+          "to": 5,
+          "sha256": "0281b6fc1aa5bee464b62f4c4fa9ac79ea1538756f8b452e99bc27ee5bfe1d1c",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/TwoD.gogo#L1-L5"
+        },
+        {
+          "id": "native-view",
+          "path": "examples/ggx/TwoD.gogo",
+          "from": 7,
+          "to": 19,
+          "sha256": "2f191ed602311ad60140011b7365c5db2c829603ba1726c5c8e1b69d8553d556",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/TwoD.gogo#L7-L19"
+        }
+      ],
+      "example": {
+        "source": "examples/ggx/TwoD.gogo",
+        "sourceSha256": "8cb78806fafe186419a3ce7e32976c84857917c70a2162046a24b2dcd8108e45",
+        "sourceURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/TwoD.gogo",
+        "scene": "examples/ggx/TwoD.tscn",
+        "sceneSha256": "d2d6abf9858f01f93c855cca96188a84a4d841cda20ee493456b006129aeb736",
+        "sceneURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/TwoD.tscn",
+        "folder": "examples/ggx",
+        "generated": "examples/ggx/generated/TwoD.gd",
+        "rootName": "GGXTwoD",
+        "rootType": "Node",
+        "proof": {
+          "report": "docs/evidence/E05_SCENE_COMPONENTS.md",
+          "revision": "3643d9e7665e66a42d1df1e400f3a9c59e63be72",
+          "engines": [
+            "Linux 4.0.4",
+            "Linux 4.7.0"
+          ],
+          "qualification": "The earlier rendered scene and Play verification precede the explicit direction=\"row\" that preserves its original row layout in current source."
+        },
+        "capture": {
+          "path": "docs/evidence/e05/4.7/ggx/c2-2d-initial.png",
+          "sha256": "e46c7e344b3ac2b2aa0a6f8ef40b91afa93b41051a85babaac2d1594941efa57",
+          "engine": "Linux 4.7.0",
+          "alt": "Two colored polygons and a custom native shape in the 2D Godot game.",
+          "caption": "Initial frame from the earlier native GGX run at 3643d9e.",
+          "url": "/examples/captures/native-composition.png"
+        }
+      }
+    },
+    {
+      "route": "/examples/keyed-components/",
+      "revision": "a9ec4e8d2c76de81eae5eba68648d94f250e31d4",
+      "sources": [
+        {
+          "path": "examples/core_reactivity/Named.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/core_reactivity/Named.gogo"
+        },
+        {
+          "path": "examples/core_reactivity/Named.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/core_reactivity/Named.tscn"
+        },
+        {
+          "path": "docs/COMPONENT_IDS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/COMPONENT_IDS.md"
+        },
+        {
+          "path": "docs/CORE01_REACTIVITY.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/CORE01_REACTIVITY.md"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "reorder",
+          "path": "examples/core_reactivity/Named.gogo",
+          "from": 26,
+          "to": 29,
+          "sha256": "fa555e75a021b45f9e3b1c4b58cb291ae19f26cf0f72e6f63295c183ead7af8e",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/core_reactivity/Named.gogo#L26-L29"
+        },
+        {
+          "id": "row-key",
+          "path": "examples/core_reactivity/Named.gogo",
+          "from": 34,
+          "to": 35,
+          "sha256": "1e8eee506f177cf8d229b48180f60eafc760acadbe9e2357f534121b4113a3a1",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/core_reactivity/Named.gogo#L34-L35"
+        },
+        {
+          "id": "mapped-children",
+          "path": "examples/core_reactivity/Named.gogo",
+          "from": 50,
+          "to": 51,
+          "sha256": "79f406af72045e14a2c2d5c231a51839906a8d72d25ccd8adc83efceb5fedc54",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/core_reactivity/Named.gogo#L50-L51"
+        }
+      ],
+      "example": {
+        "source": "examples/core_reactivity/Named.gogo",
+        "sourceSha256": "4d377563ee540cc460a4e8516e21b425dacf27cc5008318c71e54e4bc5c564f1",
+        "sourceURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/core_reactivity/Named.gogo",
+        "scene": "examples/core_reactivity/Named.tscn",
+        "sceneSha256": "eacb190505ca19a9d85d33b029ec41b244c04e1d15900b66d95a720e4a2f3121",
+        "sceneURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/core_reactivity/Named.tscn",
+        "folder": "examples/core_reactivity",
+        "generated": "examples/core_reactivity/generated/Named.gd",
+        "rootName": "NamedComponents",
+        "rootType": "Node2D",
+        "proof": {
+          "report": "docs/evidence/CORE03_COMPONENT_IDS.md",
+          "revision": "7c5bdc2991d3c6eabab2755b58ce7a31084385af",
+          "engines": [
+            "Linux 4.0.4",
+            "Linux 4.7.0"
+          ],
+          "qualification": "The paired acceptance exercised keyed reorder, native focus, conditional ID clearing and restoration on these authored gallery files."
+        },
+        "capture": {
+          "path": "tests/core_reactivity/id_evidence/feature-4.7/core03-named-components.png",
+          "sha256": "5e5fa3b7ba88822c9af530bf90f28bfe9797782eb3a2cf1a892d5ffd329d56c8",
+          "engine": "Linux 4.7.0",
+          "alt": "Native Input, reorder buttons and retained item buttons in the Named Components game.",
+          "caption": "Named component acceptance capture at 7c5bdc2.",
+          "url": "/examples/captures/keyed-components.png"
+        }
+      }
+    },
+    {
+      "route": "/examples/value-controls/",
+      "revision": "a9ec4e8d2c76de81eae5eba68648d94f250e31d4",
+      "sources": [
+        {
+          "path": "examples/values/Values.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/values/Values.gogo"
+        },
+        {
+          "path": "examples/values/Values.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/values/Values.tscn"
+        },
+        {
+          "path": "examples/values/Model.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/values/Model.gogo"
+        },
+        {
+          "path": "examples/values/Item.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/values/Item.gogo"
+        },
+        {
+          "path": "docs/NUMERIC_INPUT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/NUMERIC_INPUT.md"
+        },
+        {
+          "path": "docs/SELECT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/SELECT.md"
+        },
+        {
+          "path": "docs/TWO_WAY_BINDINGS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/TWO_WAY_BINDINGS.md"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "typed-model",
+          "path": "examples/values/Model.gogo",
+          "from": 1,
+          "to": 5,
+          "sha256": "b238b6ad9f77e44ab72e2f91baa2b45703ae584f782b303941360f7312e2cc87",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/values/Model.gogo#L1-L5"
+        },
+        {
+          "id": "select-items",
+          "path": "examples/values/Values.gogo",
+          "from": 33,
+          "to": 35,
+          "sha256": "2db4f9c4b2a184f130ccecb6f4c4f6b8cc48f0bd5b475c7ab9a14f393ae7daa5",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/values/Values.gogo#L33-L35"
+        },
+        {
+          "id": "typed-ranges",
+          "path": "examples/values/Values.gogo",
+          "from": 36,
+          "to": 43,
+          "sha256": "b2ac390980d1179735cf33c4f4a6289e79cd2f910dfe06f68549236636ca9681",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/values/Values.gogo#L36-L43"
+        }
+      ],
+      "example": {
+        "source": "examples/values/Values.gogo",
+        "sourceSha256": "3e269d681b2c7a0f1ff8e2ce6ee6faf9047e4f874a013ee0af696d33f103155d",
+        "sourceURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/values/Values.gogo",
+        "scene": "examples/values/Values.tscn",
+        "sceneSha256": "d28bb84faa04cd03cad3a684f4545a63b1ebb1012ef2cf9792dc490554542675",
+        "sceneURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/values/Values.tscn",
+        "folder": "examples/values",
+        "generated": "examples/values/generated/Values.gd",
+        "rootName": "Values",
+        "rootType": "Node2D",
+        "proof": {
+          "report": "docs/evidence/UI05_VALUES.md",
+          "revision": "a430ffb8ba3eba403c19effbb76c5f847423e4dc",
+          "engines": [
+            "Linux 4.0.4",
+            "Linux 4.7.0"
+          ],
+          "qualification": "Paired native acceptance exercised both slider axes, typed SpinBox editing and native menu selection on these authored files."
+        },
+        "capture": {
+          "path": "tests/value/evidence/final/4.7/numeric-gallery.png",
+          "sha256": "23f720658c53908e49110a99155a462894e80d30435d30ef710afd0320dde843",
+          "engine": "Linux 4.7.0",
+          "alt": "The Godot value gallery with a dropdown, horizontal and vertical sliders, and number fields.",
+          "caption": "UI-05 controls acceptance at a430ffb.",
+          "url": "/examples/captures/value-controls.png"
+        }
+      }
+    },
+    {
+      "route": "/examples/typed-data/",
+      "revision": "a9ec4e8d2c76de81eae5eba68648d94f250e31d4",
+      "sources": [
+        {
+          "path": "examples/data/Gallery.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/data/Gallery.gogo"
+        },
+        {
+          "path": "examples/data/Gallery.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/data/Gallery.tscn"
+        },
+        {
+          "path": "examples/data/Inventory.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/data/Inventory.gogo"
+        },
+        {
+          "path": "examples/data/Item.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/data/Item.gogo"
+        },
+        {
+          "path": "examples/data/Details.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/data/Details.gogo"
+        },
+        {
+          "path": "docs/TYPED_DATA.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/TYPED_DATA.md"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "inventory-model",
+          "path": "examples/data/Inventory.gogo",
+          "from": 1,
+          "to": 6,
+          "sha256": "783e2da41de4fa408990e1aec8a1d945eb8e8ffe4ef577695f7fa3b7c0e7dd43",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/data/Inventory.gogo#L1-L6"
+        },
+        {
+          "id": "hydrate-inventory",
+          "path": "examples/data/Gallery.gogo",
+          "from": 10,
+          "to": 10,
+          "sha256": "f75f2ad827aba03efb1aacf923d08c6952239de69c6b9516ecc7bfb0a0b13959",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/data/Gallery.gogo#L10-L10"
+        },
+        {
+          "id": "update-quantity",
+          "path": "examples/data/Gallery.gogo",
+          "from": 22,
+          "to": 26,
+          "sha256": "0b4c0be12fcdfcd21f2f25e7d5a35760ad873b8c7697b4740bea085edc556676",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/data/Gallery.gogo#L22-L26"
+        }
+      ],
+      "example": {
+        "source": "examples/data/Gallery.gogo",
+        "sourceSha256": "8e50155c75c1332c34ad49ee10a076feddd1ea39213dac32306d69256d4ef9e9",
+        "sourceURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/data/Gallery.gogo",
+        "scene": "examples/data/Gallery.tscn",
+        "sceneSha256": "08a4864fdf4fe00721514d59e2a7061d924c10495ac3c04746996d7b2e254a49",
+        "sceneURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/data/Gallery.tscn",
+        "folder": "examples/data",
+        "generated": "examples/data/generated/Gallery.gd",
+        "rootName": "Gallery",
+        "rootType": "Node2D",
+        "proof": {
+          "report": "docs/evidence/CORE03_COMPONENT_IDS.md",
+          "revision": "c4fd448f695f6d045bf9838e1fb174712218d2de",
+          "engines": [
+            "Linux 4.0.4",
+            "Linux 4.7.0"
+          ],
+          "qualification": "The paired CORE-02 regression exercised this gallery after the explicit Entry row was added, including native row actions and nested data."
+        },
+        "capture": {
+          "path": "tests/core_reactivity/id_evidence/data-4.7/data-game-900.png",
+          "sha256": "3ed461da787f3657bb86e70c2bfb0ef63fb9c2381ab7460aabc33317c14db52b",
+          "engine": "Linux 4.7.0",
+          "alt": "A native inventory with Rope and Lantern rows and a Use button per item.",
+          "caption": "Paired typed-data regression at c4fd448.",
+          "url": "/examples/captures/typed-data.png"
+        }
+      }
+    },
+    {
+      "route": "/examples/layout-presets/",
+      "revision": "a9ec4e8d2c76de81eae5eba68648d94f250e31d4",
+      "sources": [
+        {
+          "path": "examples/layouts/Layouts.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/layouts/Layouts.gogo"
+        },
+        {
+          "path": "examples/layouts/Layouts.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/layouts/Layouts.tscn"
+        },
+        {
+          "path": "examples/layouts/Header.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/layouts/Header.gogo"
+        },
+        {
+          "path": "examples/layouts/Library.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/layouts/Library.gogo"
+        },
+        {
+          "path": "examples/godot_button.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/godot_button.gd"
+        },
+        {
+          "path": "docs/LAYOUT_DECLARATIONS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/LAYOUT_DECLARATIONS.md"
+        },
+        {
+          "path": "docs/RESPONSIVE_LAYOUT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/RESPONSIVE_LAYOUT.md"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "preset-matrix",
+          "path": "examples/layouts/Layouts.gogo",
+          "from": 23,
+          "to": 35,
+          "sha256": "bcaf98a9b38bf8dd56f2141185ad8f1a7b6d32a66d2e42b4ef17c67afd41ea32",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/layouts/Layouts.gogo#L23-L35"
+        },
+        {
+          "id": "preset-use",
+          "path": "examples/layouts/Layouts.gogo",
+          "from": 47,
+          "to": 56,
+          "sha256": "d9399a01dda068a7f39701080ee5e85f147d347c216ea0b254bf36bf882ba341",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/layouts/Layouts.gogo#L47-L56"
+        },
+        {
+          "id": "exported-layout",
+          "path": "examples/layouts/Library.gogo",
+          "from": 1,
+          "to": 6,
+          "sha256": "1c3812c3792db7e87a2b892a80588e225fd43af324843ffb50bf0698e8161205",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/layouts/Library.gogo#L1-L6"
+        }
+      ],
+      "example": {
+        "source": "examples/layouts/Layouts.gogo",
+        "sourceSha256": "6e06b10ab67391f9bd4331b8b2ecc618451491f2cfc3db2040de45be6bf809c3",
+        "sourceURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/layouts/Layouts.gogo",
+        "scene": "examples/layouts/Layouts.tscn",
+        "sceneSha256": "90b031825d77dac811fbeb8e02b42a99b7c391237fadf7d1838a152ea48141f7",
+        "sceneURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/layouts/Layouts.tscn",
+        "folder": "examples/layouts",
+        "generated": "examples/layouts/generated/Layouts.gd",
+        "rootName": "Layouts",
+        "rootType": "Node2D",
+        "proof": {
+          "report": "docs/evidence/E03_PAIRED_NAMES.md",
+          "revision": "d59b0cf6982915b9b7228dc0ba8b54bb599c4f0c",
+          "engines": [
+            "Linux 4.0.4",
+            "Linux 4.7.0"
+          ],
+          "qualification": "The paired layout editor regression builds and runs the authored gallery with its registered presets and current implicit binding form."
+        },
+        "capture": {
+          "path": "tests/layouts/paired_evidence/final-editor/4.7/layout-game-640.png",
+          "sha256": "e164a8c1d459c010edb7dde34dcb8f180021a789a5de5258d16a0d1a3479bacb",
+          "engine": "Linux 4.7.0",
+          "alt": "Native layout gallery with a spanning header, side grid, controls and a footer.",
+          "caption": "Layout Play regression at d59b0cf.",
+          "url": "/examples/captures/layout-presets.png"
+        }
+      }
+    },
+    {
+      "route": "/examples/responsive-grid/",
+      "revision": "a9ec4e8d2c76de81eae5eba68648d94f250e31d4",
+      "sources": [
+        {
+          "path": "examples/responsive/ResponsiveGallery.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/responsive/ResponsiveGallery.gogo"
+        },
+        {
+          "path": "examples/responsive/ResponsiveGallery.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/responsive/ResponsiveGallery.tscn"
+        },
+        {
+          "path": "examples/responsive/NestedResponsive.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/responsive/NestedResponsive.gogo"
+        },
+        {
+          "path": "examples/godot_button.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/godot_button.gd"
+        },
+        {
+          "path": "docs/RESPONSIVE_LAYOUT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/RESPONSIVE_LAYOUT.md"
+        },
+        {
+          "path": "docs/PARENT_PERCENTAGES.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/PARENT_PERCENTAGES.md"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "track-values",
+          "path": "examples/responsive/ResponsiveGallery.gogo",
+          "from": 15,
+          "to": 17,
+          "sha256": "a85a56a17f2500151fb6b12a0401ee27c619f34d33ed24e6869d28bf4e1f0b52",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/responsive/ResponsiveGallery.gogo#L15-L17"
+        },
+        {
+          "id": "responsive-view",
+          "path": "examples/responsive/ResponsiveGallery.gogo",
+          "from": 24,
+          "to": 40,
+          "sha256": "28c83f09e9b497df1757b3bd3c89adb4912327ecf1e3cf28c4eb2be185f99a03",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/responsive/ResponsiveGallery.gogo#L24-L40"
+        },
+        {
+          "id": "nested-wrap",
+          "path": "examples/responsive/NestedResponsive.gogo",
+          "from": 8,
+          "to": 13,
+          "sha256": "7d504237554115e69e5bfad30ca51a21b991c364aff1777f0f1084ec13ba3005",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/responsive/NestedResponsive.gogo#L8-L13"
+        }
+      ],
+      "example": {
+        "source": "examples/responsive/ResponsiveGallery.gogo",
+        "sourceSha256": "f0a2867685a727ffe2ad8d88864bd9ae2b6e08da147df2203836427c958bf5a6",
+        "sourceURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/responsive/ResponsiveGallery.gogo",
+        "scene": "examples/responsive/ResponsiveGallery.tscn",
+        "sceneSha256": "6ac6ff7928cb91e982b5141e572a6bdc3436249d28671792f5300ceff324d369",
+        "sceneURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/responsive/ResponsiveGallery.tscn",
+        "folder": "examples/responsive",
+        "generated": "examples/responsive/generated/ResponsiveGallery.gd",
+        "rootName": "ResponsiveGallery",
+        "rootType": "Node2D",
+        "proof": {
+          "report": "docs/evidence/LAYOUT03_RESPONSIVE_RECIPES.md",
+          "revision": "594041f7130a73ce213a5390a5b471dd119053c9",
+          "engines": [
+            "Linux 4.7.0"
+          ],
+          "qualification": "The pinned 4.7 regression passed the legacy gallery compiler, rendered runtime and editor checks. The recorded 4.0.4 Cards failure is outside this tutorial’s verified engine coverage."
+        },
+        "capture": {
+          "path": "docs/evidence/l0910/focused/4.7/responsive-640.png",
+          "sha256": "4d1351ab46427657b118a6d7ffb167dfb2efd52711d6fadd159e2698a0a3965f",
+          "engine": "Linux 4.7.0",
+          "alt": "The native responsive gallery with wrapped Cards above the named Grid.",
+          "caption": "Earlier paired layout milestone capture at 9de6acf on pinned 4.7.",
+          "url": "/examples/captures/responsive-grid.png"
+        }
+      }
+    },
+    {
+      "route": "/examples/text-and-scroll/",
+      "revision": "a9ec4e8d2c76de81eae5eba68648d94f250e31d4",
+      "sources": [
+        {
+          "path": "examples/text/TextLayout.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/text/TextLayout.gogo"
+        },
+        {
+          "path": "examples/text/TextLayout.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/text/TextLayout.tscn"
+        },
+        {
+          "path": "docs/TEXT.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/TEXT.md"
+        },
+        {
+          "path": "docs/STYLING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/STYLING.md"
+        },
+        {
+          "path": "docs/SCROLLING.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/SCROLLING.md"
+        },
+        {
+          "path": "docs/FOCUS_KEYBOARD.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/FOCUS_KEYBOARD.md"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "wrapped-label",
+          "path": "examples/text/TextLayout.gogo",
+          "from": 19,
+          "to": 20,
+          "sha256": "b13dee64bd096316a390dff7e3ccd9c30961a8e121151a1a3700370f4c3de725",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/text/TextLayout.gogo#L19-L20"
+        },
+        {
+          "id": "rtl-label",
+          "path": "examples/text/TextLayout.gogo",
+          "from": 21,
+          "to": 24,
+          "sha256": "fcb9b349ff84f01b7795f1fd5019c2a29c40910c001af65d88fc541f0005aad4",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/text/TextLayout.gogo#L21-L24"
+        },
+        {
+          "id": "scroll-panel",
+          "path": "examples/text/TextLayout.gogo",
+          "from": 25,
+          "to": 27,
+          "sha256": "24324087ac1f603b1babbb82759c47ffb32eef8b8cc7d76e36d3358b4a4978f5",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/text/TextLayout.gogo#L25-L27"
+        }
+      ],
+      "example": {
+        "source": "examples/text/TextLayout.gogo",
+        "sourceSha256": "64dc13f26fe656a9272db1832dd79e4daa70607cf8af2ec9500c03f64447c940",
+        "sourceURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/text/TextLayout.gogo",
+        "scene": "examples/text/TextLayout.tscn",
+        "sceneSha256": "541d522a92b8c40b6ba711e9be78c0731da1bd7fb88a96c3140e6c684b6912d9",
+        "sceneURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/text/TextLayout.tscn",
+        "folder": "examples/text",
+        "generated": "examples/text/generated/TextLayout.gd",
+        "rootName": "TextLayout",
+        "rootType": "Node2D",
+        "proof": {
+          "report": "docs/evidence/TEXT01_NATIVE_TEXT.md",
+          "revision": "3d0617ccff7f26a47ce46b4ffae6a42596bad052",
+          "engines": [
+            "Linux 4.0.4",
+            "Linux 4.7.0"
+          ],
+          "qualification": "The paired graphical form and editor checks exercised wrapping, resizing, scrolling and focus on the same authored scene."
+        },
+        "capture": {
+          "path": "tests/text/evidence/feature/4.7/text01-focus.png",
+          "sha256": "b4bc1b96b9c2e77bf50d8886d87c976b6c8eb314d7d1fb9ca226840e180138f5",
+          "engine": "Linux 4.7.0",
+          "alt": "A wrapped native form with multilingual labels, a short scroll pane and a visible focus outline.",
+          "caption": "Text layout native form capture at 3d0617c.",
+          "url": "/examples/captures/text-and-scroll.png"
+        }
+      }
+    },
+    {
+      "route": "/examples/spatial-adapters/",
+      "revision": "a9ec4e8d2c76de81eae5eba68648d94f250e31d4",
+      "sources": [
+        {
+          "path": "examples/ggx/ThreeD.gogo",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/ThreeD.gogo"
+        },
+        {
+          "path": "examples/ggx/ThreeD.tscn",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/ThreeD.tscn"
+        },
+        {
+          "path": "examples/ggx/base.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/base.gd"
+        },
+        {
+          "path": "examples/ggx/probe_3d.gd",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/probe_3d.gd"
+        },
+        {
+          "path": "docs/NODE_RUNTIME.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/NODE_RUNTIME.md"
+        },
+        {
+          "path": "docs/LENGTHS.md",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/docs/LENGTHS.md"
+        }
+      ],
+      "snippets": [
+        {
+          "id": "spatial-imports",
+          "path": "examples/ggx/ThreeD.gogo",
+          "from": 1,
+          "to": 5,
+          "sha256": "883c71278795d7c71a7608fb9434e281a2a54888dbffeb28a4860cfc29e4b670",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/ThreeD.gogo#L1-L5"
+        },
+        {
+          "id": "spatial-view",
+          "path": "examples/ggx/ThreeD.gogo",
+          "from": 7,
+          "to": 21,
+          "sha256": "821e67421b655e44db068767fc7e611926ec8b20e1f247ff73576243a7b8f43b",
+          "url": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/ThreeD.gogo#L7-L21"
+        }
+      ],
+      "example": {
+        "source": "examples/ggx/ThreeD.gogo",
+        "sourceSha256": "38729262296db8656e12a485fb791a96bd74009d1cb4e2a36fc450f77207eba5",
+        "sourceURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/ThreeD.gogo",
+        "scene": "examples/ggx/ThreeD.tscn",
+        "sceneSha256": "960d440466961af04474d29c633d491332914ecb0a82337918f4788b66cdf717",
+        "sceneURL": "https://github.com/papercraftgames/Estragon/blob/a9ec4e8d2c76de81eae5eba68648d94f250e31d4/examples/ggx/ThreeD.tscn",
+        "folder": "examples/ggx",
+        "generated": "examples/ggx/generated/ThreeD.gd",
+        "rootName": "GGXThreeD",
+        "rootType": "Node",
+        "proof": {
+          "report": "docs/evidence/E05_SCENE_COMPONENTS.md",
+          "revision": "3643d9e7665e66a42d1df1e400f3a9c59e63be72",
+          "engines": [
+            "Linux 4.0.4",
+            "Linux 4.7.0"
+          ],
+          "qualification": "The earlier rendered scene and Play verification precede the explicit pixels_per_unit={1} settings that preserve its world-sized lengths in current source."
+        },
+        "capture": {
+          "path": "docs/evidence/e05/4.7/ggx/c2-3d-initial.png",
+          "sha256": "f057ebd366e00aba10eeb838c000e81c0c78654888acf7d19d4b2ef686ff54a2",
+          "engine": "Linux 4.7.0",
+          "alt": "Two colored native box meshes in the Godot 3D gallery.",
+          "caption": "Initial frame from the earlier native GGX run at 3643d9e.",
+          "url": "/examples/captures/spatial-adapters.png"
+        }
+      }
+    }
+  ]
+}
