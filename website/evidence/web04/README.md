@@ -39,7 +39,8 @@ catalogue during the browser check. Only the selected layout ships.
 - Go Do source is pinned to public revision
   `640ed698ab14b1c2ca6c2f023dfc9c3407db8445`. The 2400 × 1560 PNG is the
   unmodified capture from that revision. It shows the actual Godot 4.7 native
-  scene using a fictional workspace and released Estragon `0.1.0-beta.61`.
+  scene using a fictional workspace and the published Estragon dependency
+  pinned in [Go Do's project manifest](https://github.com/papercraftgames/estragon-demos/blob/640ed698ab14b1c2ca6c2f023dfc9c3407db8445/go-do/package.json).
   [Capture and reproduction instructions](https://github.com/papercraftgames/estragon-demos/blob/640ed698ab14b1c2ca6c2f023dfc9c3407db8445/go-do/README.md#reproduce-the-screenshot)
 - The Counter preview uses the existing archived native capture. The playable
   scene is the freshly recompiled public Counter from Estragon
