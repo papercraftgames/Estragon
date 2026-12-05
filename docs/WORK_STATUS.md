@@ -6,7 +6,9 @@
 
 [WEB-02 #269](https://github.com/papercraftgames/Estragon/issues/269) is **Done**. The owner merged PR #273 at `a9ec4e8`. The [Pages deployment](https://github.com/papercraftgames/Estragon/actions/runs/47465114870) succeeded, and the Guides, API and source manifest returned HTTP 200 over HTTPS.
 
-[WEB-03 #270](https://github.com/papercraftgames/Estragon/issues/270) is **In review** on `website/native-examples`. The [native example evidence](../website/evidence/web03/README.md) traces nine tutorials to checked-in scenes, exact Gogo sources and native test results. Live Examples verification follows owner merge. WEB-04 and WEB-05 remain queued in [execution order](EXECUTION_PLAN.md#official-website).
+[WEB-03 #270](https://github.com/papercraftgames/Estragon/issues/270) is **Done**. The owner merged PR #276 at `ab6b1c3`. The Examples index, Counter walkthrough, native PNG and source manifest returned HTTPS 200 after the [Pages deployment](https://github.com/papercraftgames/Estragon/actions/runs/47468967513).
+
+[WEB-04 #271](https://github.com/papercraftgames/Estragon/issues/271) has merged [Go Do source](https://github.com/papercraftgames/estragon-demos/pull/1) at `640ed698`. The website phase on `website/demo-showcase` adds the Threshold showcase, links to the native app, and offers an on-demand Counter export. The [review evidence](../website/evidence/web04/README.md) records preview verification. The live issue tracks owner review and post-merge Pages validation. WEB-05 remains queued.
 
 > **RELEASE-01 #206 — Beta readiness.** The current milestone closes out the [core-first roadmap](PROJECT_BASELINE_2026-11-18.md) with corrected public docs and a bounded distribution check. The live issue and sole PR track review. The owner merges and controls any subsequent publication. [Beta.60 audit and current-source evidence](PACKAGING.md#beta-readiness-audit--release-01-206).
 >

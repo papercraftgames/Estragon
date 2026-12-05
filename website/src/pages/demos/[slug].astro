@@ -1,0 +1,53 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import DemoImage from '../../components/DemoImage.astro';
+import CounterStage from '../../components/CounterStage.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/demos.css';
+
+export async function getStaticPaths() {
+  return (await getCollection('demos')).map(demo => ({
+    params: { slug: demo.id },
+    props: { demo },
+  }));
+}
+
+const { demo } = Astro.props;
+const home = await getEntry('site', 'home');
+if (!home) throw new Error('Missing shared site navigation');
+const { navigation, footer } = home.data;
+const { title, description, platform, capabilities, source, launch, poster } = demo.data;
+const { Content } = await render(demo);
+---
+
+<BaseLayout title={`${title} · Estragon demos`} {description} {navigation} {footer}>
+  <article class="showcase frame">
+    <header class="showcase-header">
+      <div>
+        <div class="showcase-kicker">
+          <a href="/demos/">All demos</a>
+          <span class="eyebrow">{platform}</span>
+        </div>
+        <h1>{title}</h1>
+      </div>
+      <div>
+        <p class="demo-lead">{description}</p>
+        <div class="demo-actions">
+          <a class="demo-button" href={launch.href}>{launch.label} <span aria-hidden="true">→</span></a>
+          <a href={source.href}>{source.label}</a>
+        </div>
+      </div>
+    </header>
+    {demo.id === 'counter' ? <section id="play" aria-label="Interactive Counter"><CounterStage {poster} /></section> : <figure>
+      <div class="demo-poster"><DemoImage {poster} /></div>
+      <figcaption class="demo-poster-note">{poster.caption} <a href={poster.src}>View full-size capture</a></figcaption>
+    </figure>}
+    <div class="demo-details" id="run">
+      <aside aria-label="Estragon features">
+        <p class="eyebrow">Estragon features</p>
+        <ul>{capabilities.map(capability => <li>{capability}</li>)}</ul>
+      </aside>
+      <div class="demo-prose"><Content /></div>
+    </div>
+  </article>
+</BaseLayout>
