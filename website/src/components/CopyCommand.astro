@@ -3,11 +3,14 @@ import CopyButton from './CopyButton.astro';
 
 interface Props {
   command: string;
+  label?: string;
+  subject?: string;
+  recipe?: string;
 }
-const { command } = Astro.props;
+const { command, label = 'Copy command', subject = 'Command', recipe } = Astro.props;
 ---
 
-<div class="command" data-copy-command data-copy-container>
+<div class="command" data-copy-command data-copy-container data-run-recipe={recipe}>
   <code data-copy-target>{command}</code>
-  <CopyButton label="Copy command" subject="Command" />
+  <CopyButton {label} {subject} />
 </div>

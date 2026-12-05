@@ -2,6 +2,9 @@
 import { examplesRevision, repository, sourceURL } from '../lib/documentation-source';
 import { capturePath, inspectExample, readCapture } from '../lib/native-example';
 import type { Article } from '../lib/documentation';
+import { checkoutRun } from '../lib/run-instructions';
+import CopyCommand from './CopyCommand.astro';
+import RunEnvironment from './RunEnvironment.astro';
 
 interface Props {
   example: NonNullable<Article['data']['example']>;
@@ -21,31 +24,30 @@ const url = (path: string) => sourceURL(path, undefined, examplesRevision);
 </div>
 <section aria-labelledby="run-this-scene">
   <h2 id="run-this-scene">Run this scene</h2>
+  <RunEnvironment folder="Estragon" />
+  <CopyCommand
+    command={checkoutRun(example.scene, details.generated)}
+    label="Copy scene commands"
+    subject="Scene commands"
+    recipe={slug}
+  />
+  <p>The block imports the checkout and launches <code>res://{example.scene}</code> directly.</p>
   <p>
     Prior native coverage for this example used {example.proof.engines.join(' and ')}.
     {example.proof.qualification}
     <a href={url(example.proof.report)}>Native verification</a> ·
     <a href={`${repository}/commit/${example.proof.revision}`}>Tested revision</a>
   </p>
-  <ol>
-    <li>
-      Open <code>project.godot</code> from the
-      <a href={`${repository}/tree/${examplesRevision}`}>reviewed Estragon checkout</a>.
-      Enable the included Estragon plugin at <code>res://addons/estragon/editor/plugin.cfg</code>.
-    </li>
-    <li>
-      Open <code>res://{example.scene}</code> and choose <strong>Run Current Scene</strong>.
-      Godot attaches <code>{details.generated}</code> to the scene’s {details.rootType} root.
-    </li>
-    <li>
-      Edit <code>{example.source}</code> and save to rebuild.
-      {details.configured
-        ? ' The checkout already lists its folder in the Gogo source roots.'
-        : <> Before editing, append <code>{details.folder}</code> to <code>source_roots</code> in
-          the checkout’s <code>gogo.config.json</code>. Reopen the project so Godot picks up the configuration.</>}
-      The existing generated Script lets you open the scene immediately.
-    </li>
-  </ol>
+  <p>
+    To edit the scene, open <code>project.godot</code> in the
+    <a href={`${repository}/tree/${examplesRevision}`}>reviewed Estragon checkout</a>.
+    Enable <code>res://addons/estragon/editor/plugin.cfg</code>, then edit
+    <code>{example.source}</code> and save to rebuild.
+    {details.configured
+      ? ' The checkout already lists its folder in the Gogo source roots.'
+      : <> Before editing, append <code>{details.folder}</code> to <code>source_roots</code> in
+        the checkout’s <code>gogo.config.json</code>. Reopen the project so Godot picks up the configuration.</>}
+  </p>
   {example.installed === 'counter' ? (
     <p>
       For a project with the published beta, copy the two source files from the links above into

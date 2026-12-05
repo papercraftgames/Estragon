@@ -1,0 +1,23 @@
+---
+interface Props { folder: string; usesYarn?: boolean }
+const { folder, usesYarn = false } = Astro.props;
+---
+
+<p>
+  Install Git and <a href="https://github.com/godotengine/godot/releases/tag/4.7-stable">Godot 4.7.0</a>
+  with Compatibility rendering.
+  {usesYarn
+    ? ' Install Node.js with Corepack on your PATH. Corepack runs the pinned Yarn 1.22.22.'
+    : ' This checkout includes the addon and generated script. It needs no Yarn or npm install.'}
+</p>
+<ul>
+  <li><strong>macOS</strong> uses <code>/Applications/Godot.app/Contents/MacOS/Godot</code>.</li>
+  <li><strong>Linux</strong> looks for <code>godot</code> or <code>godot4</code> on your PATH.</li>
+  <li><strong>Other locations</strong> can set <code>godot</code> in the block to the quoted absolute executable path.</li>
+  <li><strong>Windows</strong> setup is unverified here. The block uses POSIX shell syntax.</li>
+</ul>
+<p>Paste the whole block into a terminal where you want the new <code>{folder}</code> folder.</p>
+<p>
+  <strong>Existing checkout.</strong> Set <code>existing_checkout</code> in the block to the quoted
+  absolute path of your <code>{folder}</code> folder. The recipe uses its current source.
+</p>
