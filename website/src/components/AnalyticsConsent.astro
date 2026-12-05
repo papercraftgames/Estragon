@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import { articleURL } from '../lib/documentation';
+
+interface Props { pathname: string }
+const { pathname } = Astro.props;
+const articles = await getCollection('articles');
+const demos = await getCollection('demos');
+const routes = ['/', '/demos/', ...articles.map(articleURL), ...demos.map(demo => `/demos/${demo.id}/`)];
+const [, section, item] = pathname.split('/');
+const pageType = section || 'home';
+const slug = item || (section ? 'index' : 'home');
+---
+
+<div
+  data-analytics-consent
+  data-enabled={import.meta.env.PUBLIC_ESTRAGON_ANALYTICS_READY === 'true' ? 'true' : 'false'}
+  data-canonical-path={pathname}
+  data-page-type={pageType}
+  data-content-slug={slug}
+  data-routes={routes.join(' ')}
+>
+  <button type="button" data-privacy-open aria-haspopup="dialog" hidden>Privacy settings</button>
+  <dialog aria-labelledby="analytics-heading" aria-describedby="analytics-description">
+    <h2 id="analytics-heading">Optional analytics</h2>
+    <p id="analytics-description">Allow Google Analytics to measure which pages, examples and browser demos people use. Your choice is saved here. You can change it in Privacy settings.</p>
+    <p data-privacy-status role="status"></p>
+    <div class="analytics-actions">
+      <button type="button" data-privacy-allow>Allow analytics</button>
+      <button type="button" data-privacy-decline>Decline analytics</button>
+      <form method="dialog"><button type="submit">Close</button></form>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  button {
+    min-height: 44px;
+    font: inherit;
+    font-weight: bold;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    padding: .35rem .65rem;
+    cursor: pointer;
+  }
+  button:disabled { cursor: default; font-weight: normal; }
+  button:hover:not(:disabled) { color: var(--paper); background: var(--ink); }
+  dialog {
+    position: fixed;
+    z-index: 5;
+    inset: auto var(--gutter) 1rem auto;
+    margin: 0;
+    width: min(30rem, calc(100% - 2 * var(--gutter)));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    border: 1px solid var(--ink);
+    padding: 1rem;
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: 0 0 0 3px var(--paper);
+  }
+  dialog h2 { font: 400 1.4rem/1.2 var(--display); }
+  dialog p { margin-block: .5rem; text-align: left; }
+  .analytics-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+</style>
+
+<script>
+  import { initAnalytics } from '../lib/analytics';
+  const consent = document.querySelector<HTMLElement>('[data-analytics-consent]');
+  if (consent) initAnalytics(consent);
+</script>

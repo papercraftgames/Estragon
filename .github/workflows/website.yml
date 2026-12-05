@@ -58,6 +58,7 @@ jobs:
         working-directory: website
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
+      PUBLIC_ESTRAGON_ANALYTICS_READY: ${{ vars.ESTRAGON_ANALYTICS_READY }}
     steps:
       - uses: actions/checkout@v4
         with:

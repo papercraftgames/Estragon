@@ -12,5 +12,5 @@ const { command, label = 'Copy command', subject = 'Command', recipe } = Astro.p
 
 <div class="command" data-copy-command data-copy-container data-run-recipe={recipe}>
   <code data-copy-target>{command}</code>
-  <CopyButton {label} {subject} />
+  <CopyButton {label} {subject} copyType={recipe ? 'run' : 'install'} />
 </div>
