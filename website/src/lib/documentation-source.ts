@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 export const revision = '1438d6e6e0ab023d853316f1085a6fda7891a088';
+export const examplesRevision = 'a9ec4e8d2c76de81eae5eba68648d94f250e31d4';
 export const repository = 'https://github.com/papercraftgames/Estragon';
 
 export interface Excerpt {
@@ -13,7 +14,7 @@ export interface Excerpt {
 }
 
 export function readRepositoryFile(path: string) {
-  if (!/^(?:README\.md|packages\/estragon\/README\.md|docs\/[A-Z_0-9]+\.md|tests\/responsive\/Recipes\.gogo|(?:addons\/estragon|examples)\/[A-Za-z0-9_/.-]+\.(?:gogo|gd|tscn))$/.test(path) ||
+  if (!/^(?:README\.md|gogo\.config\.json|packages\/estragon\/README\.md|docs\/(?:evidence\/)?[A-Z_0-9]+\.md|tests\/responsive\/Recipes\.gogo|(?:addons\/estragon|examples)\/[A-Za-z0-9_/.-]+\.(?:gogo|gd|tscn))$/.test(path) ||
       path.split('/').some(part => part.startsWith('.'))) {
     throw new Error(`Unexpected documentation source: ${path}`);
   }
@@ -33,6 +34,6 @@ export function readExcerpt({ path, from, to, sha256 }: Excerpt) {
   return excerpt;
 }
 
-export function sourceURL(path: string, range?: { from: number; to: number }) {
-  return `${repository}/blob/${revision}/${path}${range ? `#L${range.from}-L${range.to}` : ''}`;
+export function sourceURL(path: string, range?: { from: number; to: number }, ref = revision) {
+  return `${repository}/blob/${ref}/${path}${range ? `#L${range.from}-L${range.to}` : ''}`;
 }

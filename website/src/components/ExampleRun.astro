@@ -1,0 +1,68 @@
+---
+import { examplesRevision, repository, sourceURL } from '../lib/documentation-source';
+import { capturePath, inspectExample, readCapture } from '../lib/native-example';
+import type { Article } from '../lib/documentation';
+
+interface Props {
+  example: NonNullable<Article['data']['example']>;
+  slug: string;
+}
+const { example, slug } = Astro.props;
+const details = inspectExample(example);
+const capture = example.capture;
+const image = capture ? readCapture(capture) : undefined;
+const url = (path: string) => sourceURL(path, undefined, examplesRevision);
+---
+
+<div class="example-files">
+  <a href={url(example.source)}>View {example.source.split('/').at(-1)}</a>
+  <a href={url(example.scene)}>View {example.scene.split('/').at(-1)}</a>
+  <a href="#full-source">Full Gogo source</a>
+</div>
+<section aria-labelledby="run-this-scene">
+  <h2 id="run-this-scene">Run this scene</h2>
+  <p>
+    Prior native coverage for this example used {example.proof.engines.join(' and ')}.
+    {example.proof.qualification}
+    <a href={url(example.proof.report)}>Native verification</a> ·
+    <a href={`${repository}/commit/${example.proof.revision}`}>Tested revision</a>
+  </p>
+  <ol>
+    <li>
+      Open <code>project.godot</code> from the
+      <a href={`${repository}/tree/${examplesRevision}`}>reviewed Estragon checkout</a>.
+      Enable the included Estragon plugin at <code>res://addons/estragon/editor/plugin.cfg</code>.
+    </li>
+    <li>
+      Open <code>res://{example.scene}</code> and choose <strong>Run Current Scene</strong>.
+      Godot attaches <code>{details.generated}</code> to the scene’s {details.rootType} root.
+    </li>
+    <li>
+      Edit <code>{example.source}</code> and save to rebuild.
+      {details.configured
+        ? ' The checkout already lists its folder in the Gogo source roots.'
+        : <> Before editing, append <code>{details.folder}</code> to <code>source_roots</code> in
+          the checkout’s <code>gogo.config.json</code>. Reopen the project so Godot picks up the configuration.</>}
+      The existing generated Script lets you open the scene immediately.
+    </li>
+  </ol>
+  {example.installed === 'counter' ? (
+    <p>
+      For a project with the published beta, copy the two source files from the links above into
+      <code>examples/counter/</code>. Follow the <a href="/docs/get-started/#run-the-counter">installed Counter steps</a>
+      for the plugin path and preload prefix. Let Godot regenerate the Script.
+    </p>
+  ) : (
+    <p>
+      Use the checkout for this gallery and its companion files. To start inside a project with the
+      Yarn package, follow the <a href="/examples/counter/#run-this-scene">Counter’s installed-package path</a>.
+      When porting authored imports, resolve preloads from the generated directory and point them at the installed addon.
+    </p>
+  )}
+</section>
+{capture && image && (
+  <figure class="example-capture">
+    <img src={capturePath(slug)} alt={capture.alt} width={image.width} height={image.height} loading="lazy" />
+    <figcaption>Native capture · {capture.engine}. {capture.caption} <a href={url(capture.path)}>Original capture</a></figcaption>
+  </figure>
+)}

@@ -1,0 +1,40 @@
+---
+interface Props {
+  label: string;
+  subject: string;
+}
+const { label, subject } = Astro.props;
+---
+
+<button type="button" data-copy-button={subject} hidden>{label}</button>
+<span class="copy-status" role="status"></span>
+
+<script>
+  for (const container of document.querySelectorAll('[data-copy-container]')) {
+    const code = container.querySelector<HTMLElement>('[data-copy-target] code, code[data-copy-target]');
+    const button = container.querySelector<HTMLButtonElement>('[data-copy-button]');
+    const status = container.querySelector('[role="status"]');
+    if (!code || !button || !status) continue;
+
+    const subject = button.dataset.copyButton ?? 'Text';
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      status.textContent = '';
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        status.textContent = `${subject} copied.`;
+      } catch {
+        const selection = window.getSelection();
+        if (!selection) {
+          status.textContent = `Select the ${subject.toLowerCase()} to copy it.`;
+          return;
+        }
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = `${subject} selected. Use your copy shortcut.`;
+      }
+    });
+  }
+</script>

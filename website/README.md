@@ -43,6 +43,20 @@ cross-page anchors. The build publishes `/docs/source-manifest.json` with the
 reviewed revision, linked sources, excerpt ranges and hashes. The [WEB-02
 evidence](evidence/web02/README.md) includes a review copy.
 
+## Native examples
+
+Add a walkthrough under [src/content/articles/examples](src/content/articles/examples/)
+using the existing article layout. Its `example` metadata pins one checked-in
+Gogo file and scene, their SHA-256 digests and the prior native run. The build
+checks the scene root's generated Script attachment and reads the source
+directly for full-file copy. Add exact code excerpts for the lines discussed.
+
+Use a named, source-qualified native capture for an illustrative image. The
+build copies only explicitly referenced PNGs to `/examples/captures/`, preserving
+their original bytes. The source manifest includes the reviewed scene, evidence
+revision and capture provenance. See the [WEB-03 review evidence](evidence/web03/README.md)
+for the selected fixtures and known limits.
+
 ## Artwork and LondonTwo
 
 The [approved Threshold reference](../Assets/Website/estragon-threshold.html) stays
