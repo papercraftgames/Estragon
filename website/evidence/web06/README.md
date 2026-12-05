@@ -76,3 +76,34 @@ The privacy acceptance mode therefore remains blocked on the existing
 destination tag configuration. This proves browser request construction.
 Tag Assistant and actual GA4 receipt still need owner verification after
 the reviewed configuration and site deploy.
+
+## Initialization and cookie scope continuation
+
+The merged Pages deployment had analytics enabled when checked. The public
+container still failed the strict initialization check. In isolated Chrome,
+we tested the published `/gtag/js?id=G-8P9KBTDGF7` and
+`/gtag/js?id=GTM-KSP6B8XZ` scripts with one `config` command containing
+the scoped cookie settings, sanitized location/referrer and
+`send_page_view: false`. Both emitted the raw automatic page view before
+honoring the queued settings. One explicit `page_view` then produced a
+second, sanitized page view. Both created parent-domain GA cookies. The
+site keeps the unified `/gtm.js` loader and adds no explicit page view.
+
+We also tested a local copy of the same published `/gtm.js` script with only
+its existing destination's initialization configuration populated. The
+test fixture used the known synthetic homepage inputs and the cookie,
+privacy and reporting values in the guide. It supplied literal values in
+the destination resource's configuration table. It does not verify GTM
+variable resolution in the owner's published container. The vendor
+runtime code and triggers were unchanged. The strict smoke passed: one sanitized automatic
+page view, direct custom events to the same destination, isolated cookie
+names/domain, and no collection during the tested withdrawal. Seeded
+parent-site cookies survived unchanged. The site's measurement opt-out
+flag is set before its withdrawal consent update and reload. The fixture
+was never served to visitors or sent to Google. The live destination has
+not received that configuration.
+
+Rerun the same smoke with `--require-privacy` against bytes from the
+reviewed destination after the owner applies the configuration. Pause the
+deployed site via the existing flag until the initial page view and cookie
+checks pass.

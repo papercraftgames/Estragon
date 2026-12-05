@@ -111,7 +111,9 @@ try {
   assert.equal(settings.page_type, 'home');
   assert.deepEqual(await page.evaluate(() => (window as Window & { estragonAnalytics?: object }).estragonAnalytics),
     { canonical_path: '/', content_slug: 'home', page_type: 'home', page_location: canonical + '/', page_referrer: 'https://github.com/',
-      campaign_source: 'github', campaign_medium: 'email' });
+      campaign_source: 'github', campaign_medium: 'email', cookie_prefix: 'estragon',
+      cookie_domain: 'estragon.papercraft.games', cookie_path: '/', allow_google_signals: false,
+      allow_ad_personalization_signals: false });
   assert(!JSON.stringify(granted).includes('private-token'));
   assert.equal((await events('source_copy')).length, 0);
   await page.locator('[data-analytics-section="hero"]').scrollIntoViewIfNeeded();

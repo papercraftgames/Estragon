@@ -3,6 +3,7 @@ import { analyticsSections, snippetIds, type AnalyticsAttribution, type Analytic
 
 const container = 'GTM-KSP6B8XZ';
 const measurementId = 'G-8P9KBTDGF7';
+const disableMeasurement = `ga-disable-${measurementId}` as const;
 const canonicalOrigin = 'https://estragon.papercraft.games';
 const storageKey = 'estragon.analytics.v1';
 const denied = {
@@ -255,9 +256,11 @@ export function initAnalytics(panel: HTMLElement) {
 
   const analyticsWindow = window as Window & {
     dataLayer?: unknown[];
-    estragonAnalytics?: Readonly<AnalyticsAttribution & Record<string, string>>;
+    estragonAnalytics?: Readonly<AnalyticsAttribution & Record<string, string | boolean>>;
+    [disableMeasurement]?: boolean;
   };
   dataLayer = analyticsWindow.dataLayer ??= [];
+  analyticsWindow[disableMeasurement] = true;
   pushCommand('consent', 'default', denied);
   const open = panel.querySelector<HTMLButtonElement>('[data-privacy-open]')!;
   const settings = panel.querySelector<HTMLDialogElement>('dialog')!;
@@ -269,17 +272,19 @@ export function initAnalytics(panel: HTMLElement) {
   const start = () => {
     if (active || privacySignal()) return;
     page = attribution();
-    // Initialization can run before queued set commands. The single destination
-    // tag can read these sanitized settings synchronously via GTM JS Variables.
-    analyticsWindow.estragonAnalytics = Object.freeze({ ...context, ...page });
-    active = true;
-    pushCommand('consent', 'update', { ...denied, analytics_storage: 'granted' });
-    pushCommand('js', new Date());
-    pushCommand('set', {
+    // The destination's Initialization trigger can run before queued commands.
+    // Its Configuration settings can read the same values directly.
+    const initialization = Object.freeze({
       ...context, ...page,
       allow_google_signals: false, allow_ad_personalization_signals: false,
       cookie_prefix: 'estragon', cookie_domain: location.hostname, cookie_path: '/',
     });
+    analyticsWindow.estragonAnalytics = initialization;
+    analyticsWindow[disableMeasurement] = false;
+    active = true;
+    pushCommand('consent', 'update', { ...denied, analytics_storage: 'granted' });
+    pushCommand('js', new Date());
+    pushCommand('set', { ...initialization });
     dataLayer.push(context, { 'gtm.start': Date.now(), event: 'gtm.js' });
     // The optimized destination emits its initial page view. No page_view or config command here.
     cleanUp = collectEngagement();
@@ -295,6 +300,8 @@ export function initAnalytics(panel: HTMLElement) {
       active ? 'Analytics is on.' : 'Analytics is off.';
   };
   const stop = () => {
+    // Disable the destination before consent updates and unload can flush hits.
+    analyticsWindow[disableMeasurement] = true;
     const wasActive = active;
     active = false;
     delete analyticsWindow.estragonAnalytics;
