@@ -59,7 +59,10 @@ static func _family_valid(family: Variant) -> bool:
 	if not family is String or family.length() > 1200:
 		return false
 	var parts: PackedStringArray = family.split("::")
-	return parts.size() == 2 and _relative(parts[0]) and parts[0].ends_with(".gogo") and parts[1].is_valid_identifier()
+	if parts.size() != 2 or not _relative(parts[0]) or not parts[0].ends_with(".gogo"):
+		return false
+	var method := parts[1]
+	return method.is_valid_identifier() or RegEx.create_from_string("^[\\p{L}_][\\p{L}\\p{N}\\p{M}_]*\\z").search(method) != null
 
 static func valid_payload(modules: Dictionary, removed: Array) -> bool:
 	if modules.size() > MAX_MODULES or removed.size() > MAX_FAMILIES:

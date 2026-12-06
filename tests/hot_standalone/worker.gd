@@ -34,16 +34,15 @@ func execute(command: String) -> Dictionary:
 		"build":
 			report = workspace.build()
 			var accepted := workspace.offer(report)
-			var next := workspace.next_revision()
-			if not next.is_empty():
-				packet = next
-				mail.write("packet", packet)
-			return {"ok": report.ok, "accepted": accepted, "planned": not next.is_empty(),
-				"revision": workspace.serial(), "status": workspace.status, "diagnostics": report.diagnostics}
+			var planned := stage()
+			return {"ok": report.ok, "accepted": accepted, "planned": planned,
+				"revision": workspace.serial(), "status": workspace.status, "outcome": workspace.outcome, "diagnostics": report.diagnostics}
+		"next":
+			return {"planned": stage(), "outcome": workspace.outcome}
 		"ack":
 			var ack: Array = mail.read("ack")
 			var accepted := workspace.acknowledge(ack[0], ack[1], ack[2])
-			return {"accepted": accepted, "status": workspace.status, "result": workspace.last_result}
+			return {"accepted": accepted, "status": workspace.status, "outcome": workspace.outcome, "result": workspace.last_result}
 		"bad-ack":
 			var ack: Array = mail.read("ack")
 			return {"stale": workspace.acknowledge(ack[0], ack[1] - 1, ack[2]),
@@ -79,3 +78,11 @@ func execute(command: String) -> Dictionary:
 			file.store_string("extends RefCounted\n")
 			return {"changed": true}
 	return {"unknown": command}
+
+func stage() -> bool:
+	var next := workspace.next_revision()
+	if next.is_empty():
+		return false
+	packet = next
+	mail.write("packet", packet)
+	return true

@@ -33,7 +33,7 @@ for (const engine of args.engines) {
     const mailbox = path.join(box.workspace, 'mailbox');
     fs.mkdirSync(out);
     fs.mkdirSync(mailbox, { mode: 0o700 });
-    const token = randomBytes(32).toString('hex');
+    let token = randomBytes(32).toString('hex');
     const launch = token + ':' + box.project;
     const env = { ...box.env, HOT02_MAILBOX: mailbox, ESTRAGON_STANDALONE_LIVE_VIEW: launch };
     const children: ChildProcess[] = [];
@@ -78,9 +78,9 @@ for (const engine of args.engines) {
     const xdo = (...command: string[]) => execFileSync('xdotool', command, { encoding: 'utf8', timeout: 6000 }).trim();
     const screen = (window: string, name: string) => execFileSync('import', ['-window', window, path.join(out, name + '.png')], { timeout: 6000 });
     const source = path.join(box.project, 'app/Counter.gogo');
-    const artifact = path.join(box.project, '.godot/estragon/live', token);
+    const artifact = () => path.join(box.project, '.godot/estragon/live', token);
     function cleanRevision() {
-        assert.deepEqual(fs.readdirSync(artifact), []);
+        assert.deepEqual(fs.readdirSync(artifact()), []);
     }
     async function apply(expectRejected = false) {
         remove('ack.json');
@@ -96,6 +96,9 @@ for (const engine of args.engines) {
         if (!expectRejected) {
             const draw = await waitJSON<Reply>('shown.json');
             assert.equal(draw.revision, ack.revision);
+        } else {
+            await pause(80);
+            assert(!fs.existsSync(file('shown.json')));
         }
         return receipt;
     }
@@ -203,14 +206,54 @@ for (const engine of args.engines) {
         assert.deepEqual(await game<Counter>('observe'), { ...before, text: 'Repaired view' });
         proof('missing and corrupted fragments and native preflight reject without mutation; repair applies');
 
+        fs.writeFileSync(source, edit('Sent first'));
+        assert.equal((await worker('build')).planned, true);
+        for (const title of ['Queued intermediate', 'Queued latest']) {
+            fs.writeFileSync(source, edit(title));
+            assert.equal((await worker('build')).planned, false);
+        }
+        await apply();
+        assert.equal((await game<Counter>('observe')).text, 'Sent first');
+        assert.equal((await worker('next')).planned, true);
+        await apply();
+        assert.deepEqual(await game<Counter>('observe'), { ...before, text: 'Queued latest' });
+        proof('one in-flight revision and latest validated queued edit coalesce');
+
         assert.deepEqual(await game('stop'), { wrong: false, stopped: true, again: false, reconnected: false });
         assert.equal((await game('apply')).queued, false);
         assert.equal((await worker('stop')).closed, true);
-        assert(!fs.existsSync(artifact));
+        assert(!fs.existsSync(artifact()));
         commandFile('game-command', 'quit');
         await until('game quit', () => runtime.exitCode === 0 ? true : undefined);
         await until('worker quit', () => buildWorker.exitCode === 0 ? true : undefined);
         proof('authenticated stop, no reattach, owned artifact cleanup');
+
+        token = randomBytes(32).toString('hex');
+        env.ESTRAGON_STANDALONE_LIVE_VIEW = token + ':' + box.project;
+        remove('worker-ready.json');
+        remove('game-ready.json');
+        fs.writeFileSync(source, original);
+        const faultWorker = child('worker.gd', 'fault-worker', true, true);
+        await waitJSON('worker-ready.json');
+        const faultGame = child('game.gd', 'fault-game', false, true);
+        assert.equal((await waitJSON<Reply>('game-ready.json')).connected, true);
+        assert.equal((await game('arm-commit-fault')).armed, true);
+        fs.writeFileSync(source, edit('Commit failure').replace('pressed={increment}', 'pressed={reset_count}'));
+        assert.equal((await worker('build')).planned, true);
+        const fault = await apply(true);
+        assert.equal(fault.outcome, 'retired');
+        assert.equal((fault.result as Reply).post_commit, true);
+        assert.match(fault.result?.reason ?? '', /native signal handler could not connect/i);
+        observations.post_commit = fault;
+        assert.equal((await game('apply')).queued, false);
+        assert.equal((await worker('build')).accepted, false);
+        assert.deepEqual(await game('stop'), { wrong: false, stopped: false, again: false, reconnected: false });
+        assert.equal((await worker('stop')).closed, true);
+        assert(!fs.existsSync(artifact()));
+        commandFile('game-command', 'quit');
+        await until('fault game quit', () => faultGame.exitCode === 0 ? true : undefined);
+        await until('fault worker quit', () => faultWorker.exitCode === 0 ? true : undefined);
+        proof('real native post-commit error retires both endpoints and emits no successful first draw');
     } finally {
         for (const process of children) if (process.exitCode === null) process.kill();
         for (const process of children) {

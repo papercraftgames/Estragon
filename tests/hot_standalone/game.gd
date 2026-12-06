@@ -41,6 +41,11 @@ func run() -> void:
 				mail.json("game-reply.json", {"pid": OS.get_process_id(), "counter": counter.get_instance_id(),
 					"title_id": title.get_instance_id(), "button": button.get_instance_id(), "text": title.text,
 					"count": counter.get("count")})
+			"arm-commit-fault":
+				# An imperative duplicate of the next declarative listener causes
+				# a real native connect error only during the commit phase.
+				var button := counter.get_node("UI/Panel/Actions/Increment")
+				mail.json("game-reply.json", {"armed": button.connect("pressed", Callable(counter, "reset_count")) == OK})
 			"stop":
 				var wrong_stop := Session.stop("wrong")
 				var stopped := Session.stop(token)

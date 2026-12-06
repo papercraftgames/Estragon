@@ -13,6 +13,7 @@ var last_result: Dictionary = {}
 var outcome: StringName = &"closed"
 var restart_required := false
 var _last_build := -1
+var _latest_worker_build := -1
 var _verify_disk := true
 var _witness := Witness.new()
 var _memo: Dictionary = {}
@@ -40,6 +41,7 @@ func build() -> Dictionary:
 	var before := _witness.begin()
 	var report := Build.run_build("res://", _witness.retired(before), null, true, before, _memo, not _memo.is_empty())
 	_witness.accept(before, report)
+	_latest_worker_build = report.live_build
 	return report
 
 func open(report: Dictionary, token: String) -> bool:
@@ -96,7 +98,11 @@ func _valid_report(report: Dictionary) -> bool:
 	return _current_report(report)
 
 func _current_report(report: Dictionary) -> bool:
-	if not _verify_disk or report.get("ok") != true:
+	if not _verify_disk:
+		return true
+	if report.live_build != _latest_worker_build:
+		return false
+	if report.get("ok") != true:
 		return true
 	var current: Dictionary = _witness.poll().get("snapshot", {})
 	if current.is_empty() or not current.inventory.errors.is_empty() or report.get("live_inputs") != current.files \
