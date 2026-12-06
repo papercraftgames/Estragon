@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 ## Native project build. No editor UI, processes or external tool configuration.
+const LiveProtocol = preload("../runtime/composition/live_protocol.gd")
 const Profile = preload("profile.tres")
 const Compiler = preload("../compiler/compiler.gd")
 const Validation = preload("../compiler/script_validation.gd")
@@ -28,12 +29,17 @@ var _observed_now: Dictionary = {}
 static func run_build(project: String = "res://", retired: Array = [], dependency_tokens = null, collect_live := false, witness: Dictionary = {}, memo: Dictionary = {}, warm := false) -> Dictionary:
 	var build := new()
 	if dependency_tokens!=null: build._dependency_tokens = dependency_tokens
+	build._project = ProjectSettings.globalize_path(project).simplify_path().trim_suffix("/")
 	build._collect_live = collect_live
+	if collect_live:
+		build._report.live_protocol = LiveProtocol.VERSION
+		build._report.live_project = build._project
+		build._report.live_build = Time.get_ticks_usec()
+		build._report.live_inputs = witness.get("files", {})
 	build._witness = witness
 	build._memo = memo
 	build._native_tokens = memo.get("native_tokens",{})
 	build._warm = warm
-	build._project = ProjectSettings.globalize_path(project).simplify_path().trim_suffix("/")
 	return build._run(retired)
 
 func _fail(message: String) -> void:
