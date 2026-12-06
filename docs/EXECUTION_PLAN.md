@@ -17,6 +17,11 @@ delivery continuation uses the owner-confirmed GA4 destination. Verify
 [initialization privacy and live receipt](../website/docs/analytics.md)
 before closing the issue and resuming the parent-site link.
 
+HOT-02 [#287](https://github.com/papercraftgames/Estragon/issues/287) extracts the SDK-owned
+Live View planner, native fragment staging and session API from HOT-01. The
+standalone native proof and stock regression gate review. Release and IDE
+consumer work follow owner acceptance. [API contract](LIVE_VIEW_SDK.md)
+
 Each step depends on owner acceptance of the preceding step. See [work status](WORK_STATUS.md#official-website) and the live issues for the review and deployment state.
 
 > **Current beta milestone:** [RELEASE-01 #206](https://github.com/papercraftgames/Estragon/issues/206) closes out the existing core-first roadmap with public documentation and a bounded distribution audit. [WORK_STATUS](WORK_STATUS.md) tracks current delivery. The owner accepted [HOT-01 #259](https://github.com/papercraftgames/Estragon/issues/259) after #266 and beta.60. The [current publish-only policy](PACKAGING.md#github-release--npm-publishing-owner-policy-2026-11-25) supersedes the historical release gates below. Future implementation follows actual use and a scoped owner-approved issue.

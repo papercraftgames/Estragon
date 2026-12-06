@@ -184,6 +184,9 @@ Generated GGX factories refer lexically to a private Element preload on the root
 
 ## Gogo Live View
 
+The editor uses the shared [Live View SDK](LIVE_VIEW_SDK.md). Trusted local
+debug tools can use the same planner and receiver in a standalone workflow.
+
 Start local debug Play using **Run Project** or **Run Current Scene**, then
 save a supported edit in the `.gogo` tab. The Gogo panel reports connection,
 applied revisions, rejected builds and edits that require restarting Play.
