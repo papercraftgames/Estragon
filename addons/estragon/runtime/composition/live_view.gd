@@ -75,8 +75,9 @@ func invoke(family: String, arguments: Array):
 	return entry[0].callv(entry[1],arguments)
 
 func _capture(name: String, data: Array) -> bool:
-	if name=="stop" and data.size()==1 and data[0] is String:
-		return stop_session(data[0])
+	if name=="stop" and data.size()==1 and active and data[0]==_token:
+		stop_session.call_deferred(_token)
+		return true
 	if name!="apply" or data.size()!=4 or not data[0] is String or not data[1] is int \
 			or not data[2] is Dictionary or not data[3] is Array:
 		return false
@@ -104,7 +105,6 @@ func _apply(token: String, revision: int, modules: Dictionary, removed: Array) -
 	if not active or token != _token or revision != _pending: return
 	var manager = _manager.get_ref()
 	if manager==null: return
-	_pending = 0
 	_revision = revision
 	var started := Time.get_ticks_usec()
 	var next := implementations.duplicate()
@@ -123,6 +123,12 @@ func _apply(token: String, revision: int, modules: Dictionary, removed: Array) -
 		if not reason.is_empty():
 			for family in entry.methods: deferred[family] = reason
 			continue
+		var receiver := ResourceLoader.load("res://" + module, "GDScript") as GDScript
+		var native_source := receiver.source_code
+		for family in entry.methods:
+			if not native_source.contains(".has_implementation(" + JSON.stringify(family) + ")"):
+				_report(revision, {"rejected": 1, "families": entry.methods.keys(), "reason": "Unknown retained render family for " + module})
+				return
 		var path := artifact(_token,revision,module)
 		var file := FileAccess.open(path, FileAccess.READ) if Protocol.safe_path(path) else null
 		var bytes := PackedByteArray()
@@ -185,6 +191,7 @@ static func _digest(bytes: PackedByteArray) -> String:
 
 func _report(revision: int, result: Dictionary) -> void:
 	if active and revision==_revision and _acknowledge.is_valid():
+		_pending = 0
 		_acknowledge.call(_token, revision, result)
 
 func _shown() -> void:

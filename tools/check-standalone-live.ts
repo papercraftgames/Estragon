@@ -133,7 +133,7 @@ for (const engine of args.engines) {
         assert.equal(connected.duplicate, false);
         assert.equal(connected.debugger, false);
         const window = await until('visible game window', () => {
-            try { return xdo('search', '--onlyvisible', '--name', '^HOT-02 Standalone Counter$').split('\n')[0]; }
+            try { return xdo('search', '--all', '--onlyvisible', '--pid', String(runtime.pid), '--name', '.+').split('\n')[0]; }
             catch { return undefined; }
         });
         xdo('windowactivate', '--sync', window);

@@ -10,6 +10,8 @@ const Protocol = preload("../runtime/composition/live_protocol.gd")
 signal status_changed(message: String)
 var status := ""
 var last_result: Dictionary = {}
+var outcome: StringName = &"closed"
+var restart_required := false
 var _last_build := -1
 var _verify_disk := true
 var _witness := Witness.new()
@@ -64,6 +66,7 @@ func _open(report: Dictionary, token: String, verify_disk: bool) -> bool:
 	_environment = report.live_environment
 	_last_build = report.live_build
 	_token = token
+	outcome = &"ready"
 	return true
 
 func is_open() -> bool:
@@ -84,22 +87,27 @@ func has_queued() -> bool:
 func retire() -> void:
 	_retired = true
 	_queued = null
+	outcome = &"retired"
 
 func _valid_report(report: Dictionary) -> bool:
 	if report.get("live_protocol") != Protocol.VERSION or report.get("live_project") != Protocol.project() \
 			or not report.get("live_build") is int or report.live_build <= _last_build:
 		return false
+	return _current_report(report)
+
+func _current_report(report: Dictionary) -> bool:
 	if not _verify_disk or report.get("ok") != true:
 		return true
 	var current: Dictionary = _witness.poll().get("snapshot", {})
 	if current.is_empty() or not current.inventory.errors.is_empty() or report.get("live_inputs") != current.files \
 			or report.get("live_environment", {}).get("classes") != current.classes:
 		return false
-	if report.get("live", {}).size() != current.inventory.sources.size() or not report.get("background_artifacts") is Dictionary:
+	if not report.get("live") is Dictionary or report.live.size() != current.inventory.sources.size() \
+			or not report.get("background_artifacts") is Dictionary:
 		return false
 	for source in current.inventory.sources:
 		var output := Build.output_for(source)
-		if not report.live.has(output) or report.live[output].get("source") != source:
+		if not report.live.get(output) is Dictionary or report.live[output].get("source") != source:
 			return false
 		for suffix in ["", ".map.json"]:
 			var path := "res://" + output + str(suffix)
@@ -124,12 +132,13 @@ func acknowledge(token: String, revision: int, result: Dictionary) -> bool:
 	if last_result.get("post_commit",false):
 		_retired = true
 		_queued = null
-		_set_status("Live View stopped after a native commit error. Restart Play. "+last_result.reason)
+		restart_required = true
+		_set_status("Live View stopped after a native commit error. Restart Play. "+last_result.reason, &"retired")
 		return true
 	if last_result.get("rejected",0)>0:
 		for family in last_result.get("families",[]):
 			_rejected[family] = {"fingerprint":_sent.get(family),"reason":last_result.get("reason","running view failed preflight")}
-		_set_status("Live View rejected revision %d. %s"%[_serial,last_result.get("reason","The running view failed preflight.")])
+		_set_status("Live View rejected revision %d. %s"%[_serial,last_result.get("reason","The running view failed preflight.")], &"rejected")
 	else:
 		for family in last_result.get("deferred",{}):
 			_deferred[family] = {"fingerprint":_sent[family],"context":_sent_context[family],"reason":last_result.deferred[family]}
@@ -139,9 +148,9 @@ func acknowledge(token: String, revision: int, result: Dictionary) -> bool:
 		var suffix := " "+_blocked if not _blocked.is_empty() else ""
 		if not last_result.get("deferred",{}).is_empty(): suffix += " "+str(last_result.deferred.values()[0])
 		if not last_result.get("deferred",{}).is_empty() and last_result.get("touched",0)==0:
-			_set_status("Live View revision %d deferred."%_serial+suffix)
+			_set_status("Live View revision %d deferred."%_serial+suffix, &"deferred")
 		else:
-			_set_status("Live View revision %d applied (%d views, %d property writes)."%[_serial,last_result.get("renders",0),last_result.get("writes",0)]+suffix)
+			_set_status("Live View revision %d applied (%d views, %d property writes)."%[_serial,last_result.get("renders",0),last_result.get("writes",0)]+suffix, &"applied")
 	return true
 
 func offer(report: Dictionary) -> bool:
@@ -150,14 +159,15 @@ func offer(report: Dictionary) -> bool:
 	if not report.ok:
 		_queued = null
 		_blocked = ""
-		_set_status("Live View kept the last valid revision. Fix the Gogo build errors.")
+		_set_status("Live View kept the last valid revision. Fix the Gogo build errors.", &"invalid_build")
 		return true
 	if not report.has("live"): return false
 	if report.get("live_environment",{})!=_environment:
 		_queued = null
-		_set_status("Live View: restart required because native dependencies or project configuration changed.")
+		restart_required = true
+		_set_status("Live View: restart required because native dependencies or project configuration changed.", &"restart_required")
 		return true
-	_queued = report.live
+	_queued = report
 	return true
 
 func _barrier(output: String, compiled: Dictionary, visited: Dictionary) -> String:
@@ -179,8 +189,12 @@ func _barrier(output: String, compiled: Dictionary, visited: Dictionary) -> Stri
 
 func next_revision() -> Array:
 	if _queued==null or _retired or _in_flight: return []
-	var compiled: Dictionary = _queued
+	var report: Dictionary = _queued
 	_queued = null
+	if not _current_report(report):
+		_set_status("Live View discarded a superseded build. Validate the current source again.", &"stale_build")
+		return []
+	var compiled: Dictionary = report.live
 	var desired := {}
 	var modules := {}
 	var removed := []
@@ -246,12 +260,13 @@ func next_revision() -> Array:
 	for family in _applied:
 		if not desired.has(family): removed.append(family)
 	_blocked = ""
-	if not blocked.is_empty(): _blocked = "Live View: restart required. "+blocked[0]+"."
+	restart_required = not blocked.is_empty()
+	if restart_required: _blocked = "Live View: restart required. "+blocked[0]+"."
 	elif not refused.is_empty(): _blocked = "Live View retained the last valid view. "+refused[0]
 	if modules.is_empty() and removed.is_empty():
 		_clear_artifacts()
-		if not _blocked.is_empty(): _set_status(_blocked)
-		elif not status.contains("connected"): _set_status("Live View is already current.")
+		if not _blocked.is_empty(): _set_status(_blocked, &"restart_required" if restart_required else &"retained")
+		else: _set_status("Live View is already current.", &"current")
 		return []
 	_sent_context.clear()
 	for fragment in modules.values():
@@ -260,12 +275,13 @@ func next_revision() -> Array:
 		for family in fragment.methods: _sent_context[family] = context
 	if not Protocol.valid_payload(modules, removed):
 		_clear_artifacts()
-		_set_status("Live View: restart required. The revision exceeds the local protocol bounds.")
+		restart_required = true
+		_set_status("Live View: restart required. The revision exceeds the local protocol bounds.", &"restart_required")
 		return []
 	_serial += 1
 	_sent = desired
 	_in_flight = true
-	_set_status("Live View applying revision %d."%_serial)
+	_set_status("Live View applying revision %d."%_serial, &"in_flight")
 	return [_token,_serial,modules,removed]
 
 func _stage(output: String, module: Dictionary, names: Array, serial: int) -> Dictionary:
@@ -441,8 +457,10 @@ func close() -> void:
 	_environment = {}
 	_last_build = -1
 	last_result = {}
-	_set_status("")
+	restart_required = false
+	_set_status("", &"closed")
 
-func _set_status(message: String) -> void:
+func _set_status(message: String, state: StringName) -> void:
+	outcome = state
 	status = message
 	status_changed.emit(message)

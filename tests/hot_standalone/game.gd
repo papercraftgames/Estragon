@@ -15,6 +15,8 @@ func run() -> void:
 	connected = Session.connect_local(token, acknowledge, drawn)
 	var duplicate := Session.connect_local(token, acknowledge)
 	root.title = "HOT-02 Standalone Counter"
+	root.show()
+	DisplayServer.window_set_title(root.title)
 	root.size = Vector2i(640, 385)
 	counter = load("res://app/generated/Counter.gd").new()
 	root.add_child(counter)
