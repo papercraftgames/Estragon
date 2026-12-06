@@ -1,7 +1,6 @@
 @tool
 extends RefCounted
 ## Wire values shared by the native stager and receiver.
-const Scope = preload("../../compiler/project_sources.gd")
 const VERSION := 1
 const DIRECTORY := "res://.godot/estragon/live/"
 const MAX_ARTIFACT := 4194304
@@ -38,7 +37,17 @@ static func artifact(token: String, revision: int, module: String) -> String:
 	return session_directory(token).path_join(str(revision) + "-" + module.sha256_text() + ".gd")
 
 static func safe_path(path: String) -> bool:
-	return Scope.new().safe(ProjectSettings.globalize_path(path))
+	# Native export packs include runtime resources without the compiler.
+	var root := project()
+	var current := ProjectSettings.globalize_path(path).simplify_path()
+	if not current.begins_with(root + "/"):
+		return false
+	while current != root:
+		var directory := DirAccess.open(current.get_base_dir())
+		if directory != null and directory.has_method("is_link") and directory.call("is_link", current.get_file()):
+			return false
+		current = current.get_base_dir()
+	return true
 
 static func _relative(path: Variant) -> bool:
 	if not path is String or path.is_empty() or path.length() > 1024 or path.is_absolute_path() \
