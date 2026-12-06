@@ -1,7 +1,7 @@
 /** Opt-in native proof of the SDK Live View contract with file mailboxes. */
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
@@ -46,7 +46,7 @@ for (const engine of args.engines) {
         const fd = fs.openSync(path.join(out, label + '.log'), 'w', 0o600);
         const process = spawn(box.binary, ['--path', box.project, '--audio-driver', 'Dummy',
             ...(headless ? ['--headless'] : []), '--script', 'res://fixture/' + script],
-        { env: optIn ? env : { ...env, ESTRAGON_STANDALONE_LIVE_VIEW: '' }, stdio: ['ignore', fd, fd] });
+        { env: optIn ? env : { ...env, ESTRAGON_STANDALONE_LIVE_VIEW: token + ':' + box.workspace }, stdio: ['ignore', fd, fd] });
         fs.closeSync(fd);
         children.push(process);
         return process;
@@ -78,7 +78,7 @@ for (const engine of args.engines) {
     const xdo = (...command: string[]) => execFileSync('xdotool', command, { encoding: 'utf8', timeout: 6000 }).trim();
     const screen = (window: string, name: string) => execFileSync('import', ['-window', window, path.join(out, name + '.png')], { timeout: 6000 });
     const source = path.join(box.project, 'app/Counter.gogo');
-    const artifact = () => path.join(box.project, '.godot/estragon/live', token);
+    const artifact = () => path.join(box.project, '.godot/estragon/live', createHash('sha256').update(token).digest('hex'));
     function cleanRevision() {
         assert.deepEqual(fs.readdirSync(artifact()), []);
     }

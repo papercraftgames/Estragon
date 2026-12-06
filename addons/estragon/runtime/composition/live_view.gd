@@ -123,7 +123,8 @@ func _apply(token: String, revision: int, modules: Dictionary, removed: Array) -
 		if not reason.is_empty():
 			for family in entry.methods: deferred[family] = reason
 			continue
-		var receiver := ResourceLoader.load("res://" + module, "GDScript") as GDScript
+		var receiver_path := "res://" + str(module)
+		var receiver := ResourceLoader.load(receiver_path, "GDScript") as GDScript
 		var native_source := receiver.source_code
 		for family in entry.methods:
 			if not native_source.contains(".has_implementation(" + JSON.stringify(family) + ")"):

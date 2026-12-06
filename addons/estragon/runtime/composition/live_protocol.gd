@@ -31,8 +31,11 @@ static func _digest_valid(value: Variant) -> bool:
 			return false
 	return true
 
+static func session_directory(token: String) -> String:
+	return DIRECTORY + token.sha256_text()
+
 static func artifact(token: String, revision: int, module: String) -> String:
-	return DIRECTORY + token + "/" + str(revision) + "-" + module.sha256_text() + ".gd"
+	return session_directory(token).path_join(str(revision) + "-" + module.sha256_text() + ".gd")
 
 static func safe_path(path: String) -> bool:
 	return Scope.new().safe(ProjectSettings.globalize_path(path))

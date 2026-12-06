@@ -60,7 +60,7 @@ func _open(report: Dictionary, token: String, verify_disk: bool) -> bool:
 	_verify_disk = verify_disk
 	if not _valid_report(report):
 		return false
-	var directory := Protocol.DIRECTORY + token
+	var directory := Protocol.session_directory(token)
 	if DirAccess.dir_exists_absolute(directory) or not Protocol.safe_path(directory) \
 			or DirAccess.make_dir_recursive_absolute(Protocol.DIRECTORY) != OK or DirAccess.make_dir_absolute(directory) != OK:
 		return false
@@ -447,7 +447,7 @@ func _clear_artifacts() -> void:
 
 func close() -> void:
 	_clear_artifacts()
-	if not _token.is_empty(): DirAccess.remove_absolute(Protocol.DIRECTORY+_token)
+	if not _token.is_empty(): DirAccess.remove_absolute(Protocol.session_directory(_token))
 	_token = ""
 	_serial = 0
 	_in_flight = false

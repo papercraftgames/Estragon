@@ -71,15 +71,15 @@ successful first-draw callback. Native mutation may already have occurred.
 A pre-commit rejection retains the prior accepted implementation.
 
 The revision message has no source or arbitrary artifact paths. The runtime
-derives the artifact path from the token, serial and canonical generated
+derives the artifact path from a token digest, serial and canonical generated
 module name under `.godot/estragon/live`. It checks the fragment digest, its
 retained receiver and generated dependencies, compiler-owned family identity,
 and native Script methods before the same composition preflight and commit.
 Wrong tokens and out-of-order or malformed requests receive no ACK. The worker
-owns the private session directory and staged artifacts until acknowledgement
+owns the session directory and staged artifacts until acknowledgement
 or close. After a failure or disconnect, stop or observe exit of the owned game
 before abandoning its in-flight artifacts. A tool that is killed can leave a
-disposable token directory behind. Use a new token for a new game.
+disposable session directory behind. Use a new token for a new game.
 
 Use a trusted local project and trusted SDK worker. Keep the token private to
 the owned pair. A transport adapter should enforce local access and bound
