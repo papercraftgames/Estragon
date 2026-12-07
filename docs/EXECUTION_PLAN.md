@@ -1,5 +1,13 @@
 # Estragon execution plan — Codex-sized delivery
 
+## Shared SDK
+
+HOT-02 [#287](https://github.com/papercraftgames/Estragon/issues/287) extracts the SDK-owned
+Live View planner, native fragment staging and session API from HOT-01. The
+standalone native proof and stock regression gate review. Release and IDE
+consumer work follow owner acceptance. [API contract](LIVE_VIEW_SDK.md) ·
+[Native evidence](evidence/HOT02_STANDALONE.md)
+
 ## Official website
 
 The owner configured the `estragon.papercraft.games` subdomain and selected the Threshold homepage. The independent website first deployed after the owner merged WEB-01. Website documentation changes pass static source integrity checks before deployment.
@@ -16,11 +24,6 @@ WEB-04A and adds consent-gated analytics on the Estragon site. The direct
 delivery continuation uses the owner-confirmed GA4 destination. Verify
 [initialization privacy and live receipt](../website/docs/analytics.md)
 before closing the issue and resuming the parent-site link.
-
-HOT-02 [#287](https://github.com/papercraftgames/Estragon/issues/287) extracts the SDK-owned
-Live View planner, native fragment staging and session API from HOT-01. The
-standalone native proof and stock regression gate review. Release and IDE
-consumer work follow owner acceptance. [API contract](LIVE_VIEW_SDK.md)
 
 Each step depends on owner acceptance of the preceding step. See [work status](WORK_STATUS.md#official-website) and the live issues for the review and deployment state.
 

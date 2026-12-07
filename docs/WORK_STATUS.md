@@ -6,6 +6,7 @@
 editor-independent [Live View SDK](LIVE_VIEW_SDK.md). The live issue and sole
 PR track proof and review. Owner merge and a separately approved release are
 prerequisites for the [IDE consumer](https://github.com/papercraftgames/estragon-ide/issues/13).
+[Native evidence](evidence/HOT02_STANDALONE.md)
 
 ## Official website
 

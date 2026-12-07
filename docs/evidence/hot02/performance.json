@@ -1,0 +1,460 @@
+{
+  "baseline": {
+    "provenance": {
+      "source": "92e73d0ab7fb45ca3dec61b4460be4c7775ac712",
+      "dirty": false,
+      "engine": "4.7.stable.official.5b4e0cb0f",
+      "binary_sha256": "f85bbc6b15e22416c7d797cd60b63286dd67b9cb13498847056c18520ae55a75",
+      "command": [
+        "/usr/local/bin/node",
+        "/Users/ryan/Projects/Estragon-hot-02-baseline/tools/check-hot-reload.ts",
+        "--mode",
+        "product",
+        "--scaling",
+        "--unaffected=10",
+        "--wide-method=72",
+        "--samples=6",
+        "--engine",
+        "4.7=/proof/Godot_v4.7-stable_linux.x86_64",
+        "--output",
+        "/proof/serial-baseline"
+      ],
+      "package": "041c7bcd15b94337439a564af67c4032a5b4487da7ec993fec104d4db54ea975"
+    },
+    "failed": false,
+    "n": 6,
+    "idle_cpu_ms": {
+      "editor": 340,
+      "game": 1670
+    },
+    "first_draw_ms": {
+      "p50": 1359,
+      "p95": 1404
+    },
+    "editor_cpu_ms": {
+      "p50": 1410,
+      "p95": 1520
+    },
+    "game_cpu_ms": {
+      "p50": 1980,
+      "p95": 2080
+    },
+    "debugger_round_trip_us": {
+      "p50": 202036,
+      "p95": 202672
+    },
+    "compile_us": {
+      "p50": 348643,
+      "p95": 363254
+    },
+    "native_load_us": {
+      "p50": 37836,
+      "p95": 50445
+    },
+    "samples": [
+      {
+        "draw_ms": 1304,
+        "frame_ms": 1594,
+        "cpu_to_ack": {
+          "editor": 1520,
+          "game": 1880
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 124112,
+          "background_snapshot_us": 43343,
+          "compile_us": 363254,
+          "discovery_snapshot_us": 353,
+          "event_to_build_us": 89055,
+          "graph_us": 143327,
+          "stage_us": 9170
+        },
+        "native_load_us": 37155,
+        "round_trip_us": 157630,
+        "commit_us": 83039,
+        "compile": 1
+      },
+      {
+        "draw_ms": 1373,
+        "frame_ms": 1572,
+        "cpu_to_ack": {
+          "editor": 1390,
+          "game": 2040
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 120362,
+          "background_snapshot_us": 42620,
+          "compile_us": 352136,
+          "discovery_snapshot_us": 487,
+          "event_to_build_us": 142452,
+          "graph_us": 130046,
+          "stage_us": 8975
+        },
+        "native_load_us": 36549,
+        "round_trip_us": 202036,
+        "commit_us": 84866,
+        "compile": 1
+      },
+      {
+        "draw_ms": 1401,
+        "frame_ms": 1601,
+        "cpu_to_ack": {
+          "editor": 1410,
+          "game": 2080
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 131399,
+          "background_snapshot_us": 42315,
+          "compile_us": 348155,
+          "discovery_snapshot_us": 529,
+          "event_to_build_us": 147277,
+          "graph_us": 130020,
+          "stage_us": 8661
+        },
+        "native_load_us": 37836,
+        "round_trip_us": 202495,
+        "commit_us": 86119,
+        "compile": 1
+      },
+      {
+        "draw_ms": 1359,
+        "frame_ms": 1558,
+        "cpu_to_ack": {
+          "editor": 1520,
+          "game": 1980
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 129271,
+          "background_snapshot_us": 41082,
+          "compile_us": 348643,
+          "discovery_snapshot_us": 334,
+          "event_to_build_us": 70923,
+          "graph_us": 135416,
+          "stage_us": 10640
+        },
+        "native_load_us": 50445,
+        "round_trip_us": 202672,
+        "commit_us": 118857,
+        "compile": 1
+      },
+      {
+        "draw_ms": 1404,
+        "frame_ms": 1604,
+        "cpu_to_ack": {
+          "editor": 1410,
+          "game": 2070
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 130839,
+          "background_snapshot_us": 44059,
+          "compile_us": 353399,
+          "discovery_snapshot_us": 379,
+          "event_to_build_us": 144511,
+          "graph_us": 138901,
+          "stage_us": 11073
+        },
+        "native_load_us": 38446,
+        "round_trip_us": 202421,
+        "commit_us": 84769,
+        "compile": 1
+      },
+      {
+        "draw_ms": 1310,
+        "frame_ms": 1510,
+        "cpu_to_ack": {
+          "editor": 1380,
+          "game": 1930
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 132679,
+          "background_snapshot_us": 42927,
+          "compile_us": 343105,
+          "discovery_snapshot_us": 374,
+          "event_to_build_us": 67846,
+          "graph_us": 129472,
+          "stage_us": 9661
+        },
+        "native_load_us": 40632,
+        "round_trip_us": 202034,
+        "commit_us": 85934,
+        "compile": 1
+      }
+    ]
+  },
+  "candidate": {
+    "provenance": {
+      "source": "e3e2c5c941862282c25bebec755b6829f80979d7",
+      "dirty": false,
+      "engine": "4.7.stable.official.5b4e0cb0f",
+      "binary_sha256": "f85bbc6b15e22416c7d797cd60b63286dd67b9cb13498847056c18520ae55a75",
+      "command": [
+        "/usr/local/bin/node",
+        "/Users/ryan/Projects/Estragon-hot-02/tools/check-hot-reload.ts",
+        "--mode",
+        "product",
+        "--scaling",
+        "--unaffected=10",
+        "--wide-method=72",
+        "--samples=6",
+        "--engine",
+        "4.7=/proof/Godot_v4.7-stable_linux.x86_64",
+        "--output",
+        "/proof/serial-candidate"
+      ],
+      "package": "7966a4b30e284272fcdb974dc2ffd32775fa8b7a2ac53a7feb2d65fb37a5cbfa"
+    },
+    "failed": false,
+    "n": 6,
+    "idle_cpu_ms": {
+      "editor": 190,
+      "game": 1670
+    },
+    "first_draw_ms": {
+      "p50": 1331,
+      "p95": 1392
+    },
+    "editor_cpu_ms": {
+      "p50": 1440,
+      "p95": 1480
+    },
+    "game_cpu_ms": {
+      "p50": 1950,
+      "p95": 2060
+    },
+    "debugger_round_trip_us": {
+      "p50": 202476,
+      "p95": 203075
+    },
+    "compile_us": {
+      "p50": 350578,
+      "p95": 385991
+    },
+    "native_load_us": {
+      "p50": 38745,
+      "p95": 47238
+    },
+    "samples": [
+      {
+        "draw_ms": 1260,
+        "frame_ms": 1553,
+        "cpu_to_ack": {
+          "editor": 1480,
+          "game": 1820
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 121002,
+          "background_snapshot_us": 43417,
+          "compile_us": 350578,
+          "discovery_snapshot_us": 389,
+          "event_to_build_us": 82839,
+          "graph_us": 130195,
+          "stage_us": 8463
+        },
+        "native_load_us": 36883,
+        "round_trip_us": 155824,
+        "commit_us": 83834,
+        "compile": 1
+      },
+      {
+        "draw_ms": 1387,
+        "frame_ms": 1586,
+        "cpu_to_ack": {
+          "editor": 1440,
+          "game": 2030
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 121830,
+          "background_snapshot_us": 42209,
+          "compile_us": 344880,
+          "discovery_snapshot_us": 319,
+          "event_to_build_us": 146237,
+          "graph_us": 130976,
+          "stage_us": 8436
+        },
+        "native_load_us": 47238,
+        "round_trip_us": 202247,
+        "commit_us": 108833,
+        "compile": 1
+      },
+      {
+        "draw_ms": 1324,
+        "frame_ms": 1523,
+        "cpu_to_ack": {
+          "editor": 1400,
+          "game": 1940
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 130411,
+          "background_snapshot_us": 43976,
+          "compile_us": 353033,
+          "discovery_snapshot_us": 385,
+          "event_to_build_us": 64303,
+          "graph_us": 129581,
+          "stage_us": 9429
+        },
+        "native_load_us": 37805,
+        "round_trip_us": 202581,
+        "commit_us": 85507,
+        "compile": 1
+      },
+      {
+        "draw_ms": 1331,
+        "frame_ms": 1531,
+        "cpu_to_ack": {
+          "editor": 1440,
+          "game": 1950
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 126212,
+          "background_snapshot_us": 45681,
+          "compile_us": 354128,
+          "discovery_snapshot_us": 359,
+          "event_to_build_us": 82014,
+          "graph_us": 132262,
+          "stage_us": 10612
+        },
+        "native_load_us": 42641,
+        "round_trip_us": 202476,
+        "commit_us": 89410,
+        "compile": 1
+      },
+      {
+        "draw_ms": 1392,
+        "frame_ms": 1591,
+        "cpu_to_ack": {
+          "editor": 1400,
+          "game": 2060
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 126733,
+          "background_snapshot_us": 41416,
+          "compile_us": 339937,
+          "discovery_snapshot_us": 323,
+          "event_to_build_us": 144674,
+          "graph_us": 133514,
+          "stage_us": 8529
+        },
+        "native_load_us": 38745,
+        "round_trip_us": 203075,
+        "commit_us": 87110,
+        "compile": 1
+      },
+      {
+        "draw_ms": 1375,
+        "frame_ms": 1575,
+        "cpu_to_ack": {
+          "editor": 1470,
+          "game": 2010
+        },
+        "build": {
+          "compiled": 1,
+          "import_cutoffs": 1,
+          "read": 1,
+          "reused": 12,
+          "validated": 13,
+          "written": 2
+        },
+        "timing": {
+          "actual_path_us": 141071,
+          "background_snapshot_us": 45029,
+          "compile_us": 385991,
+          "discovery_snapshot_us": 448,
+          "event_to_build_us": 64198,
+          "graph_us": 136653,
+          "stage_us": 9784
+        },
+        "native_load_us": 41103,
+        "round_trip_us": 202598,
+        "commit_us": 87190,
+        "compile": 1
+      }
+    ]
+  }
+}
