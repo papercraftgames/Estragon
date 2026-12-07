@@ -2,6 +2,12 @@
 
 [DIST-01 #284](https://github.com/papercraftgames/Estragon/issues/284) introduces the [standalone Godot addon ZIP](PACKAGING.md#standalone-godot-addon-zip). The live issue tracks native verification and review. The owner controls the [beta.61 backfill](PACKAGING.md#backfill-beta61-after-merge) and the storefront submissions.
 
+**HOT-02 [#287](https://github.com/papercraftgames/Estragon/issues/287)** adds the
+editor-independent [Live View SDK](LIVE_VIEW_SDK.md). The live issue and sole
+PR track proof and review. Owner merge and a separately approved release are
+prerequisites for the [IDE consumer](https://github.com/papercraftgames/estragon-ide/issues/13).
+[Native evidence](evidence/HOT02_STANDALONE.md)
+
 ## Official website
 
 [WEB-01 #268](https://github.com/papercraftgames/Estragon/issues/268) is **Done**. The owner merged PR #272 at `1438d6e`. The first [Pages deployment](https://github.com/papercraftgames/Estragon/actions/runs/47433366578) succeeded, and the canonical HTTPS homepage, poster and stylesheet returned HTTP 200.

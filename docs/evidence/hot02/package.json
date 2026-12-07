@@ -1,0 +1,16 @@
+{
+  "source": "e3e2c5c941862282c25bebec755b6829f80979d7",
+  "archive_sha256": "7aa85e215c8b7732ae9446e968069aaa2a2910685ea2319b50b107615fd22a52",
+  "preview": "v0.0.0-beta.999",
+  "npm_sha256": "434a8082f3514ba9b5265f423fe64833e83383de1f80b5a66da8d229203a7066",
+  "canonical_uids": 114,
+  "members": 241,
+  "shared_files": {
+    "addons/estragon/development/live_workspace.gd": "caa875b5f31dd16966436b9e84ed7d9c9f68da3f97bd9dc58ac934b65b8e7551",
+    "addons/estragon/development/live_workspace.gd.uid": "0c9711d7892dc955554c0d7bdde25d406b85860b6cec079dd66007ffa7f08e20",
+    "addons/estragon/runtime/composition/live_protocol.gd": "008aeb2b71d925390dc4b93a92944a8b79ceba4b2216f60adb5b0b8772f37c85",
+    "addons/estragon/runtime/composition/live_protocol.gd.uid": "f9390dcff218c3824c3c036a8167092ba62f6f653fb00996376c37a950775b87",
+    "addons/estragon/runtime/composition/live_session.gd": "493a8bb8d05cf039dcc1554578c4bea22b6af7d68628a776d881983921269382",
+    "addons/estragon/runtime/composition/live_session.gd.uid": "db39bce2cba8c15fe6fb1d6d506a38e6b723ec36babfcd8eebb09b40e40a102d"
+  }
+}

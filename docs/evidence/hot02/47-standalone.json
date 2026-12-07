@@ -1,0 +1,90 @@
+{
+  "engine": "4.7.stable.official.5b4e0cb0f",
+  "executable_sha256": "f85bbc6b15e22416c7d797cd60b63286dd67b9cb13498847056c18520ae55a75",
+  "package": "a7103ab22e95cef92d0d24f4865a05704fd0efb3d75cd37ce6310c63635eb3bb",
+  "source": "e3e2c5c941862282c25bebec755b6829f80979d7",
+  "checks": [
+    "opt-in game and separate target worker with native Counter input and no EngineDebugger",
+    "retained native IDs, count and first draw; wrong token, module, family, stale revision, ack and build refused",
+    "invalid and incompatible edits hold the prior view, stale disk report refused, repair and revert preserve count",
+    "missing and corrupted fragments and native preflight reject without mutation; repair applies",
+    "one in-flight revision and latest validated queued edit coalesce",
+    "authenticated stop, no reattach, owned artifact cleanup",
+    "real native post-commit error retires both endpoints and emits no successful first draw"
+  ],
+  "observations": {
+    "before": {
+      "button": 52361692790,
+      "count": 1,
+      "counter": 49895441894,
+      "pid": 12654,
+      "text": "HOT-02 Counter before",
+      "title_id": 51489277520
+    },
+    "apply": {
+      "accepted": true,
+      "outcome": "applied",
+      "result": {
+        "created": 0,
+        "deferred": {},
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 18016,
+        "rejected": 0,
+        "render_commit_us": 44889,
+        "renders": 1,
+        "touched": 1,
+        "writes": 1
+      },
+      "status": "Live View revision 1 applied (1 views, 1 property writes)."
+    },
+    "after": {
+      "button": 52361692790,
+      "count": 1,
+      "counter": 49895441894,
+      "pid": 12654,
+      "text": "HOT-02 Counter after",
+      "title_id": 51489277520
+    },
+    "preflight": {
+      "accepted": true,
+      "outcome": "rejected",
+      "result": {
+        "created": 0,
+        "deferred": {},
+        "families": [
+          "app/Counter.gogo::build_view"
+        ],
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 17265,
+        "reason": "app/Counter.gogo:17:12: invalid length 'width': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained",
+        "rejected": 1,
+        "render_commit_us": 5538,
+        "renders": 0,
+        "touched": 1,
+        "writes": 0
+      },
+      "status": "Live View rejected revision 5. app/Counter.gogo:17:12: invalid length 'width': Invalid length: use a number, px, %, vw/vh/vmin/vmax, in/cm/mm/q/pt/pc or eligible auto; font units and calc are unsupported; previous tree retained"
+    },
+    "post_commit": {
+      "accepted": true,
+      "outcome": "retired",
+      "result": {
+        "created": 0,
+        "deferred": {},
+        "freed": 0,
+        "hosts": 1,
+        "native_load_us": 17709,
+        "post_commit": true,
+        "reason": "app/Counter.gogo:23:17: native signal handler could not connect",
+        "rejected": 1,
+        "render_commit_us": 45876,
+        "renders": 0,
+        "touched": 1,
+        "writes": 0
+      },
+      "status": "Live View stopped after a native commit error. Restart Play. app/Counter.gogo:23:17: native signal handler could not connect"
+    }
+  }
+}

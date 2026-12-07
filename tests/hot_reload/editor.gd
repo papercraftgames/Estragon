@@ -276,22 +276,22 @@ func production() -> void:
 	check(exercise.get("value")=="Typxzed" and exercise.get("count")==1 and exercise.get("listeners")==1,"input and named handler work once after repeated live updates")
 	var continuation := await request(session,"continuation")
 	check(continuation.get("value")==43 and not session.is_breaked(),"unchanged application-owned captured Callable remains executable")
-	var revision: int = addon._live_view._serial
+	var revision: int = addon._live_view._workspace.serial()
 	check(await save_edit(leaf,["Leaf two","Leaf two"]),"stock Script save repeats the same bytes")
 	await get_tree().create_timer(0.8).timeout
-	check(addon._live_view._serial==revision,"unchanged save sends no revision")
+	check(addon._live_view._workspace.serial()==revision,"unchanged save sends no revision")
 	var leaf_script := "res://app/generated/Leaf.gd"
 	var native_before := load(leaf_script)
 	var bytes := FileAccess.get_file_as_bytes(leaf_script)
 	var map := FileAccess.get_file_as_bytes(leaf_script+".map.json")
 	if not await save_edit(leaf,['<Text name="LeafText"','<MissingHotComponent name="LeafText"']): check(false,"invalid source save occurs"); return
 	await wait_for(func(): return not addon.last_report.ok,"invalid Gogo build rejects")
-	check((await request(session,"observe")).get("leaf_text")=="Leaf two" and addon._live_view._serial==revision,"invalid source leaves the last accepted game view")
+	check((await request(session,"observe")).get("leaf_text")=="Leaf two" and addon._live_view._workspace.serial()==revision,"invalid source leaves the last accepted game view")
 	check(FileAccess.get_file_as_bytes(leaf_script)==bytes and FileAccess.get_file_as_bytes(leaf_script+".map.json")==map and load(leaf_script)==native_before,"invalid save preserves published GDScript, map and native Script identity")
 	if not await save_revision(session,leaf,'<MissingHotComponent name="LeafText" text="Leaf two"','<Text name="LeafText" text="Leaf fix"',6): check(false,"repair replaces the invalid save"); return
 	if not await save_edit(leaf,["Import one","Import unsupported"]): check(false,"ordinary method change saved"); return
 	await wait_for(func(): return "restart required" in addon._live_view.status,"ordinary method change requires restart")
-	check((await request(session,"observe")).get("leaf_text")=="Leaf fix" and addon._live_view._serial==6,"unsupported change never mutates the running game")
+	check((await request(session,"observe")).get("leaf_text")=="Leaf fix" and addon._live_view._workspace.serial()==6,"unsupported change never mutates the running game")
 	# Restore the unsupported portion and remove a row through the existing
 	# native external-source notification path. Close the clean tabs first to
 	# keep the restart check independent of Godot's disk-conflict UI.
@@ -346,12 +346,12 @@ func review_corrections(session: EditorDebuggerSession, leaf: String, before: Di
 	check(omitted.leaf_text_id==before.leaf_text_id,"omission retains native Text identity")
 	if not await save_edit("res://app/Lazy.gogo",["Lazy one","Lazy two"]): return false
 	if not await wait_for(func(): return ("no retained Script" if baseline else "Lazy.gd") in addon._live_view.status,"unloaded boundary status"): return false
-	var epoch: int = addon._live_view._serial
+	var epoch: int = addon._live_view._workspace.serial()
 	if not await save_edit(Host,["Host caption one","Host caption two"]): return false
 	if baseline:
-		if not await wait_for(func(): return addon._live_view._serial>epoch and "no retained Script" in addon._live_view.status,"unloaded edit poisons next revision on baseline"): return false
+		if not await wait_for(func(): return addon._live_view._workspace.serial()>epoch and "no retained Script" in addon._live_view.status,"unloaded edit poisons next revision on baseline"): return false
 	else:
-		if not await wait_for(func(): return addon._live_view._serial>epoch and addon._live_view.status.contains("applied"),"mounted update advances while lazy screen is deferred"): return false
+		if not await wait_for(func(): return addon._live_view._workspace.serial()>epoch and addon._live_view.status.contains("applied"),"mounted update advances while lazy screen is deferred"): return false
 	var observed := await request(session,"observe")
 	check(observed.caption==("Host caption one" if baseline else "Host caption two") and not observed.lazy_cached,
 		"mounted screen outcome and no speculative lazy Script load")
@@ -364,7 +364,7 @@ func review_corrections(session: EditorDebuggerSession, leaf: String, before: Di
 	if not await save_edit("res://app/Lazy.gogo",["Lazy three","Lazy one"]): return false
 	if not await wait_for(func(): return "Disk is back to the launch version" in addon._live_view.status,"lazy source reversion reports the resident boundary"): return false
 	check((await request(session,"lazy_open")).lazy_text=="Lazy two","revisiting a resident lazy Script after disk reversion keeps its version")
-	var next: int = addon._live_view._serial+1
+	var next: int = addon._live_view._workspace.serial()+1
 	if not await save_revision(session,leaf,'width={160.0}', 'width={160.0} background_color="#335566"',next): return false
 	check((await request(session,"observe")).leaf_background=="#335566","ordinary Save adds explicit paint")
 	await request(session,"paint_imperatively")
@@ -390,11 +390,11 @@ func coalesced_review(session: EditorDebuggerSession) -> bool:
 	close_all.menu.id_pressed.emit(close_all.menu.get_item_id(close_all.index))
 	if not await wait_for(func(): return scripts.get_open_script_editors().is_empty(),"release tabs before rapid external edits"): return false
 	var original := FileAccess.get_file_as_string(Host)
-	var serial: int = addon._live_view._serial
+	var serial: int = addon._live_view._workspace.serial()
 	for suffix in ["first","discarded","last"]:
 		if not external_write(Host,original.replace("Dependent edit",suffix)) or not addon._compile(): return false
-		check(addon._live_view._in_flight and addon._live_view._serial==serial+1,"one request remains in flight through saves")
-	if not await wait_for(func(): return addon._live_view._serial==serial+2 and addon._live_view.status.contains("applied"),"in-flight saves coalesce to latest revision"): return false
+		check(addon._live_view._workspace.in_flight() and addon._live_view._workspace.serial()==serial+1,"one request remains in flight through saves")
+	if not await wait_for(func(): return addon._live_view._workspace.serial()==serial+2 and addon._live_view.status.contains("applied"),"in-flight saves coalesce to latest revision"): return false
 	check((await request(session,"observe")).caption=="last","final coalesced save reaches mounted screen")
 	return true
 
@@ -407,12 +407,12 @@ func paused_review(session: EditorDebuggerSession) -> bool:
 	if break_button==null or continue_button==null: return false
 	break_button.pressed.emit()
 	if not await wait_for(session.is_breaked,"stock debugger pauses the game"): return false
-	var serial: int = addon._live_view._serial
+	var serial: int = addon._live_view._workspace.serial()
 	var original := FileAccess.get_file_as_string(Host)
 	if not external_write(Host,original.replace('"last"','"After pause"')) or not addon._compile(): return false
-	check(addon._live_view._serial==serial and addon._live_view._queued!=null,"validated revision remains queued while debugger is paused")
+	check(addon._live_view._workspace.serial()==serial and addon._live_view._workspace.has_queued(),"validated revision remains queued while debugger is paused")
 	continue_button.pressed.emit()
-	if not await wait_for(func(): return addon._live_view._serial==serial+1 and addon._live_view.status.contains("applied"),"queued revision applies on native debugger continuation"): return false
+	if not await wait_for(func(): return addon._live_view._workspace.serial()==serial+1 and addon._live_view.status.contains("applied"),"queued revision applies on native debugger continuation"): return false
 	check((await request(session,"observe")).caption=="After pause","resumed game draws the queued update")
 	return true
 
@@ -517,7 +517,7 @@ func measure_scaling(session: EditorDebuggerSession, leaf: String) -> void:
 	var frame := await request(session,"observe")
 	check(frame.get("leaf_text")==previous,"scaling edits reach the rendered game")
 func revised(session: EditorDebuggerSession) -> bool:
-	var revision: int = addon._live_view._serial
+	var revision: int = addon._live_view._workspace.serial()
 	var unrelated := int(OS.get_environment("HOT01_UNAFFECTED"))
 	if unrelated>0:
 		if not await save_edit("res://app/Unrelated0.gogo",["Unrelated one","Unrelated incompatible"]): return false
@@ -540,11 +540,11 @@ func revised(session: EditorDebuggerSession) -> bool:
 	if not await save_revision(session,Host,' background_color="#557799">{self.alternative + " / " + str(self.page)}','>Body one',revision+6): return false
 	var reverted := await request(session,"observe")
 	check(reverted.get("body")=="Body one" and reverted.get("body_background")=="#112233","reversion and removed property restore the authored spread")
-	var serial: int = addon._live_view._serial
+	var serial: int = addon._live_view._workspace.serial()
 	var epoch: int = addon.build_count
 	if not await save_edit(Host,["func build_view()","# A moved render location\nfunc build_view()"]): return false
 	if not await wait_for(func(): return addon.build_count>epoch and settled(),"comment-only native build completes"): return false
-	check(addon._live_view._serial==serial,"moving authored lines sends no revision")
+	check(addon._live_view._workspace.serial()==serial,"moving authored lines sends no revision")
 	result.revised = reverted
 	if not cold_equivalence(): return false
 	return await reject_multiple_roots(session)
@@ -555,12 +555,12 @@ func cold_equivalence() -> bool:
 	for output in outputs:
 		var code: String = "res://"+output
 		before[code] = [FileAccess.get_sha256(code),FileAccess.get_sha256(code+".map.json")]
-	var serial: int = addon._live_view._serial
+	var serial: int = addon._live_view._workspace.serial()
 	if not addon._compile(): return false
 	var equal: bool = addon.last_report.outputs==outputs and addon.last_report.changed.is_empty()
 	for code in before:
 		equal = equal and before[code]==[FileAccess.get_sha256(code),FileAccess.get_sha256(code+".map.json")]
-	check(equal and addon._live_view._serial==serial,"full build agrees with warm GDScript and range maps without refreshing the game")
+	check(equal and addon._live_view._workspace.serial()==serial,"full build agrees with warm GDScript and range maps without refreshing the game")
 	return equal
 
 func reject_multiple_roots(session: EditorDebuggerSession) -> bool:
@@ -573,7 +573,7 @@ func reject_multiple_roots(session: EditorDebuggerSession) -> bool:
 	var source := FileAccess.get_file_as_string(leaf)
 	var original := FileAccess.get_file_as_string(Host)
 	if not source.contains("210.0"): return false
-	var revision: int = addon._live_view._serial
+	var revision: int = addon._live_view._workspace.serial()
 	if not external_write(leaf,source.replace("210.0",'str("invalid length")')): return false
 	if not external_write(Host,original.replace("Body one","Candidate body")): return false
 	interface.get_resource_filesystem().scan()

@@ -1,0 +1,27 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+ERROR: Signal 'pressed' is already connected to given callable 'Node2D(Counter.gd)::reset_count' in that object.
+   at: connect (core/object/object.cpp:1561)
+   GDScript backtrace (most recent call first):
+       [0] _apply (res://addons/estragon/runtime/composition/computation.gd:561)
+       [1] _reconcile (res://addons/estragon/runtime/composition/computation.gd:630)
+       [2] _reconcile (res://addons/estragon/runtime/composition/computation.gd:648)
+       [3] _reconcile (res://addons/estragon/runtime/composition/computation.gd:648)
+       [4] _reconcile (res://addons/estragon/runtime/composition/computation.gd:648)
+       [5] _commit (res://addons/estragon/runtime/composition/computation.gd:190)
+       [6] commit_live_view (res://addons/estragon/runtime/composition/state.gd:115)
+       [7] _apply (res://addons/estragon/runtime/composition/live_view.gd:158)
+ERROR: app/Counter.gogo:23:17: native signal handler could not connect
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _apply (res://addons/estragon/runtime/composition/computation.gd:563)
+       [1] _reconcile (res://addons/estragon/runtime/composition/computation.gd:630)
+       [2] _reconcile (res://addons/estragon/runtime/composition/computation.gd:648)
+       [3] _reconcile (res://addons/estragon/runtime/composition/computation.gd:648)
+       [4] _reconcile (res://addons/estragon/runtime/composition/computation.gd:648)
+       [5] _commit (res://addons/estragon/runtime/composition/computation.gd:190)
+       [6] commit_live_view (res://addons/estragon/runtime/composition/state.gd:115)
+       [7] _apply (res://addons/estragon/runtime/composition/live_view.gd:158)

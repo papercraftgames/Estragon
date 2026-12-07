@@ -1,0 +1,165 @@
+HOT-01 review runs (4.0.4 then 4.7):
+Done in 1.15s.
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+HOT01_CHECK start with stock Script synchronization enabled: true
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+HOT01_CHECK native input and navigation before live changes: true
+HOT01_CHECK stock sync paused before accepted Gogo saves: true
+HOT01_CHECK lazy screen is genuinely absent from the runtime cache: true
+HOT01_CHECK explicit omission retains stale color in baseline or matches native default after correction: true
+HOT01_CHECK omission retains native Text identity: true
+HOT01_CHECK mounted screen outcome and no speculative lazy Script load: true
+HOT01_CHECK first ordinary lazy load uses validated disk publication: true
+HOT01_CHECK newly loaded screen retains its resident implementation: true
+HOT01_CHECK revisiting a resident lazy Script after disk reversion keeps its version: true
+HOT01_CHECK ordinary Save adds explicit paint: true
+HOT01_CHECK imperative paint and native identity survive declarative omission: true
+HOT01_CHECK Host waits for incompatible retained Leaf dependency: true
+HOT01_CHECK repair resumes dependent edit: true
+HOT01_CHECK one request remains in flight through saves: true
+HOT01_CHECK one request remains in flight through saves: true
+HOT01_CHECK one request remains in flight through saves: true
+HOT01_CHECK final coalesced save reaches mounted screen: true
+HOT01_CHECK validated revision remains queued while debugger is paused: true
+HOT01_CHECK resumed game draws the queued update: true
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+HOT01_CHECK native Current Play renders the source saved after reopening: true
+HOT01_CHECK Play save boundary reports dirty conflict: true
+HOT01_CHECK dirty text and newer disk bytes both survive conflict: true
+HOT01_CHECK review sequence completes: true
+HOT01_EDITOR_OK
+Done in 0.83s.
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+HOT01_CHECK start with stock Script synchronization enabled: true
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+HOT01_CHECK native input and navigation before live changes: true
+HOT01_CHECK stock sync paused before accepted Gogo saves: true
+HOT01_CHECK lazy screen is genuinely absent from the runtime cache: true
+HOT01_CHECK explicit omission retains stale color in baseline or matches native default after correction: true
+HOT01_CHECK omission retains native Text identity: true
+HOT01_CHECK mounted screen outcome and no speculative lazy Script load: true
+HOT01_CHECK first ordinary lazy load uses validated disk publication: true
+HOT01_CHECK newly loaded screen retains its resident implementation: true
+HOT01_CHECK revisiting a resident lazy Script after disk reversion keeps its version: true
+HOT01_CHECK ordinary Save adds explicit paint: true
+HOT01_CHECK imperative paint and native identity survive declarative omission: true
+HOT01_CHECK Host waits for incompatible retained Leaf dependency: true
+HOT01_CHECK repair resumes dependent edit: true
+HOT01_CHECK one request remains in flight through saves: true
+HOT01_CHECK one request remains in flight through saves: true
+HOT01_CHECK one request remains in flight through saves: true
+HOT01_CHECK final coalesced save reaches mounted screen: true
+HOT01_CHECK validated revision remains queued while debugger is paused: true
+HOT01_CHECK resumed game draws the queued update: true
+HOT01_CHECK stock TextFile reopens stale when the disk timestamp is unchanged: true
+HOT01_CHECK stock Save can overwrite newer same-timestamp TextFile bytes: true
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+HOT01_CHECK native Current Play renders the source saved after reopening: true
+HOT01_CHECK Play save boundary reports dirty conflict: true
+HOT01_CHECK dirty text and newer disk bytes both survive conflict: true
+HOT01_CHECK review sequence completes: true
+HOT01_EDITOR_OK
+Done in 140.80s.
+
+HOT-01 revised runs (4.0.4 then 4.7):
+Done in 1.14s.
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+HOT01_CHECK start with stock Script synchronization enabled: true
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+HOT01_CHECK native input and navigation before live changes: true
+HOT01_CHECK stock sync paused before accepted Gogo saves: true
+HOT01_CHECK single literal on the Callable-owning Host visibly updates: true
+HOT01_CHECK added and reordered keyed Text rows retain identities: true
+HOT01_CHECK saved imported view updates text, style and width: true
+HOT01_CHECK live revision retains pid: true
+HOT01_CHECK live revision retains host: true
+HOT01_CHECK live revision retains input: true
+HOT01_CHECK live revision retains native_input: true
+HOT01_CHECK live revision retains button: true
+HOT01_CHECK live revision retains leaf: true
+HOT01_CHECK live revision retains value: true
+HOT01_CHECK live revision retains page: true
+HOT01_CHECK live revision retains focus: true
+HOT01_CHECK live revision retains caret: true
+HOT01_CHECK live revision retains listeners: true
+HOT01_CHECK live revision retains binding: true
+HOT01_CHECK input and named handler work once after repeated live updates: true
+HOT01_CHECK unchanged application-owned captured Callable remains executable: true
+HOT01_CHECK stock Script save repeats the same bytes: true
+HOT01_CHECK unchanged save sends no revision: true
+HOT01_CHECK invalid source leaves the last accepted game view: true
+HOT01_CHECK invalid save preserves published GDScript, map and native Script identity: true
+HOT01_CHECK unsupported change never mutates the running game: true
+HOT01_CHECK removed keyed Text row frees without replacing the retained rows: true
+HOT01_CHECK literal body with a spread updates after an unrelated incompatible save: true
+HOT01_CHECK warm edit compiles only its own source: true
+HOT01_CHECK preset defaults update the mounted layout: true
+HOT01_CHECK percent geometry updates: true
+HOT01_CHECK new computed text reads the retained model: true
+HOT01_CHECK rewired Input updates only its new model endpoint and live computed text: true
+HOT01_CHECK application continuation survives the compiled expression revisions: true
+HOT01_CHECK reversion and removed property restore the authored spread: true
+HOT01_CHECK moving authored lines sends no revision: true
+HOT01_CHECK full build agrees with warm GDScript and range maps without refreshing the game: true
+HOT01_CHECK multi-root rejection retains both old views: true
+HOT01_CHECK last acknowledged revision resumes after preflight failure: true
+HOT01_CHECK all revised authored edit stages complete: true
+HOT01_CHECK stock Script synchronization restored: true
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+HOT01_CHECK opt-out launches without a live pairing: true
+HOT01_CHECK restart sees latest successfully compiled project: true
+HOT01_EDITOR_OK
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+HOT01_PACK_OK
+Done in 0.83s.
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+HOT01_CHECK start with stock Script synchronization enabled: true
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+HOT01_CHECK native input and navigation before live changes: true
+HOT01_CHECK stock sync paused before accepted Gogo saves: true
+HOT01_CHECK single literal on the Callable-owning Host visibly updates: true
+HOT01_CHECK added and reordered keyed Text rows retain identities: true
+HOT01_CHECK saved imported view updates text, style and width: true
+HOT01_CHECK live revision retains pid: true
+HOT01_CHECK live revision retains host: true
+HOT01_CHECK live revision retains input: true
+HOT01_CHECK live revision retains native_input: true
+HOT01_CHECK live revision retains button: true
+HOT01_CHECK live revision retains leaf: true
+HOT01_CHECK live revision retains value: true
+HOT01_CHECK live revision retains page: true
+HOT01_CHECK live revision retains focus: true
+HOT01_CHECK live revision retains caret: true
+HOT01_CHECK live revision retains listeners: true
+HOT01_CHECK live revision retains binding: true
+HOT01_CHECK input and named handler work once after repeated live updates: true
+HOT01_CHECK unchanged application-owned captured Callable remains executable: true
+HOT01_CHECK stock Script save repeats the same bytes: true
+HOT01_CHECK unchanged save sends no revision: true
+HOT01_CHECK invalid source leaves the last accepted game view: true
+HOT01_CHECK invalid save preserves published GDScript, map and native Script identity: true
+HOT01_CHECK unsupported change never mutates the running game: true
+HOT01_CHECK removed keyed Text row frees without replacing the retained rows: true
+HOT01_CHECK literal body with a spread updates after an unrelated incompatible save: true
+HOT01_CHECK warm edit compiles only its own source: true
+HOT01_CHECK preset defaults update the mounted layout: true
+HOT01_CHECK percent geometry updates: true
+HOT01_CHECK new computed text reads the retained model: true
+HOT01_CHECK rewired Input updates only its new model endpoint and live computed text: true
+HOT01_CHECK application continuation survives the compiled expression revisions: true
+HOT01_CHECK reversion and removed property restore the authored spread: true
+HOT01_CHECK moving authored lines sends no revision: true
+HOT01_CHECK full build agrees with warm GDScript and range maps without refreshing the game: true
+HOT01_CHECK multi-root rejection retains both old views: true
+HOT01_CHECK last acknowledged revision resumes after preflight failure: true
+HOT01_CHECK all revised authored edit stages complete: true
+HOT01_CHECK stock Script synchronization restored: true
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+HOT01_CHECK opt-out launches without a live pairing: true
+HOT01_CHECK restart sees latest successfully compiled project: true
+HOT01_EDITOR_OK
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+HOT01_PACK_OK
+Done in 147.15s.

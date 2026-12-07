@@ -1,0 +1,7 @@
+Godot Engine v4.0.4.stable.official.fc0b241c9 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+ERROR: Signal 'pressed' is already connected to given callable 'Node2D(Counter.gd)::reset_count' in that object.
+   at: connect (core/object/object.cpp:1270)
+ERROR: app/Counter.gogo:23:17: native signal handler could not connect
+   at: push_error (core/variant/variant_utility.cpp:903)

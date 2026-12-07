@@ -1,0 +1,16 @@
+yarn node v1.22.22
+4.0.4 PASS opt-in game and separate target worker with native Counter input and no EngineDebugger
+4.0.4 PASS retained native IDs, count and first draw; wrong token, module, family, stale revision, ack and build refused
+4.0.4 PASS invalid and incompatible edits hold the prior view, stale disk report refused, repair and revert preserve count
+4.0.4 PASS missing and corrupted fragments and native preflight reject without mutation; repair applies
+4.0.4 PASS one in-flight revision and latest validated queued edit coalesce
+4.0.4 PASS authenticated stop, no reattach, owned artifact cleanup
+4.0.4 PASS real native post-commit error retires both endpoints and emits no successful first draw
+4.7 PASS opt-in game and separate target worker with native Counter input and no EngineDebugger
+4.7 PASS retained native IDs, count and first draw; wrong token, module, family, stale revision, ack and build refused
+4.7 PASS invalid and incompatible edits hold the prior view, stale disk report refused, repair and revert preserve count
+4.7 PASS missing and corrupted fragments and native preflight reject without mutation; repair applies
+4.7 PASS one in-flight revision and latest validated queued edit coalesce
+4.7 PASS authenticated stop, no reattach, owned artifact cleanup
+4.7 PASS real native post-commit error retires both endpoints and emits no successful first draw
+Done in 82.59s.
