@@ -91,6 +91,22 @@ The existing direct Yarn variants use
 `tools/check-editor-ux.ts --chains` and `--resolved-completion`, with the
 approved `--engine` arguments and a fresh absolute `--output`.
 
+The `--chains` editor replay at clean `9673cac6` used Xvfb/Openbox and
+identical development tarballs
+(`ed3a7025d99a917c50615144a56ae0fd1c56ca5f4a4fb881a664c0fb39a375c1`).
+Both editors offered the inferred material property at the trailing dot.
+Native Return inserted `albedo_color`, and the fixture verified caret
+restoration, undo and redo. The 4.7.0 editor passed all 52 assertions,
+including both Play paths. The broader 4.7.0 restart stage recorded all four
+assertions passing and an engine shutdown error, `Capture not registered:
+'estragon_live_view'`, so the runner classified restart as FAIL. The
+broader 4.0.4 editor stage failed its existing Exit button Play checks
+after the completion checks passed, and its restart did not run. The
+initial runs also exposed a call-hint fixture timing assumption. Waiting
+for the existing source analysis completed the hint assertion on both
+engines. The full editor regression suites and manual interactive smoke
+are not certified by these runs.
+
 ## IDE follow-up
 
 The beta.7 language worker returned zero options for the valid inferred
