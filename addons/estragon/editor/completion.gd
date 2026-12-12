@@ -19,8 +19,12 @@ var project_index:
 	set(value):
 		project_index = value
 		_project_overrides = value.overrides.duplicate() if value!=null else {}
+		_index_stale = true
+		_project_items_ready = false
+		_analysis.clear()
 var _project_items_cache: Array = []
 var _project_items_ready := false
+var _index_stale := true
 var sources: Dictionary = {}
 var metadata: Dictionary = {}
 var metadata_reads := 0
@@ -45,6 +49,7 @@ var _plain_aliases: Dictionary = {}
 var _layout_names: Dictionary = {}
 var _layout_spans: Array = []
 var _has_layout := false
+var _has_component_ids := false
 var _owners: Dictionary = {}
 var _scoped: Dictionary = {}
 var _blocks: Dictionary = {}
@@ -70,12 +75,13 @@ func invalidate() -> void:
 	_analysis.clear()
 	_analysis_sources.clear()
 	metadata.clear()
-func _tokens(text: String) -> Array:
+func _tokens(text: String, attributes: Dictionary = {}) -> Array:
 	var context: RefCounted = _lexical if _lexical!=null and text==_text else Context.new()
 	context.update(text)
 	var result: Array = []
 	for index in range(context.lines.size()):
 		for token in context.line(index).tokens:
+			if token.kind=="property" and token.text=="id": attributes.id = true
 			if token.kind in ["comment","tag","property"]: continue
 			if token.kind == "string" and not result.is_empty() and result[-1].kind == "string" and result[-1].row == index and result[-1].end == token.start:
 				result[-1].text += token.text
@@ -110,7 +116,9 @@ func _declarations(text: String, source: String) -> Dictionary:
 	Profile.elapsed("completion.declarations",start)
 	return result
 func _declarations_profiled(text: String, source: String) -> Dictionary:
-	var tokens := _tokens(text)
+	var attributes := {}
+	var tokens := _tokens(text,attributes)
+	var lines := text.split("\n")
 	# Indentation block identities distinguish a local declaration from names
 	# in an exited/sibling block. Compute once with the declaration index.
 	var blocks := {}
@@ -145,7 +153,7 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 		if index+3 < tokens.size() and tokens[index+2].text == ":": type = _declared_type(tokens,index+3)
 		symbols[name] = {"type":type,"owner":scope,"row":tokens[index].row,"block":blocks.get(tokens[index].row,[]),"writable":true,"kind":CodeEdit.KIND_FUNCTION if word == "func" else (CodeEdit.KIND_SIGNAL if word == "signal" else (CodeEdit.KIND_CONSTANT if word == "const" else (CodeEdit.KIND_CLASS if word in ["class","class_name"] else (CodeEdit.KIND_VARIABLE if not scope.is_empty() else CodeEdit.KIND_MEMBER))))}
 		if word == "func":
-			symbols[name].hint = text.split("\n")[tokens[index].row].strip_edges().trim_prefix("func ").trim_suffix(":")
+			symbols[name].hint = lines[tokens[index].row].strip_edges().trim_prefix("func ").trim_suffix(":")
 			var depth := 0
 			for cursor in range(index+2,mini(index+258,tokens.size()-2)):
 				if tokens[cursor].text == "(": depth += 1
@@ -172,7 +180,9 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 			if index+3<tokens.size() and tokens[index+2].text=="=" and (index+4==tokens.size() or tokens[index+4].row!=tokens[index+3].row):
 				class_constants[name] = tokens[index+3].text
 			for cursor in range(index+2,mini(index+7,tokens.size()-2)):
-				if tokens[cursor].text == "preload" and tokens[cursor+1].text == "(" and tokens[cursor+2].kind == "string": aliases[name] = _resolve_path(tokens[cursor+2].text,source)
+				if tokens[cursor].text == "preload" and tokens[cursor+1].text == "(" and tokens[cursor+2].kind == "string":
+					aliases[name] = "" if aliases.has(name) else _resolve_path(tokens[cursor+2].text,source)
+					break
 		if not scoped.has(scope): scoped[scope] = {}
 		scoped[scope][name] = symbols[name]
 	# Typed arguments/local declarations also contribute names, never inferred values.
@@ -187,7 +197,7 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 		var target: String = class_constants[name]
 		if aliases.has(target): aliases[name] = aliases[target]
 		elif ClassDB.class_exists(target): aliases[name] = target
-	return {"symbols":symbols,"scoped":scoped,"blocks":blocks,"aliases":aliases,"base":base,"owners":owners,"has_layout":tokens.any(func(token):return token.text=="layout" and token.kind=="keyword")}
+	return {"symbols":symbols,"scoped":scoped,"blocks":blocks,"aliases":aliases,"base":base,"owners":owners,"has_component_ids":attributes.has("id"),"has_layout":tokens.any(func(token):return token.text=="layout" and token.kind=="keyword")}
 
 func _add_ids(text: String, source: String, members: Dictionary, symbols: Dictionary) -> void:
 	if not source.ends_with(".gogo"): return
@@ -242,13 +252,13 @@ func analyze(text: String, path: String) -> Dictionary:
 	_analysis_sources = sources.duplicate()
 	return _analysis
 func _index(text: String, source: String) -> void:
-	if text == _text and source == _path and _source_context==sources: return
+	if not _index_stale and text == _text and source == _path and _source_context==sources: return
 	_member_cache.clear()
 	_node_cache.clear()
 	_layout_cache.clear()
 	_project_items_ready = false
 	_ids_indexed = false
-	if _source_context!=sources:
+	if _index_stale or _source_context!=sources:
 		_script_cache.clear()
 		_disk_texts.clear()
 		if project_index!=null: project_index.texts.clear()
@@ -256,6 +266,7 @@ func _index(text: String, source: String) -> void:
 	_text = text
 	_path = source
 	_sync_project()
+	_index_stale = false
 	if Profile.is_enabled(): Profile.add("completion.index_miss")
 	var declarations := _declarations(text,source)
 	_symbols = declarations.symbols
@@ -265,6 +276,7 @@ func _index(text: String, source: String) -> void:
 	_aliases = declarations.aliases
 	_plain_aliases = _aliases.duplicate()
 	_base = declarations.base
+	_has_component_ids = declarations.has_component_ids
 	_has_layout = declarations.get("has_layout",false)
 func _script(path: String) -> Dictionary:
 	if not project_index.overrides.has(path) and not _disk_texts.has(path):
@@ -525,6 +537,7 @@ func _project_path(name: String) -> String:
 	var info := _tag_info(name,{})
 	return info.gogo_path if info.has("project_source") else ""
 func _import_context(row: int) -> Dictionary:
+	if _has_component_ids: _index_ids()
 	var symbols := _symbols.duplicate()
 	var aliases := _plain_aliases.duplicate()
 	var scope := _lexical_members(row)

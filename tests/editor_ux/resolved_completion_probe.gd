@@ -64,6 +64,8 @@ func explicit_targets() -> void:
 	check(includes(options(model,HEADER+"func view(): return <Panel layout_app"),"layout_applied"),"typed addon base signal")
 	var shadowed := HEADER.replace("Panel","Button") + "const Other = Button\nfunc view(): return <Other hei"
 	check(includes(options(model,shadowed),"height") and exact(model),"transitive explicit alias keeps imported identity when it shadows native Button")
+	var duplicate := HEADER + 'const Panel = preload("' + BOX + '")\nfunc view(): return <Panel hei'
+	check(options(model,duplicate).is_empty() and exact(model),"duplicate lexical preload aliases are ambiguous")
 	var layout := HEADER+"func view():\n\tlayout const <Region><Panel /></Region>\n\treturn <Panel hei"
 	check(includes(options(model,layout),"height") and exact(model),"visible layout area inherits its exact imported base")
 	var placement := HEADER+"layout const <Region><Area /></Region>\nfunc view(): return <Region><Panel row"
@@ -80,6 +82,8 @@ func explicit_targets() -> void:
 	check(model.definition_location(text,PATH,"Pick",2).is_empty() and model.definition(text,PATH,"Pick")==local and exact(model),"explicit definition jumps to unsaved authored source without discovery")
 	var plan := model.import_plan(text,PATH,[{"alias":"PanelBox","path":BOX}],2)
 	check(plan.text.contains("const PanelBox") and exact(model),"explicit import plan performs no inventory lookup")
+	var named := HEADER+'func build_view(): return <Panel id="PanelBox" />'
+	check(model.import_plan(named,PATH,[{"alias":"PanelBox","path":BOX}],2).text.is_empty() and exact(model),"import plan reserves authored GGX ID")
 	model.sources[base] = "extends Node2D\nvar marker: int = 2\n"
 	check(includes(options(model,text+"mar"),"marker","int"),"referenced base buffer invalidates member types")
 	model.sources[base] = "extends Node2D\nfunc _init(value: float): pass\n"
@@ -135,6 +139,12 @@ func snapshot() -> void:
 	check(options(model,HEADER+"func view(): return <Panel hei").is_empty(),"snapshot forbids unlisted disk Script")
 	check(options(model,text.replace("Virtual.gd","Local.gd").replace("virtual_","bog")).is_empty(),"snapshot cannot use orphan generated output on disk")
 	check(model.definition(text,PATH,"Pick")==path,"exact snapshot definition uses authored path")
+	var updated := Sources.new()
+	updated.exact_snapshot = true
+	updated.overrides[path] = "extends Node2D\nvar virtual_field: int\n"
+	check(includes(options(model,text),"virtual_field","String"),"original snapshot member value remains usable")
+	model.project_index = updated
+	check(includes(options(model,text),"virtual_field","int") and exact(model),"replaced scope invalidates exact target and members with unchanged caret text")
 
 func _initialize() -> void:
 	write("res://gogo.config.json",'{"version":1,"source_roots":["perf_fixture"]}')
