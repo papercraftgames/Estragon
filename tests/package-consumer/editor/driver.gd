@@ -202,14 +202,16 @@ func _zip_reload_clean_source() -> void:
 	scripts.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
 	await _wait()
 	# On 4.0 the native editor can prompt when the pre-Play FileAccess save
-	# changed the timestamp. Accept Reload only for the clean Counter tab.
+	# changed the timestamp. The generated Counter may also need reloading.
 	for dialog in scripts.find_children("*", "ConfirmationDialog", true, false):
 		if not dialog.visible or dialog.get_ok_button().text != "Reload": continue
 		for tree in dialog.find_children("*", "Tree", true, false):
 			var root: TreeItem = tree.get_root()
 			if root == null: continue
-			var files := root.get_children()
-			if files.size() == 1 and files[0].get_text(0) == SOURCE.get_file():
+			var names: Array[String] = []
+			for file in root.get_children():
+				names.append(file.get_text(0))
+			if SOURCE.get_file() in names and names.all(func(name): return name in [SOURCE.get_file(), OUTPUT.get_file()]):
 				dialog.get_ok_button().pressed.emit()
 				_check(true, "stock Reload refreshes the clean Counter after pre-Play save")
 				return
