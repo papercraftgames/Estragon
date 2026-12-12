@@ -64,7 +64,7 @@ for (const engine of args.engines) {
         assert.equal((await runCommand([box.binary, '--headless', '--path', box.project, '--script', 'res://build.gd'],
             box.project, box.env, path.join(out, 'build.log'), 'LISTS_BUILD_OK')).status, 'PASS');
         fs.rmSync(path.join(box.project, 'build.gd'));
-        copyFile(path.join(fixtures, 'main.tscn'), path.join(box.project, 'app/main.tscn'));
+        copyFile(path.join(fixtures, 'main.tscn.txt'), path.join(box.project, 'app/main.tscn'));
         const launch = settings.replace('[display]', 'run/main_scene="res://app/main.tscn"\n[display]');
         fs.writeFileSync(project, launch);
         assert.equal((await indexProject(box, box.project, path.join(out, 'import-generated.log'))).status, 'PASS');
