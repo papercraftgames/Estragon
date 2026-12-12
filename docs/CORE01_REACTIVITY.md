@@ -62,3 +62,24 @@ preflight, foreign rescue, reconciliation and projection separately.
 `preflight_sibling_checks` counts live child visits for the retained-parent
 foreign-name check. The [matched 240-row fixture](evidence/SDK_DOGFOOD_01.md#290--same-host-reactivity)
 documents the work reduction and remaining whole-description traversal.
+
+## Reuse of validated native leaves
+
+An already mounted, unkeyed, scriptless native description leaf can reuse
+its own committed normalized snapshot when the current description has the
+same type, slot, provenance and primitive property values. The shape has no
+authored ID, descendants, placement, bindings, spreads or handlers. Every
+render compares that shape and its property values even for a cached
+render call that returns the same mutable object. Two mounts of the same
+description retain separate snapshots. A changed shape, slot, or value
+falls through to the ordinary normalization and validation path.
+
+The enclosing preflight still resolves layout restrictions and reads the
+live sibling and foreign-name context. A leaf with an attached Script or
+live layout adapter follows ordinary preflight. The commit verifies current
+native parentage and placement before treating the leaf as a no-write
+occurrence. A native override of an unchanged authored value is preserved.
+Removal and replacement still process foreign descendants through ordinary
+rescue. Only committed leaf snapshots can contribute proof to a later
+transaction. The matched trace reports full phase visits separately from
+these retained-leaf checks. [SDK pre-release evidence](evidence/SDK_PRE_RELEASE_02.md)

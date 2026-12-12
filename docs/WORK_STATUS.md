@@ -1,5 +1,13 @@
 # Estragon work status and session handoff
 
+**SDK-PRE-RELEASE-02 [#294](https://github.com/papercraftgames/Estragon/issues/294)**
+adds [retained native leaf reuse](CORE01_REACTIVITY.md#reuse-of-validated-native-leaves),
+documents [selected-scene game export](SELECTED_SCENE_EXPORT.md), and restores
+resolution of the proportions example in the broad F03 build. The [release
+readiness ledger](evidence/SDK_PRE_RELEASE_02.md) covers review evidence,
+historical ZIP attachments, and the IDE adoption boundary. The owner controls
+merge, publication, storefronts and IDE pin changes.
+
 **SDK-DOGFOOD-01 [#292](https://github.com/papercraftgames/Estragon/issues/292)** delivers
 [versioned Gogo references and prepare rename](SOURCE_QUERIES.md)
 for #291, native 3D rotation preflight for #289, and a measured same-host preflight

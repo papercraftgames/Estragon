@@ -32,6 +32,9 @@ Supported controls bind implicitly through writable observable typed paths, such
 
 The editor provides highlighting, completion, formatting and authored diagnostics. While local debug Play is running, save a compatible GGX edit in a named render method to refresh the running view. The Counter's title is a quick test after clicking **+**. Compatible nodes and input state can survive the refresh. Application fields, ordinary method bodies, imports and incompatible render or preset contracts require restarting Play. A rejected save leaves the last accepted view available while you repair the source. [Live View and restart boundaries](docs/EDITOR.md#gogo-live-view).
 
+To export a Gogo game with a scoped Godot preset, select the scene, generated
+scripts, installed runtime and project assets. [Selected-scene export guide](docs/SELECTED_SCENE_EXPORT.md)
+
 ## UI and layout
 
 Use Estragon text, rects, buttons, checkboxes, text input, radio, select and numeric controls, or supported native Godot Controls. Box, Wrap and Grid provide intrinsic measurement, unit lengths, scrolling and responsive layout. Explicit application-relative positions can escape intermediate Estragon clips inside the nearest independent Entry2D, which still owns the outer boundary. Native Viewports and unsupported branches keep their native boundaries. [Native UI](docs/NODE_UI.md) · [Text](docs/TEXT.md) · [Responsive layout](docs/RESPONSIVE_LAYOUT.md) · [Geometry and clip escape](docs/ABSOLUTE_POSITIONING.md#application-clip-boundaries--layout-02d-262) · [3D and adapters](docs/NODE_RUNTIME.md).
