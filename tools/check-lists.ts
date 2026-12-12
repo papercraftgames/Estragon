@@ -64,6 +64,10 @@ for (const selection of options.engines) {
             }
         await run('runtime', ['--script', 'res://tests/lists/runtime.gd'], 'LISTS_RUNTIME_OK');
         await run('rejection', ['--script', 'res://tests/lists/rejection.gd'], 'LISTS_REJECTION_OK', true);
+        // The broad build above verifies the normal gallery source inventory.
+        // Repeated Play/rollback exercises the Inventory scene's own source
+        // root, without rebuilding unrelated galleries for each edit.
+        writeJSON(path.join(box.project, 'gogo.config.json'), { version: 1, source_roots: ['examples/inventory'] });
         fs.appendFileSync(path.join(box.project, 'project.godot'), '\n[editor_plugins]\nenabled=PackedStringArray("res://addons/estragon/editor/plugin.cfg", "res://tests/lists/editor/plugin.cfg")\n[editor]\nrun/main_run_args="--headless --audio-driver Dummy"\n');
         box.env.ESTRAGON_LISTS_PROOF = '1';
         await run('editor', ['--editor'], 'LISTS_EDITOR_OK', true);

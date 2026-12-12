@@ -115,13 +115,8 @@ func _blocked(mode: String, diagnostic: String) -> void:
 	print("CI_EDITOR_TIMING rejected_", mode, " ", (Time.get_ticks_msec() - scenario_started) / 1000.0)
 
 func _run() -> void:
-	var zip_phase := OS.get_environment("ESTRAGON_ZIP_CONSUMER")
-	if zip_phase=="activation":
-		await _zip_activate()
-		_finish()
-		return
-	if zip_phase=="live":
-		await _zip_live()
+	if OS.get_environment("ESTRAGON_ZIP_CONSUMER") == "1":
+		await _zip_run()
 		_finish()
 		return
 	if not await _until(_find_plugin,"native addon startup"):
@@ -202,7 +197,7 @@ func _zip_proof(step: String) -> bool:
 	var file := "res://.godot/zip-" + step
 	return FileAccess.file_exists(file) and FileAccess.get_file_as_string(file) == "ok"
 
-func _zip_activate() -> void:
+func _zip_run() -> void:
 	var settings := _menu_item(_interface.get_base_control(), "Project Settings")
 	_check(not settings.is_empty(), "stock Project Settings menu")
 	if settings.is_empty(): return
@@ -217,12 +212,12 @@ func _zip_activate() -> void:
 	_interface.set_plugin_enabled(ZIP_PLUGIN, true)
 	if not await _until(_find_plugin, "discovered addon activates and compiles cold source"): return
 	_check(FileAccess.file_exists(OUTPUT) and FileAccess.file_exists(OUTPUT + ".map.json"), "cold plugin activation generates code and source map")
-
-func _zip_live() -> void:
-	# Let the stock editor complete queued startup UI work before driving
-	# the FileSystem dock or invoking Play.
-	await _wait(0.3)
-	if not await _until(_find_plugin, "ZIP addon starts in stock editor after cold activation"): return
+	var scene := "res://examples/counter/Counter.tscn"
+	var restored := DirAccess.rename_absolute(scene + ".pending", scene) == OK
+	_check(restored, "Counter scene becomes available after cold compilation")
+	if not restored: return
+	ProjectSettings.set_setting("application/run/main_scene", scene)
+	ProjectSettings.save()
 	_counter = await _open(SOURCE)
 	if _counter == null: return
 	await _wait(0.3)

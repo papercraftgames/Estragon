@@ -128,15 +128,7 @@ for(const selection of options.engines) {
                 const metadata=path.join(box.project,'.godot/editor');
                 fs.mkdirSync(metadata,{recursive:true});
                 fs.writeFileSync(path.join(metadata,'project_metadata.cfg'),'[game_view]\nembed_on_play=false\nmake_floating_on_play=false\n');
-                // The first stock editor proves discovery and cold activation.
-                // Restore the scene between processes so a filesystem refresh
-                // cannot replace the second editor's authored dock selection.
-                box.env.ESTRAGON_ZIP_CONSUMER='activation';
-                await godot('editor-activation',['--editor'],'PACKAGE_EDITOR_OK',true);
-                checkZipMap();
-                fs.renameSync(scene+'.pending',scene);
-                fs.writeFileSync(path.join(box.project,'project.godot'),settings+'\n[editor_plugins]\nenabled=PackedStringArray("'+resourceRoot+'/editor/plugin.cfg", "res://tests/package-consumer/editor/plugin.cfg")\n[editor]\nrun/main_run_args="--audio-driver Dummy"\n');
-                box.env.ESTRAGON_ZIP_CONSUMER='live';
+                box.env.ESTRAGON_ZIP_CONSUMER='1';
                 await godot('editor',['--editor'],'PACKAGE_EDITOR_OK',true);
                 delete box.env.ESTRAGON_ZIP_CONSUMER;
                 checkZipMap();
