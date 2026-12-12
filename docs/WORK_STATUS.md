@@ -1,5 +1,11 @@
 # Estragon work status and session handoff
 
+CORE [#306](https://github.com/papercraftgames/Estragon/issues/306) makes
+[literal GGX IDs observable native references](COMPONENT_IDS.md). Verify
+retained behavior components, coherent ID publication, external lifecycle
+and failed Live View preflight on the existing scheduler and approved Linux
+engines. The live issue and sole PR record review and evidence.
+
 **SDK-QA-01 [#304](https://github.com/papercraftgames/Estragon/issues/304)**
 covers [native GGX Resource parameter types and build diagnostics](EDITOR.md#native-build-diagnostics)
 and [inferred receiver completion](EDITOR.md#inferred-receiver-completion).

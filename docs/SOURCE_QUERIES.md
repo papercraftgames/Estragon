@@ -119,6 +119,7 @@ custom setters and layout presets may render a query incomplete. Qualified
 or inferred receiver chains can lack a provable identity. UID imports require
 the ordinary build context. Source-only syntax checks do not constitute a
 native build. Use the normal build and diagnostics for semantic validation.
+GGX ID declarations and their generated change signals are reserved during member rename collision checks. The source editor can locate their declarations. Generated members are outside the rename API’s edit scope.
 File moves and extraction require separate contracts.
 
 ## Managed application rename

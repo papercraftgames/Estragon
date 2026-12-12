@@ -29,8 +29,12 @@ class Mounted extends RefCounted:
 	var leaf: Element
 	var authored_site: String
 var _id_contract := {}
-var _id_slots := {} # selected native Nodes remain weak in framework records
-var _id_callbacks := {}
+var _observable_ids := {}
+var _id_slots := {} # name -> [WeakRef, instance ID, exit callback]
+var _pending_id_changes := {} # name -> first undispatched slot (or [])
+var _exiting_ids := {}
+var _committing_ids := false
+var _notifying_ids := false
 var render_cache = preload("render_cache.gd").new()
 var cache_observers: Dictionary = {}
 var notification_callbacks: Dictionary = {}
@@ -95,7 +99,8 @@ func depth() -> int:
 func suspend() -> void:
 	active = false
 	if _track_sources: _clear_sources()
-	_clear_ids()
+	_publish_ids()
+	_notify_id_changes()
 	render_cache = preload("render_cache.gd").new()
 	cache_observers.clear()
 	committed_reads.clear()
@@ -160,10 +165,16 @@ func _prepare(emit_error := true) -> Dictionary:
 	_observes_children = false
 	validation_error = ""
 	_id_contract.clear()
+	_observable_ids.clear()
 	var script: Script = owner.get_script()
 	while script!=null:
-		for name in script.get_script_constant_map():
-			if str(name).begins_with("_GOGO_COMPONENT_IDS_"): _id_contract.merge(script.get_script_constant_map()[name],false)
+		var constants := script.get_script_constant_map()
+		for name in constants:
+			if not str(name).begins_with("_GOGO_COMPONENT_IDS_"): continue
+			_id_contract.merge(constants[name],false)
+			# A legacy Script may have an unrelated signal of the same name.
+			if constants.get("_GOGO_COMPONENT_IDSOBSERVED_"+str(name).trim_prefix("_GOGO_COMPONENT_IDS_"))==true:
+				_observable_ids.merge(constants[name],false)
 		script = script.get_base_script()
 	var phase_started := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	desired = _normalize(desired,[],0,mounted)
@@ -210,6 +221,7 @@ func _commit(prepared: Dictionary) -> void:
 	var manager = state.get_ref()
 	if _track_sources: manager._source_commit_depth += 1
 	var phase_started := Time.get_ticks_usec() if Profile.is_enabled() else 0
+	_committing_ids = true
 	mounted = _reconcile(desired,mounted,owner,owner)
 	if phase_started!=0:
 		Profile.elapsed("reconcile",phase_started)
@@ -219,7 +231,8 @@ func _commit(prepared: Dictionary) -> void:
 	_projection_tree(mounted,projected,ordering)
 	Hosts.replace_projection(self,projected,ordering)
 	layout_host.update(mounted.node.get_ref() if mounted != null else null)
-	_publish_ids()
+	_committing_ids = false
+	if commit_error.is_empty(): _publish_ids()
 	if _track_sources:
 		_clear_sources()
 		if active and not disposed and commit_error.is_empty():
@@ -227,7 +240,9 @@ func _commit(prepared: Dictionary) -> void:
 		manager._source_commit_depth -= 1
 	if phase_started!=0: Profile.elapsed("projection",phase_started)
 	# Keep the existing invalidation guard active while handlers change state.
-	if owner.has_signal("render_complete"): owner.emit_signal("render_complete")
+	_notify_id_changes()
+	if active and not disposed and is_instance_valid(owner) and commit_error.is_empty() and owner.has_signal("render_complete"):
+		owner.emit_signal("render_complete")
 	_rendering = false
 	runs += 1
 	if Profile.is_enabled(): Profile.elapsed("computation",prepared.started)
@@ -243,7 +258,7 @@ func _commit(prepared: Dictionary) -> void:
 ## affected root has passed the existing complete-description preflight.
 func prepare_live_view() -> Dictionary:
 	var previous := {"cache":render_cache,"observers":cache_observers,"sites":live_sites,
-		"subscriptions":subscriptions.duplicate(),"again":_again,"ids":_id_contract.duplicate(),
+		"subscriptions":subscriptions.duplicate(),"again":_again,"ids":_id_contract.duplicate(),"observable_ids":_observable_ids.duplicate(),
 		"borrow":_borrow_seen.duplicate(),"children":_observes_children}
 	render_cache = preload("render_cache.gd").new()
 	cache_observers = {}
@@ -257,6 +272,7 @@ func cancel_live_view(previous: Dictionary) -> void:
 	live_sites = previous.sites
 	_again = previous.again
 	_id_contract = previous.ids
+	_observable_ids = previous.observable_ids
 	_borrow_seen = previous.borrow
 	_observes_children = previous.children
 # Copy descriptions into a validated snapshot. Never rewrite an authored Array or
@@ -1191,7 +1207,6 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 				if foreign_names.has(name): return false
 	return true
 func _free_managed(record: Mounted, rescue: Node = null) -> void:
-	_departing_id(record.id)
 	if record.borrowed != null: return
 	for child in record.children:
 		if child != null: _free_managed(child,rescue)
@@ -1216,7 +1231,18 @@ func _free_managed(record: Mounted, rescue: Node = null) -> void:
 			if persisted_owner != null and persisted_owner.is_ancestor_of(child): child.owner = persisted_owner
 	var id: int = node.get_instance_id()
 	Hosts.set_placement(node,{})
-	node.free()
+	# A desired property can carry the previous ID value from preflight.
+	# Detach it now, but keep that snapshot valid until the queued render
+	# can retarget its consumers. Other managed removals still free inline.
+	var selected: Array = _id_slots.get(record.component_id,[])
+	var owns_slot: bool = not selected.is_empty() and selected[1]==record.id
+	if _committing_ids and owns_slot and _observable_ids.has(record.component_id):
+		if node.get_parent()!=null: node.get_parent().remove_child(node)
+		node.queue_free()
+	else:
+		var host_node = host.get_ref()
+		if _committing_ids and owns_slot and host_node!=null: host_node.set(record.component_id,null)
+		node.free()
 	if manager != null: manager.managed.erase(id)
 	frees += 1
 	if Profile.is_enabled(): Profile.add("nodes_freed")
@@ -1406,49 +1432,63 @@ func _numeric_config(desired, previous) -> Dictionary:
 	return contract.configuration(values,contract.integer(desired.type),desired.properties.has("value") or desired.bindings.has("value"))
 
 # Authored normalized preorder, independent of creation time/native names/order.
-func _select_ids(record, selected: Dictionary, excluding: int = 0) -> void:
+func _select_ids(record, selected: Dictionary) -> void:
 	if record==null or record.borrowed!=null: return
 	var node = record.node.get_ref()
-	if node==null or not node.is_inside_tree() or record.id==excluding: return
+	if node==null or not node.is_inside_tree() or _exiting_ids.has(record.id): return
 	if not record.component_id.is_empty(): selected[record.component_id] = node
-	for child in record.children: _select_ids(child,selected,excluding)
-func _publish_ids(excluding: int = 0) -> void:
+	for child in record.children: _select_ids(child,selected)
+
+func _publish_ids() -> void:
+	if _id_contract.is_empty() and _id_slots.is_empty(): return
 	var selected := {}
-	if active and not disposed: _select_ids(mounted,selected,excluding)
+	if active and not disposed: _select_ids(mounted,selected)
 	var owner = host.get_ref()
 	for name in _id_slots.keys():
-		var old = _id_slots[name].get_ref()
-		if selected.has(name) and old==selected[name]: continue
-		if old!=null and old.is_connected("tree_exiting",_id_callbacks[name]): old.disconnect("tree_exiting",_id_callbacks[name])
+		if not selected.has(name): _write_id(owner,name,null)
+	for name in selected: _write_id(owner,name,selected[name])
+
+func _write_id(owner, name: String, node: Node) -> void:
+	var previous: Array = _id_slots.get(name,[])
+	if not previous.is_empty() and node!=null and previous[1]==node.get_instance_id():
+		if owner!=null and owner.get(name)!=node: owner.set(name,node)
+		return
+	if not previous.is_empty():
+		var old = previous[0].get_ref()
+		if old!=null and old.is_connected("tree_exiting",previous[2]): old.disconnect("tree_exiting",previous[2])
 		_id_slots.erase(name)
-		_id_callbacks.erase(name)
-		if owner!=null: owner.set(name,null)
-	for name in selected:
-		if _id_slots.has(name):
-			if owner!=null and owner.get(name)!=selected[name]: owner.set(name,selected[name])
-			continue
-		var node: Node = selected[name]
-		if owner!=null: owner.set(name,node)
-		_id_slots[name] = weakref(node)
-		var callback := Callable(self,"_departing_id").bind(node.get_instance_id())
-		_id_callbacks[name] = callback
+	if node!=null:
+		var id := node.get_instance_id()
+		var callback := Callable(self,"_departing_id").bind(id)
+		_id_slots[name] = [weakref(node),id,callback]
 		node.connect("tree_exiting",callback)
+	if owner!=null: owner.set(name,node)
+	if _observable_ids.has(name) and not _pending_id_changes.has(name):
+		_pending_id_changes[name] = previous
+
 func _departing_id(id: int) -> void:
-	var selected := false
-	for name in _id_slots.keys():
-		var node = _id_slots[name].get_ref()
-		if node==null or node.get_instance_id()!=id: continue
-		selected = true
-		if not _rendering: continue
-		# During commit only invalidate departing values. Publish new winners
-		# once the entire tree is complete, never an intermediate old subtree.
-		if node.is_connected("tree_exiting",_id_callbacks[name]): node.disconnect("tree_exiting",_id_callbacks[name])
-		_id_slots.erase(name)
-		_id_callbacks.erase(name)
-		var owner = host.get_ref()
-		if owner!=null: owner.set(name,null)
-	# Unnamed frees require no whole-tree traversal; external exits repair a
-	# surviving occurrence through the same retained records, without a signal.
-	if selected and not _rendering: _publish_ids(id)
-func _clear_ids() -> void:
+	if _committing_ids: return
+	var node = instance_from_id(id)
+	if node!=null and Hosts.in_presentation_move(node): return
+	var needs_notification := _pending_id_changes.is_empty() and not _notifying_ids
+	_exiting_ids[id] = true
 	_publish_ids()
+	_exiting_ids.erase(id)
+	# SceneTree exits descendants before the owning host. Keep slots current
+	# synchronously and deliver the final selection after the native exit.
+	if needs_notification and not _pending_id_changes.is_empty(): _notify_id_changes.call_deferred()
+
+func _notify_id_changes() -> void:
+	if _notifying_ids: return
+	_notifying_ids = true
+	while not _pending_id_changes.is_empty():
+		for name in _pending_id_changes.keys():
+			var previous: Array = _pending_id_changes[name]
+			_pending_id_changes.erase(name)
+			var next: Array = _id_slots.get(name,[])
+			var old_id: int = previous[1] if not previous.is_empty() else 0
+			var new_id: int = next[1] if not next.is_empty() else 0
+			var owner = host.get_ref()
+			if old_id!=new_id and owner!=null:
+				owner.emit_signal(name+"_changed",previous[0].get_ref() if old_id!=0 else null,next[0].get_ref() if new_id!=0 else null)
+	_notifying_ids = false

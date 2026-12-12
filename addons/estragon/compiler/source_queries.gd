@@ -165,7 +165,7 @@ func _prepare_rename(snapshot: String, path: String, line: int, column: int, rep
 			return _reply("collision",{"name":name})
 		for document in _parsed.values():
 			if declaration.member or document.file.name==declaration.path:
-				if document.names.has(name) or _spells(document,name) or application and ApplicationRename.component_id_collision(document,name):
+				if document.names.has(name) or _spells(document,name) or declaration.member and ApplicationRename.component_id_collision(document,name):
 					return _reply("collision",{"name":name})
 				for owner in document.class_scopes:
 					if _native_member(_base(document,owner),name): return _reply("collision",{"name":name})

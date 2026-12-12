@@ -266,7 +266,7 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 	var members: Dictionary = base.get("members",{}).duplicate()
 	var composition: bool = base.get("composition",false)
 	var declarations: Array = []
-	for index in range(tokens.size()-3):
+	for index in range(tokens.size()-1):
 		var token = tokens[index]
 		if token.text == "@" and token.span.start.column == 1 and tokens[index+1].text == "abstract": return _fail("Abstract Gogo component: "+authored,span)
 		if token.text=="func" and token.span.start.column==1 and tokens[index+1].text=="_init":
@@ -292,16 +292,18 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 		# Completion gets display members from its own declaration index.
 		if not include_members: continue
 		if token.text=="signal" and token.span.start.column==1: signals[tokens[index+1].text] = {"name":tokens[index+1].text}
-		if token.span.start.column==1 and token.text in ["var","const","func","signal","class","enum"]:
+		var is_static: bool = index>0 and tokens[index-1].text=="static" and tokens[index-1].span.start.column==1 and tokens[index-1].span.start.line==token.span.start.line
+		if (token.span.start.column==1 or is_static) and token.text in ["var","const","func","signal","class","enum"]:
 			members[tokens[index+1].text] = true
 		var start: int = source.line_start(token.span.start.line)
-		if token.text!="var" or source.text.substr(start,1) in [" ","\t"] or tokens[index+2].text!=":": continue
-		if index>0 and tokens[index-1].text=="static" and tokens[index-1].span.start.line==token.span.start.line: continue
+		if index+3>=tokens.size() or token.text!="var" or is_static or source.text.substr(start,1) in [" ","\t"] or tokens[index+2].text!=":": continue
 		var end: int = index+3
 		while end+1<tokens.size() and tokens[end+1].span.start.line==token.span.start.line and tokens[end+1].text not in ["=",":"]: end += 1
 		declarations.append({"name":tokens[index+1].text,"type_name":source.text.substr(tokens[index+3].span.start.index,tokens[end].span.end.index-tokens[index+3].span.start.index),"signal_name":""})
 	if check_constructor and required: return _fail("GGX construction requires a zero-argument initializer: "+name,span)
-	if not include_members: return {"composition":composition,"native":base.native,"script":base.script,"required_initializer":required,"gogo_path":path}
+	var id_signals: Dictionary = base.get("id_signals",{}).duplicate()
+	for part in module.parts: _id_members(part,members,id_signals)
+	if not include_members: return {"composition":composition,"native":base.native,"script":base.script,"required_initializer":required,"gogo_path":path,"id_signals":id_signals}
 	for part in module.parts:
 		if part is Model.Bindable: declarations.append(part)
 	for part in declarations:
@@ -318,9 +320,9 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 			else: qualified = name+"."+type
 		properties[part.name] = {"name":part.name,"type":kind,"class_name":qualified,"usage":PROPERTY_USAGE_DEFAULT,"source_writable":true,"source_bindable":not part.signal_name.is_empty()}
 		if not part.signal_name.is_empty(): signals[part.signal_name] = {"name":part.signal_name,"args":[{"type":kind},{"type":kind}]}
-	for part in module.parts: _id_members(part,members)
+	signals.merge(id_signals,false)
 	if composition: signals["render_complete"] = {"name":"render_complete","args":[]}
-	return {"members":members,"composition":composition,"native":base.native,"script":base.script,"properties":properties,"signals":signals,"required_initializer":required,"gogo_path":path}
+	return {"members":members,"composition":composition,"native":base.native,"script":base.script,"properties":properties,"signals":signals,"required_initializer":required,"gogo_path":path,"id_signals":id_signals}
 
 func _fail(message: String, span: Model.Span) -> Dictionary:
 	file.fail(message, span.start.index, span.end.index)
@@ -373,11 +375,18 @@ func _signal_tokens(script: GDScript) -> Array:
 	return tokens
 
 # Declaration names only, for inherited conflict checks; no evaluation or Nodes.
-func _id_members(node, members: Dictionary) -> void:
+func _id_members(node, members: Dictionary, signals: Dictionary) -> void:
 	if node is Model.Component:
 		for attribute in node.attributes:
-			if attribute.name=="id" and attribute.value is Model.Literal: members[str(attribute.value.value)] = true
-			if attribute.value is Model.GdExpression: _id_members(attribute.value,members)
-		for child in node.children: _id_members(child,members)
+			if attribute.name=="id" and attribute.value is Model.Literal and attribute.value.value is String:
+				var name: String = attribute.value.value
+				if name.is_valid_identifier():
+					var event := name+"_changed"
+					members[name] = true
+					members[event] = true
+					signals[event] = {"name":event,"args":[{"type":TYPE_OBJECT},{"type":TYPE_OBJECT}]}
+			if attribute.value is Model.GdExpression: _id_members(attribute.value,members,signals)
+		for child in node.children: _id_members(child,members,signals)
+		for child in node.text_body: _id_members(child,members,signals)
 	elif node is Model.GdExpression:
-		for part in node.parts: _id_members(part,members)
+		for part in node.parts: _id_members(part,members,signals)
