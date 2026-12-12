@@ -64,12 +64,7 @@ static func reload_script(compilation: Compiler.Compilation, script: GDScript, k
 		OS.call("remove_logger", logger)
 		messages = logger.snapshot()
 	for message in messages:
-		var diagnostic := Model.Diagnostic.new()
-		diagnostic.source_name = compilation.source_map.source.name
-		var position := compilation.source_map.original_position(message.line)
-		diagnostic.span = compilation.source_map.source.span(position.index if position != null else 0)
-		diagnostic.message = message.message
-		result.diagnostics.append(diagnostic)
+		result.diagnostics.append(_native_diagnostic(compilation,message,script.resource_path))
 	if error != OK and result.diagnostics.is_empty():
 		var diagnostic := Model.Diagnostic.new()
 		diagnostic.source_name = compilation.source_map.source.name
@@ -78,3 +73,32 @@ static func reload_script(compilation: Compiler.Compilation, script: GDScript, k
 		result.diagnostics.append(diagnostic)
 	if error == OK and result.diagnostics.is_empty(): result.generated_script = script
 	return result
+
+static func _native_diagnostic(compilation: Compiler.Compilation, message: Dictionary, path: String) -> Model.Diagnostic:
+	var map := compilation.source_map
+	var diagnostic := Model.Diagnostic.new()
+	diagnostic.source_name = map.source.name
+	diagnostic.native = {"path":path,"line":message.line,"message":message.message}
+	diagnostic.message = message.message
+	diagnostic.span = map.original_line_span(message.line)
+	var raw: String = message.message.trim_prefix("Parse Error: ")
+	var parts := raw.split('"',true,2)
+	if parts.size() == 3 and parts[1].ends_with("()"):
+		var factory: Dictionary = map.factories.get(parts[1].trim_suffix("()"),{})
+		if not factory.is_empty():
+			if parts[0] in ["Too few arguments for ","Too many arguments for "]:
+				diagnostic.span = factory.span
+				diagnostic.message = "Internal Gogo compiler error in generated GGX factory: " + message.message
+			elif parts[0] == "Invalid argument for " and parts[2].begins_with(" function: argument "):
+				var detail := parts[2].trim_prefix(" function: argument ")
+				var ordinal := detail.get_slice(" ",0)
+				var index := int(ordinal) - 1
+				if ordinal.is_valid_int() and index >= 0 and index < factory.arguments.size() and factory.arguments[index] != null:
+					var argument: Dictionary = factory.arguments[index]
+					diagnostic.span = argument.span
+					var label: String = "GGX property or signal '%s'" % argument.property if not argument.property.is_empty() else "GGX expression"
+					diagnostic.message = label + " " + detail.trim_prefix(ordinal + " ")
+	if diagnostic.span == null:
+		diagnostic.span = map.source.span(0)
+		diagnostic.message += " (authored location unavailable)"
+	return diagnostic

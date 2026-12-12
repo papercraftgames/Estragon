@@ -2,6 +2,15 @@
 
 ## Shared SDK
 
+SDK-QA-01 [#304](https://github.com/papercraftgames/Estragon/issues/304)
+combines the [GGX compiler and diagnostic correction](https://github.com/papercraftgames/Estragon/issues/303)
+with [inferred receiver completion](https://github.com/papercraftgames/Estragon/issues/302).
+Reproduce the beta.65 Counter failure and validate the corrected output through
+the ordinary build transaction. Exercise the shared completion API and native
+CodeEdit on the approved Linux engines, including exact snapshots and the
+resolved GGX performance path. One upstream review PR precedes any release or
+IDE adoption.
+
 PERF [#300](https://github.com/papercraftgames/Estragon/issues/300) removes
 project inventory classification from resolved GGX completion. Preserve source
 ownership, construction checks, lexical aliases and name collisions. Compare

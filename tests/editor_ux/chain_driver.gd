@@ -83,6 +83,9 @@ func _run() -> void:
 	for entry in [["get_viewport().get_visible_rec§","get_visible_rect","get_viewport().get_visible_rect()"],["self.get_tree().qu§","quit","self.get_tree().quit()"],["node.get_tree().qu§","quit","node.get_tree().quit()"],["get_node(str(foo())).get_tree().qu§","quit","get_node(str(foo())).get_tree().quit()"]]:
 		await accepts(header+entry[0],entry[1],entry[2],"native chain "+entry[1])
 	await accepts("extends Node2D\nfunc scene() -> SceneTree:\n\treturn get_tree()\nfunc demo():\n\tscene().qu§","quit","scene().quit()","native explicitly typed return")
+	var inferred := "extends Node2D\nfunc build_view():\n\tvar box_material := StandardMaterial3D.new()\n\tbox_material."
+	check((await candidates(inferred+"§")).any(func(item): return item.display_text=="albedo_color"),"native trailing-dot completion offers inferred material property")
+	await complete(inferred+"albedo_co§ = Color.RED","albedo_color","box_material.albedo_color = Color.RED","inferred material via Return",false,true)
 	check((await candidates("extends Node2D\nfunc scene(): return null\nfunc demo():\n\tscene().§")).is_empty(),"native dynamic method return has no fabricated members")
 	check((await candidates(header+'# get_tree().qu§')).is_empty() and (await candidates(header+'"get_tree().qu§')).is_empty(),"native comment/string chain requests remain suppressed")
 	check((await candidates(header+'return <UiButton pressed={get_tree().qu§')).any(func(item): return item.display_text=="quit"),"native GGX attribute expression retains chained methods")

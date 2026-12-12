@@ -50,9 +50,9 @@ var _layout_names: Dictionary = {}
 var _layout_spans: Array = []
 var _has_layout := false
 var _has_component_ids := false
-var _owners: Dictionary = {}
+var _declaration_index: Dictionary = {}
+var _index_generation := 0
 var _scoped: Dictionary = {}
-var _blocks: Dictionary = {}
 var _base := "Node"
 var _native_cache: Dictionary = {}
 var _types = Validator.new(Source.new(""))
@@ -75,12 +75,22 @@ func invalidate() -> void:
 	_analysis.clear()
 	_analysis_sources.clear()
 	metadata.clear()
-func _tokens(text: String, attributes: Dictionary = {}) -> Array:
+func _tokens(text: String, attributes: Dictionary = {}, blocks: Variant = null) -> Array:
 	var context: RefCounted = _lexical if _lexical!=null and text==_text else Context.new()
 	context.update(text)
 	var result: Array = []
+	var stack: Array = []
 	for index in range(context.lines.size()):
-		for token in context.line(index).tokens:
+		var state: Dictionary = Context.initial() if index == 0 else context.line(index-1).state
+		var line: Array = context.line(index).tokens
+		var indentation: int = context.lines[index].length()-context.lines[index].strip_edges(true,false).length()
+		if blocks != null:
+			if not line.is_empty() and line[0].native and line[0].kind != "comment" and state.mode == "gd" and state.depth == 0 and state.frames.is_empty() and state.quote.is_empty():
+				while not stack.is_empty() and stack[-1].indent > indentation: stack.pop_back()
+				if indentation > 0 and (stack.is_empty() or stack[-1].indent < indentation):
+					stack.append({"indent":indentation,"id":index})
+			blocks[index] = stack.map(func(block): return block.id)
+		for token in line:
 			if token.kind=="property" and token.text=="id": attributes.id = true
 			if token.kind in ["comment","tag","property"]: continue
 			if token.kind == "string" and not result.is_empty() and result[-1].kind == "string" and result[-1].row == index and result[-1].end == token.start:
@@ -89,7 +99,7 @@ func _tokens(text: String, attributes: Dictionary = {}) -> Array:
 			else:
 				var item: Dictionary = token.duplicate()
 				item.row = index
-				item.indent = context.lines[index].length()-context.lines[index].strip_edges(true,false).length()
+				item.indent = indentation
 				result.append(item)
 	return result
 func _resolve_path(raw: String, source: String) -> String:
@@ -117,87 +127,159 @@ func _declarations(text: String, source: String) -> Dictionary:
 	return result
 func _declarations_profiled(text: String, source: String) -> Dictionary:
 	var attributes := {}
-	var tokens := _tokens(text,attributes)
-	var lines := text.split("\n")
-	# Indentation block identities distinguish a local declaration from names
-	# in an exited/sibling block. Compute once with the declaration index.
 	var blocks := {}
-	var stack: Array = []
-	for token in tokens:
-		if blocks.has(token.row): continue
-		while not stack.is_empty() and stack[-1].indent>token.indent: stack.pop_back()
-		if token.indent>0 and (stack.is_empty() or stack[-1].indent<token.indent): stack.append({"indent":token.indent,"id":token.row})
-		if token.indent==0: stack.clear()
-		blocks[token.row] = stack.map(func(block): return block.id)
-	var symbols: Dictionary = {}
-	var aliases: Dictionary = {}
-	var base := ""
+	var tokens := _tokens(text,attributes,blocks)
+	var lines := text.split("\n")
+	var declarations := {"symbols":{},"scoped":{"":{}},"blocks":blocks,"aliases":{},"base":"","owners":{},"path":source,"has_component_ids":attributes.has("id"),"has_layout":false}
 	var owner := ""
-	var owners: Dictionary = {}
-	var scoped: Dictionary = {}
-	var class_constants: Dictionary = {}
+	var class_constants := {}
+	var writes: Array = []
 	for index in range(tokens.size()):
-		var word: String = tokens[index].text
-		if tokens[index].indent == 0 and not owners.has(tokens[index].row): owners[tokens[index].row] = ""
-		elif not owners.has(tokens[index].row): owners[tokens[index].row] = owner
-		if word == "extends" and tokens[index].indent == 0 and index+1 < tokens.size():
-			base = _resolve_path(tokens[index+1].text,source) if tokens[index+1].kind == "string" else tokens[index+1].text
-		if word not in ["var","const","func","signal","class_name","class"] or index+1 >= tokens.size(): continue
-		var name: String = tokens[index+1].text
-		if not name.is_valid_identifier(): continue
-		var scope: String = owner if tokens[index].indent > 0 else ""
-		if word == "func" and tokens[index].indent == 0:
+		var token: Dictionary = tokens[index]
+		var word: String = token.text
+		if not declarations.owners.has(token.row):
+			if token.indent == 0 and blocks[token.row].is_empty(): owner = ""
+			declarations.owners[token.row] = owner
+		if token.kind == "annotation" and word == "abstract" and token.indent == 0: declarations["abstract"] = true
+		if not token.native or index+1 >= tokens.size(): continue
+		var next: Dictionary = tokens[index+1]
+		if word == "func" and token.indent > 0 and not owner.is_empty():
+			var opening := index+1 if next.text == "(" else index+2
+			_function_declarations(tokens,opening,owner,{},declarations,token.row)
+			continue
+		if word == "layout" and token.kind == "keyword": declarations.has_layout = true
+		if word == "extends" and token.indent == 0:
+			declarations.base = _resolve_path(next.text,source) if next.kind == "string" else next.text
+		if next.text in ["=","+=","-=","*=","/=","%=","**=","<<=",">>=","&=","|=","^="] and word.is_valid_identifier() and token.kind != "string":
+			var previous: String = tokens[index-1].text if index>0 and tokens[index-1].row == token.row else ""
+			if previous not in ["var","const","."]:
+				writes.append({"name":word,"row":token.row,"column":token.start,"qualified":false})
+			elif previous == "." and index >= 2 and tokens[index-2].text == "self":
+				writes.append({"name":word,"row":token.row,"column":token.start,"qualified":true})
+		if token.kind != "keyword" or word not in ["var","const","func","signal","class_name","class","for"] or not next.text.is_valid_identifier() or next.row != token.row: continue
+		var name: String = next.text
+		var scope: String = owner if token.indent > 0 else ""
+		if token.indent > 0 and scope.is_empty(): continue
+		if word == "func" and token.indent == 0:
 			owner = name
-			owners[tokens[index].row] = owner
-		var type := ""
-		if index+3 < tokens.size() and tokens[index+2].text == ":": type = _declared_type(tokens,index+3)
-		symbols[name] = {"type":type,"owner":scope,"row":tokens[index].row,"block":blocks.get(tokens[index].row,[]),"writable":true,"kind":CodeEdit.KIND_FUNCTION if word == "func" else (CodeEdit.KIND_SIGNAL if word == "signal" else (CodeEdit.KIND_CONSTANT if word == "const" else (CodeEdit.KIND_CLASS if word in ["class","class_name"] else (CodeEdit.KIND_VARIABLE if not scope.is_empty() else CodeEdit.KIND_MEMBER))))}
-		if word == "func":
-			symbols[name].hint = lines[tokens[index].row].strip_edges().trim_prefix("func ").trim_suffix(":")
-			var depth := 0
-			for cursor in range(index+2,mini(index+258,tokens.size()-2)):
-				if tokens[cursor].text == "(": depth += 1
-				elif tokens[cursor].text == ")":
-					depth -= 1
-					if depth == 0:
-						if tokens[cursor+1].text == "->": symbols[name].type = _declared_type(tokens,cursor+2)
-						break
-		if word == "signal":
-			var args: Array = []
-			for cursor in range(index+2,mini(index+28,tokens.size()-1)):
-				if tokens[cursor].text == ")": break
-				if tokens[cursor].text == ":": args.append(tokens[cursor+1].text)
-			symbols[name].args = args
-		if word == "var":
-			var getter := false
-			var setter := false
-			for cursor in range(index+2,tokens.size()-1):
-				if tokens[cursor].row > tokens[index].row and tokens[cursor].indent <= tokens[index].indent: break
-				if tokens[cursor].text == "get" and tokens[cursor+1].text == ":": getter = true
-				if tokens[cursor].text == "set": setter = true
-			symbols[name].writable = not getter or setter
-		if word == "const" and tokens[index].indent==0:
-			if index+3<tokens.size() and tokens[index+2].text=="=" and (index+4==tokens.size() or tokens[index+4].row!=tokens[index+3].row):
-				class_constants[name] = tokens[index+3].text
-			for cursor in range(index+2,mini(index+7,tokens.size()-2)):
-				if tokens[cursor].text == "preload" and tokens[cursor+1].text == "(" and tokens[cursor+2].kind == "string":
-					aliases[name] = "" if aliases.has(name) else _resolve_path(tokens[cursor+2].text,source)
-					break
-		if not scoped.has(scope): scoped[scope] = {}
-		scoped[scope][name] = symbols[name]
-	# Typed arguments/local declarations also contribute names, never inferred values.
-	for index in range(1,tokens.size()-2):
-		if tokens[index].text == ":" and tokens[index-1].text.is_valid_identifier() and tokens[index+1].text.is_valid_identifier() and tokens[index+1].kind != "keyword" and tokens[index].row == tokens[index+1].row:
-			var name: String = tokens[index-1].text
-			var scope: String = owners.get(tokens[index].row,"")
-			if not scoped.has(scope): scoped[scope] = {}
-			if not scoped[scope].has(name): scoped[scope][name] = {"type":_declared_type(tokens,index+1),"owner":scope,"row":tokens[index].row,"block":blocks.get(tokens[index].row,[]),"kind":CodeEdit.KIND_VARIABLE}
-			if not symbols.has(name): symbols[name] = scoped[scope][name]
+			declarations.owners[token.row] = owner
+		var type := _declared_type(tokens,index+3) if index+3 < tokens.size() and tokens[index+2].text == ":" and tokens[index+3].row == token.row else ""
+		var item := {"type":type,"owner":scope,"row":token.row,"column":next.start,"block":blocks.get(token.row,[]),"writable":true,"kind":CodeEdit.KIND_VARIABLE}
+		match word:
+			"func":
+				item.kind = CodeEdit.KIND_FUNCTION
+				item["static"] = index>0 and tokens[index-1].row == token.row and tokens[index-1].text == "static"
+				item.hint = lines[token.row].strip_edges().trim_prefix("func ").trim_suffix(":")
+				_function_declarations(tokens,index+2,owner,item,declarations)
+			"signal":
+				item.kind = CodeEdit.KIND_SIGNAL
+				item.args = []
+				for cursor in range(index+2,mini(index+28,tokens.size()-1)):
+					if tokens[cursor].text == ")": break
+					if tokens[cursor].text == ":": item.args.append(tokens[cursor+1].text)
+			"class", "class_name": item.kind = CodeEdit.KIND_CLASS
+			"var", "const":
+				item.kind = CodeEdit.KIND_CONSTANT if word == "const" else (CodeEdit.KIND_MEMBER if scope.is_empty() else CodeEdit.KIND_VARIABLE)
+				if word == "var" and scope.is_empty():
+					var getter := false
+					var setter := false
+					for cursor in range(index+2,tokens.size()-1):
+						if tokens[cursor].row > token.row and tokens[cursor].indent <= token.indent: break
+						if tokens[cursor].text == "get" and tokens[cursor+1].text in [":","("]: getter = true
+						if tokens[cursor].text == "set" and tokens[cursor+1].text in [":","("]: setter = true
+					item.writable = not getter or setter
+					item.accessor = getter
+				var assignment := index+2 if type.is_empty() else index+4+type.count(".")*2
+				if (type.is_empty() or word == "const") and assignment+1 < tokens.size() and tokens[assignment].row == token.row and tokens[assignment].text in ["=",":="]:
+					item.initializer = _initializer(tokens,assignment+1)
+					item.dynamic = word == "var" and tokens[assignment].text == "="
+					if word == "const" and scope.is_empty():
+						var path := _preload_path(item.initializer,source)
+						if not path.is_empty() and path.get_extension() in ["gd","gogo"]:
+							declarations.aliases[name] = "" if declarations.aliases.has(name) else path
+						elif item.initializer.size() == 1:
+							class_constants[name] = item.initializer[0].text
+			"for":
+				# The induction variable belongs to the loop body.
+				item.block = blocks.get(token.row+1,[])
+				if item.block.size() <= blocks.get(token.row,[]).size(): continue
+		_add_declaration(declarations,name,item)
 	for name in class_constants:
 		var target: String = class_constants[name]
-		if aliases.has(target): aliases[name] = aliases[target]
-		elif ClassDB.class_exists(target): aliases[name] = target
-	return {"symbols":symbols,"scoped":scoped,"blocks":blocks,"aliases":aliases,"base":base,"owners":owners,"has_component_ids":attributes.has("id"),"has_layout":tokens.any(func(token):return token.text=="layout" and token.kind=="keyword")}
+		if declarations.aliases.has(target): declarations.aliases[name] = declarations.aliases[target]
+		elif ClassDB.class_exists(target) and not declarations.scoped[""].has(target): declarations.aliases[name] = target
+	for write in writes:
+		var declaration := _lexical_declaration(declarations,write.name,write.row,write.column,write.qualified)
+		if declaration.get("dynamic",false): declaration.reassigned = true
+	return declarations
+
+func _add_declaration(declarations: Dictionary, name: String, item: Dictionary) -> void:
+	declarations.symbols[name] = item
+	var scoped: Dictionary = declarations.scoped
+	if item.owner.is_empty():
+		scoped[""][name] = item
+	else:
+		if not scoped.has(item.owner): scoped[item.owner] = {}
+		if not scoped[item.owner].has(name): scoped[item.owner][name] = []
+		scoped[item.owner][name].append(item)
+
+func _function_declarations(tokens: Array, opening: int, owner: String, method: Dictionary, declarations: Dictionary, lambda_row: int = -1) -> void:
+	if opening >= tokens.size() or tokens[opening].text != "(": return
+	var depth := 1
+	var parameter := true
+	var count := 0
+	var required := 0
+	var defaulted := false
+	var parameters: Array = []
+	for cursor in range(opening+1,mini(opening+258,tokens.size())):
+		var token: Dictionary = tokens[cursor]
+		var word: String = token.text
+		if token.kind == "string": continue
+		if depth == 1 and word in [")",","]:
+			if count > 0 and not parameter and not defaulted: required += 1
+			parameter = true
+			defaulted = false
+		elif depth == 1 and word == "=":
+			defaulted = true
+		elif depth == 1 and parameter:
+			parameter = false
+			count += 1
+			if word.is_valid_identifier():
+				var type := _declared_type(tokens,cursor+2) if cursor+1 < tokens.size() and tokens[cursor+1].text == ":" else ""
+				parameters.append({"name":word,"type":type,"owner":owner,"row":token.row,"column":token.start,"block":[],"kind":CodeEdit.KIND_VARIABLE})
+		if word in ["(","[","{"]: depth += 1
+		elif word in [")","]","}"]: depth -= 1
+		if depth != 0: continue
+		method.maximum_arguments = count
+		method.minimum_arguments = required
+		if cursor+1 < tokens.size() and tokens[cursor+1].text == "->": method.type = _declared_type(tokens,cursor+2)
+		if lambda_row >= 0:
+			var body := cursor+1
+			while body < tokens.size() and tokens[body].row == tokens[cursor].row: body += 1
+			if body == tokens.size(): return
+			var block: Array = declarations.blocks.get(tokens[body].row,[])
+			if block.size() <= declarations.blocks[lambda_row].size(): return
+			for item in parameters: item.block = block
+		for item in parameters: _add_declaration(declarations,item.name,item)
+		return
+
+func _initializer(tokens: Array, start: int) -> Array:
+	var depth := 0
+	for index in range(start,mini(start+257,tokens.size())):
+		var token: Dictionary = tokens[index]
+		if index > start and depth == 0 and (token.row != tokens[index-1].row or token.text == ";"):
+			return tokens.slice(start,index)
+		if not token.native: return []
+		if token.kind == "string": continue
+		if token.text in ["(","[","{"]: depth += 1
+		elif token.text in [")","]","}"]: depth -= 1
+		if depth < 0: return []
+	return tokens.slice(start) if depth == 0 and tokens.size()-start <= 256 else []
+
+func _preload_path(tokens: Array, source: String) -> String:
+	if tokens.size() == 4 and tokens[0].text == "preload" and tokens[1].text == "(" and tokens[2].kind == "string" and tokens[3].text == ")":
+		return _resolve_path(tokens[2].text,source)
+	return ""
 
 func _add_ids(text: String, source: String, members: Dictionary, symbols: Dictionary) -> void:
 	if not source.ends_with(".gogo"): return
@@ -267,12 +349,12 @@ func _index(text: String, source: String) -> void:
 	_path = source
 	_sync_project()
 	_index_stale = false
+	_index_generation += 1
 	if Profile.is_enabled(): Profile.add("completion.index_miss")
 	var declarations := _declarations(text,source)
 	_symbols = declarations.symbols
-	_owners = declarations.owners
+	_declaration_index = declarations
 	_scoped = declarations.scoped
-	_blocks = declarations.blocks
 	_aliases = declarations.aliases
 	_plain_aliases = _aliases.duplicate()
 	_base = declarations.base
@@ -288,7 +370,7 @@ func _script(path: String) -> Dictionary:
 	return _script_cache[path].declarations
 func _type_name(info: Dictionary) -> String:
 	var class_name_value: String = str(info.get("class_name",""))
-	if not class_name_value.is_empty(): return class_name_value
+	if not class_name_value.is_empty() and "," not in class_name_value: return class_name_value
 	if info.get("type",TYPE_NIL) == TYPE_NIL: return "Variant" if int(info.get("usage",0)) & PROPERTY_USAGE_NIL_IS_VARIANT else "void"
 	var normalized := info.duplicate()
 	normalized.type = info.get("type",TYPE_NIL)
@@ -324,29 +406,109 @@ func _scope_members(row: int, self_only: bool = false) -> Dictionary:
 	var result := _members(_base,_plain_aliases).duplicate()
 	result.merge(_lexical_members(row,self_only),true)
 	return result
+
+func _local_declaration(declarations: Dictionary, name: String, row: int, column: int) -> Dictionary:
+	var local: Dictionary = declarations.scoped.get(declarations.owners.get(row,""),{}) if not declarations.owners.get(row,"").is_empty() else {}
+	var visible: Array = declarations.blocks.get(row,[])
+	var selected := {}
+	for item in local.get(name,[]):
+		if item.row > row or item.row == row and item.column >= column: continue
+		if item.block.size() > visible.size() or item.block != visible.slice(0,item.block.size()): continue
+		if selected.is_empty() or item.block.size() >= selected.block.size(): selected = item
+	return selected
+
+func _lexical_declaration(declarations: Dictionary, name: String, row: int, column: int, self_only := false) -> Dictionary:
+	var local := {} if self_only else _local_declaration(declarations,name,row,column)
+	return declarations.scoped[""].get(name,{}) if local.is_empty() else local
+
 func _lexical_members(row: int, self_only: bool = false) -> Dictionary:
-	var result: Dictionary = _scoped.get("",{}).duplicate()
+	var result: Dictionary = _scoped[""].duplicate()
 	if not self_only:
-		for name in _scoped.get(_owners.get(row,""),{}):
-			var item: Dictionary = _scoped[_owners.get(row,"")][name]
-			var visible: bool = item.get("row",0)<=row
-			for block in item.get("block",[]):
-				if not _blocks.get(row,[]).has(block): visible = false
-			if visible: result[name] = item
+		var owner: String = _declaration_index.owners.get(row,"")
+		if not owner.is_empty():
+			for name in _scoped.get(owner,{}):
+				var item := _local_declaration(_declaration_index,name,row,2147483647)
+				if not item.is_empty(): result[name] = item
 	return result
+
 func _value_members(value: Dictionary) -> Dictionary:
-	if value.get("self",false): return _scope_members(value.row,true)
+	if value.has("self_members"): return value.self_members
 	var type: String = value.get("type","")
 	if type in ["","Variant","void"] or value.get("kind",-1)==CodeEdit.KIND_FUNCTION: return {}
-	return _members(type,value.get("aliases",_aliases))
-# Parse only a postfix expression ending at 'end'. Calls skip balanced argument
-# tokens, and use the callable's proven return declaration, never argument values.
-func _chain(tokens: Array, end: int, row: int, depth: int = 0) -> Dictionary:
+	return _members(type,value.get("aliases",_plain_aliases))
+
+func _class_value(type: String) -> Dictionary:
+	return {"type":type,"aliases":{},"class_value":true,"kind":CodeEdit.KIND_CLASS}
+
+func _constructor(type: String, count: int) -> bool:
+	var visited: Array = []
+	while not ClassDB.class_exists(type):
+		var resolver := _source_resolver()
+		var path := resolver.source_path(type) if type.is_absolute_path() else resolver.global_path(type)
+		if path.is_empty() or path in visited or visited.size() >= 12 or not resolver._source_exists(path):
+			return false
+		visited.append(path)
+		var script := _script(path)
+		if visited.size() == 1 and script.get("abstract",false): return false
+		var init: Dictionary = script.scoped[""].get("_init",{})
+		if not init.is_empty():
+			if not _accepts_count(init,count): return false
+			count = 0
+		type = script.aliases.get(script.base,script.base)
+		if type.is_empty(): type = "RefCounted"
+	return count == 0 and ClassDB.can_instantiate(type) and not Engine.has_singleton(type)
+
+func _accepts_count(method: Dictionary, count: int) -> bool:
+	return count >= method.get("minimum_arguments",0) and (count <= method.get("maximum_arguments",0) or method.get("vararg",false))
+
+func _declaration_value(item: Dictionary, declarations: Dictionary, depth: int) -> Dictionary:
+	if not item.has("initializer"): return item
+	if item.get("accessor",false) or item.get("reassigned",false) or depth >= 24: return item
+	if item.get("inferred_generation",-1) == _index_generation: return item.inferred
+	var tokens: Array = item.initializer
+	var value := item.duplicate()
+	value.erase("initializer")
+	value.erase("inferred")
+	# Seed before following a reference to break declaration dependency cycles.
+	item.inferred_generation = _index_generation
+	item.inferred = value
+	var path := _preload_path(tokens,declarations.path)
+	var initial := {}
+	if not path.is_empty():
+		var resolver := _source_resolver()
+		path = resolver.source_path(path)
+		if not path.is_empty() and resolver._source_exists(path):
+			if path.get_extension() in ["gd","gogo"]:
+				initial = _class_value(path)
+			elif path.ends_with(".tres"):
+				var header: String = project_index.read_path(path).get_slice("\n",0)
+				var type := header.get_slice('type="',1).get_slice('"',0)
+				if header.begins_with("[gd_resource ") and ClassDB.is_parent_class(type,"Resource"):
+					initial = {"type":type,"aliases":{},"constant_value":true}
+	elif not tokens.is_empty():
+		var resolved := _chain(tokens,tokens.size()-1,declarations,item.row,item.column,depth+1)
+		if not resolved.is_empty() and resolved.start == 0: initial = resolved.value
+	if initial.has("class_value"):
+		# Only a lexical constant acts as a Script/class alias.
+		if item.kind == CodeEdit.KIND_CONSTANT: value.merge(initial,true)
+	elif item.kind == CodeEdit.KIND_CONSTANT and not initial.get("constant_value",false):
+		if not tokens.is_empty() and tokens[-1].text == ")": value.type = ""
+	elif value.type.is_empty():
+		value.type = initial.get("type","") if initial.get("kind",-1) != CodeEdit.KIND_FUNCTION else ""
+		value.aliases = initial.get("aliases",declarations.aliases)
+		value.constant_value = item.kind == CodeEdit.KIND_CONSTANT
+	return value
+
+# Parse only a postfix expression ending at 'end'. Arguments are opaque.
+# Declaration initializers require a complete match and a proven result.
+func _chain(tokens: Array, end: int, declarations: Dictionary, row: int, column: int, depth: int = 0) -> Dictionary:
 	if end<0 or depth>=24: return {}
 	var token: Dictionary = tokens[end]
+	if token.kind == "string" or not token.get("native",true): return {}
 	if token.text==")":
 		var closes := []
 		var opening := -1
+		var commas := 0
 		for index in range(end,-1,-1):
 			var word: String = tokens[index].text
 			if tokens[index].kind=="string": continue
@@ -354,36 +516,57 @@ func _chain(tokens: Array, end: int, row: int, depth: int = 0) -> Dictionary:
 			elif word in ["(","[","{"]:
 				if closes.is_empty() or closes.pop_back()!={"(":")","[":"]","{":"}"}[word]: return {}
 				if closes.is_empty(): opening = index; break
+			elif word == "," and closes.size() == 1: commas += 1
 		if opening<0: return {}
 		if opening>0 and (tokens[opening-1].text.is_valid_identifier() and tokens[opening-1].text not in Context.KEYWORDS or tokens[opening-1].text==")"):
-			var callable := _chain(tokens,opening-1,row,depth+1)
+			var count := 0 if end == opening+1 else commas + (0 if tokens[end-1].text == "," else 1)
+			if opening >= 3 and tokens[opening-1].text == "new" and tokens[opening-2].text == ".":
+				var target := _chain(tokens,opening-3,declarations,row,column,depth+1)
+				if not target.is_empty() and target.value.get("class_value",false) and _constructor(target.value.type,count):
+					return {"start":target.start,"value":{"type":target.value.type,"aliases":{}}}
+			var callable := _chain(tokens,opening-1,declarations,row,column,depth+1)
 			if callable.is_empty() or callable.value.get("kind",-1)!=CodeEdit.KIND_FUNCTION: return {}
+			if depth > 0 and callable.value.has("maximum_arguments") and not _accepts_count(callable.value,count): return {}
 			var value: Dictionary = callable.value.duplicate()
 			value.kind = CodeEdit.KIND_VARIABLE
 			return {"start":callable.start,"value":value}
-		var grouped := _chain(tokens,end-1,row,depth+1)
+		var grouped := _chain(tokens,end-1,declarations,row,column,depth+1)
 		if grouped.is_empty() or grouped.start!=opening+1: return {}
 		grouped.start = opening
 		return grouped
-	if not token.text.is_valid_identifier() or token.kind in ["string","tag","property"]: return {}
+	if not token.text.is_valid_identifier() or token.kind in ["tag","property"]: return {}
 	if end>0 and tokens[end-1].text==".":
-		var receiver := _chain(tokens,end-2,row,depth+1)
+		var receiver := _chain(tokens,end-2,declarations,row,column,depth+1)
 		if receiver.is_empty(): return {}
-		var members := _value_members(receiver.value)
-		if not members.has(token.text): return {}
-		return {"start":receiver.start,"value":members[token.text]}
-	if token.text=="self": return {"start":end,"value":{"self":true,"row":row}}
-	var scope := _scope_members(row)
-	if scope.has(token.text):
-		# A preload alias is also a const declaration. Its empty value type must
-		# not hide the Script receiver; local/typed shadows remain authoritative.
-		if _aliases.has(token.text) and scope[token.text].kind == CodeEdit.KIND_CONSTANT and scope[token.text].get("owner","").is_empty() and scope[token.text].get("type","").is_empty():
-			return {"start":end,"value":{"type":token.text}}
-		return {"start":end,"value":scope[token.text]}
-	if ClassDB.class_exists(token.text) or _aliases.has(token.text): return {"start":end,"value":{"type":token.text}}
+		var member: Dictionary = _value_members(receiver.value).get(token.text,{})
+		if member.is_empty(): return {}
+		if receiver.value.get("class_value",false) and not member.get("static",false): return {}
+		var context := declarations
+		if member.has("declaration_path"): context = _script(member.declaration_path)
+		return {"start":receiver.start,"value":_declaration_value(member,context,depth)}
+	if token.text=="self":
+		var fields := _members(declarations.base,declarations.aliases).duplicate()
+		fields.merge(declarations.scoped[""],true)
+		return {"start":end,"value":{"self_members":fields}}
+	var item := _lexical_declaration(declarations,token.text,row,column)
+	if not item.is_empty():
+		var value := _declaration_value(item,declarations,depth)
+		if not value.has("aliases"):
+			value = value.duplicate()
+			value.aliases = declarations.aliases
+		return {"start":end,"value":value}
+	var inherited: Dictionary = _members(declarations.base,declarations.aliases).get(token.text,{})
+	if not inherited.is_empty():
+		var context := _script(inherited.declaration_path) if inherited.has("declaration_path") else declarations
+		return {"start":end,"value":_declaration_value(inherited,context,depth)}
+	if ClassDB.class_exists(token.text): return {"start":end,"value":_class_value(token.text)}
+	var global_path := _source_resolver().global_path(token.text)
+	if not global_path.is_empty(): return {"start":end,"value":_class_value(global_path)}
 	return {}
-func _receiver_members(tokens: Array, end: int, row: int) -> Dictionary:
-	var receiver := _chain(tokens,end,row)
+
+func _receiver_members(tokens: Array, end: int, row: int, column: int) -> Dictionary:
+	if _has_component_ids: _index_ids()
+	var receiver := _chain(tokens,end,_declaration_index,row,column)
 	if receiver.is_empty(): return {}
 	# Do not infer from a suffix of an unsupported binary/index/cast expression.
 	if receiver.start>0 and tokens[receiver.start-1].text in [".","]","+","-","*","/","%","as","is"]: return {}
@@ -417,7 +600,8 @@ func call_hint(text: String, source: String, lexical: RefCounted, row: int, colu
 		if depth>0: depth -= 1; continue
 		_index(text,source)
 		_aliases = _layout_aliases(text,source,row,_plain_aliases)
-		var callable := _chain(tokens,index-1,row)
+		if _has_component_ids: _index_ids()
+		var callable := _chain(tokens,index-1,_declaration_index,row,column)
 		return str(callable.value.get("hint","")) if not callable.is_empty() and callable.value.get("kind",-1)==CodeEdit.KIND_FUNCTION else ""
 	return ""
 func _members(type: String, aliases: Dictionary, visited: Array = [], include_ids: bool = true) -> Dictionary:
@@ -436,7 +620,10 @@ func _members_uncached(type: String, aliases: Dictionary, visited: Array, includ
 		for prop in ClassDB.class_get_property_list(name):
 			if str(prop.name).is_valid_identifier() and not (int(prop.usage) & (PROPERTY_USAGE_CATEGORY|PROPERTY_USAGE_GROUP|PROPERTY_USAGE_SUBGROUP)):
 				result[prop.name] = {"type":_type_name(prop),"kind":CodeEdit.KIND_MEMBER,"value_type":prop.type,"writable":not (int(prop.usage)&PROPERTY_USAGE_READ_ONLY)}
-		for method in ClassDB.class_get_method_list(name): result[method.name] = {"type":_type_name(method.get("return",{})),"kind":CodeEdit.KIND_FUNCTION,"hint":_method_hint(method)}
+		for method in ClassDB.class_get_method_list(name):
+			result[method.name] = {"type":_type_name(method.get("return",{})),"kind":CodeEdit.KIND_FUNCTION,"hint":_method_hint(method),
+				"static":bool(method.flags & METHOD_FLAG_STATIC),"maximum_arguments":method.args.size(),
+				"minimum_arguments":method.args.size()-method.default_args.size(),"vararg":bool(method.flags & METHOD_FLAG_VARARG)}
 		for sig in ClassDB.class_get_signal_list(name): result[sig.name] = {"type":"","kind":CodeEdit.KIND_SIGNAL,"args":sig.args.map(func(arg): return arg.type)}
 		# Native return/property identities cannot be redirected by an authored
 		# alias that happens to have the same spelling as the native class.
@@ -469,6 +656,7 @@ func _members_uncached(type: String, aliases: Dictionary, visited: Array, includ
 	for field in fields:
 		result[field] = fields[field].duplicate()
 		result[field].aliases = declarations.aliases
+		result[field].declaration_path = name
 	return result
 
 func _source_resolver() -> Resolver:
@@ -726,7 +914,7 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 	elif context.mode == "body": return []
 	elif member_cursor >= 0 and left[member_cursor] == ".":
 		var tokens := _chain_tokens(lexical,row,member_cursor)
-		offered = _receiver_members(tokens,tokens.size()-1,row)
+		offered = _receiver_members(tokens,tokens.size()-1,row,column)
 
 	else:
 		for word in Context.KEYWORDS: offered[word] = {"kind":CodeEdit.KIND_PLAIN_TEXT}

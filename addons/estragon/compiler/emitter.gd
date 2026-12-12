@@ -16,6 +16,7 @@ class Argument extends RefCounted:
 	var expression: Model.GdExpression
 	var type_name: String
 	var name: String
+	var attribute_name := ""
 	var binding_path: Array = []
 	var binding_type := "bool"
 
@@ -189,6 +190,7 @@ func _collect(node: Model.Component, factory: Factory) -> void:
 		if attribute.kind=="component-id": factory.has_ids = true
 		if attribute.value is Model.GdExpression:
 			_argument(attribute.value, attribute.type_name, factory)
+			factory.arguments.back().attribute_name = attribute.name
 			factory.arguments.back().spread = attribute.kind=="spread"
 			if attribute.kind=="binding":
 				factory.arguments.back().binding_path = attribute.binding_path
@@ -256,6 +258,10 @@ func _call(node: Model.Component) -> void:
 	factory.root = node
 	_factories.append(factory)
 	_collect(node, factory)
+	var diagnostic_arguments: Array = [null] if factory.has_ids else []
+	for argument in factory.arguments:
+		diagnostic_arguments.append({"span":argument.expression.span,"property":argument.attribute_name})
+	_writer.factories[factory.name] = {"span":node.span,"arguments":diagnostic_arguments}
 	var keyed: Model.Attribute
 	for attribute in node.attributes:
 		if attribute.kind=="key": keyed = attribute

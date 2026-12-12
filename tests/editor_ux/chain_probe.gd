@@ -68,6 +68,44 @@ func _initialize() -> void:
 	check(has(imported,"quit") and not ResourceLoader.has_cached(helper),"source typed method metadata never loads authored Script")
 	model.sources[helper] = "extends RefCounted\nfunc scene() -> Viewport:\n\treturn null\n"
 	check(has(imported.replace(".qu§",".§"),"get_visible_rect") and not has(imported,"quit"),"unsaved dependency return type overrides saved metadata")
+	inferred_receivers(helper)
 	print("E10_ASSERTIONS ",checks," failed=",failed)
 	if not failed: print("E10_CHAIN_OK")
 	quit(1 if failed else 0)
+
+func inferred_receivers(helper: String) -> void:
+	var start := "extends Node2D\nfunc build_view():\n\t"
+	var material := "var box_material := StandardMaterial3D.new()\n\tbox_material.albedo_color = Color.RED\n\tbox_material.§"
+	var candidates := options(start+material)
+	for member in ["albedo_color","roughness","metallic","changed","get_rid"]:
+		check(candidates.any(func(item): return item.text == member),"inferred native Resource offers "+member)
+	for declaration in ["var box_material = StandardMaterial3D.new()", "var box_material: StandardMaterial3D = StandardMaterial3D.new()"]:
+		check(has(start+declaration+"\n\tbox_material.§","albedo_color"),"inferred and explicit declaration parity "+declaration)
+	check(has(start+material.replace("StandardMaterial3D.new()","BoxMesh.new()"),"size") and not has(start+material.replace("StandardMaterial3D.new()","BoxMesh.new()"),"albedo_color"),"changed initializer invalidates receiver type")
+	check(has(start+"var view := get_viewport()\n\tvar copy := view\n\tcopy.§","get_visible_rect"),"native return and prior local reference")
+	check(has("extends Node2D\nvar color := StandardMaterial3D.new()\nfunc demo():\n\tself.color.§","metallic"),"class-scope initializer through self")
+	check(has("extends Node2D\nconst Native = StandardMaterial3D\nfunc demo():\n\tvar color := Native.new()\n\tcolor.§","metallic"),"native class constant alias")
+	check(has(start+"const Native := StandardMaterial3D\n\tvar color := Native.new()\n\tcolor.§","metallic"),"local native class constant alias")
+	check(has(start+"var timer := Timer.new()\n\ttimer.§","timeout") and has(start+"var custom := RefCounted.new()\n\tcustom.§","reference"),"ordinary constructible Node and RefCounted classes")
+	model.sources[helper] = "extends RefCounted\nfunc _init(input: int) -> void: pass\nvar answer := StandardMaterial3D.new()\nfunc result() -> StandardMaterial3D: return answer\n"
+	var alias := 'extends Node2D\nconst Helper := preload("../../ChainHelper.gd")\nfunc demo():\n\t'
+	check(has(alias+"var receiver := Helper.new(1)\n\tvar color := receiver.result()\n\tcolor.§","roughness") and not ResourceLoader.has_cached(helper),"script alias and typed method initializer stay source-only")
+	check(has(alias+"var receiver := Helper.new(1)\n\treceiver.answer.§","roughness"),"inferred field on a source Script receiver")
+	check(options(alias+"var receiver := Helper.new()\n\treceiver.§").is_empty(),"required Script constructor argument")
+	check(options(alias+"var Helper: Variant\n\tvar value := Helper.new(1)\n\tvalue.§").is_empty(),"local shadow hides script alias")
+	check(has(start+"const Helper = preload(\"../../ChainHelper.gd\")\n\tvar value := Helper.new(1)\n\tvalue.§","answer"),"function-local preload alias")
+	model.sources["res://app/Mat.tres"] = '[gd_resource type="StandardMaterial3D" format=3]\n\n[resource]\n'
+	check(has(start+'const MATERIAL = preload("../../Mat.tres")\n\tMATERIAL.§',"roughness") and not ResourceLoader.has_cached("res://app/Mat.tres"),"valid Resource constant is inferred from available text without executing preload")
+	var branches := start+"var value := StandardMaterial3D.new()\n\tif true:\n\t\tvar value := BoxMesh.new()\n\t\t"
+	check(has(branches+"value.§","size") and not has(branches+"value.§","albedo_color"),"inner scope shadows outer receiver")
+	check(has(branches+"pass\n\telse:\n\t\tvalue.§","albedo_color"),"sibling branch sees outer receiver")
+	check(has(branches+"pass\n\tvalue.§","albedo_color"),"leaving inner scope restores outer receiver")
+	check(has(start+"var value := StandardMaterial3D.new()\n\tvalue.§\n\tif true:\n\t\tvar value := BoxMesh.new()","metallic"),"later declaration preserves earlier lexical binding")
+	check(has(start+"var value := StandardMaterial3D.new()\n\treturn <MeshInstance3D material_override={value.§","albedo_color"),"inferred local receiver in GGX expression")
+	var lambda := alias+"var use := func(Helper):\n\t\tvar value := Helper.new(1)\n\t\t"
+	check(options(lambda+"value.§").is_empty(),"lambda argument shadows class alias")
+	check(has(lambda+"pass\n\tvar value := Helper.new(1)\n\tvalue.§","answer"),"lambda argument cannot escape its body")
+	check(options(start+"const value: StandardMaterial3D = StandardMaterial3D.new()\n\tvalue.§").is_empty(),"typed constant cannot use runtime Object.new")
+	for body in ["var value := BaseMaterial3D.new()", "const value := StandardMaterial3D.new()", "var value := unknown()", "var value: Variant = StandardMaterial3D.new()", "var value = StandardMaterial3D.new()\n\tvalue = unknown()", "var value := Vector3.ZERO if true else StandardMaterial3D.new()", "var value := later\n\tvar later := StandardMaterial3D.new()"]:
+		check(options(start+body+"\n\tvalue.§").is_empty(),"unproven receiver stays unknown "+body)
+	check(has(start+"var value: Material = StandardMaterial3D.new()\n\tvalue.§","get_rid") and not has(start+"var value: Material = StandardMaterial3D.new()\n\tvalue.§","roughness"),"explicit base type remains authoritative")
