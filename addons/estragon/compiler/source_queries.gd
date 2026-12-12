@@ -115,6 +115,8 @@ func prepare_rename(snapshot: String, path: String, line: int, column: int, repl
 		return _reply("incomplete",{"symbol":symbol,"limitations":result.limitations})
 	var declaration: Dictionary = _declarations[symbol.id]
 	if replacement==symbol.name: return _reply("ok",{"symbol":symbol,"edits":[]})
+	if declaration.member and replacement.begins_with("_"):
+		return _reply("invalid_identifier",{"symbol":symbol})
 	# Reject existing spellings that might capture a reference, including a
 	# previously unresolved use, native member, or introduced bindable signal.
 	var introduced := [replacement]
@@ -122,10 +124,14 @@ func prepare_rename(snapshot: String, path: String, line: int, column: int, repl
 	for name in introduced:
 		if ClassDB.class_exists(name) or _globals.has(name) or not _uncertain.get(name,[]).is_empty():
 			return _reply("collision",{"name":name})
+		if declaration.member and _reflection.any(func(site): return site.get("name","")==name):
+			return _reply("collision",{"name":name})
 		for document in _parsed.values():
 			if declaration.member or document.file.name==declaration.path:
-				if document.names.has(name) or _spells(document,name) or _native_member(_base(document,0),name):
+				if document.names.has(name) or _spells(document,name):
 					return _reply("collision",{"name":name})
+				for owner in document.class_scopes:
+					if _native_member(_base(document,owner),name): return _reply("collision",{"name":name})
 	var edits: Array = []
 	for location in [symbol.declaration]+result.references:
 		if not _documents[location.path].editable:

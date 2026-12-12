@@ -150,6 +150,10 @@ func _run() -> void:
 	query.update("three",documents,"res://",true)
 	_check(_find(query,"three",main,with_dynamic,"target.count",7).status=="unsupported","dynamic target unresolved")
 	_check(_rename(query,"three",main,with_dynamic,"pane.count","total",5).status=="incomplete","dynamic access blocks candidate edits")
+	var with_named_access := text+"\nfunc lookup(pane: Pane):\n    return pane.get(\"total\")\n"
+	documents[main] = {"text":with_named_access,"revision":"main-named-access"}
+	query.update("named",documents,"res://",true)
+	_check(_rename(query,"named",main,with_named_access,"pane.count","total",5).status=="collision","rename cannot capture existing named reflection")
 	documents.erase(child)
 	documents[main] = {"text":text,"revision":"main-1"}
 	query.update("four",documents,"res://",true)
