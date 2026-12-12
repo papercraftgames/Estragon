@@ -137,6 +137,7 @@ func snapshot() -> void:
 	var text := 'extends Node2D\nconst Pick = preload("Virtual.gd")\nfunc view(): return <Pick virtual_'
 	check(includes(options(model,text),"virtual_field","String") and exact(model),"supplied snapshot works without disk or project discovery")
 	check(options(model,HEADER+"func view(): return <Panel hei").is_empty(),"snapshot forbids unlisted disk Script")
+	check(model.definition(HEADER,PATH,"Panel").is_empty(),"snapshot definition cannot escape the source inventory")
 	check(options(model,text.replace("Virtual.gd","Local.gd").replace("virtual_","bog")).is_empty(),"snapshot cannot use orphan generated output on disk")
 	check(model.definition(text,PATH,"Pick")==path,"exact snapshot definition uses authored path")
 	var updated := Sources.new()

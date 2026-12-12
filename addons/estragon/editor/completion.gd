@@ -635,7 +635,11 @@ func definition(text: String, source: String, symbol: String) -> String:
 	_index(text,source)
 	if _plain_aliases.has(symbol):
 		var target: String = _plain_aliases[symbol]
-		return _source_resolver().source_path(target) if target.is_absolute_path() else target
+		if not target.is_absolute_path(): return target
+		var resolver := _source_resolver()
+		var authored := resolver.source_path(target)
+		if project_index.exact_snapshot and (authored.is_empty() or not resolver._source_exists(authored)): return ""
+		return authored
 	_index_ids()
 	if _symbols.get(symbol,{}).get("component_id",false): return source
 	var path := _project_path(symbol)
