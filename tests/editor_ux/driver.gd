@@ -216,7 +216,7 @@ func set_source(code: CodeEdit, text: String) -> void:
 	code.set_caret_line(left.count("\n"))
 	code.set_caret_column(left.get_slice("\n",left.count("\n")).length())
 	code.grab_focus()
-func complete(text: String, option: String, inserted: String, label: String, selected_prefix: bool = false) -> void:
+func complete(text: String, option: String, inserted: String, label: String, selected_prefix: bool = false, accept_with_return: bool = false) -> void:
 	set_source(home,text)
 	if selected_prefix: home.select(home.get_caret_line(),home.get_caret_column()-2,home.get_caret_line(),home.get_caret_column())
 	await frames()
@@ -238,6 +238,7 @@ func complete(text: String, option: String, inserted: String, label: String, sel
 		check(home.get_code_completion_selected_index()!=selected,"native popup keyboard navigation")
 		await action("ui_up")
 		check(home.get_code_completion_selected_index()==selected,"native popup keyboard selection restored")
+	if label == "E03 Text import" or accept_with_return:
 		await action("ui_text_completion_accept")
 	else: home.confirm_code_completion()
 	check(home.text.contains(inserted),label+" native confirmation inserts correct text")

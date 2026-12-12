@@ -130,7 +130,7 @@ func snapshot() -> void:
 	var scope := Sources.new()
 	scope.exact_snapshot = true
 	var path := "res://perf_fixture/Virtual.gogo"
-	scope.overrides[path] = "extends Node2D\nvar virtual_field: String\n"
+	scope.overrides[path] = "extends Node2D\nvar virtual_field: String\nfunc value() -> StandardMaterial3D: return null\n"
 	scope.overrides["res://perf_fixture/generated/Local.gd.map.json"] = "{}"
 	var model := Completion.new()
 	model.project_index = scope
@@ -140,12 +140,19 @@ func snapshot() -> void:
 	check(model.definition(HEADER,PATH,"Panel").is_empty(),"snapshot definition cannot escape the source inventory")
 	check(options(model,text.replace("Virtual.gd","Local.gd").replace("virtual_","bog")).is_empty(),"snapshot cannot use orphan generated output on disk")
 	check(model.definition(text,PATH,"Pick")==path,"exact snapshot definition uses authored path")
+	var receiver := 'extends Node2D\nconst Pick = preload("Virtual.gd")\nfunc view():\n\tvar item := Pick.new().value()\n\titem.'
+	check(includes(options(model,receiver),"albedo_color") and exact(model),"inferred native receiver uses exact supplied Script source without inventory walks")
+	check(options(model,receiver.replace("Virtual.gd","Local.gd")).is_empty(),"inferred Script receiver cannot escape the supplied snapshot")
 	var updated := Sources.new()
 	updated.exact_snapshot = true
-	updated.overrides[path] = "extends Node2D\nvar virtual_field: int\n"
+	updated.overrides[path] = "extends Node2D\nvar virtual_field: int\nfunc value() -> BoxMesh: return null\n"
 	check(includes(options(model,text),"virtual_field","String"),"original snapshot member value remains usable")
 	model.project_index = updated
 	check(includes(options(model,text),"virtual_field","int") and exact(model),"replaced scope invalidates exact target and members with unchanged caret text")
+	var refreshed := options(model,receiver)
+	check(includes(refreshed,"size") and not includes(refreshed,"albedo_color") and exact(model),"replaced snapshot invalidates inferred type")
+	Profile.reset()
+	check(includes(options(model,receiver),"size") and exact(model) and Profile.snapshot().counts.get("completion.declarations",0)==0,"warm inferred receiver reuses scoped index")
 
 func _initialize() -> void:
 	write("res://gogo.config.json",'{"version":1,"source_roots":["perf_fixture"]}')

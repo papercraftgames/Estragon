@@ -9,6 +9,8 @@ var segments: Array[Dictionary] = []
 var _pieces: PackedStringArray = []
 var _length: int = 0
 var diagnostic_locations: Array = []
+# In-memory native validation context. The serialized v1 map stays unchanged.
+var factories: Dictionary = {}
 
 func _init(file: Source) -> void:
 	source = file
@@ -67,6 +69,28 @@ func original_position(line: int, column: int = 1) -> Model.Position:
 	if selected.kind == "generated": return selected.original.start
 	var delta: int = clampi(offset - selected.generated.start.offset, 0, selected.original.end.offset - selected.original.start.offset)
 	return source.position(source.index_at_offset(selected.original.start.offset + delta))
+
+## Native Logger supplies a generated line but no column. Use copied text
+## when it has one authored line and fall back to the enclosing generated span.
+func original_line_span(line: int) -> Model.Span:
+	var generated := Source.new(code)
+	var first := generated.line_start(line)
+	var last := generated.line_start(line + 1)
+	while last > first and code[last-1] in ["\r","\n"]: last -= 1
+	var copied: Model.Span
+	var enclosing: Model.Span
+	for segment in segments:
+		if segment.to <= first: continue
+		if segment.from >= last: break
+		var original: Model.Span = segment.original
+		if segment.kind == "copied":
+			var part := source.span(original.start.index + maxi(first - segment.from,0),original.start.index + mini(last,segment.to) - segment.from)
+			if copied != null and copied.start.line != part.start.line:
+				return enclosing
+			copied = part if copied == null else source.span(mini(copied.start.index,part.start.index),maxi(copied.end.index,part.end.index))
+		else:
+			enclosing = original if enclosing == null else source.span(mini(enclosing.start.index,original.start.index),maxi(enclosing.end.index,original.end.index))
+	return copied if copied != null else enclosing
 
 static func _point(point: Model.Position) -> Dictionary:
 	return {"offset": point.offset, "line": point.line, "column": point.column}

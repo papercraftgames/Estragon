@@ -16,6 +16,7 @@ class Diagnostic extends RefCounted:
 	var source_name: String
 	var span: Span
 	var message: String
+	var native: Dictionary = {}
 
 	func format() -> String:
 		return "%s:%d:%d: %s" % [source_name, span.start.line, span.start.column, message]

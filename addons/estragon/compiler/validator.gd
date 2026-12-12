@@ -181,7 +181,7 @@ func _component(node: Model.Component) -> void:
 			attribute.kind = "placement"
 			attribute.type_name = "String" if attribute.value is Model.Literal and name=="area" else "Variant"
 		elif properties.has(name) and NativeAttributes.writable(resolved.native,resolved.script,name,properties[name]):
-			attribute.type_name = "Variant" if Length.registered(resolved.script,name) or VisualStyle.registered(resolved.script,name) else _native_type(properties[name])
+			attribute.type_name = "Variant" if Length.registered(resolved.script,name) or VisualStyle.registered(resolved.script,name) else _native_type(properties[name],resolved.native)
 			if attribute.type_name.is_empty():
 				_error("Unsupported Node property metadata: " + name, attribute.name_span)
 				return
@@ -423,13 +423,35 @@ func _child_result(tokens: Array, span) -> void:
 			return
 	_error("GGX children require Element, null, nested Arrays or borrowed scene children; scalars/newly constructed Nodes reject",tokens[0].span if not tokens.is_empty() else span)
 
-static func _native_type(property: Dictionary) -> String:
+static func _native_type(property: Dictionary, native: String = "") -> String:
 	if property.type == TYPE_OBJECT:
-		var native: String = str(property.get("class_name", ""))
-		return native if not native.is_empty() else "Object"
+		var type: String = str(property.get("class_name", ""))
+		if "," in type: return _native_object_union(property,native,type.split(","))
+		return type if not type.is_empty() else "Object"
 	if property.type == TYPE_NIL: return "Variant"
 	# Names are stable Variant types, not an engine-version-specific type_string API.
 	return {TYPE_BOOL:"bool", TYPE_INT:"int", TYPE_FLOAT:"float", TYPE_STRING:"String", TYPE_STRING_NAME:"StringName", TYPE_VECTOR2:"Vector2", TYPE_VECTOR2I:"Vector2i", TYPE_RECT2:"Rect2", TYPE_RECT2I:"Rect2i", TYPE_VECTOR3:"Vector3", TYPE_VECTOR3I:"Vector3i", TYPE_TRANSFORM2D:"Transform2D", TYPE_VECTOR4:"Vector4", TYPE_VECTOR4I:"Vector4i", TYPE_PLANE:"Plane", TYPE_QUATERNION:"Quaternion", TYPE_AABB:"AABB", TYPE_BASIS:"Basis", TYPE_TRANSFORM3D:"Transform3D", TYPE_PROJECTION:"Projection", TYPE_COLOR:"Color", TYPE_NODE_PATH:"NodePath", TYPE_RID:"RID", TYPE_CALLABLE:"Callable", TYPE_SIGNAL:"Signal", TYPE_DICTIONARY:"Dictionary", TYPE_ARRAY:"Array", TYPE_PACKED_BYTE_ARRAY:"PackedByteArray", TYPE_PACKED_INT32_ARRAY:"PackedInt32Array", TYPE_PACKED_INT64_ARRAY:"PackedInt64Array", TYPE_PACKED_FLOAT32_ARRAY:"PackedFloat32Array", TYPE_PACKED_FLOAT64_ARRAY:"PackedFloat64Array", TYPE_PACKED_STRING_ARRAY:"PackedStringArray", TYPE_PACKED_VECTOR2_ARRAY:"PackedVector2Array", TYPE_PACKED_VECTOR3_ARRAY:"PackedVector3Array", TYPE_PACKED_COLOR_ARRAY:"PackedColorArray"}.get(property.type, "")
+
+# ClassDB can put an Inspector list of Resource types into class_name.
+# Use the setter's actual parameter when available. Godot 4.0 exposes the
+# listed classes and their hierarchy but has no property-to-setter lookup.
+static func _native_object_union(property: Dictionary, native: String, alternatives: PackedStringArray) -> String:
+	if not native.is_empty() and ClassDB.has_method("class_get_property_setter"):
+		var setter: String = ClassDB.call("class_get_property_setter",native,property.name)
+		if not setter.is_empty():
+			for method in ClassDB.class_get_method_list(native):
+				if method.name != setter or method.args.size() != 1: continue
+				var parameter: Dictionary = method.args[0]
+				var type: String = str(parameter.get("class_name",""))
+				if parameter.type == TYPE_OBJECT and ClassDB.class_exists(type): return type
+				break
+	var common := alternatives[0].strip_edges()
+	for alternative in alternatives:
+		var type := alternative.strip_edges()
+		if not ClassDB.class_exists(type): return "Object"
+		while not common.is_empty() and not ClassDB.is_parent_class(type,common):
+			common = ClassDB.get_parent_class(common)
+	return common if not common.is_empty() else "Object"
 
 func _implicit_binding(attribute, properties: Dictionary, signals: Dictionary, script) -> void:
 	if attribute.name!="value" or not attribute.value is Model.GdExpression: return

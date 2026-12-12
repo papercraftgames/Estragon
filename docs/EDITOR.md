@@ -143,11 +143,49 @@ Supported bounded chains include `self.get_tree().`, `get_viewport().`, conserva
 
 The postfix parser consumes the existing cached lexical tokens, bounded to 16 lines/4096 characters/256 tokens and 24 recursive steps. Source declarations are indexed on buffer changes; repeated requests reuse their index and ClassDB member cache. Function-local typed names do not leak into other functions or earlier declaration positions. Comments and ordinary string contents suppress code suggestions; GGX tags/properties keep their existing completion and code inside attribute expressions uses the same chain resolver.
 
-Unknown/Variant/void/dynamic returns, unsupported indexing/operators/casts, unresolved qualified types, over-budget or malformed chains produce no speculative members. This is a bounded static authoring aid, not Godot's private GDScript analyzer or full language-server parity. There is no general inferred assignment/return type engine, runtime node-path typing, arbitrary collection/value-method inference, overload/argument-value analysis or complete nested-block/lambda scope inference. Call hints follow a statically resolved callable and do not promise every unfinished nested argument/overload case. Actual-path native build remains the semantic authority.
+Unknown/Variant/void/dynamic returns, unsupported indexing/operators/casts, unresolved qualified types, over-budget chains and malformed chains produce no speculative members. Call hints follow a statically resolved callable. Actual-path native build remains the semantic authority for overloads, argument values and unfinished syntax.
 
 Focused verification: `tools/check-editor-ux.ts --chains` with only official Linux4.0.4/pinned4.7.0 and a fresh absolute output directory. This runs source chain probes, real direct-Yarn native CodeEdit acceptance/hints/undo/navigation, compiled actual button->quit main/current Play and restart, ordinary `.gd`/GGX preservation and bounded standard/relocated source/import probes. Exact source/engine/package evidence, screenshots and limits are recorded in E10 #141/its sole PR. No runtime/compiler/layout or routine CI/release changes.
 
 Identifiable signal/Callable GGX attributes keep member functions as references rather than inserting invocation parentheses. Exact final E10 commands, source/engine/package hashes, native popup/game captures and limits: [method-chain evidence](evidence/E10_METHOD_CHAINS.md).
+
+### Inferred receiver completion
+
+An ordinary initializer such as `var box_material := StandardMaterial3D.new()`
+supplies the receiver type at `box_material.`, including inherited native
+properties, methods and signals. An explicit annotation takes precedence.
+Local and class declarations can use constructor calls on constructible native
+classes or known Script aliases, authoritative method returns, and earlier
+references whose type is known. Untyped `=` declarations can supply a type
+when the declaration index sees no reassignment. A text Resource preload can
+supply the native type of a valid constant without loading the resource.
+
+The shared API uses the current authored text, lexical declaration order and
+block visibility. It resolves dependencies against the caller's current
+source snapshot or editor overlay, and caches initializer results for that
+revision. It reads only the referenced Script or Resource metadata. It leaves
+ambiguous expressions and dynamic writes unknown, and uses ClassDB to check
+native constructor availability. It never executes an initializer, authored
+Script or method. Native build still checks constant-expression rules, argument
+types and unsupported expression shapes.
+
+### Native build diagnostics
+
+ClassDB sometimes reports a comma-separated Inspector Resource choice list in
+the property class field. GGX emits one typed parameter for that property,
+using the native setter's type where available and the common ClassDB ancestor
+on Godot 4.0. For example, `MeshInstance3D.material_override` passes a single
+`Material` argument, preserving the original Resource and typed validation.
+
+On engines with native Logger capture, a typed GGX argument error identifies
+the authored property or expression and uses the native expected and actual
+types. A generated factory arity inconsistency is identified as an internal
+compiler error and points at the owning GGX expression. The structured
+`source_diagnostics` entry retains its existing fields and can also carry
+`native` with the raw message, generated path and line. Godot 4.0 still rejects
+invalid generated GDScript at its actual path and prints the engine diagnostic.
+Its Build report uses an explicit location-unavailable fallback for native
+errors that the SDK cannot capture. Frontend errors retain their authored ranges.
 
 ## E11 — native negative gutter-index output
 

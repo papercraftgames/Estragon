@@ -48,6 +48,7 @@ func _fail(message: String) -> void:
 func _fail_source(diagnostic) -> void:
 	_fail(diagnostic.format())
 	_report.source_diagnostics.append({"source":diagnostic.source_name,"line":diagnostic.span.start.line,"column":diagnostic.span.start.column,"end_line":diagnostic.span.end.line,"end_column":diagnostic.span.end.column,"message":diagnostic.message})
+	if not diagnostic.native.is_empty(): _report.source_diagnostics.back().native = diagnostic.native
 
 func _scope():
 	if _project_sources == null: _project_sources = ProjectSources.new(_project)

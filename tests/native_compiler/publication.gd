@@ -2,6 +2,7 @@ extends SceneTree
 ## Dedicated isolated project only. The outer harness counts native diagnostics;
 ## this test never suppresses errors or requires Logger on old engines.
 const Build = preload("res://addons/estragon/editor/build_service.gd")
+const Compiler = preload("res://addons/estragon/compiler/compiler.gd")
 const Validation = preload("res://addons/estragon/compiler/script_validation.gd")
 var _failed := false
 var _checks := 0
@@ -35,8 +36,9 @@ func _run() -> void:
 	var mode: String = OS.get_cmdline_user_args()[0]
 	if mode == "registered": _registered()
 	elif mode == "fresh_failure": _fresh_failure()
+	elif mode == "sdk_qa": await _sdk_qa()
 	else: _dependencies(mode == "rollback")
-	var minimum := {"registered": 7, "positive": 11, "rollback": 15, "fresh_failure": 5}
+	var minimum := {"registered": 7, "positive": 11, "rollback": 15, "fresh_failure": 5, "sdk_qa": 30}
 	_check(_checks >= minimum[mode], "all publication phases executed")
 	print("Native publication assertions: ", _checks)
 	if not _failed: print("ESTRAGON_NATIVE_PUBLICATION_OK")
@@ -129,3 +131,97 @@ func _fresh_failure() -> void:
 	report = _build()
 	if not _check(report.ok, "fresh failure recovers: " + str(report.diagnostics)): return
 	_check(load(path).new().value() == 9, "recovery executes current valid code")
+
+func _sdk_qa() -> void:
+	_config("src")
+	var source := "res://src/Counter.gogo"
+	var output := "res://src/generated/Counter.gd"
+	var original := FileAccess.get_file_as_string("res://tests/native_compiler/CounterMaterial.gogo")
+	var override := "                    material_override={box_material}\n"
+	var without := original.replace(override,"")
+	var working := without.replace("    box_material.albedo_color = Color.RED","    box_material.albedo_color = Color.RED\n    var box_mesh := BoxMesh.new()\n    box_mesh.material = box_material").replace("mesh={BoxMesh.new()}","mesh={box_mesh}")
+	var active: GDScript
+	var exact_code := ""
+	var exact_map := ""
+	for authored in [original,without,original,working,original]:
+		_write(source,authored)
+		var report := _build()
+		if not _check(report.ok,"mixed Counter builds: "+str(report.diagnostics)): return
+		var loaded := load(output) as GDScript
+		var code := FileAccess.get_file_as_string(output)
+		var map := FileAccess.get_file_as_string(output+".map.json")
+		_check(loaded != null and loaded.source_code == code and (active == null or loaded == active),"ordinary native load keeps published source and Script identity")
+		active = loaded
+		if authored == original:
+			if exact_code.is_empty():
+				exact_code = code
+				exact_map = map
+			_check(code == exact_code and map == exact_map and code.contains("_gogo_value_25: Material\n"),"26 authored arguments and one Material parameter per corresponding value")
+		var owner: Node = loaded.new()
+		root.add_child(owner)
+		for frame in range(4): await process_frame
+		var cube := owner.find_child("Cube",true,false) as MeshInstance3D
+		if _check(cube != null,"original native cube mounts"):
+			var material: Material = cube.material_override if authored == original else (cube.mesh as BoxMesh).material
+			_check(material == null if authored == without else material is StandardMaterial3D and material.albedo_color == Color.RED,"native material assignment matches authored variant")
+			for child in owner.find_children("*","",true,false):
+				if child.has_signal("pressed") and child.get("text") == "Increment":
+					child.pressed.emit()
+					break
+			for frame in range(4): await process_frame
+			_check(owner.find_child("Cube",true,false) == cube and is_equal_approx(cube.rotation_degrees.z,1),"count update retains Cube and applies native rotation")
+			if authored == original and DisplayServer.get_name() != "headless":
+				await RenderingServer.frame_post_draw
+				var image := root.get_texture().get_image()
+				var red := false
+				for y in range(85,225,5):
+					for x in range(165,355,5):
+						var pixel := image.get_pixel(x,y)
+						if pixel.r > 0.25 and pixel.r > pixel.g + 0.15 and pixel.r > pixel.b + 0.15: red = true
+				_check(red,"a rendered red cube appears in the native viewport")
+				_check(image.save_png("res://counter-material.png") == OK,"native render capture")
+		owner.free()
+
+	var invalid_property := _sdk_reject(source,original.replace("material_override=","material_overrid="))
+	_check(invalid_property.message.contains("material_overrid") and invalid_property.line == 40,"unknown property points to its authored name")
+	var invalid_type := _sdk_reject(source,original.replace("material_override={box_material}","material_override={Vector3.ZERO}"))
+	if Validation.supports_isolated_path():
+		_check(invalid_type.message.contains("material_override") and invalid_type.message.contains("Material") and invalid_type.message.contains("Vector3"),"typed failure names authored property and native expected/actual types")
+		_check(invalid_type.line == 40 and invalid_type.end_column > invalid_type.column and invalid_type.native.message.contains("_gogo_build_0"),"expression range and raw engine context reach the Build payload")
+	else:
+		_check(invalid_type.message.contains("location unavailable"),"old-engine semantic rejection reports its location capability")
+	_check(FileAccess.get_file_as_string(output) == exact_code and FileAccess.get_file_as_string(output+".map.json") == exact_map and active.source_code == exact_code,"failed builds preserve authored map, bytes and cached Script")
+	_write(source,original)
+	_check(_build().ok and load(output) == active,"normal repair retains cached Script identity")
+
+	var reduced := '''extends Node3D
+const Element = preload("../../addons/estragon/runtime/composition/element.gd")
+var assigned: Material
+func build_view() -> Element:
+	var color: StandardMaterial3D = StandardMaterial3D.new()
+	color.albedo_color = Color.RED
+	assigned = color
+	return <MeshInstance3D name="Cube" mesh={BoxMesh.new()} material_override={color} />
+'''
+	_write(source,reduced)
+	if not _check(_build().ok,"reduced typed local material compiles"): return
+	var instance: Node = active.new()
+	root.add_child(instance)
+	for frame in range(4): await process_frame
+	var mesh := instance.get_node_or_null("Cube") as MeshInstance3D
+	_check(mesh != null and mesh.material_override == instance.assigned,"typed factory retains the exact local Resource identity")
+	instance.free()
+
+	if Validation.supports_isolated_path():
+		var compilation := Compiler.compile(reduced,source,output)
+		compilation.code = compilation.code.replace("_gogo_value_1: Material","_gogo_value_1: Material, extra: int")
+		var failed := Validation.validate(compilation,output)
+		_check(not failed.ok and failed.diagnostics[0].message.begins_with("Internal Gogo compiler error") and failed.diagnostics[0].native.message.contains("Too few arguments"),"synthetic generated arity inconsistency is labeled internal with raw details")
+		_check(failed.diagnostics[0].span.start.line == 8 and failed.diagnostics[0].span.end.column > failed.diagnostics[0].span.start.column,"internal failure maps to its authored GGX call")
+
+func _sdk_reject(path: String, authored: String) -> Dictionary:
+	_write(path,authored)
+	var report := _build()
+	if _check(not report.ok and report.changed.is_empty() and not report.source_diagnostics.is_empty(),"invalid source rejects normal Build"):
+		return report.source_diagnostics[0]
+	return {"message":"","line":0,"end_column":0,"column":0,"native":{"message":""}}
