@@ -210,7 +210,7 @@ Class-level `@bindable` plain-data models support typed Dictionary hydration and
 
 ## CORE-03 — named native components
 
-Literal GGX IDs declare typed instance members, published from actual retained Nodes after successful own reconciliation. Positional/key identity is independent; repeated declarations select the last current normalized occurrence. Every effective Gogo view provides the native zero-argument `render_complete` signal. Native id properties use ordinary spreads. See [the exact declaration, ownership, lifecycle, collision and editor contract](COMPONENT_IDS.md) and [runnable gallery](../examples/core_reactivity/Named.tscn). Live issue #243 and its sole PR record review/verification status; owner merge only.
+Literal GGX IDs declare typed observable instance members. Reconciliation publishes the actual retained Nodes and notifies tracked renders when their selected identities change. Positional/key identity is independent; repeated declarations select the last current normalized occurrence. Every effective Gogo view provides the native zero-argument `render_complete` signal. Native id properties use ordinary spreads. See [the exact declaration, ownership, lifecycle, collision and editor contract](COMPONENT_IDS.md) and [runnable gallery](../examples/core_reactivity/Named.tscn). Live issue #243 and its sole PR record review/verification status; owner merge only.
 
 
 ## Authored source queries

@@ -17,8 +17,9 @@ func apply(module, source_only := false) -> void:
 	resolver.scan(module)
 	for part in module.parts:
 		if part is Model.Bindable:
-			members[part.name] = true
-			members[part.signal_name] = true
+			if _reserved_metadata(part.name,part.name_span): return
+			members[part.name] = part.name_span
+			members[part.signal_name] = part.name_span
 		if not part is Model.Code: continue
 		var lexer := Lexer.new(file)
 		var cursor: int = part.span.start.index
@@ -31,13 +32,12 @@ func apply(module, source_only := false) -> void:
 	for index in range(tokens.size()-1):
 		var token = tokens[index]
 		var prefix: String = file.text.substr(file.line_start(token.span.start.line),token.span.start.index-file.line_start(token.span.start.line))
-		if token.span.start.column!=1 and prefix.strip_edges()!="static": continue
+		if token.span.start.column!=1 and prefix.strip_edges()!="static" and not prefix.begins_with("@"): continue
 		if token.text in ["var","const","func","signal","class","class_name","enum"]:
 			var name: String = tokens[index+1].text
-			if name.begins_with("_GOGO_COMPONENT_IDS"):
-				_error("Reserved compiler component declaration metadata prefix _GOGO_COMPONENT_IDS",tokens[index+1].span)
-				return
-			members[name] = true
+			var name_span: Model.Span = tokens[index+1].span
+			if _reserved_metadata(name,name_span): return
+			members[name] = name_span
 		if token.text=="extends":
 			var target = tokens[index+1]
 			if target.kind=="string":
@@ -76,19 +76,26 @@ func apply(module, source_only := false) -> void:
 			_error("Inherited render_complete conflicts with the zero-argument post-commit signal",tokens[0].span)
 			return
 		module.completion_signal = not signals.has("render_complete")
-	for alias in module.import_aliases.values(): members[alias] = true
-	for imported in module.project_imports.values(): members[imported.alias] = true
+	for alias in module.import_aliases.values(): members[alias] = tokens[0].span
+	for imported in module.project_imports.values(): members[imported.alias] = imported.span
 	for binding in module.presets:
-		members[binding.symbol] = true
-		if binding.scope==0: members[binding.name] = true
+		members[binding.symbol] = binding.span
+		if binding.scope==0: members[binding.name] = binding.span
+	for event in base.get("id_signals",{}):
+		if members.has(event):
+			_error("Class declaration conflicts with inherited GGX ID signal: "+event,_member_span(event))
+			return
 	members.merge(inherited,true)
 	members.render_complete = true
 	for part in module.parts: _walk(part,module,false)
 	module.component_ids = declarations
-func _member_span(name: String):
-	for token in tokens:
-		if token.text==name: return token.span
-	return tokens[0].span
+func _member_span(name: String) -> Model.Span:
+	return members[name]
+
+func _reserved_metadata(name: String, span: Model.Span) -> bool:
+	if not name.begins_with("_GOGO_COMPONENT_IDS"): return false
+	_error("Reserved compiler component declaration metadata prefix _GOGO_COMPONENT_IDS",span)
+	return true
 func _error(message: String, span) -> void:
 	file.fail(message,span.start.index,span.end.index)
 static func valid_name(name: String) -> bool:
@@ -126,8 +133,14 @@ func _walk(node, module, defaults: bool) -> void:
 				if members.has(name) or module.project_imports.values().any(func(imported): return imported.alias==name):
 					_error("GGX id conflicts with an existing or inherited class member/declaration: "+name,attribute.span)
 					return
+				var event := name+"_changed"
+				if members.has(event) or module.project_imports.values().any(func(imported): return imported.alias==event):
+					_error("GGX id change signal conflicts with an existing or inherited class member/declaration: "+event,attribute.span)
+					return
 				members[name] = true
+				members[event] = true
 				module.identifiers.append(name)
+				module.identifiers.append(event)
 				var resolved: Dictionary = node.preset.resolved if node.preset!=null else resolver.resolve(node.name,node.name_span)
 				if resolved.is_empty(): return
 				var type: String = resolved.get("project_alias",resolved.get("runtime_alias",resolved.get("native_alias",node.name)))
@@ -147,6 +160,7 @@ static func source_index(text: String, path: String, project = null) -> Dictiona
 	var parser = preload("parser.gd").new(source)
 	parser.parse()
 	var module = parser.module
+	if module!=null: preload("bindable.gd").new(source).apply(module)
 	return index_module(source,module)
 
 static func index_module(source, module) -> Dictionary:

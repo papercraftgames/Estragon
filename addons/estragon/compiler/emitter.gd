@@ -80,9 +80,18 @@ func emit() -> MappedWriter:
 		_writer.append("}\n")
 	if _module.completion_signal: _writer.append("\nsignal render_complete\n")
 	for declaration in _module.component_ids:
-		_writer.append("\nvar "+declaration.name+": "+declaration.type+" = null\n",declaration.span)
+		var name: String = declaration.name
+		var type: String = declaration.type
+		var event := name+"_changed"
+		var indent := _module.indentation
+		_writer.append("\nsignal "+event+"(previous: "+type+", value: "+type+")\n",declaration.span)
+		_writer.append("var "+name+": "+type+" = null:\n",declaration.span)
+		_writer.append(indent+"get:\n"+indent.repeat(2)+"preload("+_resource(State)+").observe(self, &"+_string(event)+")\n",declaration.span)
+		_writer.append(indent.repeat(2)+"return "+name+" if is_instance_valid("+name+") else null\n",declaration.span)
 	if not _module.component_ids.is_empty():
-		_writer.append("\nconst _GOGO_COMPONENT_IDS_"+_file.name.sha256_text().substr(0,16)+" = {")
+		var suffix := _file.name.sha256_text().substr(0,16)
+		_writer.append("\nconst _GOGO_COMPONENT_IDSOBSERVED_"+suffix+" = true\n")
+		_writer.append("const _GOGO_COMPONENT_IDS_"+suffix+" = {")
 		for declaration in _module.component_ids:
 			_writer.append(_string(declaration.name)+": "+(_string(declaration.type) if ClassDB.class_exists(declaration.type) else declaration.type)+",",declaration.span)
 		_writer.append("}\n")
@@ -435,7 +444,19 @@ func _bindable(property: Model.Bindable) -> void:
 		_writer.append(emission_indent+"if not preload("+_resource(Data)+").initializing(self):\n",property.name_span)
 		emission_indent += indent
 		_writer.append(emission_indent+"preload("+_resource(Data)+").refresh(self)\n",property.name_span)
-	_writer.append(emission_indent+property.signal_name+".emit("+previous+", "+incoming+")\n",property.name_span)
+	var previous_argument := previous
+	var value_type := property.type_name.strip_edges()
+	if not value_type.begins_with("Array[") and not value_type.begins_with("Dictionary["):
+		var can_hold_object := true
+		for kind in range(TYPE_BOOL,TYPE_MAX):
+			if kind!=TYPE_OBJECT and value_type==preload("validator.gd")._native_type({"type":kind}):
+				can_hold_object = false
+				break
+		if can_hold_object:
+			# A retained consumer can still hold a Node freed by native code.
+			# Never forward a freed Object to a typed signal listener.
+			previous_argument = "null if typeof("+previous+")==TYPE_OBJECT and not is_instance_valid("+previous+") else "+previous
+	_writer.append(emission_indent+property.signal_name+".emit("+previous_argument+", "+incoming+")\n",property.name_span)
 	if _module.data_shape: _writer.append(emission_indent+"preload("+_resource(Data)+").notify(self)\n",property.name_span)
 	_writer.append(indent+"get:\n"+indent.repeat(2)+"preload("+_resource(State)+").observe(self, &"+_string(property.signal_name)+")\n"+indent.repeat(2)+"return "+property.name+"\n",property.name_span)
 

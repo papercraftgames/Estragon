@@ -2,6 +2,12 @@
 
 ## Shared SDK
 
+CORE [#306](https://github.com/papercraftgames/Estragon/issues/306) makes
+[literal GGX IDs observable native references](COMPONENT_IDS.md). Verify
+retained behavior components, coherent ID publication, external lifecycle
+and failed Live View preflight on the existing scheduler and approved Linux
+engines. The live issue and sole PR record review and evidence.
+
 SDK-QA-01 [#304](https://github.com/papercraftgames/Estragon/issues/304)
 combines the [GGX compiler and diagnostic correction](https://github.com/papercraftgames/Estragon/issues/303)
 with [inferred receiver completion](https://github.com/papercraftgames/Estragon/issues/302).

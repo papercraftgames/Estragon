@@ -75,7 +75,9 @@ static func supports(queries, declaration: Dictionary) -> bool:
 static func component_id_collision(document, name: String) -> bool:
 	for component in document.components:
 		for attribute in component.attributes:
-			if attribute.name=="id" and attribute.value is Model.Literal and attribute.value.value==name: return true
+			if attribute.name!="id" or not attribute.value is Model.Literal or not attribute.value.value is String: continue
+			var id: String = attribute.value.value
+			if name==id or name==id+"_changed": return true
 	return false
 
 static func _launcher(queries, launcher) -> Dictionary:

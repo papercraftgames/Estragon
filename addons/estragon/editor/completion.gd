@@ -292,6 +292,11 @@ func _add_ids(text: String, source: String, members: Dictionary, symbols: Dictio
 		var info := {"type":declaration.type,"owner":"","row":declaration.row,"column":declaration.column,"source":source,"block":[],"writable":false,"kind":CodeEdit.KIND_MEMBER,"component_id":true}
 		symbols[declaration.name] = info
 		members[declaration.name] = info
+		var event: String = declaration.name+"_changed"
+		var signal_info := info.duplicate()
+		signal_info.merge({"type":"Signal","kind":CodeEdit.KIND_SIGNAL,"args":[declaration.type,declaration.type]},true)
+		symbols[event] = signal_info
+		members[event] = signal_info
 	if named["signal"]:
 		var info := {"type":"Signal","owner":"","row":0,"block":[],"kind":CodeEdit.KIND_SIGNAL,"args":[],"hint":"render_complete() — own native composition committed; IDs are current"}
 		symbols.render_complete = info
@@ -694,6 +699,11 @@ func _tag_members(type: String) -> Dictionary:
 	var info := _tag_info(type,_aliases)
 	if info.is_empty(): return {}
 	var members := _members(info.get("gogo_path",info.native),{},[],false)
+	var id_signals: Dictionary = info.get("id_signals",{})
+	if not id_signals.is_empty():
+		members = members.duplicate()
+		for event in id_signals:
+			members[event] = {"kind":CodeEdit.KIND_SIGNAL,"type":"Signal","args":[TYPE_OBJECT,TYPE_OBJECT]}
 	if info.get("composition",false) and not members.has("render_complete"):
 		members = members.duplicate()
 		members.render_complete = {"kind":CodeEdit.KIND_SIGNAL,"type":"Signal","args":[],"hint":"render_complete() — own native composition committed; IDs are current"}

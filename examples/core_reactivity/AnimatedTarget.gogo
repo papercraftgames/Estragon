@@ -1,0 +1,12 @@
+extends Node3D
+
+const Element = preload("../../../addons/estragon/runtime/composition/element.gd")
+const Anim = preload("Anim.gd")
+
+func build_view() -> Element:
+    return <Node3D>
+        <MeshInstance3D id="cube" mesh={BoxMesh.new()} />
+        <Anim target={self.cube} />
+        <Camera3D position={Vector3(0, 0.65, 4)} current />
+        <DirectionalLight3D rotation_degrees={Vector3(-40, -25, 0)} />
+    </Node3D>

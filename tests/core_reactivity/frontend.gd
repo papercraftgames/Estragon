@@ -75,6 +75,24 @@ func component_id_checks():
 	for declaration in ['var taken: Node','const taken=42','func taken():pass','signal taken','const taken=preload("res://addons/estragon/runtime/node/box.gd")']:
 		result = compile(declaration+'\nfunc build_view()->Element:return <Node id="taken" />\n')
 		check(not result.ok and result.diagnostics[0].message.contains('conflict'),"CORE03 class declaration conflict "+declaration)
+	for body in [
+		'signal cube_changed\nfunc build_view()->Element:return <Node id="cube" />\n',
+		'@bindable var cube: int=0\nfunc build_view()->Element:return <Node id="cube_changed" />\n',
+		'func build_view()->Element:return <Node><Node id="cube" /><Node id="cube_changed" /></Node>\n',
+		'func build_view()->Element:return <Node><Node id="cube_changed" /><Node id="cube" /></Node>\n',
+	]:
+		result = compile(body)
+		check(not result.ok and result.diagnostics[0].message.contains("conflict"),"CORE03 generated ID signal reserves its spelling in either declaration order")
+	var project=preload("res://addons/estragon/compiler/project_sources.gd").new()
+	project.exact_snapshot = true
+
+	var base_path := "res://BaseIds.gogo"
+	project.overrides[base_path] = HEADER+'func build_view()->Element:return <Node id="inherited_node" />\n'
+	var derived := 'extends "BaseIds.gd"\nvar inherited_node_changed: int=0\n'
+	result = Compiler.compile(derived,"res://DerivedIds.gogo","res://generated/DerivedIds.gd",project)
+	check(not result.ok and result.diagnostics[0].message.contains("inherited GGX ID signal"),"CORE03 inherited generated name conflict is a compiler diagnostic")
+	var analysis=preload("res://addons/estragon/compiler/component_ids.gd").source_index(derived,"res://DerivedIds.gogo",project)
+	check(not analysis.diagnostics.is_empty() and analysis.diagnostics[0].message.contains("inherited GGX ID signal"),"CORE03 source-only index applies the inherited name contract")
 	result = compile('static func make()->Element:return <Node id="static_node" />\nfunc build_view()->Element:return <Node />\n')
 	check(not result.ok and result.diagnostics[0].message.contains('instance'),"CORE03 static owner is diagnosed before native emission")
 	result = compile('signal render_complete\nfunc build_view()->Element:return <Node />\n')
@@ -97,6 +115,21 @@ func component_id_checks():
 	check(options.any(func(item): return item.insert=="id") and options.any(func(item): return item.insert=="queue_free()"),"CORE03 live source-only typed Script ID property/native method completion before build")
 	var location=completion.definition_location(authored,"res://Probe.gogo","live_node",row)
 	check(not location.is_empty() and location.row==HEADER.count("\n")+1,"CORE03 symbol lookup targets authored ID declaration")
+	var signal_location=completion.definition_location(authored,"res://Probe.gogo","live_node_changed",row)
+	check(signal_location==location,"CORE03 generated signal lookup targets the same authored declaration")
+	var signal_source=authored.replace("self.live_node.","self.live_node_ch")
+	lines=signal_source.split("\n")
+	options=completion.candidates(signal_source,"res://Probe.gogo",lexical,row,lines[row].length())
+	check(options.any(func(item): return item.insert=="live_node_changed"),"CORE03 source-only completion offers the observation signal")
+	var exact: String = HEADER+'var other: int=0\nfunc build_view()->Element:return <Node id="cube" />\nfunc read()->int:return self.other\n'
+	var query=preload("res://addons/estragon/compiler/source_queries.gd").new()
+	query.update("ids",{"res://RenameIds.gogo":{"text":exact,"revision":"ids"}}, "res://", true)
+	var rename: Dictionary = query.prepare_rename("ids","res://RenameIds.gogo",HEADER.count("\n"),4,"cube_changed")
+	check(rename.status=="collision","CORE03 source rename cannot introduce a generated ID signal spelling")
+	var live_a=Compiler.compile(exact,"res://RenameIds.gogo","res://generated/RenameIds.gd",null,true)
+	var live_b=Compiler.compile(exact.replace('id="cube"','id="other_cube"'),"res://RenameIds.gogo","res://generated/RenameIds.gd",null,true)
+	check(live_a.ok and live_b.ok and live_a.live.contract!=live_b.live.contract,"CORE03 changing a generated ID signal changes the Live View shell contract")
+
 	authored=HEADER+'const Actual=preload("res://app/native_id.gd")\nfunc build_view()->Element:return <Actual id'
 	lines=authored.split("\n")
 	row=lines.size()-1
