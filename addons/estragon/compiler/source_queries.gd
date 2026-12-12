@@ -305,6 +305,7 @@ func _class_member(document, owner: int, name: String, visited: Array = []) -> A
 func _lexical(document, name: String, offset: int) -> Array:
 	var scope: int = document.lexical._scope(offset)
 	while not document.class_scopes.has(scope):
+		if document.initializing(name,scope,offset): return []
 		var local: Array = document.own(name,scope,offset)
 		if not local.is_empty(): return local
 		scope = document.lexical.scopes[scope].parent

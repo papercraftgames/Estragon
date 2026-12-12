@@ -265,3 +265,14 @@ static func _static_init() -> void:
 	var invalid := "extends Node\nfunc broken():\n    return (\n"
 	query.update("invalid",{browser:{"text":invalid,"revision":"invalid"}})
 	_check(query.references("invalid",browser,0,0).get("reason")=="invalid_authored_source","malformed dirty buffer has an explicit unsupported state")
+	var initializer := """extends Node
+var count: int
+func test() -> int:
+    var count: int = (
+        count + 1
+    )
+    return count
+"""
+	query.update("initializer",{browser:{"text":initializer,"revision":"initializer"}})
+	_check(_find(query,"initializer",browser,initializer,"count + 1").status=="unsupported","multiline local initializer with a shadowed name is conservative")
+	_check(_rename(query,"initializer",browser,initializer,"return count","total",7).status=="incomplete","ambiguous initializer blocks otherwise local rename")

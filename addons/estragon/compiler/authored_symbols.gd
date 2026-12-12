@@ -19,6 +19,7 @@ var components: Array = []
 var uses: Array = []
 var unsupported: Array = []
 var opaque_scopes: Array = []
+var statements: PackedInt32Array
 var global_name := ""
 var valid := false
 
@@ -26,8 +27,10 @@ func _init(path: String, text: String, output: String) -> void:
 	file = Source.new(text,path,output)
 	file.native_tokens = {}
 	var parser := Parser.new(file)
+	parser.collect_statements = true
 	module = parser.parse()
 	if module == null: return
+	statements = parser.statement_starts
 	lexical = Layouts.new(file)
 	lexical.module = module
 	lexical._index()
@@ -113,7 +116,8 @@ func _declare(symbol: Dictionary, index: int) -> void:
 		item.type = tokens[index+2].text
 		item.type_at = tokens[index+2].span.start.index
 	if not item.member and symbol.kind not in ["parameter","for"]:
-		item.visible = file.line_start(symbol.span.start.line+1)
+		var next := statements.bsearch(symbol.span.end.index)
+		item.visible = statements[next] if next<statements.size() else file.text.length()
 	if symbol.kind=="for":
 		item.scope = _body_scope(tokens[index-1].span.start.index)
 		if item.scope<0: return
@@ -129,6 +133,12 @@ func own(name: String, scope: int, offset: int) -> Array:
 		if declaration.scope==scope and declaration.visible<=offset and not opaque(declaration.span.start.index):
 			candidates.append(declaration)
 	return candidates
+
+func initializing(name: String, scope: int, offset: int) -> bool:
+	for declaration in names.get(name,[]):
+		if declaration.scope==scope and offset>=declaration.span.end.index and offset<declaration.visible:
+			return true
+	return false
 
 func owner(offset: int) -> int:
 	var scope: int = lexical._scope(offset)
@@ -166,7 +176,8 @@ func _collect_uses(tokens: Array) -> void:
 				if index+2<items.size() and items[index+1].kind=="string" and items[index+2].text=="]":
 					index_use.literal = items[index+1].text
 				uses.append(index_use)
-		if token.kind!="identifier" or token.text in Lexer.KEYWORDS or declarations.has(token.span.start.index): continue
+		var reflect_accessor := token.text in ["get","set"] and next=="("
+		if token.kind!="identifier" or token.text in Lexer.KEYWORDS and not reflect_accessor or declarations.has(token.span.start.index): continue
 		if prior in ["@","$"] or prior=="%" and _unique_path(items,index-1): continue
 		var site := {"token":token,"kind":"code","receiver":"","chained":false,"next":next}
 		if next=="(" and index+3<items.size() and items[index+2].kind=="string" and items[index+3].text in [")",","]:
