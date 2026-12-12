@@ -14,9 +14,17 @@ const Imports = preload("imports.gd")
 const Build = preload("build_service.gd")
 const ProjectSources = preload("../compiler/project_sources.gd")
 const Resolver = preload("../compiler/native/resolver.gd")
-var project_index
+var _project_overrides: Dictionary = {}
+var project_index:
+	set(value):
+		project_index = value
+		_project_overrides = value.overrides.duplicate() if value!=null else {}
+		_index_stale = true
+		_project_items_ready = false
+		_analysis.clear()
 var _project_items_cache: Array = []
-var _project_key := ""
+var _project_items_ready := false
+var _index_stale := true
 var sources: Dictionary = {}
 var metadata: Dictionary = {}
 var metadata_reads := 0
@@ -31,6 +39,7 @@ var _analysis_text := ""
 var _analysis_path := ""
 var _analysis_sources: Dictionary = {}
 var _analysis: Dictionary = {}
+var _ids_indexed := false
 var _classes: PackedStringArray = []
 var _text := ""
 var _path := ""
@@ -40,6 +49,7 @@ var _plain_aliases: Dictionary = {}
 var _layout_names: Dictionary = {}
 var _layout_spans: Array = []
 var _has_layout := false
+var _has_component_ids := false
 var _owners: Dictionary = {}
 var _scoped: Dictionary = {}
 var _blocks: Dictionary = {}
@@ -52,7 +62,7 @@ func _init() -> void:
 	_classes = ClassDB.get_class_list()
 func invalidate() -> void:
 	project_index = null
-	_project_key = ""
+	_project_items_ready = false
 	_text = ""
 	_path = ""
 	_native_cache.clear()
@@ -65,12 +75,13 @@ func invalidate() -> void:
 	_analysis.clear()
 	_analysis_sources.clear()
 	metadata.clear()
-func _tokens(text: String) -> Array:
+func _tokens(text: String, attributes: Dictionary = {}) -> Array:
 	var context: RefCounted = _lexical if _lexical!=null and text==_text else Context.new()
 	context.update(text)
 	var result: Array = []
 	for index in range(context.lines.size()):
 		for token in context.line(index).tokens:
+			if token.kind=="property" and token.text=="id": attributes.id = true
 			if token.kind in ["comment","tag","property"]: continue
 			if token.kind == "string" and not result.is_empty() and result[-1].kind == "string" and result[-1].row == index and result[-1].end == token.start:
 				result[-1].text += token.text
@@ -84,6 +95,10 @@ func _tokens(text: String) -> Array:
 func _resolve_path(raw: String, source: String) -> String:
 	if raw.length() < 2: return ""
 	var value := raw.substr(1,raw.length()-2).c_unescape()
+	if value.begins_with("uid://"):
+		if project_index!=null and project_index.exact_snapshot: return ""
+		var uid := ResourceUID.text_to_id(value)
+		return ResourceUID.get_id_path(uid) if ResourceUID.has_id(uid) else ""
 	if value.is_absolute_path(): return value.simplify_path()
 	var output := Build.output_for(source) if source.ends_with(".gogo") else source
 	return output.get_base_dir().path_join(value).simplify_path()
@@ -101,7 +116,9 @@ func _declarations(text: String, source: String) -> Dictionary:
 	Profile.elapsed("completion.declarations",start)
 	return result
 func _declarations_profiled(text: String, source: String) -> Dictionary:
-	var tokens := _tokens(text)
+	var attributes := {}
+	var tokens := _tokens(text,attributes)
+	var lines := text.split("\n")
 	# Indentation block identities distinguish a local declaration from names
 	# in an exited/sibling block. Compute once with the declaration index.
 	var blocks := {}
@@ -118,7 +135,7 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 	var owner := ""
 	var owners: Dictionary = {}
 	var scoped: Dictionary = {}
-	var required_initializer := false
+	var class_constants: Dictionary = {}
 	for index in range(tokens.size()):
 		var word: String = tokens[index].text
 		if tokens[index].indent == 0 and not owners.has(tokens[index].row): owners[tokens[index].row] = ""
@@ -132,12 +149,11 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 		if word == "func" and tokens[index].indent == 0:
 			owner = name
 			owners[tokens[index].row] = owner
-			if name == "_init" and index+3 < tokens.size() and tokens[index+3].text != ")": required_initializer = true
 		var type := ""
 		if index+3 < tokens.size() and tokens[index+2].text == ":": type = _declared_type(tokens,index+3)
 		symbols[name] = {"type":type,"owner":scope,"row":tokens[index].row,"block":blocks.get(tokens[index].row,[]),"writable":true,"kind":CodeEdit.KIND_FUNCTION if word == "func" else (CodeEdit.KIND_SIGNAL if word == "signal" else (CodeEdit.KIND_CONSTANT if word == "const" else (CodeEdit.KIND_CLASS if word in ["class","class_name"] else (CodeEdit.KIND_VARIABLE if not scope.is_empty() else CodeEdit.KIND_MEMBER))))}
 		if word == "func":
-			symbols[name].hint = text.split("\n")[tokens[index].row].strip_edges().trim_prefix("func ").trim_suffix(":")
+			symbols[name].hint = lines[tokens[index].row].strip_edges().trim_prefix("func ").trim_suffix(":")
 			var depth := 0
 			for cursor in range(index+2,mini(index+258,tokens.size()-2)):
 				if tokens[cursor].text == "(": depth += 1
@@ -160,10 +176,13 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 				if tokens[cursor].text == "get" and tokens[cursor+1].text == ":": getter = true
 				if tokens[cursor].text == "set": setter = true
 			symbols[name].writable = not getter or setter
-		if word == "const" and scope.is_empty():
-			if index+3<tokens.size() and tokens[index+2].text=="=" and ClassDB.class_exists(tokens[index+3].text): aliases[name] = tokens[index+3].text
+		if word == "const" and tokens[index].indent==0:
+			if index+3<tokens.size() and tokens[index+2].text=="=" and (index+4==tokens.size() or tokens[index+4].row!=tokens[index+3].row):
+				class_constants[name] = tokens[index+3].text
 			for cursor in range(index+2,mini(index+7,tokens.size()-2)):
-				if tokens[cursor].text == "preload" and tokens[cursor+1].text == "(" and tokens[cursor+2].kind == "string": aliases[name] = _resolve_path(tokens[cursor+2].text,source)
+				if tokens[cursor].text == "preload" and tokens[cursor+1].text == "(" and tokens[cursor+2].kind == "string":
+					aliases[name] = "" if aliases.has(name) else _resolve_path(tokens[cursor+2].text,source)
+					break
 		if not scoped.has(scope): scoped[scope] = {}
 		scoped[scope][name] = symbols[name]
 	# Typed arguments/local declarations also contribute names, never inferred values.
@@ -174,55 +193,80 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 			if not scoped.has(scope): scoped[scope] = {}
 			if not scoped[scope].has(name): scoped[scope][name] = {"type":_declared_type(tokens,index+1),"owner":scope,"row":tokens[index].row,"block":blocks.get(tokens[index].row,[]),"kind":CodeEdit.KIND_VARIABLE}
 			if not symbols.has(name): symbols[name] = scoped[scope][name]
-	if source.ends_with(".gogo"):
-		if project_index==null:
-			if Profile.is_enabled(): Profile.add("completion.project_discovery")
-			project_index = ProjectSources.new()
-		project_index.overrides = sources.duplicate()
-		var named_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
-		var named := analyze(text,source)
-		if Profile.is_enabled(): Profile.elapsed("completion.component_ids",named_start)
-		if not scoped.has(""): scoped[""] = {}
-		for declaration in named.ids:
-			var info := {"type":declaration.type,"owner":"","row":declaration.row,"column":declaration.column,"source":source,"block":[],"writable":false,"kind":CodeEdit.KIND_MEMBER,"component_id":true}
-			symbols[declaration.name] = info
-			scoped[""][declaration.name] = info
-		if named["signal"]:
-			var info := {"type":"Signal","owner":"","row":0,"block":[],"kind":CodeEdit.KIND_SIGNAL,"args":[],"hint":"render_complete() — own native composition committed; IDs are current"}
-			symbols.render_complete = info
-			scoped[""].render_complete = info
-	return {"symbols":symbols,"scoped":scoped,"blocks":blocks,"aliases":aliases,"base":base,"owners":owners,"required_initializer":required_initializer,"has_layout":tokens.any(func(token):return token.text=="layout" and token.kind=="keyword")}
+	for name in class_constants:
+		var target: String = class_constants[name]
+		if aliases.has(target): aliases[name] = aliases[target]
+		elif ClassDB.class_exists(target): aliases[name] = target
+	return {"symbols":symbols,"scoped":scoped,"blocks":blocks,"aliases":aliases,"base":base,"owners":owners,"has_component_ids":attributes.has("id"),"has_layout":tokens.any(func(token):return token.text=="layout" and token.kind=="keyword")}
+
+func _add_ids(text: String, source: String, members: Dictionary, symbols: Dictionary) -> void:
+	if not source.ends_with(".gogo"): return
+	var named_start := Time.get_ticks_usec() if Profile.is_enabled() else 0
+	var named := analyze(text,source)
+	if Profile.is_enabled(): Profile.elapsed("completion.component_ids",named_start)
+	for declaration in named.ids:
+		var info := {"type":declaration.type,"owner":"","row":declaration.row,"column":declaration.column,"source":source,"block":[],"writable":false,"kind":CodeEdit.KIND_MEMBER,"component_id":true}
+		symbols[declaration.name] = info
+		members[declaration.name] = info
+	if named["signal"]:
+		var info := {"type":"Signal","owner":"","row":0,"block":[],"kind":CodeEdit.KIND_SIGNAL,"args":[],"hint":"render_complete() — own native composition committed; IDs are current"}
+		symbols.render_complete = info
+		members.render_complete = info
+
+func _index_ids() -> void:
+	if _ids_indexed: return
+	_ids_indexed = true
+	if not _scoped.has(""): _scoped[""] = {}
+	_add_ids(_text,_path,_scoped[""],_symbols)
+
+func _scope():
+	if project_index==null: project_index = ProjectSources.new()
+	return project_index
+
+func _discover() -> void:
+	var project = _scope()
+	if project.discovered: return
+	if Profile.is_enabled(): Profile.add("completion.project_discovery")
+	project.discover()
+
+func _sync_project() -> void:
+	var project = _scope()
+	project.overrides = _project_overrides.duplicate()
+	project.overrides.merge(sources,true)
+	if _path.ends_with(".gogo"): project.overrides[_path] = _text
+
 func analyze(text: String, path: String) -> Dictionary:
 	if not _analysis.is_empty() and text==_analysis_text and path==_analysis_path and sources==_analysis_sources: return _analysis
 	if Profile.is_enabled(): Profile.add("completion.syntax_revision")
-	if project_index==null:
-		if Profile.is_enabled(): Profile.add("completion.project_discovery")
-		project_index = ProjectSources.new()
-	project_index.overrides = sources.duplicate()
+	_sync_project()
+	var previous: Dictionary = project_index.overrides.duplicate()
 	project_index.overrides[path] = text
-	project_index.texts.clear()
-	project_index.discover()
 	var source := Source.new(text,path,"",project_index)
 	var parser := Parser.new(source)
 	var module = parser.parse()
 	if module!=null: preload("../compiler/bindable.gd").new(source).apply(module)
 	_analysis = ComponentIDs.index_module(source,module) if module!=null and source.diagnostics.is_empty() else {"ids":[],"signal":false,"diagnostics":source.diagnostics}
+	project_index.overrides = previous
 	_analysis_text = text
 	_analysis_path = path
 	_analysis_sources = sources.duplicate()
 	return _analysis
 func _index(text: String, source: String) -> void:
-	if text == _text and source == _path and _source_context==sources: return
+	if not _index_stale and text == _text and source == _path and _source_context==sources: return
 	_member_cache.clear()
 	_node_cache.clear()
 	_layout_cache.clear()
-	if _source_context!=sources:
+	_project_items_ready = false
+	_ids_indexed = false
+	if _index_stale or _source_context!=sources:
 		_script_cache.clear()
 		_disk_texts.clear()
 		if project_index!=null: project_index.texts.clear()
 	_source_context = sources.duplicate()
 	_text = text
 	_path = source
+	_sync_project()
+	_index_stale = false
 	if Profile.is_enabled(): Profile.add("completion.index_miss")
 	var declarations := _declarations(text,source)
 	_symbols = declarations.symbols
@@ -232,12 +276,13 @@ func _index(text: String, source: String) -> void:
 	_aliases = declarations.aliases
 	_plain_aliases = _aliases.duplicate()
 	_base = declarations.base
+	_has_component_ids = declarations.has_component_ids
 	_has_layout = declarations.get("has_layout",false)
 func _script(path: String) -> Dictionary:
-	if not sources.has(path) and not _disk_texts.has(path):
-		_disk_texts[path] = FileAccess.get_file_as_string(path)
+	if not project_index.overrides.has(path) and not _disk_texts.has(path):
+		_disk_texts[path] = project_index.read_path(path)
 		if Profile.is_enabled(): Profile.add("completion.script_read")
-	var text: String = sources[path] if sources.has(path) else _disk_texts[path]
+	var text: String = project_index.overrides.get(path,_disk_texts.get(path,""))
 	if not _script_cache.has(path) or _script_cache[path].text != text:
 		_script_cache[path] = {"text":text,"declarations":_declarations(text,path)}
 	return _script_cache[path].declarations
@@ -275,8 +320,12 @@ func _chain_tokens(lexical: RefCounted, row: int, column: int) -> Array:
 		if result.size()>256: return []
 	return result
 func _scope_members(row: int, self_only: bool = false) -> Dictionary:
-	var result := _members(_base,_aliases).duplicate()
-	result.merge(_scoped.get("",{}),true)
+	_index_ids()
+	var result := _members(_base,_plain_aliases).duplicate()
+	result.merge(_lexical_members(row,self_only),true)
+	return result
+func _lexical_members(row: int, self_only: bool = false) -> Dictionary:
+	var result: Dictionary = _scoped.get("",{}).duplicate()
 	if not self_only:
 		for name in _scoped.get(_owners.get(row,""),{}):
 			var item: Dictionary = _scoped[_owners.get(row,"")][name]
@@ -345,7 +394,7 @@ func _callable_attribute(lexical: RefCounted, context: Dictionary, row: int, col
 	for index in range(tokens.size()-1,-1,-1):
 		if tokens[index].kind!="expression" or tokens[index].text!="{": continue
 		if index<2 or tokens[index-1].text!="=" or tokens[index-2].kind!="property": return false
-		var member: Dictionary = _members(context.frames[-1].tag,_aliases).get(tokens[index-2].text,{})
+		var member: Dictionary = _tag_members(context.frames[-1].tag).get(tokens[index-2].text,{})
 		return member.get("kind",-1)==CodeEdit.KIND_SIGNAL or member.get("type","")=="Callable"
 	return false
 func call_hint(text: String, source: String, lexical: RefCounted, row: int, column: int) -> String:
@@ -354,7 +403,8 @@ func call_hint(text: String, source: String, lexical: RefCounted, row: int, colu
 	var state: Dictionary = lexical.context(row,column)
 	if state.mode=="tag" and not state.name_pending and state.tokens.any(func(token): return token.kind=="property" and token.text=="id"):
 		_index(text,source)
-		var member: Dictionary = _members(state.tag,_aliases).get("id",{})
+		_aliases = _layout_aliases(text,source,row,_plain_aliases)
+		var member: Dictionary = _tag_members(state.tag).get("id",{})
 		if member.get("kind",-1)==CodeEdit.KIND_MEMBER and member.get("writable",true):
 			return 'id="name" declares a typed component variable. Native id property: {...{"id": value}}'
 	if state.suppressed or state.mode!="gd": return ""
@@ -366,20 +416,18 @@ func call_hint(text: String, source: String, lexical: RefCounted, row: int, colu
 		if tokens[index].text!="(": continue
 		if depth>0: depth -= 1; continue
 		_index(text,source)
+		_aliases = _layout_aliases(text,source,row,_plain_aliases)
 		var callable := _chain(tokens,index-1,row)
 		return str(callable.value.get("hint","")) if not callable.is_empty() and callable.value.get("kind",-1)==CodeEdit.KIND_FUNCTION else ""
 	return ""
-func _members(type: String, aliases: Dictionary, visited: Array = []) -> Dictionary:
-	var key: String = aliases.get(type,type)
+func _members(type: String, aliases: Dictionary, visited: Array = [], include_ids: bool = true) -> Dictionary:
+	var key := [aliases.has(type),aliases.get(type,type),include_ids]
 	if visited.is_empty() and _member_cache.has(key): return _member_cache[key]
-	var result := _members_uncached(type,aliases,visited)
+	var result := _members_uncached(type,aliases,visited,include_ids)
 	if visited.is_empty(): _member_cache[key] = result
 	return result
-func _members_uncached(type: String, aliases: Dictionary, visited: Array = []) -> Dictionary:
+func _members_uncached(type: String, aliases: Dictionary, visited: Array, include_ids: bool) -> Dictionary:
 	var name: String = aliases.get(type,type)
-	if name == type and not ClassDB.class_exists(type):
-		var project_path := _project_path(type)
-		if not project_path.is_empty(): name = project_path
 	if name.is_empty() or name in visited or visited.size() >= 12: return {}
 	if ClassDB.class_exists(name):
 		if _native_cache.has(name): return _native_cache[name]
@@ -395,18 +443,20 @@ func _members_uncached(type: String, aliases: Dictionary, visited: Array = []) -
 		for member in result.values(): member.aliases = {}
 		_native_cache[name] = result
 		return result
-	if not name.begins_with("res://"):
-		for entry in ProjectSettings.get_global_class_list():
-			if entry["class"] == name: return _members(str(entry.path),{},visited+[name])
+	var resolver := _source_resolver()
+	if not name.is_absolute_path():
+		var global_path := resolver.global_path(name)
+		if not global_path.is_empty(): return _members(global_path,{},visited+[name],include_ids)
+		if not aliases.has(type) and visited.is_empty() and name.is_valid_identifier():
+			var path := _project_path(name)
+			if not path.is_empty(): return _members(path,{},visited+[name],include_ids)
 		return {}
-	var authored := name.get_base_dir().get_base_dir().path_join(name.get_file().get_basename()+".gogo")
-	if name.get_base_dir().get_file()=="generated" and FileAccess.file_exists(name+".map.json") and not FileAccess.file_exists(authored): return {}
-	if name.get_base_dir().get_file() == "generated" and FileAccess.file_exists(authored): name = authored
-	if not FileAccess.file_exists(name): return {}
+	name = resolver.source_path(name)
+	if name.is_empty() or name in visited or not resolver._source_exists(name): return {}
 	var declarations := _script(name)
-	var result := _members(declarations.base,declarations.aliases,visited+[name]).duplicate(true)
+	var result := _members(declarations.base,declarations.aliases,visited+[name],include_ids).duplicate(true)
 	# Existing cached metadata only; never reload/new authored scripts.
-	if not sources.has(name):
+	if not project_index.exact_snapshot and not project_index.overrides.has(name):
 		var cached = metadata.get(name)
 		if cached == null and ResourceLoader.has_method("get_cached_ref"): cached = ResourceLoader.call("get_cached_ref",name)
 		if cached is Script and cached.source_code == _script_cache[name].text:
@@ -414,35 +464,49 @@ func _members_uncached(type: String, aliases: Dictionary, visited: Array = []) -
 			for prop in cached.get_script_property_list():
 				if str(prop.name).is_valid_identifier() and not (int(prop.usage) & (PROPERTY_USAGE_CATEGORY|PROPERTY_USAGE_GROUP|PROPERTY_USAGE_SUBGROUP)): result[prop.name] = {"type":_type_name(prop),"kind":CodeEdit.KIND_MEMBER,"writable":not (int(prop.usage)&PROPERTY_USAGE_READ_ONLY)}
 			for method in cached.get_script_method_list(): result[method.name] = {"type":_type_name(method.get("return",{})),"kind":CodeEdit.KIND_FUNCTION,"hint":_method_hint(method)}
-	for field in declarations.scoped.get("",{}):
-		result[field] = declarations.scoped[""][field].duplicate()
+	var fields: Dictionary = declarations.scoped.get("",{}).duplicate()
+	if include_ids: _add_ids(_script_cache[name].text,name,fields,{})
+	for field in fields:
+		result[field] = fields[field].duplicate()
 		result[field].aliases = declarations.aliases
 	return result
-func _node_type(type: String, aliases: Dictionary, visited: Array = []) -> bool:
-	var key: String = aliases.get(type,type)
-	if visited.is_empty() and _node_cache.has(key): return _node_cache[key]
-	var result := _node_type_uncached(type,aliases,visited)
-	if visited.is_empty(): _node_cache[key] = result
-	return result
-func _node_type_uncached(type: String, aliases: Dictionary, visited: Array = []) -> bool:
-	var name: String = aliases.get(type,type)
-	if name == type and not ClassDB.class_exists(type):
-		var project_path := _project_path(type)
-		if not project_path.is_empty(): return true
-	if name in visited or visited.size() >= 12: return false
-	if ClassDB.class_exists(name): return ClassDB.is_parent_class(name,"Node") and ClassDB.can_instantiate(name)
-	if not name.begins_with("res://"):
-		for entry in ProjectSettings.get_global_class_list():
-			if entry["class"] == name: return _node_type(str(entry.path),{},visited+[name])
-		return false
-	for item in _project_items():
-		if item.path == name: return true
-	var authored := name.get_base_dir().get_base_dir().path_join(name.get_file().get_basename()+".gogo")
-	if name.get_base_dir().get_file()=="generated" and FileAccess.file_exists(name+".map.json") and not FileAccess.file_exists(authored): return false
-	if name.get_base_dir().get_file() == "generated" and FileAccess.file_exists(authored): name = authored
-	if not FileAccess.file_exists(name): return false
-	var declarations := _script(name)
-	return not declarations.required_initializer and _node_type(declarations.base,declarations.aliases,visited+[name])
+
+func _source_resolver() -> Resolver:
+	var resolver := Resolver.new(Source.new("",_path,"",_scope()))
+	resolver.source_only = true
+	return resolver
+
+func _tag_info(type: String, aliases: Dictionary) -> Dictionary:
+	var key := [type,aliases.get(type)]
+	if _node_cache.has(key): return _node_cache[key]
+	var resolver = _source_resolver()
+	resolver.include_members = false
+	var span: Model.Span = resolver.file.span(0)
+	var info: Dictionary
+	if aliases.has(type):
+		var target: String = aliases[type]
+		if ClassDB.class_exists(target):
+			info = {"native":target} if ClassDB.is_parent_class(target,"Node") and ClassDB.can_instantiate(target) else {}
+		elif target.is_absolute_path():
+			info = resolver._script(type,target,span)
+	else:
+		# Bare names can collide with project files, even when ClassDB knows
+		# the name. Only the name lookup needs the authored path inventory.
+		_discover()
+		resolver.symbols = _symbols
+		resolver.scan(Model.Module.new())
+		info = resolver.resolve(type,span)
+	_node_cache[key] = info
+	return info
+
+func _tag_members(type: String) -> Dictionary:
+	var info := _tag_info(type,_aliases)
+	if info.is_empty(): return {}
+	var members := _members(info.get("gogo_path",info.native),{},[],false)
+	if info.get("composition",false) and not members.has("render_complete"):
+		members = members.duplicate()
+		members.render_complete = {"kind":CodeEdit.KIND_SIGNAL,"type":"Signal","args":[],"hint":"render_complete() — own native composition committed; IDs are current"}
+	return members
 func _project_items() -> Array:
 	if not Profile.is_enabled(): return _project_items_profiled()
 	var start := Time.get_ticks_usec()
@@ -450,43 +514,35 @@ func _project_items() -> Array:
 	Profile.elapsed("completion.project_items",start)
 	return result
 func _project_items_profiled() -> Array:
-	if project_index == null:
-		if Profile.is_enabled(): Profile.add("completion.project_discovery")
-		project_index = ProjectSources.new()
-		project_index.discover()
-	project_index.overrides = sources.duplicate()
-	if _path.ends_with(".gogo"): project_index.overrides[_path] = _text
-	var cache_key := _path+str(project_index.overrides.hash())
-	if _project_key == cache_key: return _project_items_cache
-	_project_key = cache_key
+	if _project_items_ready: return _project_items_cache
+	_discover()
+	_project_items_ready = true
 	_project_items_cache = []
 	if not project_index.errors.is_empty(): return []
 	var paths: Array = project_index.sources.keys()
 	paths.sort()
+	var resolver := _source_resolver()
+	resolver.include_members = false
 	for path in paths:
 		var authored: String = project_index.resource(path)
 		var name: String = str(path).get_file().get_basename()
 		if authored == _path or not name.is_valid_identifier(): continue
-		var source := Source.new("",_path,"",project_index)
-		var resolver := Resolver.new(source)
-		resolver.source_only = true
+		if Profile.is_enabled(): Profile.add("completion.project_classification")
+		resolver.file.diagnostics.clear()
 		var output: String = project_index.resource(ProjectSources.output_for(path))
-		var info: Dictionary = resolver._gogo(name,output,authored,source.span(0))
+		var info: Dictionary = resolver._gogo(name,output,authored,resolver.file.span(0))
 		if info.is_empty(): continue
 		_project_items_cache.append({"alias":name,"canonical":name+"Component","path":output,"source":authored,"native":info.native})
 	return _project_items_cache
 func _project_path(name: String) -> String:
-	if _symbols.has(name) or ClassDB.class_exists(name): return ""
-	var matches := []
-	for item in _project_items():
-		if item.alias == name: matches.append(item)
-	for entry in ProjectSettings.get_global_class_list():
-		if str(entry["class"])==name and FileAccess.file_exists(str(entry.path)) and (matches.size()!=1 or str(entry.path)!=matches[0].path): return ""
-	return matches[0].path if matches.size()==1 else ""
+	if not name.is_valid_identifier() or _symbols.has(name) or ClassDB.class_exists(name): return ""
+	var info := _tag_info(name,{})
+	return info.gogo_path if info.has("project_source") else ""
 func _import_context(row: int) -> Dictionary:
+	if _has_component_ids: _index_ids()
 	var symbols := _symbols.duplicate()
 	var aliases := _plain_aliases.duplicate()
-	var scope := _scope_members(row)
+	var scope := _lexical_members(row)
 	for name in aliases.keys():
 		if _layout_names.has(name) or scope.get(name,{})!=_scoped.get("",{}).get(name,{}): aliases.erase(name)
 	for name in _layout_names: symbols[name] = {}
@@ -568,26 +624,37 @@ func import_plan(text: String, source: String, requests: Array = [], caret_row: 
 				if token.kind != "tag" or not token.text.is_valid_identifier(): continue
 				var offset: int=file.line_start(row+1)+token.start
 				if _layout_spans.any(func(span): return offset>=span.start.index and offset<span.end.index): continue
-				if _layout_names.has(token.text): continue
+				if _aliases.has(token.text) or _symbols.has(token.text) or ClassDB.class_exists(token.text): continue
 				var item := Catalog.named(token.text)
 				# Bare native spellings keep their meaning; only deliberate popup
 				# selection imports a colliding Estragon component such as Button.
-				if not item.is_empty() and item.dimension != 0 and not _symbols.has(token.text) and not ClassDB.class_exists(token.text): requests.append({"alias":token.text,"path":Catalog.path(item)})
-				if item.is_empty() and not _project_path(token.text).is_empty(): requests.append({"alias":token.text,"path":_project_path(token.text)})
+				if not item.is_empty() and item.dimension != 0: requests.append({"alias":token.text,"path":Catalog.path(item)})
+				if item.is_empty():
+					var path := _project_path(token.text)
+					if not path.is_empty(): requests.append({"alias":token.text,"path":path})
 	return Imports.plan(text,source,requests,imports.symbols,imports.aliases,_tokens(text))
 func definition(text: String, source: String, symbol: String) -> String:
 	_index(text,source)
+	if _plain_aliases.has(symbol):
+		var target: String = _plain_aliases[symbol]
+		if not target.is_absolute_path(): return target
+		var resolver := _source_resolver()
+		var authored := resolver.source_path(target)
+		if project_index.exact_snapshot and (authored.is_empty() or not resolver._source_exists(authored)): return ""
+		return authored
+	_index_ids()
 	if _symbols.get(symbol,{}).get("component_id",false): return source
-	var target: String = _aliases.get(symbol,_project_path(symbol))
-	for item in _project_items():
-		if item.path == target: return item.source
-	return target
+	var path := _project_path(symbol)
+	return _source_resolver().source_path(path) if not path.is_empty() else ""
 func _grid_type(type: String, aliases: Dictionary, visited: Array = []) -> bool:
 	var name: String = aliases.get(type,type)
 	if name in visited or visited.size()>=12: return false
 	var grid := Catalog.named("EstragonGrid")
 	if not grid.is_empty() and name==Catalog.path(grid): return true
-	if not name.begins_with("res://") or not FileAccess.file_exists(name): return false
+	if not name.is_absolute_path(): return false
+	var resolver := _source_resolver()
+	name = resolver.source_path(name)
+	if name.is_empty() or name in visited or not resolver._source_exists(name): return false
 	var declarations := _script(name)
 	return _grid_type(declarations.base,declarations.aliases,visited+[name])
 
@@ -625,35 +692,37 @@ func candidates(text: String, source: String, lexical: RefCounted, row: int, col
 			for name in _classes:
 				if ClassDB.is_parent_class(name,"Node") and ClassDB.can_instantiate(name): offered[name] = {"kind":CodeEdit.KIND_CLASS}
 			for name in _aliases:
-				if _node_type(name,_aliases): offered[name] = {"kind":CodeEdit.KIND_CLASS,"origin":"layout preset" if _layout_names.has(name) else "explicit Node preload"}
+				if not _tag_info(name,_aliases).is_empty(): offered[name] = {"kind":CodeEdit.KIND_CLASS,"origin":"layout preset" if _layout_names.has(name) else "explicit Node preload"}
 			for entry in ProjectSettings.get_global_class_list():
 				var known := Catalog.named(str(entry["class"]))
 				if not known.is_empty() and Catalog.path(known) == str(entry.path): continue
-				if str(entry["class"]).begins_with(prefix) and _node_type(str(entry["class"]),{}): offered[entry["class"]] = {"kind":CodeEdit.KIND_CLASS,"origin":"project Node"}
+				if str(entry["class"]).begins_with(prefix) and not _tag_info(str(entry["class"]),{}).is_empty(): offered[entry["class"]] = {"kind":CodeEdit.KIND_CLASS,"origin":"project Node"}
 			for item in Catalog.ITEMS:
 				for alias in _aliases:
 					if not _layout_names.has(alias) and _aliases[alias] == Catalog.path(item): offered.erase(alias)
 			offered.merge(_catalog_options(prefix,true,row))
 			# A bare native/global spelling with a project collision would fail
 			# compilation. Offer a source-qualified explicit choice instead.
-			var project_items := _project_items()
-			if not project_items.is_empty():
-				for name in offered.keys():
-					if not _aliases.has(name) and not project_index.named(str(name)).is_empty(): offered.erase(name)
+			_discover()
+			var project_names := {}
+			for path in project_index.sources: project_names[str(path).get_file().get_basename()] = true
+			for name in offered.keys():
+				if not _aliases.has(name) and project_names.has(name): offered.erase(name)
 			offered.merge(_project_options(prefix,row))
 		else:
-			if not _node_type(context.tag,_aliases): return []
-			var members := _members(context.tag,_aliases)
-			if not context.tags.is_empty() and _grid_type(context.tags[-1],_aliases):
-				for name in ["area","row","column","row_span","column_span"]: offered[name] = {"kind":CodeEdit.KIND_MEMBER,"origin":"Grid child placement"}
+			if _tag_info(context.tag,_aliases).is_empty(): return []
+			var members := _tag_members(context.tag)
+			if not context.tags.is_empty() and ["area","row","column","row_span","column_span"].any(func(name): return name.begins_with(prefix)):
+				var parent := _tag_info(context.tags[-1],_aliases)
+				if parent.has("gogo_path") and _grid_type(parent.gogo_path,{}):
+					for name in ["area","row","column","row_span","column_span"]: offered[name] = {"kind":CodeEdit.KIND_MEMBER,"origin":"Grid child placement"}
 			for name in members:
 				if members[name].kind in [CodeEdit.KIND_MEMBER,CodeEdit.KIND_SIGNAL] and members[name].get("writable",true) and name not in ["owner","script"]: offered[name] = members[name]
-			if _node_type(context.tag,_aliases):
-				offered.key = {"kind":CodeEdit.KIND_MEMBER}
-				offered.id = {"kind":CodeEdit.KIND_MEMBER,"origin":"Declare component variable","hint":'id="name" declares a typed component member. A real native id property uses {...{"id": value}}.'}
-				if members.has("id") and members.id.kind==CodeEdit.KIND_MEMBER and members.id.get("writable",true):
-					var value := '""' if members.id.get("type","") in ["String","StringName"] else ("0" if members.id.get("type","") in ["int","float"] else ("false" if members.id.get("type","")=="bool" else "null"))
-					offered["id (native property via spread)"] = {"kind":CodeEdit.KIND_MEMBER,"insert":'{...{"id": '+value+'}}',"hint":'Native id property — spread only; explicit id="name" always declares a component variable.',"select_start":11,"select_length":value.length()}
+			offered.key = {"kind":CodeEdit.KIND_MEMBER}
+			offered.id = {"kind":CodeEdit.KIND_MEMBER,"origin":"Declare component variable","hint":'id="name" declares a typed component member. A real native id property uses {...{"id": value}}.'}
+			if members.has("id") and members.id.kind==CodeEdit.KIND_MEMBER and members.id.get("writable",true):
+				var value := '""' if members.id.get("type","") in ["String","StringName"] else ("0" if members.id.get("type","") in ["int","float"] else ("false" if members.id.get("type","")=="bool" else "null"))
+				offered["id (native property via spread)"] = {"kind":CodeEdit.KIND_MEMBER,"insert":'{...{"id": '+value+'}}',"hint":'Native id property — spread only; explicit id="name" always declares a component variable.',"select_start":11,"select_length":value.length()}
 	elif context.mode == "body": return []
 	elif member_cursor >= 0 and left[member_cursor] == ".":
 		var tokens := _chain_tokens(lexical,row,member_cursor)
@@ -736,7 +805,10 @@ func _layout_aliases_profiled(text: String, source: String, row: int, existing: 
 			binding.name = node.name
 			binding.visible = part.span.end.index
 			binding.scope = index._scope(part.span.start.index)
-			binding.symbol = paths.get(node.name,result.get(node.name,(preload("../runtime/node/grid.gd") as Script).resource_path if node==part.root else (preload("../runtime/node/box.gd") as Script).resource_path))
+			var previous = index._visible(node.name,part.span.start.index)
+			if previous!=null: binding.symbol = previous.symbol
+			elif existing.has(node.name): binding.symbol = existing[node.name]
+			else: binding.symbol = (preload("../runtime/node/grid.gd") as Script).resource_path if node==part.root else (preload("../runtime/node/box.gd") as Script).resource_path
 			paths[node.name] = binding.symbol
 			module.presets.append(binding)
 	for name in paths:
@@ -748,6 +820,7 @@ func _layout_aliases_profiled(text: String, source: String, row: int, existing: 
 
 func definition_location(text: String, source: String, symbol: String, row: int) -> Dictionary:
 	_index(text,source)
+	if _plain_aliases.has(symbol): return {}
 	var info: Dictionary = _scope_members(row,true).get(symbol,{})
 	if not info.get("component_id",false): return {}
 	return {"source":info.source,"row":info.row,"column":info.column}

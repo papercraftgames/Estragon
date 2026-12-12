@@ -6,11 +6,12 @@ import {packAddon} from './pack-addon.ts';
 const scenes=process.argv.includes('--scenes');
 const chains=process.argv.includes('--chains');
 const generated=process.argv.includes('--generated');
+const resolvedCompletion=process.argv.includes('--resolved-completion');
 const components=chains||generated||process.argv.includes('--components');
 const probeOnly=process.argv.includes('--probe-only');
 if(probeOnly&&!components || scenes&&components)throw Error('Use --components [--probe-only] independently of --scenes');
 const creationOnly=scenes||components||process.argv.includes('--creation');
-const options=parseCLI(process.argv.slice(2).filter(arg=>!['--creation','--scenes','--components','--probe-only','--generated','--chains'].includes(arg)));
+const options=parseCLI(process.argv.slice(2).filter(arg=>!['--creation','--scenes','--components','--probe-only','--generated','--chains','--resolved-completion'].includes(arg)));
 if(process.platform!=='linux')throw Error('E02 native acceptance uses approved Linux engines only');
 fs.mkdirSync(options.output,{recursive:true});
 for(const selection of options.engines){
@@ -51,13 +52,17 @@ for(const selection of options.engines){
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:['app']});
   copyTree(path.join(ROOT,'tests/editor_ux'),path.join(box.project,'tests/editor_ux'));
   if(scenes||components){const cfg=path.join(box.project,'tests/editor_ux/plugin.cfg');fs.writeFileSync(cfg,fs.readFileSync(cfg,'utf8').replace('script="driver.gd"','script="'+(chains?'chain_driver.gd':generated?'generated_driver.gd':components?'project_driver.gd':'scene_driver.gd')+'"'));}
-  function configure(root:string){for(const name of ['driver.gd','scene_driver.gd','probe.gd','project_fixture.gd','project_probe.gd','project_driver.gd','generated_driver.gd','chain_driver.gd','chain_probe.gd'].filter(name=>fs.existsSync(path.join(ROOT,'tests/editor_ux',name)))){
+  function configure(root:string){for(const name of ['driver.gd','scene_driver.gd','probe.gd','project_fixture.gd','project_probe.gd','project_driver.gd','generated_driver.gd','chain_driver.gd','chain_probe.gd','resolved_completion_probe.gd'].filter(name=>fs.existsSync(path.join(ROOT,'tests/editor_ux',name)))){
    const original=fs.readFileSync(path.join(ROOT,'tests/editor_ux',name),'utf8');
    fs.writeFileSync(path.join(box.project,'tests/editor_ux',name),original.replaceAll('res://addons/estragon','res://'+root));
   }}
   configure(addonRoot);
   const settings='config_version=5\n[application]\nconfig/name="E02 direct Yarn editor"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n';
   fs.writeFileSync(path.join(box.project,'project.godot'),settings);
+  if(resolvedCompletion){
+   await command('resolved-completion',[box.binary,'--headless','--audio-driver','Dummy','--path',box.project,'--script','res://tests/editor_ux/resolved_completion_probe.gd'],box.env,'PERF300_OK');
+   continue;
+  }
   if(components){
    if(generated||chains)box.env.ESTRAGON_E07_PATH_ONLY='1';
    await command('project-components',[box.binary,'--headless','--audio-driver','Dummy','--path',box.project,'--script','res://tests/editor_ux/project_probe.gd'],box.env,'E07_PROJECT_OK');

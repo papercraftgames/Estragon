@@ -39,6 +39,7 @@ func safe(path: String) -> bool:
 func discover() -> void:
 	if discovered: return
 	discovered = true
+	if exact_snapshot: return
 	var config_path := root.path_join(CONFIG)
 	if not FileAccess.file_exists(config_path):
 		visit(root, true)

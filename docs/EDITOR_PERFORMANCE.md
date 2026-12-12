@@ -70,3 +70,67 @@ cached Script reference alone cannot establish a valid native compilation
 generation. Explicit Play always obtains a fresh source snapshot, compiles
 and validates before starting the game.
 [Measured costs and remaining limits](evidence/HOT01_REFRESH_BOUNDARIES.md)
+
+## Resolved GGX completion
+
+For an explicit Script or native alias, the shared completion model resolves
+the tag and walks its actual base chain. It checks construction with the
+compiler's source-only resolver. A canonical generated path selects its
+authored Gogo source and uses the current buffer or snapshot bytes. The same
+mapping serves definition lookup. A deleted authored source cannot be
+replaced by its orphan generated output. An exact snapshot does not read
+missing Script paths from disk.
+
+Bare names consult the authored filename inventory for ambiguity, including
+native/global name collisions. Looking up one such name classifies only its
+selected component. Requests for available tags still discover and classify
+the project candidates. A request for properties of an explicit alias does
+neither, even on the first query. Editor source invalidation includes the
+paths observed during resolution. Declaration IDs and layout scope remain
+source-derived.
+
+### Cold replay for #300
+
+The same native harness queried `<Panel hei` with an explicit preload of the
+Estragon Box Script. It created a new completion model for each of three
+samples. The two fixtures contained the queried file plus 1 or 31 unrelated
+authored components. The median measures the synchronous candidate call,
+excluding process startup and fixture writes. The candidate also returned
+the typed `height` property on every run.
+
+| Linux engine | Unrelated files | Baseline candidate | Candidate | Baseline inventory | Candidate inventory |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4.0.4 | 1 | 0.848 s | 0.643 s | 0.503 s | 0 calls |
+| 4.0.4 | 31 | 16.513 s | 0.638 s | 16.126 s | 0 calls |
+| 4.7.0 | 1 | 0.733 s | 0.573 s | 0.412 s | 0 calls |
+| 4.7.0 | 31 | 14.149 s | 0.592 s | 13.822 s | 0 calls |
+
+Baseline `a77e88282a4d530224782634b2650340fce5017a` and candidate
+`47f1f3f1` used fresh standard-path projects on x86-64 Debian Linux
+under Docker Desktop. The approved engines identified themselves as
+`4.0.4.stable.official.fc0b241c9` and `4.7.stable.official.5b4e0cb0f`.
+The candidate recorded the same two Script reads and three declaration
+indexes at each size. The harness asserts that the project scope remains
+undiscovered, `completion.project_items` is absent, and
+`completion.project_classification` is absent. These timings describe the
+controlled replay. The IDE's original end-to-end report uses a different
+project and environment. [Issue #300](https://github.com/papercraftgames/Estragon/issues/300)
+
+Run the packaged regression in a clean checkout with the two approved
+Linux engine binaries and a new output directory.
+
+```sh
+COREPACK_ENABLE_PROJECT_SPEC=0 corepack yarn@1.22.22 node --experimental-strip-types \
+  tools/check-editor-ux.ts --resolved-completion \
+  --engine 4.0.4=/absolute/official/Godot_v4.0.4-stable_linux.x86_64 \
+  --engine 4.7=/absolute/pinned/Godot_v4.7-stable_linux.x86_64 \
+  --output /absolute/new-resolved-completion
+```
+
+To compare the pre-fix revision, copy the same
+`tests/editor_ux/resolved_completion_probe.gd` to a fresh test project
+containing that revision's `addons/estragon`. Run
+`godot --headless --path /absolute/project --script res://resolved_completion_probe.gd -- --baseline`.
+Repeat with the candidate addon and omit `--baseline` to enable the work
+assertions and the additional source-query cases. The probe writes its own
+fixture files and source-root configuration inside that test project.
