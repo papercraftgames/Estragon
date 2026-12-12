@@ -56,6 +56,12 @@ for (const engine of args.engines) {
         copyFile(path.join(ROOT, 'examples/counter/Counter.gogo'), path.join(worker, 'Counter.gogo'));
         await godot('references', worker, 'res://probe.gd', /^SDK292_SOURCE_QUERIES checked=\d+ failed=0$/m,
             { headless: true, extra: ['--', 'res://'+addon] });
+        copyTree(path.join(fixtures, 'application'), path.join(worker, 'application'));
+        for (const phase of ['prepare', 'original', 'renamed']) {
+            await godot('application-'+phase, worker, 'res://application/worker.gd',
+                new RegExp('^SDK298_APPLICATION '+phase+' checked=\\d+ failed=0$', 'm'),
+                { headless: true, extra: ['--', 'res://'+addon, phase, packed.manifest.tarball_sha256] });
+        }
         for (const [file, hash] of Object.entries(packed.manifest.files)) {
             assert.equal(sha256(path.join(worker, 'node_modules/@papercraftgames/estragon', file)), hash, file);
         }
@@ -64,6 +70,8 @@ for (const engine of args.engines) {
         copyTree(path.join(args.output, 'pack/unpacked/package/addons'), path.join(native, 'addons'));
         copyTree(path.join(fixtures, 'fixtures'), path.join(native, 'fixtures'));
         copyTree(path.join(fixtures, 'reactivity'), path.join(native, 'reactivity'));
+        copyTree(path.join(fixtures, 'provenance'), path.join(native, 'provenance'));
+        copyTree(path.join(ROOT, 'examples/counter'), path.join(native, 'examples/counter'));
         copyFile(path.join(fixtures, 'rotations.gd'), path.join(native, 'rotations.gd'));
         await godot('rotations', native, 'res://rotations.gd', /^SDK292_ROTATIONS checked=\d+ failed=0$/m, {
             expectedError: /^ERROR: res:\/\/fixtures\/Rotations\.gogo:\d+:\d+ \(spread key 'rotation_degrees'\): attribute 'rotation_degrees': incompatible native value type; previous tree retained$/,
@@ -77,6 +85,11 @@ for (const engine of args.engines) {
             expectedError: /^ERROR: res:\/\/reactivity\/LeafContext\.gogo:\d+:\d+: attribute 'text': incompatible native value type; previous tree retained$/,
         });
         await godot('reactivity', native, 'res://reactivity/fixture_probe.gd', /^LIFECYCLE child retained and updated=true$/m);
+        await godot('provenance', native, 'res://provenance/probe.gd', /^SDK298_PROVENANCE checked=\d+ failed=0$/m, {
+            expectedError: /^ERROR: res:\/\/provenance\/Host\.gogo:\d+:\d+ \(spread key 'text'\): attribute 'text': incompatible native value type; previous tree retained$/,
+        });
+        await godot('reactivity-provenance', native, 'res://reactivity/fixture_probe.gd', /^SDK298_PROVENANCE_COST child queries=240/m,
+            { extra: ['--', 'provenance'] });
         assert.equal(gitHead(), packed.manifest.sourceHead);
         assert(!gitDirty());
         writeJSON(path.join(out, 'provenance.json'), {

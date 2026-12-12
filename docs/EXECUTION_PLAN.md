@@ -2,6 +2,14 @@
 
 ## Shared SDK
 
+SDK-DOGFOOD-03 [#298](https://github.com/papercraftgames/Estragon/issues/298)
+adds opt-in [runtime provenance](SOURCE_PROVENANCE.md) first, then the
+[managed application rename capability](SOURCE_QUERIES.md#managed-application-rename)
+on one upstream branch. Prove exact authored spans, commit lifetime and
+retained-leaf costs, then positive native rename and refusal of unresolved
+native or serialized callers. The owner controls release. IDE #62, #72 and
+#84 integrate only after the reviewed SDK is published.
+
 SDK-PRE-RELEASE-02 [#294](https://github.com/papercraftgames/Estragon/issues/294)
 completes the remaining pre-release engineering in one review. Measure
 mount-local reuse against the post-#293 runtime, prove the native

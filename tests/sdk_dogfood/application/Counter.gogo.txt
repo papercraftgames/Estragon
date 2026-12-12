@@ -1,0 +1,34 @@
+extends Node2D
+const Element = preload("../../addons/estragon/runtime/composition/element.gd")
+const Entry = preload("../../addons/estragon/runtime/node/estragon_2d.gd")
+const VBox = preload("../../addons/estragon/runtime/node/vbox.gd")
+const HBox = preload("../../addons/estragon/runtime/node/hbox.gd")
+const Rect = preload("../../addons/estragon/runtime/node/rect.gd")
+const Text = preload("../../addons/estragon/runtime/node/text.gd")
+const Button = preload("../../addons/estragon/runtime/node/button.gd")
+
+@bindable var count: int = 0
+
+func _ready() -> void:
+    get_window().title = "Estragon Counter"
+    get_window().size = Vector2i(520, 310)
+
+func build_view() -> Element:
+    return <Entry name="CounterView" position={Vector2(28, 28)} width="90vw">
+        <VBox width="100%" gap={18.0}>
+            <Rect height={5.0} width="100%" fill={Color("#63dab3")} />
+            <Text text="ESTRAGON / PLAY" font_size={15} color={Color("#63dab3")} />
+            <Text text="Counter" font_size={32} color={Color("#edf4ff")} />
+            <Text text={"Count: %d" % self.count} font_size={24} color={Color("#bccee3")} />
+            <HBox width="100%" gap={12.0}>
+                <Button text="Increment" grow={1} pressed={increment} />
+                <Button text="Reset" grow={1} disabled={self.count == 0} pressed={reset} />
+            </HBox>
+        </VBox>
+    </Entry>
+
+func increment() -> void:
+    count += 1
+
+func reset() -> void:
+    count = 0

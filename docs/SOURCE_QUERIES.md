@@ -5,9 +5,8 @@ The native addon exposes a source-only worker API in
 that path after checking that the installed package contains it. Call
 `capabilities()` and negotiate version **1** for `references` and
 `prepare_rename`. Older packages can continue serving their existing
-completion and definition operations. Version 1 is a proposed capability
-for the next owner-approved SDK release. Consumers should record the
-capability alongside their verified SDK and Godot pins.
+completion and definition operations. Record the base capability alongside
+the verified SDK and Godot pins.
 
 ## Worker example
 
@@ -121,3 +120,95 @@ or inferred receiver chains can lack a provable identity. UID imports require
 the ordinary build context. Source-only syntax checks do not constitute a
 native build. Use the normal build and diagnostics for semantic validation.
 File moves and extraction require separate contracts.
+
+## Managed application rename
+
+A worker can separately negotiate `capabilities().application_rename == 1`.
+The base query capability stays at version 1. Supply the full dirty overlay
+through `update` with `closed_world = false`. Then call
+`qualify_application(snapshot, inventory)` in the isolated worker using the
+application's own `res://` and verified SDK. An `ok` reply issues a
+`witness` for `prepare_application_rename`. A new update or qualification
+invalidates the active witness. Use fresh snapshot IDs and never reuse
+an opaque document revision for different text.
+
+```gdscript
+# Inside the isolated worker. sdk_sha is the verified install artifact hash.
+var query_path := sdk_root.path_join("compiler/source_queries.gd")
+var api := load(query_path) as Script if FileAccess.file_exists(query_path) else null
+if api == null or api.capabilities().get("application_rename") != 1:
+    return {"status": "capability_unavailable"}
+var query = api.new()
+var indexed: Dictionary = query.update(snapshot, documents, "res://", false)
+if indexed.status != "ok":
+    return indexed
+var fingerprints := {}
+for path in documents:
+    fingerprints[path] = {
+        "revision": documents[path].revision,
+        "sha256": documents[path].text.sha256_text(),
+    }
+var proof: Dictionary = query.qualify_application(snapshot, {
+    "managed": true,
+    "documents": fingerprints,
+    "external": external_inputs,
+    "serialized": serialized_inputs,
+    "project_config_sha256": project_config_sha256,
+    "sdk_sha256": sdk_sha,
+    "launcher": {"path": launcher_path, "entry": entry_gogo_path, "text": launcher_text},
+})
+if proof.status != "ok":
+    return proof
+return query.prepare_application_rename(
+    snapshot, proof.witness, selected_path, row, column, "counter_value")
+```
+
+The consumer attests that it has enumerated the complete managed application
+and its callers at the supplied revisions. Include the active project
+configuration digest and the exact managed launcher bytes. The launcher
+must be the IDE's single generated root Node and Script assignment, with
+no other scene content. The worker verifies it against the authored entry
+and its output path. Supply any other scene or serialized resource in
+`serialized`, and any unmanaged Script, addon, external dependency or
+caller in `external`. These must be empty for version 1. The managed
+attestation includes the absence of autoloads, external plugins/extensions
+and runtime inputs that can supply member names or code. Inventory and
+configuration facts belong to the host because the language worker sees
+the supplied overlays and cannot infer every runtime input by scanning
+file extensions. The SDK validates exact document digests and revisions,
+the launcher, the target's project configuration digest and active entry
+settings, and supported source semantics. The witness binds those
+inputs, root, snapshot, config digest and SDK artifact identity. Keep it
+with the preview and recheck the full context before applying or undoing
+the edit. For a runnable packed-worker example see
+[the application fixture](../tests/sdk_dogfood/application/worker.gd).
+
+The initial scope includes top-level authored fields, bindable fields and
+methods, named GGX handlers, and a preload alias of another managed Gogo
+component. It supports verified direct typed cross-file receivers, uses in
+GGX attributes and tags, and named native callable invocation of a verified
+authored function. Calls and member access use the existing authored
+binder and a small checked Godot operation surface. The worker refuses
+unsupported syntax and native operations even when they would be valid in
+a build. Unsupported cases include arbitrary external libraries, native
+resource loading and Animation tracks, string-based reflection and name
+dispatch, unresolved receivers, bracket syntax, the Object membership
+operator and iteration, spread-derived keys,
+serialized property or signal contracts, global and nested classes, and
+native member-name overrides. An incomplete response has a reason and,
+where known, a path and UTF-32 range. This proof covers a bounded application
+profile. The ordinary compiler still supports its normal language.
+
+Godot animation value tracks address properties through NodePath subnames.
+Method tracks store method names. Object dispatch, Callable construction,
+deferred calls and serialized connections can also name members outside
+authored identifier ranges. The worker rejects these unresolved forms
+rather than editing coincidental strings. A direct named handler expression
+and an unrelated string containing that handler's spelling have distinct
+semantics. The IDE should preview only the verified edits, preserve unrelated
+text, recheck source/context and apply the change in its normal undo and
+native validation transaction. Keep open-world Find Usages and local rename
+available independently. [Godot Animation](https://docs.godotengine.org/en/4.0/classes/class_animation.html) ·
+[NodePath](https://docs.godotengine.org/en/4.0/classes/class_nodepath.html) ·
+[Object](https://docs.godotengine.org/en/4.0/classes/class_object.html) ·
+[Rider rename preview](https://www.jetbrains.com/help/rider/Refactorings__Rename.html)

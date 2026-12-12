@@ -41,6 +41,7 @@ var live_islands: Array = []
 var live_factories: Array = []
 var live_code_depth := 0
 var _collect_live := false
+var _authored_revision := ""
 
 func _init(module: Model.Module, file: Source, collect_live := false) -> void:
 	# Paths are relative to the actual generated file, derived from installed Resources.
@@ -150,8 +151,20 @@ static func literal(value: Model.Literal) -> String:
 
 func _location(span: Model.Span, offset := false) -> String:
 	var location := _file.name+":"+str(span.start.offset) if offset else "%s:%d:%d"%[_file.name,span.start.line,span.start.column]
+	return _location_literal(location)
+
+func _location_literal(location: String) -> String:
 	var text := _string(location)
 	return "\u0001"+text+"\u0002" if _collect_live else text
+
+func _authored_site(span: Model.Span) -> String:
+	if _authored_revision.is_empty(): _authored_revision = _file.text.sha256_text()
+	var start := _file.code_point(span.start)
+	var end := _file.code_point(span.end)
+	# A single literal lets Live View keep source coordinates out of the
+	# render ABI fingerprint, just like its existing diagnostic locations.
+	return _location_literal("%s|%d,%d,%d|%d,%d,%d|%s" % [_authored_revision,
+		start.offset,start.line,start.column,end.offset,end.line,end.column,_file.name])
 
 func _argument(expression: Model.GdExpression, type_name: String, factory: Factory) -> void:
 	var argument := Argument.new()
@@ -322,7 +335,7 @@ func _description(node: Model.Component, indentation: String) -> String:
 		children.append(_arguments[child].name if child is Model.GdExpression else _description(child,indentation))
 	var native_type := _string(node.runtime_class) if ClassDB.class_exists(node.runtime_class) else node.runtime_class
 	if node.preset!=null: native_type = "preload("+_resource(Preset)+").type_of("+_arguments[node.preset_expression].name+")"
-	_line("var %s := %s.new(%s, {%s}, {%s}, [%s], %s, %s, %s)" % [variable,_element_class,native_type,", ".join(props),", ".join(events),", ".join(children),_location(node.span),key,keyed],node.span,indentation)
+	_line("var %s := %s.new(%s, {%s}, {%s}, [%s], %s, %s, %s, %s)" % [variable,_element_class,native_type,", ".join(props),", ".join(events),", ".join(children),_location(node.span),key,keyed,_authored_site(node.span)],node.span,indentation)
 	for attribute in node.attributes:
 		if attribute.kind=="component-id":
 			_line(variable+".component_id = "+literal(attribute.value),attribute.span,indentation)

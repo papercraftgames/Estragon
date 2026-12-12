@@ -1,0 +1,35 @@
+extends Node2D
+const Element = preload("res://addons/estragon/runtime/composition/element.gd")
+const Inner = preload("res://provenance/generated/Inner.gd")
+const Toggle = preload("res://addons/estragon/runtime/node/toggle.gd")
+
+@bindable var ids: Array = [1, 2]
+@bindable var branch_mode: int = 0
+@bindable var enabled: bool = false
+@bindable var broken: bool = false
+var borrowed: Node
+
+func row(id: int) -> Element:
+    return <Label key={id} name={"Row%d" % id} text={"Row %d" % id} />
+
+func branch() -> Element:
+    if self.branch_mode == 0:
+        return <Node2D name="Branch" />
+    if self.branch_mode == 1:
+        return <Node2D
+            name="Branch" />
+    return <Node3D name="Branch" />
+
+func build_view() -> Element:
+    var shared := <Label text="🐈 Shared" />
+    return <Node2D name="UI">
+        <Inner name="Nested" />
+        <Label name="Sibling" text="Same native type" />
+        <Node2D name="One">{shared}</Node2D>
+        <Node2D name="Two">{shared}</Node2D>
+        {self.ids.map(row)}
+        {branch()}
+        <Toggle id="bound" name="Bound" value={self.enabled} />
+        <Label name="Probe" {...({"text": 7} if self.broken else {})} />
+        {borrowed}
+    </Node2D>

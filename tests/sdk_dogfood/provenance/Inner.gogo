@@ -1,0 +1,5 @@
+extends Node2D
+const Element = preload("res://addons/estragon/runtime/composition/element.gd")
+
+func build_view() -> Element:
+    return <Label name="Inside" text="Authored in Inner" />

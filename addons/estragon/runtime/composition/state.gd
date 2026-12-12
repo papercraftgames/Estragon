@@ -15,6 +15,20 @@ var managed: Dictionary = Hosts.managed
 var dirty: Array = []
 var pending := false
 var flushing := false
+var _source_queries_enabled := false
+var _source_occurrences := {}
+var _source_generation := 0
+var _source_commit_depth := 0
+var _source_retired := false
+var _started := false
+
+func enable_source_queries() -> bool:
+	if not OS.is_debug_build() or Engine.is_editor_hint(): return false
+	if _source_queries_enabled: return not _source_retired
+	if _started: return false
+	_source_queries_enabled = true
+	return true
+
 func is_managed(node: Node) -> bool:
 	return Hosts.is_managed(node)
 
@@ -63,6 +77,7 @@ func lifecycle(host: Node, what: int) -> void:
 		var layout=preload("../node/internal/composition_hosts.tres").find(host)
 		if layout!=null: layout.transform_changed()
 	if what == Node.NOTIFICATION_READY:
+		_started = true
 		live_view.start(self)
 		if not records.has(id):
 			var record = preload("computation.gd").new(host,self)
@@ -105,6 +120,7 @@ func commit_live_view(changed: Dictionary) -> Dictionary:
 			result.reason = record.validation_error if not record.validation_error.is_empty() else "Invalid composition output or foreign boundary conflict"
 			for pair in pending_views: pair[0].cancel_live_view(pair[1].previous)
 			return result
+	if _source_queries_enabled: _source_commit_depth += 1
 	for pair in pending_views:
 		var record = pair[0]
 		if record.disposed or not record.active: continue
@@ -117,11 +133,16 @@ func commit_live_view(changed: Dictionary) -> Dictionary:
 			result.rejected = 1
 			result.post_commit = true
 			result.reason = record.commit_error if not record.commit_error.is_empty() else "native commit did not complete"
+			if _source_queries_enabled:
+				_source_retired = true
+				_source_occurrences.clear()
+				_source_commit_depth -= 1
 			return result
 		result.renders += 1
 		result.writes += record.writes-previous_writes
 		result.created += record.allocations-allocations
 		result.freed += record.frees-frees
+	if _source_queries_enabled: _source_commit_depth -= 1
 	return result
 
 # A function is the reactive unit. Ordinary bodies run behind an observation

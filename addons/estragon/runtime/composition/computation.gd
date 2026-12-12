@@ -27,6 +27,7 @@ class Mounted extends RefCounted:
 	var bindings: Dictionary = {}
 	var children: Array = []
 	var leaf: Element
+	var authored_site: String
 var _id_contract := {}
 var _id_slots := {} # selected native Nodes remain weak in framework records
 var _id_callbacks := {}
@@ -57,9 +58,13 @@ var _again := false
 var _consecutive := 0
 var validation_error := ""
 var commit_error := ""
+var _track_sources: bool
+var _source_ids: Variant
 func _init(owner: Node, manager: Resource) -> void:
 	host = weakref(owner)
 	state = weakref(manager)
+	_track_sources = manager._source_queries_enabled
+	if _track_sources: _source_ids = []
 	projection = preload("projection.gd").new(self,owner)
 	layout_host = preload("layout_host.gd").new(owner)
 	var ancestor := owner.get_parent()
@@ -89,6 +94,7 @@ func depth() -> int:
 	return result
 func suspend() -> void:
 	active = false
+	if _track_sources: _clear_sources()
 	_clear_ids()
 	render_cache = preload("render_cache.gd").new()
 	cache_observers.clear()
@@ -201,6 +207,8 @@ func _commit(prepared: Dictionary) -> void:
 	# Catch mutation after a read during first composition/commit as a later
 	# pass. Source-side effects are unsupported, but never recurse into SceneTree.
 	_rendering = true
+	var manager = state.get_ref()
+	if _track_sources: manager._source_commit_depth += 1
 	var phase_started := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	mounted = _reconcile(desired,mounted,owner,owner)
 	if phase_started!=0:
@@ -212,6 +220,11 @@ func _commit(prepared: Dictionary) -> void:
 	Hosts.replace_projection(self,projected,ordering)
 	layout_host.update(mounted.node.get_ref() if mounted != null else null)
 	_publish_ids()
+	if _track_sources:
+		_clear_sources()
+		if active and not disposed and commit_error.is_empty():
+			_publish_sources(mounted,manager)
+		manager._source_commit_depth -= 1
 	if phase_started!=0: Profile.elapsed("projection",phase_started)
 	# Keep the existing invalidation guard active while handlers change state.
 	if owner.has_signal("render_complete"): owner.emit_signal("render_complete")
@@ -258,6 +271,7 @@ func _normalize(value, ancestors: Array = [], level: int = 0, previous: Mounted 
 	next.append(value)
 	if Profile.is_enabled(): Profile.add("normalized_elements")
 	var result := Element.new(value.type,value.properties.duplicate(),value.handlers,[],value.source,value.key,value.keyed)
+	if _track_sources: result.authored_site = value.authored_site
 	result.component_id = value.component_id
 	result.declaration_owner = value.declaration_owner
 	result.placement = value.placement.duplicate(true)
@@ -321,6 +335,7 @@ func _same_leaf(value, snapshot: Element) -> bool:
 	if not value is Element or not _leaf_shape(value): return false
 	if value.type!=snapshot.type or value.source!=snapshot.source or value.origins!=snapshot.origins:
 		return false
+	if _track_sources and value.authored_site!=snapshot.authored_site: return false
 	if value.properties.size()!=snapshot.properties.size(): return false
 	for key in snapshot.properties:
 		if not value.properties.has(key) or not is_same(value.properties[key],snapshot.properties[key]): return false
@@ -482,6 +497,7 @@ func _mount(desired: Element, parent: Node, owner: Node) -> Mounted:
 	return record
 func _apply(desired: Element, record: Mounted) -> void:
 	record.component_id = desired.component_id
+	if _track_sources: record.authored_site = desired.authored_site
 	var node: Node = record.node.get_ref()
 	if node.has_method("_get_layout_coordinator"):
 		var layout=node._get_layout_coordinator()
@@ -1216,6 +1232,24 @@ func _disconnect_bindings(record) -> void:
 	if record==null: return
 	for binding in record.bindings.values(): binding.disconnect_edit()
 	for child in record.children: _disconnect_bindings(child)
+
+func _clear_sources() -> void:
+	var manager = state.get_ref()
+	if manager==null: return
+	for id in _source_ids: manager._source_occurrences.erase(id)
+	_source_ids.clear()
+	manager._source_generation += 1
+
+func _publish_sources(record, manager) -> void:
+	if record==null or record.borrowed!=null: return
+	var node: Node = record.node.get_ref()
+	if node==null: return
+	if not record.authored_site.is_empty():
+		var parent := Hosts.normal_parent(node)
+		if parent!=null:
+			manager._source_occurrences[record.id] = [record.node,host,parent.get_instance_id(),record.authored_site]
+			_source_ids.append(record.id)
+	for child in record.children: _publish_sources(child,manager)
 
 func _projection_tree(record, projected: Dictionary, ordering: Dictionary) -> void:
 	if record == null or record.borrowed != null: return
