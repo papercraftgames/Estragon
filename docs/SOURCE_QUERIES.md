@@ -5,9 +5,8 @@ The native addon exposes a source-only worker API in
 that path after checking that the installed package contains it. Call
 `capabilities()` and negotiate version **1** for `references` and
 `prepare_rename`. Older packages can continue serving their existing
-completion and definition operations. Version 1 is a proposed capability
-for the next owner-approved SDK release. Consumers should record the
-capability alongside their verified SDK and Godot pins.
+completion and definition operations. Record the base capability alongside
+the verified SDK and Godot pins.
 
 ## Worker example
 

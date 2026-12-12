@@ -3,8 +3,9 @@
 **SDK-DOGFOOD-03 [#298](https://github.com/papercraftgames/Estragon/issues/298)**
 delivers [committed GGX source provenance](SOURCE_PROVENANCE.md) for #297 and
 [managed application rename](SOURCE_QUERIES.md#managed-application-rename)
-for #296. The live issue and sole PR record review and verification. The
-owner controls merge, release and IDE adoption.
+for #296. The [verification ledger](evidence/SDK_DOGFOOD_03.md) records the
+paired proof and IDE adoption steps. The live issue and sole PR record review.
+The owner controls merge, release and IDE adoption.
 
 **SDK-PRE-RELEASE-02 [#294](https://github.com/papercraftgames/Estragon/issues/294)**
 adds [retained native leaf reuse](CORE01_REACTIVITY.md#reuse-of-validated-native-leaves),
