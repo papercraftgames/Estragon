@@ -1,0 +1,64 @@
+extends Node2D
+
+const Element = preload("../../addons/estragon/runtime/composition/element.gd")
+const Entry = preload("../../addons/estragon/runtime/node/estragon_2d.gd")
+const VBox = preload("../../addons/estragon/runtime/node/vbox.gd")
+const Button = preload("../../addons/estragon/runtime/node/button.gd")
+const Badge = preload("Badge.gd")
+
+@bindable var count: int = 0
+
+func build_view() -> Element:
+    return <Node2D>
+        <Entry name="UI" width="100%" height="100%" padding={18} background_color="#172332">
+            <VBox gap={12}>
+                <Button name="Action" width={160} height={42} text={"Count %d" % self.count} pressed={increment} />
+            </VBox>
+        </Entry>
+        <Badge name="Badge" position={Vector2(216, 56)} />
+    </Node2D>
+
+func increment() -> void:
+    count += 1
+
+func _ready() -> void:
+    observe_export.call_deferred()
+
+func observe_export() -> void:
+    for frame in range(6):
+        await get_tree().process_frame
+    var button = find_child("Action", true, false)
+    var logo = find_child("Logo", true, false)
+    if button == null or logo == null or logo.texture == null or logo.texture.get_width() <= 0:
+        push_error("Exported hierarchy or imported texture missing")
+        get_tree().quit(1)
+        return
+    var center: Vector2 = button.get_global_transform_with_canvas() * (button.layout_size / 2)
+    for down in [true, false]:
+        var event := InputEventMouseButton.new()
+        event.button_index = MOUSE_BUTTON_LEFT
+        event.position = center
+        event.global_position = center
+        event.pressed = down
+        Input.parse_input_event(event)
+        await get_tree().process_frame
+    for frame in range(4):
+        await get_tree().process_frame
+    if count != 1 or button.text != "Count 1" or button != find_child("Action", true, false):
+        push_error("Exported native click or retained binding failed")
+        get_tree().quit(1)
+        return
+    await RenderingServer.frame_post_draw
+    var rendered := get_viewport().get_texture().get_image()
+    var background := rendered.get_pixel(2, 2)
+    var visible_logo := false
+    for y in range(56, 146, 4):
+        for x in range(216, 344, 4):
+            if not background.is_equal_approx(rendered.get_pixel(x, y)):
+                visible_logo = true
+    if not visible_logo or background.is_equal_approx(rendered.get_pixelv(Vector2i(center))) or rendered.save_png("export.png") != OK:
+        push_error("Exported native frame capture failed")
+        get_tree().quit(1)
+        return
+    print("SDK294_EXPORTED_RUN_OK")
+    get_tree().quit()

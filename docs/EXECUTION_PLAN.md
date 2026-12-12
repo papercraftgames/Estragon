@@ -2,6 +2,14 @@
 
 ## Shared SDK
 
+SDK-PRE-RELEASE-02 [#294](https://github.com/papercraftgames/Estragon/issues/294)
+completes the remaining pre-release engineering in one review. Measure
+mount-local reuse against the post-#293 runtime, prove the native
+selected-resource export, repair the broad F03 fixture's explicit layout
+base, and verify ZIP/Yarn parity and the published historical attachments.
+The [release readiness ledger](evidence/SDK_PRE_RELEASE_02.md) records the
+limits for the next owner-controlled release and IDE adoption.
+
 SDK-DOGFOOD-01 [#292](https://github.com/papercraftgames/Estragon/issues/292) delivers
 one review PR in dependency order. #291 adds the [source-query API](SOURCE_QUERIES.md)
 for IDE Batch 2. #289 corrects native 3D rotation preflight for IDE Batch 3.

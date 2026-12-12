@@ -707,3 +707,23 @@ That lookup expires with the preflight and each mount still validates its
 desired description in context.
 
 [Source query contract](SOURCE_QUERIES.md) · [Native evidence](evidence/SDK_DOGFOOD_01.md)
+
+## ADR-0036 — Committed native leaf reuse and explicit export selections
+
+[SDK-PRE-RELEASE-02 #294](https://github.com/papercraftgames/Estragon/issues/294)
+allows the existing reconciler to reuse its committed normalization and
+intrinsic validation of a bounded plain native leaf. Equality covers the
+current mutable input and its occurrence slot. Parent constraints, native
+names, adapter context, and actual parentage remain live. Authoritative
+mount records own the snapshots and the existing commit and disposal
+paths own their lifetimes. Reuse across arbitrary branches would require
+proof of their wider dependency and native ownership contracts.
+[Reactive runtime contract](CORE01_REACTIVITY.md#reuse-of-validated-native-leaves)
+
+A selected Gogo application uses the native Godot **selected resources**
+preset with the generated scripts, installed runtime and project assets
+in its explicit selection. The tested text-resource preset keeps both
+developer tools and unrelated scenes out of the PCK. The application
+export follows the normal build/import pipeline and remains independent
+of Estragon's addon ZIP and npm publication.
+[Native export contract](SELECTED_SCENE_EXPORT.md)

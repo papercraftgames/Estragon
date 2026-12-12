@@ -1,0 +1,7 @@
+extends Node2D
+
+const Element = preload("../../addons/estragon/runtime/composition/element.gd")
+const LogoTexture = preload("uid://di85tdbsb21uf")
+
+func build_view() -> Element:
+    return <TextureRect name="Logo" texture={LogoTexture} expand_mode={TextureRect.EXPAND_IGNORE_SIZE} stretch_mode={TextureRect.STRETCH_KEEP_ASPECT_CENTERED} size={Vector2(128, 90)} />

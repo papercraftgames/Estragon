@@ -25,6 +25,9 @@ for (const selection of options.engines) {
                     if (!/SCRIPT ERROR:|^ERROR:|Parse Error:|Assertion failed:/.test(l))
                         return false;
                     if (name === 'rejection' && l === 'ERROR: Invalid composition output or foreign boundary conflict; previous tree retained') return false;
+                    // Mode 4 and 5 use the current authored attribute diagnostics.
+                    if (name === 'rejection' && /^ERROR: examples\/inventory\/Inventory\.gogo:\d+:\d+: attribute 'name': duplicate declared sibling name Footer; previous tree retained$/.test(l)) return false;
+                    if (name === 'rejection' && /^ERROR: examples\/inventory\/Inventory\.gogo:\d+:\d+: attribute 'unknown': unknown, read-only or reserved native property; previous tree retained$/.test(l)) return false;
                     // Mode7 deliberately returns self: E08 now explains why this
                     // is not an eligible persistent direct scene-child reference.
                     if (name === 'rejection' && /^ERROR: examples\/inventory\/Inventory\.gogo:\d+:\d+: GGX borrowed children must be persistent direct children of the rendering host: \/root\/[^/]+$/.test(l)) return false;
@@ -61,6 +64,10 @@ for (const selection of options.engines) {
             }
         await run('runtime', ['--script', 'res://tests/lists/runtime.gd'], 'LISTS_RUNTIME_OK');
         await run('rejection', ['--script', 'res://tests/lists/rejection.gd'], 'LISTS_REJECTION_OK', true);
+        // The broad build above verifies the normal gallery source inventory.
+        // Repeated Play/rollback exercises the Inventory scene's own source
+        // root, without rebuilding unrelated galleries for each edit.
+        writeJSON(path.join(box.project, 'gogo.config.json'), { version: 1, source_roots: ['examples/inventory'] });
         fs.appendFileSync(path.join(box.project, 'project.godot'), '\n[editor_plugins]\nenabled=PackedStringArray("res://addons/estragon/editor/plugin.cfg", "res://tests/lists/editor/plugin.cfg")\n[editor]\nrun/main_run_args="--headless --audio-driver Dummy"\n');
         box.env.ESTRAGON_LISTS_PROOF = '1';
         await run('editor', ['--editor'], 'LISTS_EDITOR_OK', true);

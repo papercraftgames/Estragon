@@ -197,6 +197,56 @@ func _zip_proof(step: String) -> bool:
 	var file := "res://.godot/zip-" + step
 	return FileAccess.file_exists(file) and FileAccess.get_file_as_string(file) == "ok"
 
+func _zip_reload_clean_source() -> void:
+	var scripts := _interface.get_script_editor()
+	scripts.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	await _wait()
+	# On 4.0 the native editor can prompt when the pre-Play FileAccess save
+	# changed the timestamp. The generated Counter may also need reloading.
+	for dialog in scripts.find_children("*", "ConfirmationDialog", true, false):
+		if not dialog.visible or dialog.get_ok_button().text != "Reload": continue
+		for tree in dialog.find_children("*", "Tree", true, false):
+			var root: TreeItem = tree.get_root()
+			if root == null: continue
+			var names: Array[String] = []
+			for file in root.get_children():
+				names.append(file.get_text(0))
+			if SOURCE.get_file() in names and names.all(func(name): return name in [SOURCE.get_file(), OUTPUT.get_file()]):
+				dialog.get_ok_button().pressed.emit()
+				_check(true, "stock Reload refreshes the clean Counter after pre-Play save")
+				return
+
+func _zip_play(mode: String) -> void:
+	for step in ["clicked", "live"]:
+		var file: String = "res://.godot/zip-" + step
+		if FileAccess.file_exists(file):
+			_check(DirAccess.remove_absolute(file) == OK, "clear previous " + step + " proof")
+	var authored := _source + "\n# ZIP unsaved " + mode + " Play proof\n"
+	_counter.text = authored
+	_play(mode)
+	if not await _until(func(): return _zip_proof("clicked") and "connected" in _plugin._live_view.status, mode + " Play launches child with pointer input and Live View"):
+		await _stop()
+		return
+	_check(FileAccess.get_file_as_string(SOURCE) == authored, mode + " Play saves the current Gogo buffer")
+	if not await _until(func(): return not _plugin._filesystem_busy() and not _plugin._rescan_pending and _plugin._timer.is_stopped(), "editor settles before stock Save"):
+		await _stop()
+		return
+	await _zip_reload_clean_source()
+	_plugin._scene_components.open_source(SOURCE)
+	if not await _until(func(): return _code_ready(SOURCE) and _counter.is_visible_in_tree(), "authored Counter tab is active during Play"):
+		await _stop()
+		return
+	var updated := authored.replace("Estragon native Gogo Counter", "Estragon ZIP Live View")
+	_counter.text = updated
+	var save := _menu_item(_interface.get_script_editor(), "Save", "Save All")
+	_check(not save.is_empty(), "stock Script File Save action")
+	if not save.is_empty():
+		save.menu.id_pressed.emit(save.id)
+		if await _until(func(): return _counter.text.contains("Estragon ZIP Live View") and FileAccess.get_file_as_string(SOURCE) == _counter.text, "stock Save writes the authored Gogo edit"):
+			if await _until(func(): return _zip_proof("live"), mode + " child renders saved title and retains count and Nodes"):
+				_check(_interface.is_playing_scene() and FileAccess.get_file_as_string(OUTPUT).contains("Estragon ZIP Live View"), "saved Gogo edit reaches code and the running game")
+	await _stop()
+
 func _zip_run() -> void:
 	var settings := _menu_item(_interface.get_base_control(), "Project Settings")
 	_check(not settings.is_empty(), "stock Project Settings menu")
@@ -212,28 +262,31 @@ func _zip_run() -> void:
 	_interface.set_plugin_enabled(ZIP_PLUGIN, true)
 	if not await _until(_find_plugin, "discovered addon activates and compiles cold source"): return
 	_check(FileAccess.file_exists(OUTPUT) and FileAccess.file_exists(OUTPUT + ".map.json"), "cold plugin activation generates code and source map")
+	var filesystem := _interface.get_resource_filesystem()
+	if not await _until(func(): return not filesystem.is_scanning() and filesystem.get_file_type(SOURCE) == "TextFile", "cold plugin activation indexes authored Gogo as TextFile"): return
+	_check(true, "cold plugin activation indexes authored Gogo as TextFile")
+	_plugin._scene_components.open_source(SOURCE)
+	if not await _until(func(): return _code_ready(SOURCE), "installed addon opens authored Gogo in the native editor"): return
+	_counter = _interface.get_script_editor().get_current_editor().get_base_editor() as CodeEdit
+	_check(_counter != null, "authored Gogo tab has matching source and native highlighter")
+	_source = FileAccess.get_file_as_string(SOURCE)
 	var scene := "res://examples/counter/Counter.tscn"
 	var restored := DirAccess.rename_absolute(scene + ".pending", scene) == OK
 	_check(restored, "Counter scene becomes available after cold compilation")
 	if not restored: return
 	ProjectSettings.set_setting("application/run/main_scene", scene)
-	ProjectSettings.save()
-	_counter = await _open(SOURCE)
-	if _counter == null: return
-	await _wait(0.3)
-	if not await _until(_find_plugin, "generated Counter is indexed before Play"): return
-	_interface.play_main_scene.call_deferred()
-	if not await _until(func(): return _zip_proof("clicked") and "connected" in _plugin._live_view.status, "native child pointer click and Live View connection"):
-		await _stop()
-		return
-	_counter.text = _counter.text.replace("Estragon native Gogo Counter", "Estragon ZIP Live View")
-	var save := _menu_item(_interface.get_script_editor(), "Save", "Save All")
-	_check(not save.is_empty(), "stock Script File Save action")
-	if not save.is_empty():
-		save.menu.id_pressed.emit(save.id)
-		if await _until(func(): return _zip_proof("live"), "rendered child receives saved title and retains count and Nodes"):
-			_check(_interface.is_playing_scene() and FileAccess.get_file_as_string(OUTPUT).contains("Estragon ZIP Live View"), "saved Gogo edit reaches code and the running game")
-	await _stop()
+	_check(ProjectSettings.save() == OK, "restored Counter is configured as the main scene")
+	# The runner restored a fixture file outside the editor. Index that scene
+	# only after proving that the installed plugin indexed Gogo by itself.
+	await _wait()
+	filesystem.scan()
+	if not await _until(func(): return _find_plugin() and filesystem.get_file_type(scene) == "PackedScene", "restored Counter scene is indexed"): return
+	_interface.open_scene_from_path(scene)
+	if not await _until(func(): return _interface.get_edited_scene_root() != null and _interface.get_edited_scene_root().scene_file_path == scene and not _plugin._filesystem_busy(), "restored Counter opens as the current scene"): return
+	_interface.get_editor_settings().set_setting("run/auto_save/save_before_running", false)
+	_interface.get_editor_settings().set_setting("text_editor/behavior/files/autosave_interval_secs", 0)
+	await _zip_play("current")
+	if not _failed: await _zip_play("project")
 
 func _finish() -> void:
 	print("PACKAGE_EDITOR_ASSERTIONS ",_checks)

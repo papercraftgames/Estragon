@@ -50,6 +50,11 @@ Publishing a future reviewed prerelease automatically starts the independent **A
 
 ### Backfill beta.61 after merge
 
+The beta.61 and beta.62 prereleases both have ZIP and checksum attachments.
+Their downloaded bytes and exact npm addon parity were verified during
+#294. The historical dispatch remains available if an owner-approved
+backfill is needed for an eligible release. [Read-only verification](evidence/SDK_PRE_RELEASE_02.md#distribution-and-backlog)
+
 An owner can run this with authenticated GitHub CLI, using the exact published tag recorded in the [DIST-01 handoff](https://github.com/papercraftgames/Estragon/issues/284):
 
 ```sh
@@ -83,6 +88,8 @@ LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a node --experimental-strip-types tools/check-
 ```
 
 The consumer extracts the exact ZIP into a fresh project, uses the standard plugin location and checks generated Gogo output, native input and Live View. See [testing setup](TESTING.md) for Linux engine authentication and graphics dependencies.
+
+Packaging an application scene uses the independent [Godot selected-resource export recipe](SELECTED_SCENE_EXPORT.md).
 
 ## Yarn-to-Godot install contract
 

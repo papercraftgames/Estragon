@@ -137,7 +137,9 @@ func _run() -> void:
 		_check(FileAccess.get_file_as_string(SOURCE)==_inventory.text,"normal Play saves latest native inventory")
 		_inventory.text = _source.replace("pressed={append_item}","pressed={missing_handler}")
 		await _blocked(mode,"Inventory.gogo:")
-		_inventory.text = _source.replace("<Entry name=","<RefCounted name=")
+		var invalid_root := _source.replace("<Entry direction=","<RefCounted direction=")
+		_check(invalid_root!=_source,"invalid root fixture changes the native tag")
+		_inventory.text = invalid_root
 		await _blocked(mode,"Inventory.gogo:")
 		_inventory.text = _source.replace("{[[], rows, null]}","{[[], rows, 7]}")
 		await _blocked(mode,"Inventory.gogo:")
