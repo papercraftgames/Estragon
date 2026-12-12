@@ -80,6 +80,7 @@ class Attribute extends RefCounted:
 class Component extends SyntaxNode:
 	var name: String
 	var name_span: Span
+	var closing_name_span: Span
 	var runtime_class: String
 	var runtime_script: String
 	var preset: Preset

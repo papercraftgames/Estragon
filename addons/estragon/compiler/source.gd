@@ -83,3 +83,15 @@ static func relative_path(directory: String, resource_path: String) -> String:
 	var shared := 0
 	while shared < mini(origin.size(), target.size()) and origin[shared] == target[shared]: shared += 1
 	return "../".repeat(origin.size() - shared) + "/".join(target.slice(shared))
+
+## Source-query coordinates are zero-based Unicode scalar values. A position
+## may name the end of a line, but cannot split its CRLF terminator.
+func index_at_code_point(line: int, column: int) -> int:
+	if line<0 or line>=_lines.size() or column<0: return -1
+	var end := _lines[line+1] if line+1<_lines.size() else text.length()
+	while end>_lines[line] and text[end-1] in ["\r","\n"]: end -= 1
+	var index := _lines[line]+column
+	return index if index<=end else -1
+
+func code_point(point: Model.Position) -> Dictionary:
+	return {"line":point.line-1,"column":point.index-line_start(point.line),"offset":point.index}

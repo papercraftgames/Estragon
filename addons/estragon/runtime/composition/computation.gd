@@ -158,13 +158,26 @@ func _prepare(emit_error := true) -> Dictionary:
 		for name in script.get_script_constant_map():
 			if str(name).begins_with("_GOGO_COMPONENT_IDS_"): _id_contract.merge(script.get_script_constant_map()[name],false)
 		script = script.get_base_script()
+	var phase_started := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	desired = _normalize(desired)
+	if phase_started!=0: Profile.elapsed("normalize",phase_started)
 	if manager.live_view.active:
 		for site in manager.live_view.tracking: live_sites[site] = true
 		manager.live_view.collecting = false
 		manager.live_view.tracking = {}
 	_rendering = false
-	if not desired is Element or not _valid(desired,mounted) or not _preflight(desired,mounted,owner) or not _rescue_clear(desired,mounted,owner):
+	phase_started = Time.get_ticks_usec() if Profile.is_enabled() else 0
+	var valid := desired is Element and _valid(desired,mounted)
+	if phase_started!=0: Profile.elapsed("validate",phase_started)
+	if valid:
+		phase_started = Time.get_ticks_usec() if Profile.is_enabled() else 0
+		valid = _preflight(desired,mounted,owner)
+		if phase_started!=0: Profile.elapsed("preflight",phase_started)
+	if valid:
+		phase_started = Time.get_ticks_usec() if Profile.is_enabled() else 0
+		valid = _rescue_clear(desired,mounted,owner)
+		if phase_started!=0: Profile.elapsed("rescue",phase_started)
+	if not valid:
 		var repair_reads := committed_reads.duplicate()
 		repair_reads.merge(reads,true)
 		_subscribe(repair_reads)
@@ -187,13 +200,18 @@ func _commit(prepared: Dictionary) -> void:
 	# Catch mutation after a read during first composition/commit as a later
 	# pass. Source-side effects are unsupported, but never recurse into SceneTree.
 	_rendering = true
+	var phase_started := Time.get_ticks_usec() if Profile.is_enabled() else 0
 	mounted = _reconcile(desired,mounted,owner,owner)
+	if phase_started!=0:
+		Profile.elapsed("reconcile",phase_started)
+		phase_started = Time.get_ticks_usec()
 	var projected := {}
 	var ordering := {}
 	_projection_tree(mounted,projected,ordering)
 	Hosts.replace_projection(self,projected,ordering)
 	layout_host.update(mounted.node.get_ref() if mounted != null else null)
 	_publish_ids()
+	if phase_started!=0: Profile.elapsed("projection",phase_started)
 	# Keep the existing invalidation guard active while handlers change state.
 	if owner.has_signal("render_complete"): owner.emit_signal("render_complete")
 	_rendering = false
@@ -429,6 +447,12 @@ func _apply(desired: Element, record: Mounted) -> void:
 				layout.geometry_source=desired.location(field)
 				break
 	var numeric := preload("../node/internal/numeric_contract.gd").marked(desired.type)
+	var native_rotation := node is Node3D and (desired.properties.has("rotation") or desired.properties.has("rotation_degrees"))
+	# Both native Euler properties address the same rotation. Capture the
+	# baseline in both units before the first authored write in either unit.
+	if native_rotation and not record.defaults.has("rotation"):
+		record.defaults.rotation = node.rotation
+		record.defaults.rotation_degrees = node.rotation_degrees
 	# Capture the real class/_init defaults before its first authored write, with
 	# no probe instances. Later first ownership preserves preexisting native state.
 	for key in desired.properties:
@@ -530,6 +554,9 @@ func _apply(desired: Element, record: Mounted) -> void:
 		if numeric and key in preload("../node/internal/numeric_contract.gd").FIELDS: continue
 		if scroll and key=="scroll_offset": continue
 		var changed_value: bool = not record.properties.has(key) or not is_same(record.properties[key],desired.properties[key])
+		if native_rotation and key in ["rotation","rotation_degrees"]:
+			var other := "rotation_degrees" if key=="rotation" else "rotation"
+			if record.properties.has(other) and not desired.properties.has(other): changed_value = true
 		if changed_value or key=="value" and Binding.declared(node.get_script(),"value",typeof(desired.properties[key])) and not is_same(node.get(key),desired.properties[key]):
 			if key=="value" and VisualStyle.marked(desired.type,"ESTRAGON_RADIO"): node._apply_radio_identity(desired.properties[key])
 			elif key=="value" and VisualStyle.marked(desired.type,"ESTRAGON_OPTION"): node._apply_option_identity(desired.properties[key])
@@ -584,6 +611,7 @@ func _property_resets(desired: Element, record) -> Dictionary:
 	var node = record.node.get_ref()
 	for key in record.tracked_writes:
 		if desired.properties.has(key) or desired.bindings.has(key) or (key=="align_self" and StackContract.self_registered(desired.type)) or key in Length.BORDER_EDGES or key in Length.MINIMUMS or key in Length.MAXIMUMS: continue
+		if node is Node3D and (key=="rotation" and desired.properties.has("rotation_degrees") or key=="rotation_degrees" and desired.properties.has("rotation")): continue
 		# Do not overwrite imperative native changes made since our last commit.
 		if is_same(node.get(key),record.tracked_writes[key]) and not is_same(node.get(key),record.defaults[key]): result[key] = record.defaults[key]
 	return result
@@ -844,7 +872,8 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 			for method in script.get_script_method_list():
 				if method.name=="_init" and method.args.size()>method.default_args.size(): return false
 			script = script.get_base_script()
-		contracts[desired.type] = {"properties":properties,"signals":signals}
+		var canvas_transform := ClassDB.is_parent_class(native,"Node2D") or ClassDB.is_parent_class(native,"Control")
+		contracts[desired.type] = {"properties":properties,"signals":signals,"canvas_transform":canvas_transform}
 	var properties: Dictionary = contracts[desired.type].properties
 	if not GeometryContract.marked(desired.type) and _compatible(desired,previous):
 		var proxy = Hosts.find(previous.node.get_ref())
@@ -1045,18 +1074,21 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 		var name := _effective_name(desired,previous)
 		for existing in (parent._layout_children() if parent.has_method("_layout_children") else parent.get_children()):
 			if str(existing.name)==name and (previous==null or existing!=previous.node.get_ref()): return _invalid_attribute(desired,"name","native sibling name conflict "+name)
-	var known: Array = []
+	var known := {}
 	if node != null:
 		for child in previous.children:
-			if child != null and child.node.get_ref()!=null: known.append(child.node.get_ref())
+			if child != null and child.node.get_ref()!=null: known[child.node.get_ref()] = true
 	var child_linear := app_linear
 	var child_app_valid := app_valid
-	var rotation = _native_final(desired,previous,node,"rotation",0.0)
-	if desired.properties.has("rotation_degrees"): rotation=deg_to_rad(desired.properties.rotation_degrees)
-	var skew = _native_final(desired,previous,node,"skew",0.0)
-	var scale_value = _native_final(desired,previous,node,"scale",Vector2.ONE)
-	if rotation is float or rotation is int:
-		if scale_value is Vector2:
+	# Only a native 2D transform contributes to application-space placement.
+	# Node3D rotation and scale are validated and applied as native Vector3s.
+	if contracts[desired.type].canvas_transform:
+		var rotation = _native_final(desired,previous,node,"rotation",0.0)
+		var degrees = desired.properties.get("rotation_degrees")
+		if degrees is float or degrees is int: rotation = deg_to_rad(degrees)
+		var skew = _native_final(desired,previous,node,"skew",0.0)
+		var scale_value = _native_final(desired,previous,node,"scale",Vector2.ONE)
+		if (rotation is float or rotation is int) and scale_value is Vector2:
 			var local := Transform2D(Vector2(cos(rotation),sin(rotation))*scale_value.x,Vector2(-sin(rotation+skew),cos(rotation+skew))*scale_value.y,Vector2.ZERO)
 			if desired.properties.get("transform") is Transform2D: local=desired.properties.transform
 			child_linear=app_linear*local
@@ -1064,6 +1096,7 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 		child_app_valid=absf(child_linear.x.cross(child_linear.y))>0.000001
 		child_linear=Transform2D.IDENTITY
 	var names := {}
+	var foreign_names: Variant = null
 	var matches := _matches(desired.children,previous.children if node!=null else [])
 	for index in range(desired.children.size()):
 		var child = desired.children[index]
@@ -1080,8 +1113,14 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 			if names.has(name): return _invalid_attribute(child,"name","duplicate effective sibling name "+name)
 			names[name] = true
 			if node != null:
-				for existing in (node._layout_children() if node.has_method("_layout_children") else node.get_children()):
-					if str(existing.name)==name and not known.has(existing): return false
+				# Read the current mount context once per parent and preflight.
+				# Names and ownership can change independently of descriptions.
+				if foreign_names==null:
+					foreign_names = {}
+					for existing in (node._layout_children() if node.has_method("_layout_children") else node.get_children()):
+						if Profile.is_enabled(): Profile.add("preflight_sibling_checks")
+						if not known.has(existing): foreign_names[str(existing.name)] = true
+				if foreign_names.has(name): return false
 	return true
 func _free_managed(record: Mounted, rescue: Node = null) -> void:
 	_departing_id(record.id)

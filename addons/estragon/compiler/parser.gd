@@ -13,6 +13,8 @@ var _cursor: int = 0
 var _classes: Array[Dictionary] = []
 var _indentation_seen: bool = false
 var _island_depth: int = 0
+var collect_statements := false
+var statement_starts: PackedInt32Array = []
 
 func _init(source: Source) -> void:
 	file = source
@@ -172,6 +174,7 @@ func _component(depth: int) -> Model.Component:
 	if closing.text != node.name:
 		file.fail("Expected </%s>, found </%s>" % [node.name, closing.text], closing.span.start.index, _cursor)
 		return null
+	node.closing_name_span = closing.span
 	_whitespace()
 	if not _take(">"): return null
 	node.span = file.span(start, _cursor)
@@ -218,6 +221,7 @@ func _scan(start: int, braced: bool) -> Dictionary:
 	var copied := start
 	var operand := true
 	var has_token := false
+	var continuation := false
 	while offset < file.text.length() and file.diagnostics.is_empty():
 		var character := lexer.char_at(offset)
 		if file.text.substr(offset,3)=="...":
@@ -267,6 +271,7 @@ func _scan(start: int, braced: bool) -> Dictionary:
 		if token == null: break
 		var from := offset
 		offset = token.span.end.index
+		if collect_statements and token.kind=="continuation": continuation = true
 		if token.kind in ["whitespace", "comment", "continuation"]: continue
 		if token.kind == "newline":
 			if stack.is_empty() and not braced: operand = true
@@ -276,6 +281,10 @@ func _scan(start: int, braced: bool) -> Dictionary:
 		var line: int = context.line
 		var prefix: String = context.prefix
 		var first_on_line: bool = context.first
+		if collect_statements:
+			if not braced and stack.is_empty() and first_on_line and not continuation:
+				statement_starts.append(from)
+			continuation = false
 		if token.kind == "string": operand = false
 		elif token.kind == "identifier":
 			if not module.identifiers.has(token.text): module.identifiers.append(token.text)

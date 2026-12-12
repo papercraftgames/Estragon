@@ -1,0 +1,9 @@
+extends Node2D
+const Element = preload("../../addons/estragon/runtime/composition/element.gd")
+
+func build_view() -> Element:
+    return <Node2D name="Canvas" rotation_degrees={30} skew={0.1} scale={Vector2(2, 1.5)}>
+        <Control name="DegreeControl" rotation_degrees={25} />
+        <Control name="RadianControl" rotation={0.25} />
+        <Node2D name="RadianNode" rotation={0.5} />
+    </Node2D>

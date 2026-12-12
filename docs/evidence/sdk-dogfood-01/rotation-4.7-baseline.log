@@ -1,0 +1,38 @@
+Godot Engine v4.7.stable.official.5b4e0cb0f - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 22.3.6 - Compatibility - Using Device: Mesa/X.org - llvmpipe (LLVM 15.0.6, 256 bits)
+
+SCRIPT ERROR: Invalid type in utility function "deg_to_rad()". Cannot convert argument 1 from Vector3 to float.
+          at: _preflight (res://addons/estragon/runtime/composition/computation.gd:1055)
+          GDScript backtrace (most recent call first):
+              [0] _preflight (res://addons/estragon/runtime/composition/computation.gd:1055)
+              [1] _preflight (res://addons/estragon/runtime/composition/computation.gd:1077)
+              [2] _prepare (res://addons/estragon/runtime/composition/computation.gd:167)
+              [3] _flush (res://addons/estragon/runtime/composition/computation.gd:128)
+              [4] drain (res://addons/estragon/runtime/composition/state.gd:39)
+ERROR: Invalid composition output or foreign boundary conflict; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _prepare (res://addons/estragon/runtime/composition/computation.gd:171)
+       [1] _flush (res://addons/estragon/runtime/composition/computation.gd:128)
+       [2] drain (res://addons/estragon/runtime/composition/state.gd:39)
+FAIL pure Gogo world mounts
+SCRIPT ERROR: Invalid type in utility function "deg_to_rad()". Cannot convert argument 1 from Vector3 to float.
+          at: _preflight (res://addons/estragon/runtime/composition/computation.gd:1055)
+          GDScript backtrace (most recent call first):
+              [0] _preflight (res://addons/estragon/runtime/composition/computation.gd:1055)
+              [1] _preflight (res://addons/estragon/runtime/composition/computation.gd:1077)
+              [2] _preflight (res://addons/estragon/runtime/composition/computation.gd:1077)
+              [3] _preflight (res://addons/estragon/runtime/composition/computation.gd:1077)
+              [4] _prepare (res://addons/estragon/runtime/composition/computation.gd:167)
+              [5] _flush (res://addons/estragon/runtime/composition/computation.gd:128)
+              [6] drain (res://addons/estragon/runtime/composition/state.gd:39)
+ERROR: Invalid composition output or foreign boundary conflict; previous tree retained
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _prepare (res://addons/estragon/runtime/composition/computation.gd:171)
+       [1] _flush (res://addons/estragon/runtime/composition/computation.gd:128)
+       [2] drain (res://addons/estragon/runtime/composition/state.gd:39)
+SDK292_ROTATIONS_BASELINE blocked=2
+FAIL exact owner Gogo view mounts
