@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Editor workers can negotiate v1 authored Gogo references and prepare rename over revisioned buffers. Rename preparation returns exact edits and stops when source identity or completeness is uncertain.
+- GGX passes native Vector3 degree and radian rotations through to Node3D. Changing units and removing a spread restores the shared native rotation default.
+- Same-host updates can reuse committed descriptions for unchanged plain native leaves. Native parentage, sibling names, foreign children and layout context continue through live checks.
+- The selected-resource export guide documents how to include the generated Gogo scripts, native runtime and project assets in stock Godot exports.
 - Updated installation and Counter instructions, current Gogo and widget references, and Live View restart guidance.
 
 ## Published beta snapshot

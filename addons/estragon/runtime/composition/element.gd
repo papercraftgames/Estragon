@@ -29,6 +29,9 @@ var source: String
 var origins: Dictionary = {}
 var spread_properties: Dictionary = {}
 var attribute_error := ""
+# Set on a committed normalization snapshot only. Authored inputs never
+# carry this proof into a newly normalized description.
+var retained_leaf := false
 
 # Snapshot at the argument evaluation point, before later expressions can mutate
 # the same Dictionary. Values retain normal native reference semantics.

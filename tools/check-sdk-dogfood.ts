@@ -73,6 +73,9 @@ for (const engine of args.engines) {
         await godot('foreign-context', native, 'res://reactivity/context.gd', /^SDK292_CONTEXT rejected=true repaired=true$/m, {
             expectedError: /^ERROR: Invalid composition output or foreign boundary conflict; previous tree retained$/,
         });
+        await godot('retained-leaves', native, 'res://reactivity/retained_leaves.gd', /^SDK294_RETAINED_LEAVES checked=\d+ failed=0$/m, {
+            expectedError: /^ERROR: res:\/\/reactivity\/LeafContext\.gogo:\d+:\d+: attribute 'text': incompatible native value type; previous tree retained$/,
+        });
         await godot('reactivity', native, 'res://reactivity/fixture_probe.gd', /^LIFECYCLE child retained and updated=true$/m);
         assert.equal(gitHead(), packed.manifest.sourceHead);
         assert(!gitDirty());

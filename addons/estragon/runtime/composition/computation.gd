@@ -26,6 +26,7 @@ class Mounted extends RefCounted:
 	var handlers: Dictionary = {}
 	var bindings: Dictionary = {}
 	var children: Array = []
+	var leaf: Element
 var _id_contract := {}
 var _id_slots := {} # selected native Nodes remain weak in framework records
 var _id_callbacks := {}
@@ -159,7 +160,7 @@ func _prepare(emit_error := true) -> Dictionary:
 			if str(name).begins_with("_GOGO_COMPONENT_IDS_"): _id_contract.merge(script.get_script_constant_map()[name],false)
 		script = script.get_base_script()
 	var phase_started := Time.get_ticks_usec() if Profile.is_enabled() else 0
-	desired = _normalize(desired)
+	desired = _normalize(desired,[],0,mounted)
 	if phase_started!=0: Profile.elapsed("normalize",phase_started)
 	if manager.live_view.active:
 		for site in manager.live_view.tracking: live_sites[site] = true
@@ -247,7 +248,7 @@ func cancel_live_view(previous: Dictionary) -> void:
 	_observes_children = previous.children
 # Copy descriptions into a validated snapshot. Never rewrite an authored Array or
 # descriptor: callers may reuse either, and cycles must fail before native edits.
-func _normalize(value, ancestors: Array = [], level: int = 0):
+func _normalize(value, ancestors: Array = [], level: int = 0, previous: Mounted = null):
 	if not value is Element or level>128 or ancestors.has(value): return null
 	if not value.attribute_error.is_empty():
 		validation_error = value.attribute_error
@@ -265,11 +266,12 @@ func _normalize(value, ancestors: Array = [], level: int = 0):
 	for key in value.bindings:
 		var linkage = value.bindings[key]
 		result.bindings[key] = linkage.snapshot() if linkage is Binding else linkage
-	if not _flatten(value.children,[],result.children,next,level+1): return null
+	var old_children := previous.children if _compatible(result,previous) else []
+	if not _flatten(value.children,[],result.children,next,level+1,old_children): return null
 	return result
 func _key_valid(key) -> bool:
 	return typeof(key)==TYPE_INT or typeof(key)==TYPE_STRING and not key.is_empty()
-func _flatten(values: Array, path: Array, output: Array, ancestors: Array, level: int) -> bool:
+func _flatten(values: Array, path: Array, output: Array, ancestors: Array, level: int, previous: Array = []) -> bool:
 	if level>128: return false
 	for index in range(values.size()):
 		var slot := path.duplicate()
@@ -277,7 +279,7 @@ func _flatten(values: Array, path: Array, output: Array, ancestors: Array, level
 		var value = values[index]
 		if value is Array:
 			_observes_children = true
-			if not _flatten(value,slot,output,ancestors,level+1): return false
+			if not _flatten(value,slot,output,ancestors,level+1,previous): return false
 		elif value==null: output.append(null)
 		elif value is Node:
 			_observes_children = true
@@ -297,11 +299,48 @@ func _flatten(values: Array, path: Array, output: Array, ancestors: Array, level
 			child.slot = slot
 			output.append(child)
 		else:
-			var child = _normalize(value,ancestors,level+1)
+			var old: Mounted = previous[output.size()] if output.size()<previous.size() else null
+			if level<128 and old!=null and old.leaf!=null and old.slot==slot and _same_leaf(value,old.leaf):
+				if Profile.is_enabled(): Profile.add("retained_leaf_normalizations")
+				output.append(old.leaf)
+				continue
+			var child = _normalize(value,ancestors,level+1,old if old!=null and old.slot==slot else null)
 			if child==null: return false
 			child.slot = slot
 			output.append(child)
 	return true
+
+func _leaf_shape(value: Element) -> bool:
+	return (value.type is String and not value.keyed and value.borrowed==null
+		and value.component_id.is_empty() and value.declaration_owner==null
+		and value.children.is_empty() and value.placement.is_empty()
+		and value.bindings.is_empty() and value.handlers.is_empty()
+		and value.spread_properties.is_empty() and value.attribute_error.is_empty())
+
+func _same_leaf(value, snapshot: Element) -> bool:
+	if not value is Element or not _leaf_shape(value): return false
+	if value.type!=snapshot.type or value.source!=snapshot.source or value.origins!=snapshot.origins:
+		return false
+	if value.properties.size()!=snapshot.properties.size(): return false
+	for key in snapshot.properties:
+		if not value.properties.has(key) or not is_same(value.properties[key],snapshot.properties[key]): return false
+	return true
+
+func _remember_leaf(desired: Element, record: Mounted) -> void:
+	record.leaf = null
+	if not _leaf_shape(desired): return
+	for value in desired.properties.values():
+		if typeof(value) not in [TYPE_BOOL,TYPE_INT,TYPE_FLOAT,TYPE_STRING,TYPE_STRING_NAME,TYPE_VECTOR2,TYPE_VECTOR2I,TYPE_VECTOR3,TYPE_VECTOR3I,TYPE_COLOR]: return
+	# Own the empty handler map as well as the already copied properties.
+	desired.handlers = {}
+	desired.retained_leaf = true
+	record.leaf = desired
+
+func _retained_leaf_node(desired: Element, previous: Mounted) -> Node:
+	if not desired.retained_leaf or previous==null or not is_same(previous.leaf,desired): return null
+	var node: Node = previous.node.get_ref()
+	if node==null or node.get_script()!=null or Hosts.find(node)!=null: return null
+	return node
 # Exact key type participates in identity (bool/float never alias int).
 func _identity(value, index: int) -> String:
 	if value.borrowed != null: return "n:"+str(value.borrowed.get_ref().get_instance_id()) if value.borrowed.get_ref() != null else "expired"
@@ -316,6 +355,9 @@ func _matches(desired: Array, previous: Array) -> Array:
 		result.append(old.get(_identity(desired[index],index)) if desired[index]!=null else null)
 	return result
 func _valid(desired: Element, previous: Mounted) -> bool:
+	if desired.retained_leaf:
+		if Profile.is_enabled(): Profile.add("retained_leaf_validations")
+		return true
 	if Profile.is_enabled(): Profile.add("validations")
 	if desired.borrowed != null: return desired.borrowed.get_ref() != null
 	if not desired.type is String and not desired.type is Script: return false
@@ -385,6 +427,7 @@ func _planned_foreign(desired, previous, result: Array) -> void:
 	if desired==null or not _compatible(desired,previous):
 		_collect_foreign(previous,result)
 		return
+	if desired.retained_leaf and is_same(previous.leaf,desired): return
 	var matches := _matches(desired.children,previous.children)
 	for index in range(previous.children.size()):
 		var old = previous.children[index]
@@ -435,6 +478,7 @@ func _mount(desired: Element, parent: Node, owner: Node) -> Mounted:
 	# PackedScene. Reload mounts descriptions once; authored host ownership is
 	# untouched. Persisting adopted managed regions belongs to later cutover.
 	for child in desired.children: record.children.append(_mount(child,node,owner) if child != null else null)
+	_remember_leaf(desired,record)
 	return record
 func _apply(desired: Element, record: Mounted) -> void:
 	record.component_id = desired.component_id
@@ -647,6 +691,11 @@ func _compatible(desired: Element, record: Mounted) -> bool:
 	return record != null and is_same(record.type,desired.type) and record.keyed==desired.keyed and (not desired.keyed or typeof(record.key)==typeof(desired.key) and record.key==desired.key) and record.node.get_ref()!=null
 func _reconcile(desired, record, parent: Node, owner: Node):
 	if parent.has_method("_composition_child_parent"): parent = parent._composition_child_parent()
+	if desired!=null and desired.retained_leaf:
+		var retained := _retained_leaf_node(desired,record)
+		if retained!=null and Hosts.normal_parent(retained)==parent and Hosts.get_placement(retained).is_empty():
+			if Profile.is_enabled(): Profile.add("retained_leaf_reconciles")
+			return record
 	if Profile.is_enabled(): Profile.add("reconciles")
 	if desired == null:
 		if record != null: _free_managed(record,owner)
@@ -676,6 +725,7 @@ func _reconcile(desired, record, parent: Node, owner: Node):
 		children.append(_reconcile(desired.children[index],matches[index],node,owner))
 	record.children = children
 	_order(children,node)
+	_remember_leaf(desired,record)
 	return record
 # Release names that must change before applying final sibling names. Native
 # Node otherwise silently renames a valid swap against the still-old sibling.
@@ -1107,7 +1157,9 @@ func _preflight(desired, previous, parent: Node, contracts: Variant = null, plac
 			var allocation := GeometryContract.allocation(_geometry_values(child,old),direction)
 			if not allocation.is_empty(): return _invalid_attribute(child,allocation.field,allocation.error)
 		var child_scope := GeometryContract.marked(desired.type,"ESTRAGON_ENTRY_2D") or placement_scope and GeometryContract.marked(desired.type)
-		if not _preflight(child,old,null,contracts,child_scope,child_linear,child_app_valid): return false
+		if _retained_leaf_node(child,old)!=null:
+			if Profile.is_enabled(): Profile.add("retained_leaf_preflights")
+		elif not _preflight(child,old,null,contracts,child_scope,child_linear,child_app_valid): return false
 		var name := _effective_name(child,old)
 		if not name.is_empty():
 			if names.has(name): return _invalid_attribute(child,"name","duplicate effective sibling name "+name)

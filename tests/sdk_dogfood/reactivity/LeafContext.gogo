@@ -1,0 +1,15 @@
+extends Node2D
+const Element = preload("../../addons/estragon/runtime/composition/element.gd")
+var shared: Element
+@bindable var revision: int = 0
+@bindable var show_first: bool = true
+
+func make_leaf() -> Element:
+    return <Label text="Initial" />
+
+func build_view() -> Element:
+    return <Node2D name="Managed">
+        {<Node2D name="First">{self.shared}</Node2D> if self.show_first else null}
+        <Node2D name="Second">{self.shared}</Node2D>
+        <Label name="Status" text={str(self.revision)} />
+    </Node2D>
