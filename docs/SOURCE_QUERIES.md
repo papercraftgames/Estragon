@@ -20,7 +20,7 @@ var api_path := sdk_root.path_join("compiler/source_queries.gd")
 if not FileAccess.file_exists(api_path):
     return {"status": "capability_unavailable"}
 var api = load(api_path)
-if api == null or not api.has_method("capabilities") or api.capabilities().version != 1:
+if api == null or api.get_script_constant_map().get("CAPABILITY_VERSION", 0) != 1:
     return {"status": "capability_unavailable"}
 var queries = api.new()
 

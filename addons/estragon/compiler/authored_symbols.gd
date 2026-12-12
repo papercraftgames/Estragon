@@ -40,7 +40,7 @@ func _init(path: String, text: String, output: String) -> void:
 		if part is Model.Bindable and declarations.has(part.name_span.start.index):
 			var declaration: Dictionary = declarations[part.name_span.start.index]
 			declaration.kind = "bindable"
-			declaration.signal = part.signal_name
+			declaration.generated_signal = part.signal_name
 			declaration.data_shape = module.data_shape
 	valid = file.diagnostics.is_empty()
 

@@ -118,7 +118,7 @@ func prepare_rename(snapshot: String, path: String, line: int, column: int, repl
 	# Reject existing spellings that might capture a reference, including a
 	# previously unresolved use, native member, or introduced bindable signal.
 	var introduced := [replacement]
-	if declaration.has("signal"): introduced.append(replacement+"_changed")
+	if declaration.has("generated_signal"): introduced.append(replacement+"_changed")
 	for name in introduced:
 		if ClassDB.class_exists(name) or _globals.has(name) or not _uncertain.get(name,[]).is_empty():
 			return _reply("collision",{"name":name})
@@ -436,13 +436,13 @@ func _limitations(declaration: Dictionary) -> Array:
 		if declaration.get("external_contract",false): limitations.append({"reason":"serialized_or_rpc_declaration"})
 		if _overrides(_parsed[path],declaration,name): limitations.append({"reason":"override_or_unresolved_base"})
 		for site in _reflection:
-			if site.get("name",name)==name or site.get("name","")==declaration.get("signal","?"):
+			if site.get("name",name)==name or site.get("name","")==declaration.get("generated_signal","?"):
 				limitations.append({"path":site.path,"reason":site.get("reason","dynamic_index"),"range":site.range})
 		for site in _uncertain.get(name,[]):
 			limitations.append({"path":site.path,"reason":site.reason,"range":_location(site.path,site.span,site.role).range})
-		if declaration.has("signal"):
+		if declaration.has("generated_signal"):
 			for document in _parsed.values():
-				if _spells(document,declaration.signal):
+				if _spells(document,declaration.generated_signal):
 					limitations.append({"path":document.file.name,"reason":"generated_bindable_signal_reference"})
 	for site in _unsupported:
 		if site.path==path and not declaration.member or declaration.member and site.reason!="unsupported_scope":

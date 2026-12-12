@@ -89,7 +89,7 @@ func _run() -> void:
 	var api = load(addon+"/compiler/source_queries.gd")
 	var compiler = load(addon+"/compiler/compiler.gd")
 	var map_type = load(addon+"/compiler/source_map.gd")
-	if api==null or not api.has_method("capabilities"):
+	if api==null or api.get_script_constant_map().get("CAPABILITY_VERSION",0)!=1:
 		printerr("SDK capability unavailable")
 		quit(1)
 		return
