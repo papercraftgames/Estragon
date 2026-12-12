@@ -6,6 +6,7 @@
 - GGX passes native Vector3 degree and radian rotations through to Node3D. Changing units and removing a spread restores the shared native rotation default.
 - Same-host updates can reuse committed descriptions for unchanged plain native leaves. Native parentage, sibling names, foreign children and layout context continue through live checks.
 - The selected-resource export guide documents how to include the generated Gogo scripts, native runtime and project assets in stock Godot exports.
+- Cold addon activation refreshes the Godot filesystem index after registering Gogo, including on 4.0.4.
 - Updated installation and Counter instructions, current Gogo and widget references, and Live View restart guidance.
 
 ## Published beta snapshot

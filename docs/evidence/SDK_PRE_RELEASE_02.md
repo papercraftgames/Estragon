@@ -224,6 +224,100 @@ The attempted editor restart exposed a Godot progress-dialog error during
 startup. The ZIP Live View result above comes from the supported
 standalone SDK session and is independent of that editor result.
 
+### Stock ZIP editor follow-up on PR #295
+
+The unchanged stock editor probe ran on fresh projects and editor settings
+with the same official Linux 4.0.4 binary listed above, Xvfb at
+1280 × 1024 × 24 bits, Openbox and Mesa llvmpipe. Each clean checkout built
+its own preview ZIP with the in-memory `v0.0.0-beta.0` overlay.
+
+| Original run | SDK source | Preview ZIP SHA-256 | Stock editor |
+| --- | --- | --- | --- |
+| Merged base | `4b9ea804812ceeb54030d2e9a8a2afbc9327875e` | `a98cc1e87085c73acda0a055beccb45e4c8f19871b9da511a5e3738e195609ea` | FAIL |
+| PR candidate | `c2941fc1457ecb4d7460e9374adb49d69b7c1fd4` | `5be4fe477b76e69711c8478dc8ae08707503ea1d7f6cf5de681c908af44e8dc7` | FAIL |
+
+Both runs passed extraction, compilation, import and 24 runtime assertions.
+The editor discovered the ZIP's plugin and version, activated it, generated
+code and a source map, and restored the Counter scene. Both then exited 1
+after the first failed assertion, `PACKAGE_EDITOR_CHECK dock selects source:
+false`, and the runner reported `Error: Package consumer editor failed`.
+The Godot process exited on the probe assertion. The identical diagnostic probe on both
+original ZIPs observed an empty `get_file_type("res://examples/counter/Counter.gogo")`
+with scanning idle, `gogo` present in the configured text extensions, and no
+selected file in the visible dock tree. The stock dock had no indexed source
+to select. [PR #285's earlier passing runs](https://github.com/papercraftgames/Estragon/pull/285)
+remain historical evidence. The matched comparison establishes the failure
+on the merged base and on the PR candidate. The expanded probe also failed
+its new index check on the original candidate ZIP before restoring the
+fixture scene.
+
+An instrumented run separated extension registration from indexing. A
+post-startup scan indexed both `Binding.gogo` and `Counter.gogo` as
+`TextFile`, and the installed addon opened the authored Counter in the
+native editor with its highlighter. In Godot 4.0.4, `is_scanning()` can
+report idle before the finished scan thread is joined. At that point
+`scan()` silently declines a new request. Cold registration now queues
+a scan after the editor processes the extension setting, and the 4.0
+path keeps a declined request pending on the existing debounce timer.
+The revised probe requires the source to be indexed before it restores
+or requests indexing for the test scene.
+[Godot 4.0.4 filesystem scan implementation](https://github.com/godotengine/godot/blob/4.0.4-stable/editor/editor_file_system.cpp)
+
+The next run passed cold indexing, authored navigation, Current Play
+and pointer input. Its first failure was `stock Save writes the authored
+Gogo edit: false`. Godot 4.0's native Save checks the TextFile timestamp
+before writing. The older pre-Play bridge has already verified and
+written the Gogo buffer through FileAccess. The revised probe delivers
+the normal editor refocus notification while that buffer is clean, then
+accepts the stock Reload prompt for that tab under the editor's default
+reload policy. The prompt listed both `Counter.gd` and `Counter.gogo`.
+The probe accepts those fixture files and verifies the native Save
+wrote the CodeEdit's final text, including the editor's normal indentation
+conversion, before checking Live View.
+[Godot 4.0.4 Script Editor focus and Save handling](https://github.com/godotengine/godot/blob/4.0.4-stable/editor/plugins/script_editor_plugin.cpp)
+
+To reproduce, run from each clean checkout. Set `preview_zip_dir` and
+`fresh_output_dir` to fresh absolute paths. Use the `native` wrapper from
+this ledger.
+
+```sh
+PREVIEW_ZIP_DIR="$preview_zip_dir" node --experimental-strip-types --input-type=module <<'JS'
+import fs from 'node:fs';
+import { packAddon } from './tools/pack-addon.ts';
+import { packAddonZip } from './tools/pack-addon-zip.ts';
+import { releaseContext, REPOSITORY } from './tools/release-context.ts';
+const output = process.env.PREVIEW_ZIP_DIR;
+const tag = 'v0.0.0-beta.0';
+const event = {repository: {full_name: REPOSITORY}, inputs: {candidate_tag: tag}};
+const context = releaseContext(event, 'workflow_dispatch', 'refs/heads/local-verification', tag);
+packAddon(output + '-tar', true, context);
+fs.mkdirSync(output);
+packAddonZip(output + '-tar', output, tag, context.sourceHead, 'packages/estragon/ZIP-README.md');
+JS
+native tools/check-package.ts --zip-only="$preview_zip_dir" \
+  --engine "4.0.4=$engine4" --output "$fresh_output_dir"
+```
+
+The stock proof exercises both native Play commands with autosave disabled.
+Each run launches a fresh child, saves the latest authored buffer, clicks
+Increment, then applies a stock Save title edit through Live View. The child
+checks the new rendered title after draw, count 1, and the same native Count
+and Title node IDs. The consumer also checks source map parity, rendered
+Counter captures, generated UIDs and installed ZIP bytes.
+
+The final clean run at `72b348771170049251419b242a2f258e57d7b1af`
+passed extraction, build, import, runtime (24 assertions), stock editor
+(17 assertions) and visual checks in 54.51 seconds. Both Play paths passed
+the native Reload and Save sequence under the default reload policy. The
+preview ZIP SHA-256 is
+`7a4b4f280621ddd93651697314d6bd25d228e27b1ce8bce1d96fcba7bf72e7a5`.
+The manifest has 245 entries including 116 UIDs. Compared with the original
+candidate ZIP, only `addons/estragon/editor/plugin.gd` changed. Installed
+addon bytes and generated UIDs passed the post-run audit. This follow-up
+used automated native editor and rendered game checks on Linux 4.0.4.
+The expanded ZIP probe on 4.7 and manual interactive smoke were untested
+in this follow-up.
+
 The live issues #268, #269, #270, #271, #278, #289 and #291 are closed with
 their delivery records. The merged website implementations are #272, #273,
 #276, #277 and #279 respectively. Their deployment and owner evidence
