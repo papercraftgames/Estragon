@@ -87,7 +87,7 @@ func original_line_span(line: int) -> Model.Span:
 			var part := source.span(original.start.index + maxi(first - segment.from,0),original.start.index + mini(last,segment.to) - segment.from)
 			if copied != null and copied.start.line != part.start.line:
 				return enclosing
-			copied = part if copied == null else source.span(copied.start.index,part.end.index)
+			copied = part if copied == null else source.span(mini(copied.start.index,part.start.index),maxi(copied.end.index,part.end.index))
 		else:
 			enclosing = original if enclosing == null else source.span(mini(enclosing.start.index,original.start.index),maxi(enclosing.end.index,original.end.index))
 	return copied if copied != null else enclosing

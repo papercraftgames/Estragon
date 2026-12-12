@@ -92,6 +92,8 @@ func inferred_receivers(helper: String) -> void:
 	check(has(alias+"var receiver := Helper.new(1)\n\tvar color := receiver.result()\n\tcolor.§","roughness") and not ResourceLoader.has_cached(helper),"script alias and typed method initializer stay source-only")
 	check(has(alias+"var receiver := Helper.new(1)\n\treceiver.answer.§","roughness"),"inferred field on a source Script receiver")
 	check(options(alias+"var receiver := Helper.new()\n\treceiver.§").is_empty(),"required Script constructor argument")
+	model.sources["res://app/Derived.gd"] = 'extends "ChainHelper.gd"\nfunc _init() -> void: super(1)\n'
+	check(has(alias.replace("ChainHelper","Derived")+"var receiver := Helper.new()\n\treceiver.§","answer"),"nearest Script constructor supplies the signature")
 	check(options(alias+"var Helper: Variant\n\tvar value := Helper.new(1)\n\tvalue.§").is_empty(),"local shadow hides script alias")
 	check(has(start+"const Helper = preload(\"../../ChainHelper.gd\")\n\tvar value := Helper.new(1)\n\tvalue.§","answer"),"function-local preload alias")
 	model.sources["res://app/Mat.tres"] = '[gd_resource type="StandardMaterial3D" format=3]\n\n[resource]\n'
@@ -102,6 +104,7 @@ func inferred_receivers(helper: String) -> void:
 	check(has(branches+"pass\n\tvalue.§","albedo_color"),"leaving inner scope restores outer receiver")
 	check(has(start+"var value := StandardMaterial3D.new()\n\tvalue.§\n\tif true:\n\t\tvar value := BoxMesh.new()","metallic"),"later declaration preserves earlier lexical binding")
 	check(has(start+"var value := StandardMaterial3D.new()\n\treturn <MeshInstance3D material_override={value.§","albedo_color"),"inferred local receiver in GGX expression")
+	check(has("extends Node2D\nfunc demo(): var value := StandardMaterial3D.new(); value.§","metallic"),"single-line function scope")
 	var lambda := alias+"var use := func(Helper):\n\t\tvar value := Helper.new(1)\n\t\t"
 	check(options(lambda+"value.§").is_empty(),"lambda argument shadows class alias")
 	check(has(lambda+"pass\n\tvar value := Helper.new(1)\n\tvalue.§","answer"),"lambda argument cannot escape its body")

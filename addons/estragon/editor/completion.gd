@@ -132,6 +132,7 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 	var lines := text.split("\n")
 	var declarations := {"symbols":{},"scoped":{"":{}},"blocks":blocks,"aliases":{},"base":"","owners":{},"path":source,"has_component_ids":attributes.has("id"),"has_layout":false}
 	var owner := ""
+	var function_row := -1
 	var class_constants := {}
 	var writes: Array = []
 	for index in range(tokens.size()):
@@ -158,10 +159,11 @@ func _declarations_profiled(text: String, source: String) -> Dictionary:
 				writes.append({"name":word,"row":token.row,"column":token.start,"qualified":true})
 		if token.kind != "keyword" or word not in ["var","const","func","signal","class_name","class","for"] or not next.text.is_valid_identifier() or next.row != token.row: continue
 		var name: String = next.text
-		var scope: String = owner if token.indent > 0 else ""
+		var scope: String = owner if token.indent > 0 or token.row == function_row else ""
 		if token.indent > 0 and scope.is_empty(): continue
 		if word == "func" and token.indent == 0:
 			owner = name
+			function_row = token.row
 			declarations.owners[token.row] = owner
 		var type := _declared_type(tokens,index+3) if index+3 < tokens.size() and tokens[index+2].text == ":" and tokens[index+3].row == token.row else ""
 		var item := {"type":type,"owner":scope,"row":token.row,"column":next.start,"block":blocks.get(token.row,[]),"writable":true,"kind":CodeEdit.KIND_VARIABLE}
@@ -442,6 +444,7 @@ func _class_value(type: String) -> Dictionary:
 
 func _constructor(type: String, count: int) -> bool:
 	var visited: Array = []
+	var signature_found := false
 	while not ClassDB.class_exists(type):
 		var resolver := _source_resolver()
 		var path := resolver.source_path(type) if type.is_absolute_path() else resolver.global_path(type)
@@ -451,12 +454,12 @@ func _constructor(type: String, count: int) -> bool:
 		var script := _script(path)
 		if visited.size() == 1 and script.get("abstract",false): return false
 		var init: Dictionary = script.scoped[""].get("_init",{})
-		if not init.is_empty():
+		if not signature_found and not init.is_empty():
 			if not _accepts_count(init,count): return false
-			count = 0
+			signature_found = true
 		type = script.aliases.get(script.base,script.base)
 		if type.is_empty(): type = "RefCounted"
-	return count == 0 and ClassDB.can_instantiate(type) and not Engine.has_singleton(type)
+	return (signature_found or count == 0) and ClassDB.can_instantiate(type) and not Engine.has_singleton(type)
 
 func _accepts_count(method: Dictionary, count: int) -> bool:
 	return count >= method.get("minimum_arguments",0) and (count <= method.get("maximum_arguments",0) or method.get("vararg",false))
