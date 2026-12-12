@@ -15,6 +15,8 @@ var native_reads: Dictionary = {}
 var native_signal_tokens: Dictionary = {}
 var profiler
 var track_import_projection := false
+## An explicit source inventory has no implicit disk fallbacks.
+var exact_snapshot := false
 enum Read { WHOLE, COMPONENT, DATA_SHAPE, RETURN_TYPES }
 var projected_reads: Dictionary = {}
 var opaque_reads: Dictionary = {}
@@ -103,11 +105,13 @@ func named(name: String) -> Array:
 ## Metadata may resolve a resource or authored file outside the discovered
 ## source roots. Keep those exact positive and negative lookups as inputs.
 func observe(path: String) -> bool:
+	if exact_snapshot: return overrides.has(path)
 	var exists := FileAccess.file_exists(path)
 	observed[path] = FileAccess.get_sha256(path) if exists else "<missing>"
 	return exists
 
 func read_path(path: String, kind: Read = Read.WHOLE) -> String:
+	if exact_snapshot: return overrides.get(path,"")
 	if track_import_projection:
 		if kind==Read.WHOLE: opaque_reads[path] = true
 		else: projected_reads[path] = int(projected_reads.get(path,0)) | (1 << kind)

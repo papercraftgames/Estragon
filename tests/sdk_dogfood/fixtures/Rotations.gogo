@@ -1,0 +1,23 @@
+extends Node3D
+const Element = preload("../../addons/estragon/runtime/composition/element.gd")
+const Fancy = preload("../fancy_mesh.gd")
+
+@bindable var mode: int = 0
+@bindable var degrees: Vector3 = Vector3(25, 35, 0)
+
+func rotation_props(selected: int, angle: Vector3) -> Dictionary:
+    match selected:
+        0: return {"rotation_degrees": angle}
+        1: return {"rotation": Vector3(0.125, 0.25, 0.375)}
+        2: return {}
+        _: return {"rotation_degrees": 8.0}
+
+func build_view() -> Element:
+    return <Node3D name="World">
+        <Camera3D position={Vector3(0, 0, 4)} current={true} />
+        <DirectionalLight3D name="Light" rotation_degrees={Vector3(-45, -30, 0)} />
+        <MeshInstance3D name="Cube" mesh={BoxMesh.new()} rotation_degrees={Vector3(25, 35, 0)} />
+        <Node3D name="Nested" position={Vector3(7, 0, 0)}>
+            <Fancy name="Derived" mesh={BoxMesh.new()} {...rotation_props(self.mode, self.degrees)} />
+        </Node3D>
+    </Node3D>

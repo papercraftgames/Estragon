@@ -1,0 +1,43 @@
+extends Control
+
+const Element = preload("../../addons/estragon/runtime/composition/element.gd")
+const Status = preload("FixtureStatus.gd")
+
+@bindable var message: String = "Ready"
+var variant_name: String
+
+func rows() -> Array:
+    var result := []
+    for index in 240:
+        result.append(<Label text={"Retained row %03d" % index} />)
+    return result
+
+func build_view() -> Element:
+    return <VBoxContainer id="fixture_layout" anchor_right={1.0} anchor_bottom={1.0}>
+        <Label id="fixture_heading" text="Composition fixture" />
+        {status_view()}
+        <ScrollContainer size_flags_vertical={Control.SIZE_EXPAND_FILL}>
+            <VBoxContainer id="retained_rows">
+                {rows()}
+            </VBoxContainer>
+        </ScrollContainer>
+    </VBoxContainer>
+
+func status_view() -> Element:
+    if variant_name == "child":
+        return <Status id="status" />
+    if variant_name == "native":
+        return <Label id="direct" />
+    return <Label id="monolithic" text={self.message} />
+
+func publish(value: String) -> void:
+    match variant_name:
+        "child": status.message = value
+        "native": direct.text = value
+        _: message = value
+
+func status_label() -> Label:
+    match variant_name:
+        "child": return status.caption
+        "native": return direct
+        _: return monolithic

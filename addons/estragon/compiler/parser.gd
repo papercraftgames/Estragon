@@ -172,6 +172,7 @@ func _component(depth: int) -> Model.Component:
 	if closing.text != node.name:
 		file.fail("Expected </%s>, found </%s>" % [node.name, closing.text], closing.span.start.index, _cursor)
 		return null
+	node.closing_name_span = closing.span
 	_whitespace()
 	if not _take(">"): return null
 	node.span = file.span(start, _cursor)

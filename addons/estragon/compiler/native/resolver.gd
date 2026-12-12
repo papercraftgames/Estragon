@@ -22,6 +22,7 @@ func _init(source) -> void:
 	project = source.project
 	# Native filesystem refresh can retain a deleted class cache entry. Never
 	# let a missing Script reserve a name or fall back to its cached executable.
+	if project!=null and project.exact_snapshot: return
 	for item in ProjectSettings.get_global_class_list():
 		if FileAccess.file_exists(str(item.path)): globals[str(item["class"])] = str(item.path)
 
@@ -62,6 +63,9 @@ func scan(module: Model.Module) -> void:
 				return
 			var path: String = literal.call("value")
 			if path.begins_with("uid://"):
+				if project!=null and project.exact_snapshot:
+					file.fail("Preload UID is outside the authored snapshot path inventory",tokens[next+3].span.start.index)
+					return
 				var uid := ResourceUID.text_to_id(path)
 				if not ResourceUID.has_id(uid):
 					file.fail("Unknown preload UID: "+path,tokens[next+3].span.start.index)
@@ -145,7 +149,11 @@ func _script(name: String, path: String, span: Model.Span, check_constructor: bo
 		if scope().observe(path+".map.json"): return _fail("Missing authored Gogo source for "+path,span)
 	# Completion uses the same lexical metadata walk for ordinary Script bases;
 	# it must not load authored scripts (including their static initializers).
-	if source_only and FileAccess.file_exists(path): return _gogo(name,path,path,span,check_constructor)
+	if source_only:
+		if scope().exact_snapshot:
+			if scope().overrides.has(path): return _gogo(name,path,path,span,check_constructor)
+			return _fail("Script is outside the authored source snapshot: "+path,span)
+		if FileAccess.file_exists(path): return _gogo(name,path,path,span,check_constructor)
 	if not ResourceLoader.exists(path, "GDScript"): return _fail("GGX script import not found: " + path, span)
 	var script = load(path)
 	if project!=null and script is GDScript: project.native_reads[path] = script
