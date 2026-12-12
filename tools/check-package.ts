@@ -137,7 +137,7 @@ for(const selection of options.engines) {
                 fs.renameSync(scene+'.pending',scene);
                 fs.writeFileSync(path.join(box.project,'project.godot'),settings+'\n[editor_plugins]\nenabled=PackedStringArray("'+resourceRoot+'/editor/plugin.cfg", "res://tests/package-consumer/editor/plugin.cfg")\n[editor]\nrun/main_run_args="--audio-driver Dummy"\n');
                 box.env.ESTRAGON_ZIP_CONSUMER='live';
-                await godot('editor',['--editor','res://examples/counter/Counter.tscn'],'PACKAGE_EDITOR_OK',true);
+                await godot('editor',['--editor'],'PACKAGE_EDITOR_OK',true);
                 delete box.env.ESTRAGON_ZIP_CONSUMER;
                 checkZipMap();
                 copyTree(generated,path.join(out,'zip','live-generated'));

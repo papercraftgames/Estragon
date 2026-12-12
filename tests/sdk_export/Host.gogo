@@ -9,12 +9,14 @@ const Badge = preload("Badge.gd")
 @bindable var count: int = 0
 
 func build_view() -> Element:
-    return <Entry name="UI" width="100%" height="100%" padding={18} background_color="#172332">
-        <VBox gap={12}>
-            <Button name="Action" width={160} height={42} text={"Count %d" % self.count} pressed={increment} />
-            <Badge name="Badge" />
-        </VBox>
-    </Entry>
+    return <Node2D>
+        <Entry name="UI" width="100%" height="100%" padding={18} background_color="#172332">
+            <VBox gap={12}>
+                <Button name="Action" width={160} height={42} text={"Count %d" % self.count} pressed={increment} />
+            </VBox>
+        </Entry>
+        <Badge name="Badge" position={Vector2(216, 56)} />
+    </Node2D>
 
 func increment() -> void:
     count += 1
@@ -48,7 +50,13 @@ func observe_export() -> void:
         return
     await RenderingServer.frame_post_draw
     var rendered := get_viewport().get_texture().get_image()
-    if rendered.get_pixel(2, 2).is_equal_approx(rendered.get_pixelv(Vector2i(center))) or rendered.save_png("export.png") != OK:
+    var background := rendered.get_pixel(2, 2)
+    var visible_logo := false
+    for y in range(56, 146, 4):
+        for x in range(216, 344, 4):
+            if not background.is_equal_approx(rendered.get_pixel(x, y)):
+                visible_logo = true
+    if not visible_logo or background.is_equal_approx(rendered.get_pixelv(Vector2i(center))) or rendered.save_png("export.png") != OK:
         push_error("Exported native frame capture failed")
         get_tree().quit(1)
         return

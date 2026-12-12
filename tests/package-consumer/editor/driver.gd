@@ -219,6 +219,9 @@ func _zip_activate() -> void:
 	_check(FileAccess.file_exists(OUTPUT) and FileAccess.file_exists(OUTPUT + ".map.json"), "cold plugin activation generates code and source map")
 
 func _zip_live() -> void:
+	# Let the stock editor complete queued startup UI work before driving
+	# the FileSystem dock or invoking Play.
+	await _wait(0.3)
 	if not await _until(_find_plugin, "ZIP addon starts in stock editor after cold activation"): return
 	_counter = await _open(SOURCE)
 	if _counter == null: return
