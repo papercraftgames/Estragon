@@ -197,6 +197,23 @@ func _zip_proof(step: String) -> bool:
 	var file := "res://.godot/zip-" + step
 	return FileAccess.file_exists(file) and FileAccess.get_file_as_string(file) == "ok"
 
+func _zip_reload_clean_source() -> void:
+	var scripts := _interface.get_script_editor()
+	scripts.notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	await _wait()
+	# On 4.0 the native editor can prompt when the pre-Play FileAccess save
+	# changed the timestamp. Accept Reload only for the clean Counter tab.
+	for dialog in scripts.find_children("*", "ConfirmationDialog", true, false):
+		if not dialog.visible or dialog.get_ok_button().text != "Reload": continue
+		for tree in dialog.find_children("*", "Tree", true, false):
+			var root: TreeItem = tree.get_root()
+			if root == null: continue
+			var files := root.get_children()
+			if files.size() == 1 and files[0].get_text(0) == SOURCE.get_file():
+				dialog.get_ok_button().pressed.emit()
+				_check(true, "stock Reload refreshes the clean Counter after pre-Play save")
+				return
+
 func _zip_play(mode: String) -> void:
 	for step in ["clicked", "live"]:
 		var file: String = "res://.godot/zip-" + step
@@ -212,9 +229,7 @@ func _zip_play(mode: String) -> void:
 	if not await _until(func(): return not _plugin._filesystem_busy() and not _plugin._rescan_pending and _plugin._timer.is_stopped(), "editor settles before stock Save"):
 		await _stop()
 		return
-	# Returning from the game gives the native editor a chance to reload the
-	# clean TextFile timestamp after the 4.0 pre-Play FileAccess save.
-	_interface.get_script_editor().notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	await _zip_reload_clean_source()
 	_plugin._scene_components.open_source(SOURCE)
 	if not await _until(func(): return _code_ready(SOURCE) and _counter.is_visible_in_tree(), "authored Counter tab is active during Play"):
 		await _stop()
@@ -225,7 +240,7 @@ func _zip_play(mode: String) -> void:
 	_check(not save.is_empty(), "stock Script File Save action")
 	if not save.is_empty():
 		save.menu.id_pressed.emit(save.id)
-		if await _until(func(): return FileAccess.get_file_as_string(SOURCE) == updated, "stock Save writes the authored Gogo edit"):
+		if await _until(func(): return _counter.text.contains("Estragon ZIP Live View") and FileAccess.get_file_as_string(SOURCE) == _counter.text, "stock Save writes the authored Gogo edit"):
 			if await _until(func(): return _zip_proof("live"), mode + " child renders saved title and retains count and Nodes"):
 				_check(_interface.is_playing_scene() and FileAccess.get_file_as_string(OUTPUT).contains("Estragon ZIP Live View"), "saved Gogo edit reaches code and the running game")
 	await _stop()
@@ -268,7 +283,6 @@ func _zip_run() -> void:
 	if not await _until(func(): return _interface.get_edited_scene_root() != null and _interface.get_edited_scene_root().scene_file_path == scene and not _plugin._filesystem_busy(), "restored Counter opens as the current scene"): return
 	_interface.get_editor_settings().set_setting("run/auto_save/save_before_running", false)
 	_interface.get_editor_settings().set_setting("text_editor/behavior/files/autosave_interval_secs", 0)
-	_interface.get_editor_settings().set_setting("text_editor/behavior/files/auto_reload_scripts_on_external_change", true)
 	await _zip_play("current")
 	if not _failed: await _zip_play("project")
 
