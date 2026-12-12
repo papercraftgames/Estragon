@@ -5,8 +5,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
-import { copyTree, newSandbox, parseCLI, readJSON, ROOT, runCommand, writeJSON } from './compat-kit.ts';
+import { copyTree, newSandbox, parseCLI, readJSON, ROOT, runCommand, sha256, writeJSON } from './compat-kit.ts';
 import { packAddon } from './pack-addon.ts';
+import { extractAddonZip, type ZipManifest } from './pack-addon-zip.ts';
 
 interface Reply {
     [name: string]: unknown;
@@ -17,13 +18,20 @@ interface Counter {
     pid: number; counter: number; title_id: number; button: number; text: string; count: number;
 }
 
-const args = parseCLI(process.argv.slice(2));
+const argv = process.argv.slice(2);
+const zipOption = argv.find(arg => arg.startsWith('--zip-only='));
+const zipDir = zipOption?.slice('--zip-only='.length);
+if (zipOption) assert(zipDir && path.isAbsolute(zipDir), 'Use an absolute verified ZIP build directory');
+const args = parseCLI(argv.filter(arg => arg!==zipOption));
 assert.equal(process.platform, 'linux');
 assert(process.env.DISPLAY, 'The proof requires an Xvfb display and a window manager');
-const packed = packAddon(path.join(args.output, 'pack'), true);
+fs.mkdirSync(args.output);
+const zip = zipDir ? readJSON<ZipManifest>(path.join(zipDir,'zip-manifest.json')) : null;
+const npm = zip ? null : packAddon(path.join(args.output, 'pack'), true).manifest;
+const payload = zip ?? npm!;
 for (const stem of ['development/live_workspace', 'runtime/composition/live_protocol', 'runtime/composition/live_session']) {
     for (const suffix of ['.gd', '.gd.uid']) {
-        assert(packed.manifest.files['addons/estragon/' + stem + suffix]);
+        assert(payload.files['addons/estragon/' + stem + suffix]);
     }
 }
 
@@ -103,7 +111,12 @@ for (const engine of args.engines) {
         return receipt;
     }
     try {
-        copyTree(path.join(args.output, 'pack/unpacked/package/addons'), path.join(box.project, 'addons'));
+        if (zip) {
+            fs.mkdirSync(box.project);
+            extractAddonZip(zipDir!, zip, box.project);
+        } else {
+            copyTree(path.join(args.output, 'pack/unpacked/package/addons'), path.join(box.project, 'addons'));
+        }
         copyTree(path.join(ROOT, 'tests/hot_standalone'), path.join(box.project, 'fixture'));
         fs.mkdirSync(path.dirname(source));
         const original = fs.readFileSync(path.join(ROOT, 'examples/counter/Counter.gogo'), 'utf8')
@@ -260,7 +273,10 @@ for (const engine of args.engines) {
             await until('fixture process exit', () => process.exitCode !== null || process.signalCode !== null ? true : undefined, 5000);
         }
         writeJSON(path.join(out, 'results.json'), { engine: box.version, executable_sha256: box.inputHash,
-            package: packed.manifest.tarball_sha256, source: packed.manifest.sourceHead, checks, observations });
+            package: zip?.sha256 ?? npm!.tarball_sha256, source: payload.sourceHead, checks, observations });
+        for (const [name, hash] of Object.entries(payload.files)) {
+            if (name.startsWith('addons/')) assert.equal(sha256(path.join(box.project,name)),hash,name);
+        }
         box.dispose();
     }
 }
