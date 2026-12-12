@@ -10,6 +10,7 @@ const ProjectSources = preload("../project_sources.gd")
 var visiting: Dictionary = {}
 var file
 var aliases: Dictionary = {}
+var preload_sites: Dictionary = {}
 var native_aliases: Dictionary = {}
 var globals: Dictionary = {}
 var symbols: Dictionary = {}
@@ -80,6 +81,7 @@ func scan(module: Model.Module) -> void:
 				path = output.get_base_dir().path_join(path).simplify_path()
 			if not path.is_absolute_path(): path = "res://" + path
 			aliases[name] = path.simplify_path()
+			preload_sites[tokens[next+1].span.start.index] = aliases[name]
 			if ClassDB.class_exists(name) and not module.import_aliases.has(name):
 				var private_name := "_GogoImport_"+str(module.import_aliases.size())
 				while module.identifiers.has(private_name): private_name += "_"

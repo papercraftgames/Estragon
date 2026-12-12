@@ -2,15 +2,20 @@ extends SceneTree
 const Session = preload("res://addons/estragon/runtime/composition/live_session.gd")
 const Protocol = preload("res://addons/estragon/runtime/composition/live_protocol.gd")
 const Mailbox = preload("mailbox.gd")
+const SOURCES = "res://addons/estragon/runtime/composition/source_provenance.gd"
 var mail := Mailbox.new()
 var token := OS.get_environment(Protocol.LOCAL_ENV).get_slice(":", 0)
 var counter: Node
 var connected := false
+var sources: Script
 
 func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
+	if FileAccess.file_exists(SOURCES):
+		sources = load(SOURCES)
+		sources.enable()
 	var wrong := Session.connect_local("wrong", acknowledge)
 	connected = Session.connect_local(token, acknowledge, drawn)
 	var duplicate := Session.connect_local(token, acknowledge)
@@ -41,6 +46,9 @@ func run() -> void:
 				mail.json("game-reply.json", {"pid": OS.get_process_id(), "counter": counter.get_instance_id(),
 					"title_id": title.get_instance_id(), "button": button.get_instance_id(), "text": title.text,
 					"count": counter.get("count")})
+			"source":
+				var button := counter.get_node("UI/Panel/Actions/Increment")
+				mail.json("game-reply.json", sources.lookup(button) if sources!=null else {"status":"unavailable"})
 			"arm-commit-fault":
 				# An imperative duplicate of the next declarative listener causes
 				# a real native connect error only during the commit phase.

@@ -7,6 +7,7 @@ const Source = preload("source.gd")
 const Resolver = preload("native/resolver.gd")
 const ProjectSources = preload("project_sources.gd")
 const Lexer = preload("lexer.gd")
+const ApplicationRename = preload("application_rename.gd")
 const CAPABILITY_VERSION := 1
 const REFLECTION := ["get","set","get_indexed","set_indexed","call","callv","call_deferred","call_thread_safe","set_deferred","has_method","has_signal","connect","disconnect","is_connected","emit_signal","Callable","Signal","tween_property","tween_method"]
 const NAMED_DISPATCH := ["get","set","call","callv","call_deferred","call_thread_safe","set_deferred","has_method","has_signal","connect","disconnect","is_connected","emit_signal"]
@@ -28,9 +29,11 @@ var _unsupported := []
 var _globals := {}
 var _indexed := false
 var _native_contracts := {}
+var _application_witness := ""
 
 static func capabilities() -> Dictionary:
-	return {"version":CAPABILITY_VERSION,"coordinates":"utf32","operations":["references","prepare_rename"]}
+	return {"version":CAPABILITY_VERSION,"coordinates":"utf32","operations":["references","prepare_rename"],
+		"application_rename":ApplicationRename.VERSION}
 
 ## Complete revisioned inventory. Exact text matches reuse the authored parse;
 ## project-wide links are refreshed lazily so alias/inheritance edits cannot
@@ -68,6 +71,7 @@ func update(snapshot: String, documents: Dictionary, project_root: String = "res
 			parses[path] = _parsed[path]
 			reused += 1
 	_snapshot = snapshot
+	_application_witness = ""
 	_context = project.root
 	_closed = closed_world
 	_documents = next
@@ -104,6 +108,31 @@ func references(snapshot: String, path: String, line: int, column: int) -> Dicti
 	return _reply("unsupported",{"reason":"no_authored_symbol"})
 
 func prepare_rename(snapshot: String, path: String, line: int, column: int, replacement: String) -> Dictionary:
+	return _prepare_rename(snapshot,path,line,column,replacement,false)
+
+## Attest and bind the complete managed application context to this overlay.
+func qualify_application(snapshot: String, inventory: Dictionary) -> Dictionary:
+	_application_witness = ""
+	if snapshot.is_empty() or snapshot!=_snapshot: return _reply("stale_snapshot")
+	_index()
+	var result: Dictionary = ApplicationRename.qualify(self,inventory)
+	_application_witness = result.get("witness","")
+	var status: String = result.status
+	result.erase("status")
+	var reply := _reply(status,result)
+	reply.application_rename = ApplicationRename.VERSION
+	return reply
+
+func prepare_application_rename(snapshot: String, witness: String, path: String, line: int, column: int, replacement: String) -> Dictionary:
+	var result: Dictionary
+	if snapshot.is_empty() or snapshot!=_snapshot: result = _reply("stale_snapshot")
+	elif witness.is_empty() or witness!=_application_witness: result = _reply("stale_application_inventory")
+	else: result = _prepare_rename(snapshot,path,line,column,replacement,true)
+	result.application_rename = ApplicationRename.VERSION
+	result.witness = witness
+	return result
+
+func _prepare_rename(snapshot: String, path: String, line: int, column: int, replacement: String, application: bool) -> Dictionary:
 	var result := references(snapshot,path,line,column)
 	if result.status!="resolved": return result
 	var symbol: Dictionary = result.symbol
@@ -111,9 +140,14 @@ func prepare_rename(snapshot: String, path: String, line: int, column: int, repl
 		return _reply("unsupported",{"reason":"read_only_or_global_declaration","symbol":symbol})
 	if not _valid_identifier(replacement):
 		return _reply("invalid_identifier",{"symbol":symbol})
-	if not result.complete:
-		return _reply("incomplete",{"symbol":symbol,"limitations":result.limitations})
 	var declaration: Dictionary = _declarations[symbol.id]
+	var limitations: Array = result.limitations
+	if application and declaration.member:
+		if not ApplicationRename.supports(self,declaration):
+			return _reply("unsupported",{"reason":"unsupported_application_declaration","symbol":symbol})
+		limitations = limitations.filter(func(item): return item.reason!="open_source_inventory")
+	if not limitations.is_empty():
+		return _reply("incomplete",{"symbol":symbol,"limitations":limitations})
 	if replacement==symbol.name: return _reply("ok",{"symbol":symbol,"edits":[]})
 	if declaration.member and replacement.begins_with("_"):
 		return _reply("invalid_identifier",{"symbol":symbol})
@@ -128,7 +162,7 @@ func prepare_rename(snapshot: String, path: String, line: int, column: int, repl
 			return _reply("collision",{"name":name})
 		for document in _parsed.values():
 			if declaration.member or document.file.name==declaration.path:
-				if document.names.has(name) or _spells(document,name):
+				if document.names.has(name) or _spells(document,name) or application and ApplicationRename.component_id_collision(document,name):
 					return _reply("collision",{"name":name})
 				for owner in document.class_scopes:
 					if _native_member(_base(document,owner),name): return _reply("collision",{"name":name})

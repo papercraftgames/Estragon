@@ -17,6 +17,7 @@ var class_scopes := {0: true}
 var bases: Dictionary = {}
 var components: Array = []
 var uses: Array = []
+var native_syntax: Array = []
 var unsupported: Array = []
 var opaque_scopes: Array = []
 var statements: PackedInt32Array
@@ -161,6 +162,7 @@ func _collect_uses(tokens: Array) -> void:
 	var items: Array = []
 	for token in tokens:
 		if token.kind not in ["whitespace","comment","continuation"]: items.append(token)
+	native_syntax = items
 	for index in range(items.size()):
 		var token: Model.Token = items[index]
 		var prior: String = items[index-1].text if index>0 else ""
@@ -188,6 +190,8 @@ func _collect_uses(tokens: Array) -> void:
 			site.kind = "member"
 			site.receiver = before
 			site.chained = index>2 and (items[index-3].text in [".","$"] or items[index-3].text=="%" and _unique_path(items,index-3) or items[index-2].kind!="identifier")
+			if index>=4 and before==")" and items[index-3].text=="(" and items[index-4].kind=="identifier" and (index==4 or items[index-5].text!="."):
+				site.zero_arg_receiver = items[index-4]
 		uses.append(site)
 
 func _unique_path(tokens: Array, percent: int) -> bool:

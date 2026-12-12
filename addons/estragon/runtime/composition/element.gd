@@ -25,6 +25,7 @@ var keyed: bool
 # Normalized authored child-slot/index path, external to native Nodes.
 var slot: Array = []
 var source: String
+var authored_site: String
 # Attribute provenance belongs to descriptions, never user Nodes or Dictionaries.
 var origins: Dictionary = {}
 var spread_properties: Dictionary = {}
@@ -74,7 +75,7 @@ func expand(attributes: Array) -> void:
 		if signals.has(name) and name!="id": handlers[name] = values[name]
 		else: properties[name] = values[name]
 
-func _init(native_type: Variant = null, props: Dictionary = {}, events: Dictionary = {}, descendants: Array = [], location: String = "", identity_key: Variant = null, has_key: bool = false) -> void:
+func _init(native_type: Variant = null, props: Dictionary = {}, events: Dictionary = {}, descendants: Array = [], location: String = "", identity_key: Variant = null, has_key: bool = false, site: String = "") -> void:
 	if Profile.is_enabled(): Profile.add("elements")
 	key = identity_key
 	keyed = has_key
@@ -83,6 +84,7 @@ func _init(native_type: Variant = null, props: Dictionary = {}, events: Dictiona
 	handlers = events
 	children = descendants
 	source = location
+	authored_site = site
 
 # Called after ordered explicit/spread attributes, before desired-tree preflight.
 # No conversion: a dynamic non-String rejects the entire description transaction.

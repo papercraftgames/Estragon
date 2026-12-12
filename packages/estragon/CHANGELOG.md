@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Debug games can opt into committed GGX source provenance for native selection, including ID-less elements, custom components and retained occurrences during Live View.
+- The separately negotiated managed application rename capability prepares verified field, bindable, method and component-alias edits over exact caller inventories. It refuses unresolved native and serialized name dispatch.
+
 - Editor workers can negotiate v1 authored Gogo references and prepare rename over revisioned buffers. Rename preparation returns exact edits and stops when source identity or completeness is uncertain.
 - GGX passes native Vector3 degree and radian rotations through to Node3D. Changing units and removing a spread restores the shared native rotation default.
 - Same-host updates can reuse committed descriptions for unchanged plain native leaves. Native parentage, sibling names, foreign children and layout context continue through live checks.

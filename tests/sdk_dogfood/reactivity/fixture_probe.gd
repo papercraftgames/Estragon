@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Profile = preload("res://addons/estragon/runtime/composition/profile.tres")
+const Sources = preload("res://addons/estragon/runtime/composition/source_provenance.gd")
 
 var host_commits: int
 var child_commits: int
@@ -13,6 +14,10 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
+	var provenance := OS.get_cmdline_user_args().has("provenance")
+	if provenance and not Sources.enable():
+		quit(1)
+		return
 	var fixture = load("res://reactivity/generated/Fixture.gd")
 	if fixture==null or not fixture.can_instantiate():
 		quit(1)
@@ -85,6 +90,23 @@ func run() -> void:
 			await process_frame
 		layout_started = 0
 		print("LAYOUT ", variant_name, " mutation_to_sort_us=", layout_observed)
+		if provenance:
+			var native_rows := rows.get_children()
+			var query_samples: Array[int] = []
+			for index in 240:
+				var started := Time.get_ticks_usec()
+				var result := Sources.lookup(native_rows[index])
+				query_samples.append(Time.get_ticks_usec()-started)
+				if result.status!="ok" or result.occurrence.instance_id!=row_ids[index]:
+					printerr("FAIL provenance query ",result)
+					quit(5)
+					return
+			query_samples.sort()
+			print("SDK298_PROVENANCE_COST ",variant_name," queries=240 median_us=",query_samples[120]," p95_us=",query_samples[227])
+		elif Sources.enable() or Sources.lookup(label).status!="disabled":
+			printerr("FAIL provenance must be enabled before mount")
+			quit(5)
+			return
 		host.queue_free()
 		await process_frame
 	quit()

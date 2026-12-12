@@ -17,6 +17,11 @@ interface Reply {
 interface Counter {
     pid: number; counter: number; title_id: number; button: number; text: string; count: number;
 }
+interface SourceSite {
+    status: string; generation: number;
+    site: { path: string; revision: string; range: { start: { offset: number }; end: { offset: number } } };
+    occurrence: { instance_id: number; host_instance_id: number };
+}
 
 const argv = process.argv.slice(2);
 const zipOption = argv.find(arg => arg.startsWith('--zip-only='));
@@ -29,6 +34,7 @@ fs.mkdirSync(args.output);
 const zip = zipDir ? readJSON<ZipManifest>(path.join(zipDir,'zip-manifest.json')) : null;
 const npm = zip ? null : packAddon(path.join(args.output, 'pack'), true).manifest;
 const payload = zip ?? npm!;
+const hasSourceQueries = Object.hasOwn(payload.files,'addons/estragon/runtime/composition/source_provenance.gd');
 for (const stem of ['development/live_workspace', 'runtime/composition/live_protocol', 'runtime/composition/live_session']) {
     for (const suffix of ['.gd', '.gd.uid']) {
         assert(payload.files['addons/estragon/' + stem + suffix]);
@@ -159,6 +165,7 @@ for (const engine of args.engines) {
             if ((await game<Counter>('observe')).count === 1) break;
         }
         const before = await game<Counter>('observe');
+        const beforeSite = hasSourceQueries ? await game<SourceSite>('source') : null;
         assert.equal(before.count, 1);
         assert.equal(before.pid, runtime.pid);
         assert.notEqual(before.pid, ready.pid);
@@ -175,6 +182,20 @@ for (const engine of args.engines) {
         observations.apply = await apply();
         const after = await game<Counter>('observe');
         assert.deepEqual(after, { ...before, text: 'HOT-02 Counter after' });
+        if (beforeSite) {
+            const afterSite = await game<SourceSite>('source');
+            for (const [site, text] of [[beforeSite,original],[afterSite,edit('HOT-02 Counter after')]] as const) {
+                assert.equal(site.status,'ok');
+                assert.equal(site.site.path,'res://app/Counter.gogo');
+                assert.equal(site.site.revision,createHash('sha256').update(text).digest('hex'));
+                assert.equal(Array.from(text).slice(site.site.range.start.offset,site.site.range.end.offset).join(''),
+                    '<Button name="Increment" text="+" grow={1} pressed={increment} />');
+            }
+            assert.deepEqual(afterSite.occurrence,beforeSite.occurrence);
+            assert(afterSite.generation>beforeSite.generation);
+            observations.sources = { before: beforeSite, after: afterSite };
+            proof('accepted Live View publishes the exact new authored source while retaining the mounted occurrence');
+        }
         screen(window, 'after');
         observations.after = after;
         assert.equal((await game('apply')).queued, false);
@@ -213,6 +234,12 @@ for (const engine of args.engines) {
         assert.equal((await worker('build')).planned, true);
         observations.preflight = await apply(true);
         assert.deepEqual(await game<Counter>('observe'), before);
+        if (beforeSite) {
+            const retained = await game<SourceSite>('source');
+            assert.deepEqual(retained.site,beforeSite.site);
+            assert.deepEqual(retained.occurrence,beforeSite.occurrence);
+            observations.rejectedSources = retained;
+        }
         fs.writeFileSync(source, edit('Repaired view'));
         assert.equal((await worker('build')).planned, true);
         await apply();
@@ -258,6 +285,7 @@ for (const engine of args.engines) {
         assert.equal((fault.result as Reply).post_commit, true);
         assert.match(fault.result?.reason ?? '', /native signal handler could not connect/i);
         observations.post_commit = fault;
+        if (hasSourceQueries) assert.equal((await game<SourceSite>('source')).status,'retired');
         assert.equal((await game('apply')).queued, false);
         assert.equal((await worker('build')).accepted, false);
         assert.deepEqual(await game('stop'), { wrong: false, stopped: false, again: false, reconnected: false });

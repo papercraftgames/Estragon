@@ -98,3 +98,7 @@ runtime CLI without a stock editor or EngineDebugger session. A short
 headless import prepares the project class index before either starts.
 See [HOT-02 evidence](evidence/HOT02_STANDALONE.md) for exact commands and
 engine/package identities.
+
+A local debug game can also opt into [committed GGX source provenance](SOURCE_PROVENANCE.md)
+before mounting any views. Query after the matching ACK and compare the site's
+source digest against the exact authored revision before using its range.

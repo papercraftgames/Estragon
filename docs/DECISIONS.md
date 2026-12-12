@@ -727,3 +727,16 @@ developer tools and unrelated scenes out of the PCK. The application
 export follows the normal build/import pipeline and remains independent
 of Estragon's addon ZIP and npm publication.
 [Native export contract](SELECTED_SCENE_EXPORT.md)
+
+## SDK-DOGFOOD-03 developer query boundaries
+
+[#298](https://github.com/papercraftgames/Estragon/issues/298) uses the
+existing compiler and reconciler as the authorities for two independently
+versioned developer capabilities. The debug provenance query publishes
+compact compiler sites at native commit, independent of native leaf reuse.
+Its source digest identifies the text that actually produced a mounted
+site, including across Live View revisions. The application rename query
+extends the source-only binder with a revisioned managed inventory and a
+bounded native-operation proof. Textual or dynamic rename guesses and
+partial semantic edits remain separate product decisions. Existing open-world
+references, local rename and caller-attested v1 retain their contracts.

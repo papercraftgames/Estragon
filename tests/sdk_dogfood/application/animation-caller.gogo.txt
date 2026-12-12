@@ -1,0 +1,13 @@
+# Gogo-only caller using Godot's native animation resource, created in memory.
+func replay_count_animation() -> void:
+    var clip := Animation.new()
+    var track := clip.add_track(Animation.TYPE_VALUE)
+    clip.track_set_path(track, NodePath(String.chr(58) + "cou" + "nt"))
+    clip.track_insert_key(track, 0.0, 7)
+    var library := AnimationLibrary.new()
+    library.add_animation("proof", clip)
+    var player := AnimationPlayer.new()
+    add_child(player)
+    player.add_animation_library("", library)
+    player.play("proof")
+    player.advance(0.0)
