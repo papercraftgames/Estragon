@@ -298,7 +298,13 @@ func _flush_rescan() -> void:
 	if not _rescan_pending or _extensions_pending or _filesystem_busy(): return
 	_rescan_pending = false
 	if Profile.is_enabled(): Profile.add("plugin.filesystem_scan")
-	_interface.get_resource_filesystem().scan()
+	var filesystem := _interface.get_resource_filesystem()
+	filesystem.scan()
+	# 4.0 can report idle while the previous scan thread is still waiting
+	# for the editor to join it. Its scan() silently rejects a new request then.
+	if Engine.get_version_info().minor == 0 and not filesystem.is_scanning():
+		_rescan_pending = true
+		_schedule()
 
 
 func _typing_report(records: Array, phase: String) -> void:

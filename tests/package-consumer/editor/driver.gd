@@ -199,7 +199,7 @@ func _zip_proof(step: String) -> bool:
 
 func _zip_play(mode: String) -> void:
 	for step in ["clicked", "live"]:
-		var file := "res://.godot/zip-" + step
+		var file: String = "res://.godot/zip-" + step
 		if FileAccess.file_exists(file):
 			_check(DirAccess.remove_absolute(file) == OK, "clear previous " + step + " proof")
 	var authored := _source + "\n# ZIP unsaved " + mode + " Play proof\n"
@@ -209,13 +209,23 @@ func _zip_play(mode: String) -> void:
 		await _stop()
 		return
 	_check(FileAccess.get_file_as_string(SOURCE) == authored, mode + " Play saves the current Gogo buffer")
-	_counter.text = authored.replace("Estragon native Gogo Counter", "Estragon ZIP Live View")
+	if not await _until(func(): return not _plugin._filesystem_busy() and not _plugin._rescan_pending and _plugin._timer.is_stopped(), "editor settles before stock Save"):
+		await _stop()
+		return
+	await _wait(0.25)
+	_plugin._scene_components.open_source(SOURCE)
+	if not await _until(func(): return _code_ready(SOURCE) and _counter.is_visible_in_tree(), "authored Counter tab is active during Play"):
+		await _stop()
+		return
+	var updated := authored.replace("Estragon native Gogo Counter", "Estragon ZIP Live View")
+	_counter.text = updated
 	var save := _menu_item(_interface.get_script_editor(), "Save", "Save All")
 	_check(not save.is_empty(), "stock Script File Save action")
 	if not save.is_empty():
 		save.menu.id_pressed.emit(save.id)
-		if await _until(func(): return _zip_proof("live"), mode + " child renders saved title and retains count and Nodes"):
-			_check(_interface.is_playing_scene() and FileAccess.get_file_as_string(SOURCE) == _counter.text and FileAccess.get_file_as_string(OUTPUT).contains("Estragon ZIP Live View"), "saved Gogo edit reaches code and the running game")
+		if await _until(func(): return FileAccess.get_file_as_string(SOURCE) == updated, "stock Save writes the authored Gogo edit"):
+			if await _until(func(): return _zip_proof("live"), mode + " child renders saved title and retains count and Nodes"):
+				_check(_interface.is_playing_scene() and FileAccess.get_file_as_string(OUTPUT).contains("Estragon ZIP Live View"), "saved Gogo edit reaches code and the running game")
 	await _stop()
 
 func _zip_run() -> void:
