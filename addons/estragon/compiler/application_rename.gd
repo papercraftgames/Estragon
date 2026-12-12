@@ -28,6 +28,13 @@ static func qualify(queries, inventory: Dictionary) -> Dictionary:
 		return _fail("external_caller_or_dependency",{"input":inventory.external[0]})
 	if queries._context!=ProjectSettings.globalize_path("res://").simplify_path().trim_suffix("/"):
 		return _fail("target_worker_required")
+	if inventory.project_config_sha256!=current_config():
+		return _fail("project_config_revision_mismatch")
+	for setting in ProjectSettings.get_property_list():
+		if str(setting.name).begins_with("autoload/"):
+			return _fail("external_autoload",{"setting":setting.name})
+	if ProjectSettings.get_setting("application/run/main_loop_type","SceneTree")!="SceneTree":
+		return _fail("external_main_loop")
 	var paths: Array = queries._documents.keys()
 	paths.sort()
 	if paths.is_empty() or inventory.documents.size()!=paths.size(): return _fail("incomplete_inventory")
@@ -44,6 +51,9 @@ static func qualify(queries, inventory: Dictionary) -> Dictionary:
 	var launcher: Variant = inventory.get("launcher")
 	var launcher_problem := _launcher(queries,launcher)
 	if not launcher_problem.is_empty(): return launcher_problem
+	var configured_scene: String = ProjectSettings.get_setting("application/run/main_scene","")
+	if not configured_scene.is_empty() and configured_scene!=launcher.path:
+		return _fail("unsupported_configured_main_scene",{"path":configured_scene})
 	witness.append([launcher.path,launcher.entry,launcher.text.sha256_text()])
 	for problem in queries._unsupported:
 		return _fail(problem.reason,problem)
@@ -51,6 +61,9 @@ static func qualify(queries, inventory: Dictionary) -> Dictionary:
 		var problem := _source(queries,queries._parsed[path])
 		if not problem.is_empty(): return problem
 	return {"status":"ok","witness":JSON.stringify(witness).sha256_text()}
+
+static func current_config() -> String:
+	return FileAccess.get_sha256("res://project.godot")
 
 static func supports(queries, declaration: Dictionary) -> bool:
 	if declaration.scope!=0: return false

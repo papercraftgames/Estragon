@@ -30,6 +30,7 @@ var _globals := {}
 var _indexed := false
 var _native_contracts := {}
 var _application_witness := ""
+var _application_config := ""
 
 static func capabilities() -> Dictionary:
 	return {"version":CAPABILITY_VERSION,"coordinates":"utf32","operations":["references","prepare_rename"],
@@ -117,6 +118,7 @@ func qualify_application(snapshot: String, inventory: Dictionary) -> Dictionary:
 	_index()
 	var result: Dictionary = ApplicationRename.qualify(self,inventory)
 	_application_witness = result.get("witness","")
+	_application_config = inventory.get("project_config_sha256","") if not _application_witness.is_empty() else ""
 	var status: String = result.status
 	result.erase("status")
 	var reply := _reply(status,result)
@@ -126,7 +128,8 @@ func qualify_application(snapshot: String, inventory: Dictionary) -> Dictionary:
 func prepare_application_rename(snapshot: String, witness: String, path: String, line: int, column: int, replacement: String) -> Dictionary:
 	var result: Dictionary
 	if snapshot.is_empty() or snapshot!=_snapshot: result = _reply("stale_snapshot")
-	elif witness.is_empty() or witness!=_application_witness: result = _reply("stale_application_inventory")
+	elif witness.is_empty() or witness!=_application_witness or _application_config!=ApplicationRename.current_config():
+		result = _reply("stale_application_inventory")
 	else: result = _prepare_rename(snapshot,path,line,column,replacement,true)
 	result.application_rename = ApplicationRename.VERSION
 	result.witness = witness

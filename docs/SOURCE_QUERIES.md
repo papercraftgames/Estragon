@@ -177,7 +177,8 @@ and runtime inputs that can supply member names or code. Inventory and
 configuration facts belong to the host because the language worker sees
 the supplied overlays and cannot infer every runtime input by scanning
 file extensions. The SDK validates exact document digests and revisions,
-the launcher and supported source semantics. The witness binds those
+the launcher, the target's project configuration digest and active entry
+settings, and supported source semantics. The witness binds those
 inputs, root, snapshot, config digest and SDK artifact identity. Keep it
 with the preview and recheck the full context before applying or undoing
 the edit. For a runnable packed-worker example see
