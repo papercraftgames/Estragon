@@ -218,6 +218,9 @@ func _zip_run() -> void:
 	if not restored: return
 	ProjectSettings.set_setting("application/run/main_scene", scene)
 	ProjectSettings.save()
+	var filesystem := _interface.get_resource_filesystem()
+	filesystem.scan()
+	if not await _until(func(): return filesystem.get_file_type(scene)=="PackedScene" and _find_plugin(), "restored Counter scene is indexed before dock navigation"): return
 	_counter = await _open(SOURCE)
 	if _counter == null: return
 	await _wait(0.3)

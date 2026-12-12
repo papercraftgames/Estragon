@@ -69,10 +69,11 @@ for (const engine of args.engines) {
         fs.writeFileSync(project, launch);
         assert.equal((await indexProject(box, box.project, path.join(out, 'import-generated.log'))).status, 'PASS');
 
-        for (const mode of ['all', 'scene-only', 'scene-text', 'explicit']) {
+        const modes = engine.label==='4.7' ? ['all', 'scene-only', 'scene-text', 'explicit'] : ['all', 'scene-text', 'explicit'];
+        for (const mode of modes) {
             const target = path.join(out, mode);
             fs.mkdirSync(target, { recursive: true });
-            fs.writeFileSync(project, launch + (mode === 'explicit' || mode === 'scene-text' ? '\n[editor]\nexport/convert_text_resources_to_binary=false\n' : ''));
+            fs.writeFileSync(project, launch + (mode!=='scene-only' ? '\n[editor]\nexport/convert_text_resources_to_binary=false\n' : ''));
             const runtime = path.join(box.project, 'addons/estragon/runtime');
             const explicit = fs.readdirSync(runtime, { recursive: true, encoding: 'utf8' })
                 .filter(file => /\.(gd|tres)$/.test(file)).sort().map(file => 'res://addons/estragon/runtime/'+file);

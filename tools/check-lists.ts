@@ -25,6 +25,9 @@ for (const selection of options.engines) {
                     if (!/SCRIPT ERROR:|^ERROR:|Parse Error:|Assertion failed:/.test(l))
                         return false;
                     if (name === 'rejection' && l === 'ERROR: Invalid composition output or foreign boundary conflict; previous tree retained') return false;
+                    // Mode 4 and 5 use the current authored attribute diagnostics.
+                    if (name === 'rejection' && /^ERROR: examples\/inventory\/Inventory\.gogo:\d+:\d+: attribute 'name': duplicate declared sibling name Footer; previous tree retained$/.test(l)) return false;
+                    if (name === 'rejection' && /^ERROR: examples\/inventory\/Inventory\.gogo:\d+:\d+: attribute 'unknown': unknown, read-only or reserved native property; previous tree retained$/.test(l)) return false;
                     // Mode7 deliberately returns self: E08 now explains why this
                     // is not an eligible persistent direct scene-child reference.
                     if (name === 'rejection' && /^ERROR: examples\/inventory\/Inventory\.gogo:\d+:\d+: GGX borrowed children must be persistent direct children of the rendering host: \/root\/[^/]+$/.test(l)) return false;
