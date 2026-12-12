@@ -57,6 +57,7 @@ func _enter_tree() -> void:
 				registered = true
 		if not registered:
 			settings.set_setting(TEXT_EXTENSIONS_SETTING, existing + ("," if not existing.is_empty() else "") + "gogo")
+			_rescan_pending = true
 	_highlighter = Highlighter.new(settings)
 	_interface.get_script_editor().register_syntax_highlighter(_highlighter)
 	_highlighter_association = HighlighterAssociation.new()
@@ -125,7 +126,7 @@ func _enter_tree() -> void:
 	# scenes. Waiting for a specific framework class races missing generated
 	# scripts on cold 4.0 projects and couples plain-Node Gogo to the UI runtime.
 	_compile()
-	if last_report.is_empty() or not _apply_extension_setting(): _schedule()
+	if last_report.is_empty() or not _apply_extension_setting() or _rescan_pending: _schedule()
 
 
 func _filesystem_busy() -> bool:
@@ -292,7 +293,9 @@ func _compile_profiled(snapshot: Dictionary) -> bool:
 	return last_report.ok
 
 func _flush_rescan() -> void:
-	if not _rescan_pending or _filesystem_busy(): return
+	# The first scan after registering Gogo must run after the editor has
+	# processed the extension setting, even if the cold build emitted no files.
+	if not _rescan_pending or _extensions_pending or _filesystem_busy(): return
 	_rescan_pending = false
 	if Profile.is_enabled(): Profile.add("plugin.filesystem_scan")
 	_interface.get_resource_filesystem().scan()
