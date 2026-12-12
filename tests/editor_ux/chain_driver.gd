@@ -91,11 +91,14 @@ func _run() -> void:
 	check((await candidates(header+'return <UiButton pressed={get_tree().qu§')).any(func(item): return item.display_text=="quit"),"native GGX attribute expression retains chained methods")
 	check((await candidates(header+'return <Nod§')).any(func(item): return str(item.display_text).begins_with("Node2D")),"native GGX tag completion unaffected")
 	set_source(home,header+"get_tree().quit(§)")
-	await frames()
-	for entry in plugin._services.entries.values():
-		if entry.path==HOME:
-			plugin._services._hint(home.get_instance_id())
-			check(str(entry.hint).begins_with("quit("),"native chained call hint uses SceneTree signature")
+	var editor_id := home.get_instance_id()
+	var hint_ready := await until(func():
+		var entry: Dictionary = plugin._services.entries.get(editor_id,{})
+		if entry.is_empty() or entry.pending: return false
+		plugin._services._hint(editor_id)
+		return str(entry.get("hint","")).begins_with("quit("),
+		"native chained call hint is ready after source analysis")
+	check(hint_ready,"native chained call hint uses SceneTree signature")
 	home.text = code_source
 	await plugin._services.navigate({"source":HOME,"line":2,"column":1})
 	check(home.get_caret_line()==1 and home.editable,"source-map navigation keeps Gogo authoring/caret intact")

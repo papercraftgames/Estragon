@@ -3,6 +3,7 @@
 **SDK-QA-01 [#304](https://github.com/papercraftgames/Estragon/issues/304)**
 covers [native GGX Resource parameter types and build diagnostics](EDITOR.md#native-build-diagnostics)
 and [inferred receiver completion](EDITOR.md#inferred-receiver-completion).
+See the [verification ledger](evidence/SDK_QA_01.md).
 The live issue and sole PR record the review state, exact verification and
 handoff. The owner controls merge, publication and IDE adoption.
 
