@@ -109,6 +109,13 @@ Type `<Sett` to see **Settings — Gogo Component**, including the authored sour
 
 Discovery caches filesystem/source-root state and overlays authenticated Gogo buffers. Typing does not scan project directories or load/construct authored Scripts; ordinary Script inheritance uses the same lexical metadata walk. Structural suggestions remain bounded assistance: the saved-source native build is the semantic authority. Source edits, filesystem changes, addon reload and restart refresh the index. Deleted sources cannot remain available through orphan generated output. Ordinary `.gd` editor services remain native.
 
+A property or signal query on an explicit Script or native alias uses the
+selected type and its inheritance chain. A generated preload path resolves to
+the authored `.gogo` even before the Script exists, and live source overrides
+take precedence over disk. Bare names still check for project name collisions.
+Tag suggestions and missing imports can request discovery as needed.
+[Cold completion replay](EDITOR_PERFORMANCE.md#resolved-ggx-completion)
+
 Project components share native property/signal checks, generated output/maps/UIDs and transactional dependency validation. See [naming, explicit aliases, UID imports and layout boundaries](GOGO_LANGUAGE.md#project-component-tags-e07). L03 [#137](https://github.com/papercraftgames/Estragon/issues/137) now bridges a registered Gogo host’s managed participant root into parent layout; ordinary native Nodes and independent Entries retain their boundaries. Minimal templates remain neutral. See [current layout contract](NODE_UI.md#l03--nested-gogo-views-in-parent-layout); E07 evidence retains its historical boundary result.
 
 Focused verification: `tools/check-editor-ux.ts --components` with the approved Linux `--engine` arguments and a fresh absolute `--output`. It runs cold source/compiler/runtime checks, a direct-Yarn stock editor with actual completion/import/cancel/undo, source navigation, unsaved dependency main/current Play and invalid rollback, source/live-buffer/global-class/lifecycle/restart checks, and small source/import-only standard/relocated probes. `--components --probe-only` is the local development source/runtime subset. It is not full73 or release certification; routine CI and publication gates remain unchanged. Exact evidence and public API limits are on [#135](https://github.com/papercraftgames/Estragon/issues/135)/its sole PR.

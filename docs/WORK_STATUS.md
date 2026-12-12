@@ -1,5 +1,12 @@
 # Estragon work status and session handoff
 
+**PERF [#300](https://github.com/papercraftgames/Estragon/issues/300)**
+routes shared GGX property and signal completion through the requested
+component and its real bases. Exact aliases use current source even before
+generation. Project name discovery remains available when a query needs it.
+[Contract and measured replay](EDITOR_PERFORMANCE.md#resolved-ggx-completion).
+The live issue and sole PR carry review and verification status.
+
 **SDK-DOGFOOD-03 [#298](https://github.com/papercraftgames/Estragon/issues/298)**
 delivers [committed GGX source provenance](SOURCE_PROVENANCE.md) for #297 and
 [managed application rename](SOURCE_QUERIES.md#managed-application-rename)

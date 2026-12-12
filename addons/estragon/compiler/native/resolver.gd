@@ -12,7 +12,15 @@ var file
 var aliases: Dictionary = {}
 var preload_sites: Dictionary = {}
 var native_aliases: Dictionary = {}
-var globals: Dictionary = {}
+var _globals: Variant = null
+var globals: Dictionary:
+	get:
+		if _globals==null:
+			_globals = {}
+			if project==null or not project.exact_snapshot:
+				for item in ProjectSettings.get_global_class_list():
+					if FileAccess.file_exists(str(item.path)): _globals[str(item["class"])] = str(item.path)
+		return _globals
 var symbols: Dictionary = {}
 var project
 var _module
@@ -21,16 +29,18 @@ var source_only := false
 func _init(source) -> void:
 	file = source
 	project = source.project
-	# Native filesystem refresh can retain a deleted class cache entry. Never
-	# let a missing Script reserve a name or fall back to its cached executable.
-	if project!=null and project.exact_snapshot: return
-	for item in ProjectSettings.get_global_class_list():
-		if FileAccess.file_exists(str(item.path)): globals[str(item["class"])] = str(item.path)
 
-func scan(module: Model.Module) -> void:
-	_module = module
-	# Only top-level lexical declarations in authored Code ranges are imports.
-	# No evaluation or regex parsing of mixed source.
+func global_path(name: String) -> String:
+	if not source_only: return globals.get(name,"")
+	if project!=null and project.exact_snapshot: return ""
+	# Native filesystem refresh can retain a deleted entry. Check the
+	# requested identity without probing every registered Script on disk.
+	for item in ProjectSettings.get_global_class_list():
+		if item["class"]==name and _source_exists(str(item.path)): return item.path
+	return ""
+
+func _code_tokens(module: Model.Module) -> Array:
+	var groups: Array = []
 	for part in module.parts:
 		if not part is Model.Code: continue
 		var lexer := Lexer.new(file)
@@ -38,9 +48,20 @@ func scan(module: Model.Module) -> void:
 		var cursor: int = part.span.start.index
 		while cursor < part.span.end.index:
 			var token = lexer.next_token(cursor)
-			if token == null: return
+			if token == null: return groups
 			cursor = token.span.end.index
 			if token.kind not in ["whitespace", "comment", "newline", "continuation"]: tokens.append(token)
+		groups.append(tokens)
+	return groups
+
+func scan(module: Model.Module) -> void:
+	_scan_imports(module,_code_tokens(module))
+
+func _scan_imports(module: Model.Module, groups: Array) -> void:
+	_module = module
+	# Only top-level lexical declarations in authored Code ranges are imports.
+	# No evaluation or regex parsing of mixed source.
+	for tokens in groups:
 		for index in range(tokens.size()-1):
 			if tokens[index].text in ["var","const","func","signal","class","class_name","for"] and tokens[index+1].kind == "identifier": symbols[tokens[index+1].text] = true
 			if index>0 and tokens[index].text == ":" and tokens[index-1].kind == "identifier": symbols[tokens[index-1].text] = true
@@ -114,16 +135,19 @@ func resolve(name: String, span: Model.Span, project_tags: bool = true) -> Dicti
 		var candidates: Array = scope().named(name)
 		if not project.errors.is_empty(): return _fail("Cannot index project Gogo sources: "+str(project.errors),span)
 		if not candidates.is_empty():
-			var same_global: bool = candidates.size()==1 and globals.get(name,"")==project.resource(ProjectSources.output_for(candidates[0]))
-			if candidates.size()!=1 or symbols.has(name) or ClassDB.class_exists(name) or globals.has(name) and not same_global:
+			var registered := global_path(name)
+			var same_global: bool = candidates.size()==1 and registered==project.resource(ProjectSources.output_for(candidates[0]))
+			if candidates.size()!=1 or symbols.has(name) or ClassDB.class_exists(name) or not registered.is_empty() and not same_global:
 				return _fail("Ambiguous project Gogo component "+name+": "+", ".join(candidates)+"; select a source with an explicit uniquely named preload alias",span)
 			var source: String = candidates[0]
 			var path: String = project.resource(ProjectSources.output_for(source))
 			if project.authored(file.name) == source: return _fail("Self-reference in Gogo component "+source,span)
 			var result := _gogo(name,path,project.resource(source),span)
+			if not result.is_empty(): result.project_source = project.resource(source)
 			return _import(name,result,path,span)
-	if globals.has(name):
-		var global := _script(name,globals[name],span,project_tags)
+	var registered := global_path(name)
+	if not registered.is_empty():
+		var global := _script(name,registered,span,project_tags)
 		return _import(name,global,global.get("gogo_path",""),span) if project_tags else global
 	if not ClassDB.class_exists(name): return _fail("Unknown Node GGX component %s; use a native class or explicit preload alias" % JSON.stringify(name), span)
 	if project_tags and (not ClassDB.is_parent_class(name, "Node") or not ClassDB.can_instantiate(name)):
@@ -144,18 +168,24 @@ func _import(name: String, result: Dictionary, path: String, span: Model.Span) -
 		if str(property.get("class_name",""))==name or str(property.get("class_name","")).begins_with(name+"."): property["class_name"] = alias+str(property["class_name"]).trim_prefix(name)
 	return result
 
-func _script(name: String, path: String, span: Model.Span, check_constructor: bool = true) -> Dictionary:
+func source_path(path: String) -> String:
+	if path.get_extension()!="gd" or path.get_base_dir().get_file()!="generated": return path
 	var authored := path.get_base_dir().get_base_dir().path_join(path.get_file().get_basename()+".gogo")
-	if path.get_base_dir().get_file()=="generated":
-		if scope().observe(authored): return _gogo(name,path,authored,span,check_constructor)
-		if scope().observe(path+".map.json"): return _fail("Missing authored Gogo source for "+path,span)
+	if _source_exists(authored): return authored
+	return "" if _source_exists(path+".map.json") else path
+
+func _source_exists(path: String) -> bool:
+	return (source_only and scope().overrides.has(path)) or scope().observe(path)
+
+func _script(name: String, path: String, span: Model.Span, check_constructor: bool = true) -> Dictionary:
+	var authored := source_path(path)
+	if authored.is_empty(): return _fail("Missing authored Gogo source for "+path,span)
+	if authored!=path: return _gogo(name,path,authored,span,check_constructor)
 	# Completion uses the same lexical metadata walk for ordinary Script bases;
 	# it must not load authored scripts (including their static initializers).
 	if source_only:
-		if scope().exact_snapshot:
-			if scope().overrides.has(path): return _gogo(name,path,path,span,check_constructor)
-			return _fail("Script is outside the authored source snapshot: "+path,span)
-		if FileAccess.file_exists(path): return _gogo(name,path,path,span,check_constructor)
+		if path.ends_with(".gd") and _source_exists(path): return _gogo(name,path,path,span,check_constructor)
+		return _fail("GGX script is outside the available authored sources: "+path,span)
 	if not ResourceLoader.exists(path, "GDScript"): return _fail("GGX script import not found: " + path, span)
 	var script = load(path)
 	if project!=null and script is GDScript: project.native_reads[path] = script
@@ -185,28 +215,31 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 	var started := Time.get_ticks_usec() if profile!=null else 0
 	var text: String = scope().read_path(authored,ProjectSources.Read.COMPONENT)
 	var source := Source.new(text,authored,path,project)
-	var module = Parser.new(source).parse()
+	var module: Model.Module
+	if authored.ends_with(".gd"):
+		# Ordinary GDScript can use Gogo keywords (such as layout) as
+		# identifiers. Index its native tokens without parsing GGX.
+		module = Model.Module.new()
+		var code := Model.Code.new()
+		code.span = source.span(0,text.length())
+		module.parts.append(code)
+	else:
+		module = Parser.new(source).parse()
+		if module!=null: Bindable.new(source).apply(module)
 	if profile!=null: profile.elapsed("resolver.authored_parse",started)
-	if module != null: Bindable.new(source).apply(module)
 	if module == null or not source.diagnostics.is_empty():
 		visiting.erase(path)
 		return _fail("Invalid authored Gogo component metadata: "+authored,span)
 	var imported = get_script().new(source)
 	imported.visiting = visiting
 	imported.source_only = source_only
-	imported.scan(module)
-	var lexer := Lexer.new(source)
+	var groups: Array = imported._code_tokens(module)
+	imported._scan_imports(module,groups)
+	if not source.diagnostics.is_empty():
+		visiting.erase(path)
+		return _fail("Invalid authored Gogo component metadata: "+authored,span)
 	var tokens: Array = []
-	# Declarations belong to GDScript Code spans. Body punctuation/quotes are
-	# markup data and must never enter the GDScript lexer during import lookup.
-	for part in module.parts:
-		if not part is Model.Code: continue
-		var cursor: int = part.span.start.index
-		while cursor < part.span.end.index:
-			var token = lexer.next_token(cursor)
-			if token == null: break
-			cursor = token.span.end.index
-			if token.kind not in ["whitespace","comment","newline","continuation"]: tokens.append(token)
+	for group in groups: tokens.append_array(group)
 	var base := {}
 	var declared_name := ""
 	for index in range(tokens.size()-1):
@@ -222,7 +255,7 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 		break
 	visiting.erase(path)
 	if base.is_empty(): return _fail("Gogo component requires an explicit constructible Node base: "+authored,span)
-	if check_constructor and not ClassDB.is_parent_class(base.native,"Node"): return _fail("GGX hierarchy script must be a constructible Node: "+name,span)
+	if check_constructor and (not ClassDB.is_parent_class(base.native,"Node") or not ClassDB.can_instantiate(base.native)): return _fail("GGX hierarchy script must be a constructible Node: "+name,span)
 	var required: bool = base.get("required_initializer",false)
 	var properties: Dictionary = base.get("properties",{}).duplicate()
 	var signals: Dictionary = base.get("signals",{}).duplicate()
@@ -273,7 +306,7 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 			elif imported.aliases.has(type.get_slice(".",0)):
 				var root_name := type.get_slice(".",0)
 				qualified = name+"."+module.import_aliases.get(root_name,root_name)+type.trim_prefix(root_name)
-			elif ClassDB.class_exists(type.get_slice(".",0)) or imported.globals.has(type.get_slice(".",0)): qualified = type
+			elif ClassDB.class_exists(type.get_slice(".",0)) or not imported.global_path(type.get_slice(".",0)).is_empty(): qualified = type
 			else: qualified = name+"."+type
 		properties[part.name] = {"name":part.name,"type":kind,"class_name":qualified,"usage":PROPERTY_USAGE_DEFAULT,"source_writable":true,"source_bindable":not part.signal_name.is_empty()}
 		if not part.signal_name.is_empty(): signals[part.signal_name] = {"name":part.signal_name,"args":[{"type":kind},{"type":kind}]}

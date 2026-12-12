@@ -2,6 +2,13 @@
 
 ## Shared SDK
 
+PERF [#300](https://github.com/papercraftgames/Estragon/issues/300) removes
+project inventory classification from resolved GGX completion. Preserve source
+ownership, construction checks, lexical aliases and name collisions. Compare
+cold addon property queries in small and larger inventories on the approved
+Linux engines, then deliver one review-ready upstream PR. The IDE can adopt
+the change after owner review, merge and an approved SDK release.
+
 SDK-DOGFOOD-03 [#298](https://github.com/papercraftgames/Estragon/issues/298)
 adds opt-in [runtime provenance](SOURCE_PROVENANCE.md) first, then the
 [managed application rename capability](SOURCE_QUERIES.md#managed-application-rename)
