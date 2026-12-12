@@ -2,6 +2,14 @@
 
 ## Shared SDK
 
+SDK-DOGFOOD-01 [#292](https://github.com/papercraftgames/Estragon/issues/292) delivers
+one review PR in dependency order. #291 adds the [source-query API](SOURCE_QUERIES.md)
+for IDE Batch 2. #289 corrects native 3D rotation preflight for IDE Batch 3.
+#290 reduces static sibling-name work using a synchronous preflight-local lookup.
+See the [verification ledger](evidence/SDK_DOGFOOD_01.md) for engine results and
+the remaining whole-description traversal. File moves and extraction remain
+separate. IDE integration follows owner-approved SDK publication.
+
 HOT-02 [#287](https://github.com/papercraftgames/Estragon/issues/287) extracts the SDK-owned
 Live View planner, native fragment staging and session API from HOT-01. The
 standalone native proof and stock regression gate review. Release and IDE

@@ -211,3 +211,10 @@ Class-level `@bindable` plain-data models support typed Dictionary hydration and
 ## CORE-03 — named native components
 
 Literal GGX IDs declare typed instance members, published from actual retained Nodes after successful own reconciliation. Positional/key identity is independent; repeated declarations select the last current normalized occurrence. Every effective Gogo view provides the native zero-argument `render_complete` signal. Native id properties use ordinary spreads. See [the exact declaration, ownership, lifecycle, collision and editor contract](COMPONENT_IDS.md) and [runnable gallery](../examples/core_reactivity/Named.tscn). Live issue #243 and its sole PR record review/verification status; owner merge only.
+
+
+## Authored source queries
+
+Language workers can use the [versioned authored reference and prepare-rename API](SOURCE_QUERIES.md)
+with a revisioned inventory of Gogo buffers. The API returns verified compiler
+token locations, a completeness result and revision-guarded candidate edits.

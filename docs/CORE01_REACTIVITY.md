@@ -45,3 +45,20 @@ The 128-row case covers reversal and all retained IDs; 256 covers one-row select
 ## CORE-03 — named native components
 
 Literal GGX IDs declare typed instance members, published from actual retained Nodes after successful own reconciliation. Positional/key identity is independent; repeated declarations select the last current normalized occurrence. Every effective Gogo view provides the native zero-argument `render_complete` signal. Native id properties use ordinary spreads. See [the exact declaration, ownership, lifecycle, collision and editor contract](COMPONENT_IDS.md) and [runnable gallery](../examples/core_reactivity/Named.tscn). Live issue #243 and its sole PR record review/verification status; owner merge only.
+
+## Live sibling-name checks in large retained hosts
+
+A cached render-call result can be mounted more than once. Every occurrence
+still normalizes and validates against its desired ancestry and the current
+native mount. During one preflight, each retained parent lazily collects the
+live names belonging to foreign children and looks up each desired effective
+name. The lookup uses the parent's logical child view and expires before
+commit. Foreign child changes, shared descriptions, keyed reorders, and
+failed-tree repair continue through the ordinary scheduler and ownership
+checks.
+
+The opt-in composition profiler records normalization, validation, native
+preflight, foreign rescue, reconciliation and projection separately.
+`preflight_sibling_checks` counts live child visits for the retained-parent
+foreign-name check. The [matched 240-row fixture](evidence/SDK_DOGFOOD_01.md#290--same-host-reactivity)
+documents the work reduction and remaining whole-description traversal.

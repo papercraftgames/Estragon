@@ -686,3 +686,24 @@ Explicit Play compiles and validates the project from a fresh snapshot.
 An Entry hosts a bounded native presentation branch outside intervening Estragon clips and within its own retained viewport. A logical slot retains the authored parent frame, sibling order and visibility. The existing external host registry maps the presentation back to the same managed Node and coordinator. Native clip and GUI ancestry agree, and native GUI input can reach both a presented Button and a real LineEdit. Native `top_level` lost the outer clip in both tested engines, including GUI focus beyond that clip. A scoped host preserved it. Scene-authored and borrowed Nodes keep native ownership and topology when relocation would violate their contract.
 
 [Authoring, scope and stacking](ABSOLUTE_POSITIONING.md#application-clip-boundaries--layout-02d-262) · [Native evidence](evidence/LAYOUT02D_CLIP_ESCAPE.md)
+
+## ADR-0035 — Authored Gogo queries for SDK language workers
+
+[SDK-DOGFOOD-01 #292](https://github.com/papercraftgames/Estragon/issues/292)
+places authored reference identity and prepare rename in the native
+compiler. Use the canonical hybrid parser tokens, lexical scopes and
+source-only native resolver against an exact caller-owned source inventory.
+Version 1 exposes UTF-32 authored ranges independently of the existing
+UTF-16 diagnostic maps. A reference can resolve while dynamic access or an
+incomplete inventory prevents exhaustive edits. Godot's public reflection
+continues to provide native metadata. Editors own applying workspace edits,
+undo, persistence and ordinary build validation.
+
+The same SDK delivery keeps application-space affine preflight under the
+native 2D transform contract. Node3D keeps Godot's Vector3 degree and radian
+properties, including the shared baseline for tracked spread resets. Each
+synchronous preflight can index live foreign sibling names once per parent.
+That lookup expires with the preflight and each mount still validates its
+desired description in context.
+
+[Source query contract](SOURCE_QUERIES.md) · [Native evidence](evidence/SDK_DOGFOOD_01.md)

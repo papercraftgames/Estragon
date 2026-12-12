@@ -1,5 +1,12 @@
 # Estragon work status and session handoff
 
+**SDK-DOGFOOD-01 [#292](https://github.com/papercraftgames/Estragon/issues/292)** delivers
+[versioned Gogo references and prepare rename](SOURCE_QUERIES.md)
+for #291, native 3D rotation preflight for #289, and a measured same-host preflight
+optimization for #290. The [evidence ledger](evidence/SDK_DOGFOOD_01.md) records
+the supported scope and the handoff to IDE PR #93. The live issue and sole PR
+record review. The owner controls merge, release and any IDE pin change.
+
 [DIST-01 #284](https://github.com/papercraftgames/Estragon/issues/284) introduces the [standalone Godot addon ZIP](PACKAGING.md#standalone-godot-addon-zip). The live issue tracks native verification and review. The owner controls the [beta.61 backfill](PACKAGING.md#backfill-beta61-after-merge) and the storefront submissions.
 
 **HOT-02 [#287](https://github.com/papercraftgames/Estragon/issues/287)** adds the
