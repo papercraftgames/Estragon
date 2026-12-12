@@ -212,7 +212,9 @@ func _zip_play(mode: String) -> void:
 	if not await _until(func(): return not _plugin._filesystem_busy() and not _plugin._rescan_pending and _plugin._timer.is_stopped(), "editor settles before stock Save"):
 		await _stop()
 		return
-	await _wait(0.25)
+	# Returning from the game gives the native editor a chance to reload the
+	# clean TextFile timestamp after the 4.0 pre-Play FileAccess save.
+	_interface.get_script_editor().notification(NOTIFICATION_APPLICATION_FOCUS_IN)
 	_plugin._scene_components.open_source(SOURCE)
 	if not await _until(func(): return _code_ready(SOURCE) and _counter.is_visible_in_tree(), "authored Counter tab is active during Play"):
 		await _stop()
@@ -266,6 +268,7 @@ func _zip_run() -> void:
 	if not await _until(func(): return _interface.get_edited_scene_root() != null and _interface.get_edited_scene_root().scene_file_path == scene and not _plugin._filesystem_busy(), "restored Counter opens as the current scene"): return
 	_interface.get_editor_settings().set_setting("run/auto_save/save_before_running", false)
 	_interface.get_editor_settings().set_setting("text_editor/behavior/files/autosave_interval_secs", 0)
+	_interface.get_editor_settings().set_setting("text_editor/behavior/files/auto_reload_scripts_on_external_change", true)
 	await _zip_play("current")
 	if not _failed: await _zip_play("project")
 
