@@ -97,6 +97,9 @@ func run() -> void:
 	check(API.lookup(row2).get("site")==row_site.get("site"),"keyed repetitions share one site")
 	var bound: Node = host.bound
 	site(bound,host,HOST,'<Toggle id="bound" name="Bound" value={self.enabled} />')
+	bound.pressed.emit()
+	await process_frame
+	check(host.enabled and bound.value and host.bound==bound,"native toggle still edits the bindable endpoint")
 	var private := Label.new()
 	nested.add_child(private,true,Node.INTERNAL_MODE_BACK)
 	check(API.lookup(private).status=="unavailable" and API.lookup(borrowed).status=="unavailable","imperative private and borrowed nodes unavailable")
@@ -109,7 +112,11 @@ func run() -> void:
 	var branch := ui.get_node("Branch")
 	var old_branch_id := branch.get_instance_id()
 	site(branch,host,HOST,'<Node2D name="Branch" />')
-	host.first_branch = false
+	host.branch_mode = 1
+	await process_frame
+	site(branch,host,HOST,'<Node2D\n            name="Branch" />')
+	check(ui.get_node("Branch")==branch,"same-type branch updates the authored site on its retained instance")
+	host.branch_mode = 2
 	await process_frame
 	var spatial := ui.get_node("Branch")
 	site(spatial,host,HOST,'<Node3D name="Branch" />')

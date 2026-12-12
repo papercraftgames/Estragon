@@ -192,7 +192,8 @@ binder and a small checked Godot operation surface. The worker refuses
 unsupported syntax and native operations even when they would be valid in
 a build. Unsupported cases include arbitrary external libraries, native
 resource loading and Animation tracks, string-based reflection and name
-dispatch, unresolved receivers, indexed dispatch, spread-derived keys,
+dispatch, unresolved receivers, bracket syntax, the Object membership
+operator and iteration, spread-derived keys,
 serialized property or signal contracts, global and nested classes, and
 native member-name overrides. An incomplete response has a reason and,
 where known, a path and UTF-32 range. This proof covers a bounded application

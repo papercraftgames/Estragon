@@ -4,7 +4,7 @@ const Inner = preload("res://provenance/generated/Inner.gd")
 const Toggle = preload("res://addons/estragon/runtime/node/toggle.gd")
 
 @bindable var ids: Array = [1, 2]
-@bindable var first_branch: bool = true
+@bindable var branch_mode: int = 0
 @bindable var enabled: bool = false
 @bindable var broken: bool = false
 var borrowed: Node
@@ -13,8 +13,11 @@ func row(id: int) -> Element:
     return <Label key={id} name={"Row%d" % id} text={"Row %d" % id} />
 
 func branch() -> Element:
-    if self.first_branch:
+    if self.branch_mode == 0:
         return <Node2D name="Branch" />
+    if self.branch_mode == 1:
+        return <Node2D
+            name="Branch" />
     return <Node3D name="Branch" />
 
 func build_view() -> Element:

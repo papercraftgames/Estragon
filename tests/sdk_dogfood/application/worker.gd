@@ -18,6 +18,11 @@ func example(count: int) -> String:
     return "count 🐈 increment tally " + str(count)
 func typed_read(pane: Pane) -> int:
     return pane.tally
+var tally: int = 50
+func other_tally() -> int:
+    return self.tally
+func deferred_increment() -> void:
+    increment.call_deferred()
 """
 
 var checked := 0
@@ -93,6 +98,8 @@ func prepare() -> void:
 		["func unsafe():\n    call_deferred(\"increment\")\n","unsupported_native_dispatch"],
 		["func unsafe():\n    return Callable(self, \"increment\")\n","unsupported_native_dispatch"],
 		["func unsafe():\n    return Signal(self, \"count_changed\")\n","unsupported_native_dispatch"],
+		["func unsafe():\n    return (\"cou\" + \"nt\") in self\n","unsupported_membership_or_iteration"],
+		["func unsafe():\n    return self[\"cou\" + \"nt\"]\n","unsupported_index_dispatch"],
 		["func unsafe():\n    return ^\":count\"\n","unsupported_animation_or_node_path"],
 		["func unsafe(path: String):\n    return load(path)\n","unsupported_resource_loading"],
 		["const Unknown = preload(\"res://elsewhere.gd\")\n","external_caller_or_dependency"],
@@ -137,6 +144,7 @@ func prepare() -> void:
 	pressed = rename(query,witness,dirty,"pressed={increment}",9,"increase")
 	check(member.status=="ok" and member.get("edits",[]).size()==5,"bindable declaration, read, write, GGX attribute, typed other-file reference "+str(member))
 	check(alias.status=="ok" and alias.get("edits",[]).size()==4,"preload alias declaration, tags and type "+str(alias))
+	check(pressed.status=="ok" and pressed.get("edits",[]).size()==3,"pressed handler and verified named deferred call")
 	var edits: Array = member.get("edits",[])+alias.get("edits",[])+count.get("edits",[])+pressed.get("edits",[])
 	edits.sort_custom(func(a,b): return a.path>b.path if a.path!=b.path else a.range.start.offset>b.range.start.offset)
 	var edited := documents.duplicate(true)
@@ -148,7 +156,8 @@ func prepare() -> void:
 		check(document.revision==edit.revision and document.text.substr(start,end-start)==edit.expected,"exact edit slice and revision")
 		check(edit.range.start.line==prefix.count("\n") and edit.range.start.column==start-prefix.rfind("\n")-1,"exact coordinate for CRLF and emoji")
 		document.text = prefix+edit.replacement+document.text.substr(end)
-	check(DIRTY.replace("Pane","GaugePane").replace("pane.tally","pane.score").replace("\n","\r\n") in edited[ENTRY].text,"comment, string and shadowed parameter remain")
+	var preserved := DIRTY.replace("Pane","GaugePane").replace("pane.tally","pane.score").replace("increment.call_deferred","increase.call_deferred")
+	check(preserved.replace("\n","\r\n") in edited[ENTRY].text,"comment, string, shadowed parameter and independent field remain")
 	var altered := proof_input.duplicate(true)
 	altered.project_config_sha256 = "different project config".sha256_text()
 	check(query.qualify_application("dirty",altered).status=="ok","new config qualifies independently")
@@ -185,6 +194,7 @@ func play(phase: String) -> void:
 	gauge.bump()
 	await process_frame
 	check(counter.typed_read(gauge)==5 and label.text=="Tally 5","cross-file bindable updates native label")
+	check(counter.other_tally()==50,"unrelated member of the same name remains independent")
 	var buttons := counter.find_children("*","Node2D",true,false).filter(func(node): return node.has_signal("pressed"))
 	check(buttons.size()==2,"native buttons mounted")
 	if buttons.size()!=2: return
@@ -199,5 +209,9 @@ func play(phase: String) -> void:
 	buttons[1].pressed.emit()
 	await process_frame
 	check(counter.get(field)==0 and counter_label.text=="Count: 0" and buttons[1].disabled,"Counter reset and retained native UI")
+	counter.deferred_increment()
+	await process_frame
+	await process_frame
+	check(counter.get(field)==1 and counter_label.text=="Count: 1","verified authored Callable still invokes the named handler")
 	if renamed:
 		check(counter.has_method("increase") and not counter.has_method("increment"),"renamed native pressed method")

@@ -97,7 +97,16 @@ static func _source(queries, document) -> Dictionary:
 	var syntax: Array = document.native_syntax
 	for i in range(syntax.size()):
 		var token = syntax[i]
+		var previous = syntax[i-1] if i>0 else null
 		var next = syntax[i+1] if i+1<syntax.size() else null
+		# Godot's Object membership operator checks property, method and
+		# signal names. These keyword-led accesses are not v1 binder sites.
+		if token.kind=="identifier" and token.text=="in":
+			return _site(queries,path,token,"unsupported_membership_or_iteration")
+		if token.text=="[":
+			return _site(queries,path,token,"unsupported_index_dispatch")
+		if token.text=="." and (previous!=null and previous.kind=="newline" or next!=null and next.kind=="newline"):
+			return _site(queries,path,token,"unsupported_multiline_receiver")
 		if token.kind=="identifier" and token.text in ["Animation","AnimationPlayer","AnimationLibrary","NodePath"]:
 			return _site(queries,path,token,"unsupported_animation_or_node_path")
 		if token.text=="^" and next!=null and next.kind=="string":
@@ -135,10 +144,6 @@ static func _operation(queries, document, site: Dictionary) -> Dictionary:
 	var path: String = document.file.name
 	var name: String = token.text
 	var offset: int = token.span.start.index
-	if site.kind=="index":
-		# Indexing may dispatch a computed native property name. Initial proof
-		# scope does not infer receivers or analyze nested Variant flows.
-		return _site(queries,path,token,"unsupported_index_dispatch")
 	if site.kind=="opaque_key": return {}
 	var candidates: Array = []
 	if site.kind=="code": candidates = queries._lexical(document,name,offset)
