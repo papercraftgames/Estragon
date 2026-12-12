@@ -7,6 +7,7 @@ var child_commits: int
 var layout_passes: int
 var layout_started: int
 var layout_observed: Array[int]
+var native_sort_us: Array[int]
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -27,14 +28,15 @@ func run() -> void:
 		var label: Label = host.status_label()
 		var row_ids := rows.get_children().map(func(row): return row.get_instance_id())
 		host.render_complete.connect(func(): host_commits += 1)
-		host.fixture_layout.sort_children.connect(layout_event)
-		rows.sort_children.connect(layout_event)
+		_watch_layout(host.fixture_layout)
+		_watch_layout(rows)
 		if variant_name == "child":
 			host.status.render_complete.connect(func(): child_commits += 1)
-			host.status.sort_children.connect(layout_event)
+			_watch_layout(host.status)
 		host_commits = 0
 		child_commits = 0
 		layout_passes = 0
+		native_sort_us.clear()
 		Profile.set_enabled(true)
 		Profile.reset()
 		var frames: Array[int] = []
@@ -49,7 +51,7 @@ func run() -> void:
 				quit(2)
 				return
 			await process_frame
-		var retained := rows == host.retained_rows and row_ids == rows.get_children().map(func(row): return row.get_instance_id())
+		var retained: bool = rows == host.retained_rows and row_ids == rows.get_children().map(func(row): return row.get_instance_id())
 		var report := Profile.snapshot()
 		var idle_before: Dictionary = report.counts.duplicate()
 		for frame in 5:
@@ -57,6 +59,7 @@ func run() -> void:
 		var quiet: bool = Profile.snapshot().counts == idle_before
 		print("FIXTURE ", JSON.stringify({"variant": variant_name, "samples": frames,
 			"host_commits": host_commits, "child_commits": child_commits, "layout_passes": layout_passes,
+			"native_sort_us": native_sort_us,
 			"retained": retained, "idle": quiet, "profile": report}))
 		Profile.set_enabled(false)
 		if not retained or not quiet or host_commits != (30 if variant_name == "monolithic" else 0) or child_commits != (30 if variant_name == "child" else 0):
@@ -69,7 +72,7 @@ func run() -> void:
 			await process_frame
 		host.publish("After reentry")
 		await RenderingServer.frame_post_draw
-		var resumed := label == host.status_label() and rows == host.retained_rows and label.text == "After reentry"
+		var resumed: bool = label == host.status_label() and rows == host.retained_rows and label.text == "After reentry"
 		print("LIFECYCLE ", variant_name, " retained and updated=", resumed)
 		if not resumed:
 			quit(4)
@@ -85,6 +88,14 @@ func run() -> void:
 		host.queue_free()
 		await process_frame
 	quit()
+
+func _watch_layout(container: Container) -> void:
+	var started := [0]
+	container.pre_sort_children.connect(func(): started[0] = Time.get_ticks_usec())
+	container.sort_children.connect(func():
+		if started[0]!=0: native_sort_us.append(Time.get_ticks_usec()-started[0])
+		layout_event()
+	)
 
 func layout_event() -> void:
 	layout_passes += 1
