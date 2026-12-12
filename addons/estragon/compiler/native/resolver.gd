@@ -25,6 +25,7 @@ var symbols: Dictionary = {}
 var project
 var _module
 var source_only := false
+var include_members := true
 
 func _init(source) -> void:
 	file = source
@@ -33,6 +34,7 @@ func _init(source) -> void:
 func global_path(name: String) -> String:
 	if not source_only: return globals.get(name,"")
 	if project!=null and project.exact_snapshot: return ""
+	if not include_members and ClassDB.class_exists(name): return ""
 	# Native filesystem refresh can retain a deleted entry. Check the
 	# requested identity without probing every registered Script on disk.
 	for item in ProjectSettings.get_global_class_list():
@@ -233,6 +235,7 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 	var imported = get_script().new(source)
 	imported.visiting = visiting
 	imported.source_only = source_only
+	imported.include_members = include_members
 	var groups: Array = imported._code_tokens(module)
 	imported._scan_imports(module,groups)
 	if not source.diagnostics.is_empty():
@@ -242,8 +245,9 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 	for group in groups: tokens.append_array(group)
 	var base := {}
 	var declared_name := ""
-	for index in range(tokens.size()-1):
-		if tokens[index].text=="class_name" and tokens[index].span.start.column==1: declared_name = tokens[index+1].text
+	if include_members:
+		for index in range(tokens.size()-1):
+			if tokens[index].text=="class_name" and tokens[index].span.start.column==1: declared_name = tokens[index+1].text
 	for index in range(tokens.size()-1):
 		if tokens[index].text!="extends" or tokens[index].span.start.column!=1: continue
 		var target = tokens[index+1]
@@ -284,16 +288,20 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 						parameter = false
 						optional = false
 					else: parameter = true
+		if token.span.start.column==1 and token.text=="func" and tokens[index+1].text=="build_view": composition = true
+		# Completion gets display members from its own declaration index.
+		if not include_members: continue
 		if token.text=="signal" and token.span.start.column==1: signals[tokens[index+1].text] = {"name":tokens[index+1].text}
 		if token.span.start.column==1 and token.text in ["var","const","func","signal","class","enum"]:
 			members[tokens[index+1].text] = true
-			if token.text=="func" and tokens[index+1].text=="build_view": composition = true
 		var start: int = source.line_start(token.span.start.line)
 		if token.text!="var" or source.text.substr(start,1) in [" ","\t"] or tokens[index+2].text!=":": continue
 		if index>0 and tokens[index-1].text=="static" and tokens[index-1].span.start.line==token.span.start.line: continue
 		var end: int = index+3
 		while end+1<tokens.size() and tokens[end+1].span.start.line==token.span.start.line and tokens[end+1].text not in ["=",":"]: end += 1
 		declarations.append({"name":tokens[index+1].text,"type_name":source.text.substr(tokens[index+3].span.start.index,tokens[end].span.end.index-tokens[index+3].span.start.index),"signal_name":""})
+	if check_constructor and required: return _fail("GGX construction requires a zero-argument initializer: "+name,span)
+	if not include_members: return {"composition":composition,"native":base.native,"script":base.script,"required_initializer":required,"gogo_path":path}
 	for part in module.parts:
 		if part is Model.Bindable: declarations.append(part)
 	for part in declarations:
@@ -312,7 +320,6 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 		if not part.signal_name.is_empty(): signals[part.signal_name] = {"name":part.signal_name,"args":[{"type":kind},{"type":kind}]}
 	for part in module.parts: _id_members(part,members)
 	if composition: signals["render_complete"] = {"name":"render_complete","args":[]}
-	if check_constructor and required: return _fail("GGX construction requires a zero-argument initializer: "+name,span)
 	return {"members":members,"composition":composition,"native":base.native,"script":base.script,"properties":properties,"signals":signals,"required_initializer":required,"gogo_path":path}
 
 func _fail(message: String, span: Model.Span) -> Dictionary:

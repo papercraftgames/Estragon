@@ -480,6 +480,7 @@ func _tag_info(type: String, aliases: Dictionary) -> Dictionary:
 	var key := [type,aliases.get(type)]
 	if _node_cache.has(key): return _node_cache[key]
 	var resolver = _source_resolver()
+	resolver.include_members = false
 	var span: Model.Span = resolver.file.span(0)
 	var info: Dictionary
 	if aliases.has(type):
@@ -504,7 +505,7 @@ func _tag_members(type: String) -> Dictionary:
 	var members := _members(info.get("gogo_path",info.native),{},[],false)
 	if info.get("composition",false) and not members.has("render_complete"):
 		members = members.duplicate()
-		members.render_complete = {"kind":CodeEdit.KIND_SIGNAL,"type":"Signal","args":[]}
+		members.render_complete = {"kind":CodeEdit.KIND_SIGNAL,"type":"Signal","args":[],"hint":"render_complete() — own native composition committed; IDs are current"}
 	return members
 func _project_items() -> Array:
 	if not Profile.is_enabled(): return _project_items_profiled()
@@ -521,6 +522,7 @@ func _project_items_profiled() -> Array:
 	var paths: Array = project_index.sources.keys()
 	paths.sort()
 	var resolver := _source_resolver()
+	resolver.include_members = false
 	for path in paths:
 		var authored: String = project_index.resource(path)
 		var name: String = str(path).get_file().get_basename()
