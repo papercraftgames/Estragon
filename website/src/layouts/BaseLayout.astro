@@ -50,9 +50,18 @@ const socialImage = new URL(centeredLogo.src, canonical);
         <img src={logo} alt="" width="349" height="122" />
       </a>
       <nav class="site-nav" aria-label="Main navigation">
-        {navigation.map(({ label, href }) => (
-          <a href={href} aria-current={href === Astro.url.pathname ? 'page' : href === '/demos/' && Astro.url.pathname.startsWith(href) ? 'true' : undefined}>{label}</a>
-        ))}
+        {navigation.map(({ label, href }) => {
+          const external = new URL(href, canonical).origin !== canonical.origin;
+          return (
+            <a href={href}
+              target={external ? '_blank' : undefined}
+              rel={external ? 'noopener noreferrer' : undefined}
+              aria-label={external ? `${label} (opens in a new tab)` : undefined}
+              aria-current={href === Astro.url.pathname ? 'page' : href === '/demos/' && Astro.url.pathname.startsWith(href) ? 'true' : undefined}>
+              {label}{external && <span aria-hidden="true">↗</span>}
+            </a>
+          );
+        })}
       </nav>
     </header>
 
@@ -67,7 +76,7 @@ const socialImage = new URL(centeredLogo.src, canonical);
       <p>
         An open-source <a href={footer.publisher.href}>{footer.publisher.label}</a> project.
         <br />
-        Made for Godot. <a href="/demos/">Demos</a> · <a href={footer.source.href}>{footer.source.label}</a>
+        Made for Godot. <a href="/demos/">Demos</a> · <a href={footer.source.href} target="_blank" rel="noopener noreferrer" aria-label={`${footer.source.label} (opens in a new tab)`}>{footer.source.label} <span aria-hidden="true">↗</span></a>
       </p>
       <AnalyticsConsent pathname={canonical.pathname} />
     </footer>

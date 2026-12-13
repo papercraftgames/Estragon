@@ -178,7 +178,31 @@ function checkLink(href: string, route: string) {
   }
 }
 
+// A diagonal arrow promises a new tab, not simply an off-site destination.
+function checkAnchorBehavior(node: HTML.Element, route: string) {
+  const href = attr(node, 'href');
+  if (!href) return;
+  const url = new URL(href, site + route);
+  const opensNewTab = attr(node, 'target') === '_blank';
+  const diagonal = text(node).includes('↗');
+  assert.equal(diagonal, opensNewTab, `Misleading new-tab indicator: ${href} on ${route}`);
+  if (url.origin === site) {
+    assert(!opensNewTab, `Internal navigation must stay in the current tab: ${href}`);
+  }
+  if (opensNewTab) {
+    const rel = new Set((attr(node, 'rel') ?? '').split(/\s+/));
+    assert(rel.has('noopener') && rel.has('noreferrer'), `Unsafe new-tab link: ${href}`);
+    assert(attr(node, 'aria-label')?.endsWith(' (opens in a new tab)'), `Missing accessible new-tab notice: ${href}`);
+    assert(elements(node).some(child => child.tagName === 'span' && text(child).trim() === '↗' &&
+      attr(child, 'aria-hidden') === 'true'), `Missing decorative new-tab arrow: ${href}`);
+  }
+}
+
 for (const [route, { nodes }] of pages) {
+  for (const node of nodes) if (node.tagName === 'a') checkAnchorBehavior(node, route);
+  const github = nodes.filter(node => node.tagName === 'a' &&
+    attr(node, 'href') === 'https://github.com/papercraftgames/Estragon' && attr(node, 'target') === '_blank');
+  assert(github.length >= 2, `Missing shared GitHub new-tab actions on ${route}`);
   const consent = nodes.filter(node => attr(node, 'data-analytics-consent') !== undefined);
   assert.equal(consent.length, 1, `Expected one analytics consent control on ${route}`);
   assert.equal(attr(consent[0], 'data-canonical-path'), route);
@@ -261,6 +285,27 @@ const ideFeature = select(home, 'section', 'id', 'ide');
 assert(ideFeature && attr(ideFeature, 'aria-labelledby') === 'ide-title');
 const ideNodes = elements(ideFeature);
 assert.equal(text(select(ideNodes, 'h2', 'id', 'ide-title')!), 'Estragon IDE');
+for (const href of ['https://github.com/papercraftgames/estragon-ide/releases',
+  'https://github.com/papercraftgames/estragon-ide', ideOrigin]) {
+  assert.equal(attr(select(ideNodes, 'a', 'href', href)!, 'target'), '_blank', `IDE action must open a new tab: ${href}`);
+}
+const exploreNav = select(home, 'nav', 'aria-label', 'Explore Estragon');
+assert(exploreNav);
+for (const link of elements(exploreNav).filter(node => node.tagName === 'a')) {
+  assert(text(link).trimEnd().endsWith(attr(link, 'href')?.startsWith('#') ? '↓' : '→'), 'Incorrect explore arrow');
+}
+for (const route of ['/demos/go-do/', '/demos/counter/']) {
+  const source = pages.get(route)!.nodes.find(node => node.tagName === 'a' && attr(node, 'data-analytics-demo-source') !== undefined);
+  assert(source && attr(source, 'target') === '_blank', `Demo source must open in a new tab: ${route}`);
+}
+for (const href of [
+  'https://github.com/papercraftgames/Estragon/blob/main/docs/GOGO_LANGUAGE.md',
+  'https://github.com/papercraftgames/Estragon/blob/main/examples/counter/Counter.gogo',
+  'https://github.com/papercraftgames/Estragon/blob/main/examples/counter/Counter.tscn',
+  'https://www.npmjs.com/package/@papercraftgames/estragon',
+]) {
+  assert.equal(attr(select(home, 'a', 'href', href)!, 'target'), '_blank', `Featured reference must open in a new tab: ${href}`);
+}
 for (const href of ['https://github.com/papercraftgames/estragon-ide/releases', 'https://github.com/papercraftgames/estragon-ide', ideOrigin, '/' + ideAsset]) {
   assert(select(ideNodes, 'a', 'href', href), `Missing IDE showcase link: ${href}`);
 }

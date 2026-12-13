@@ -34,8 +34,8 @@ const { Content } = await render(demo);
       <div>
         <p class="demo-lead">{description}</p>
         <div class="demo-actions">
-          <a class="demo-button" href={launch.href} data-analytics-run={demo.id === "go-do" ? "" : undefined}>{launch.label} <span aria-hidden="true">→</span></a>
-          <a href={source.href} data-analytics-demo-source>{source.label}</a>
+          <a class="demo-button" href={launch.href} data-analytics-run={demo.id === "go-do" ? "" : undefined}>{launch.label} <span aria-hidden="true">↓</span></a>
+          <a href={source.href} data-analytics-demo-source target="_blank" rel="noopener noreferrer" aria-label={`${source.label} (opens in a new tab)`}>{source.label} <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </header>
