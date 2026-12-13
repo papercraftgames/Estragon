@@ -14,18 +14,19 @@ func run():
 	await click(increment)
 	await frames()
 	check(host.count==1 and commits.has(1) and ids==[cube.get_instance_id()],"Counter short click commits once with one observable cube")
+	var released := [0]
+	increment.button_up.connect(func(): released[0] = host.count,CONNECT_ONE_SHOT)
 	await mouse(increment,true)
 	var deadline := Time.get_ticks_msec()+2500
 	while host.count<4 and Time.get_ticks_msec()<deadline: await process_frame
-	var held_count: int = host.count
 	check(root.title=="Estragon Counter — holding","GGX down handler observes the active hold")
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://counter-hold.png")
 	await mouse(increment,false)
 	await create_timer(0.2).timeout
-	check(held_count>=4 and host.count==held_count and root.title=="Estragon Counter","Counter repeat changes bindable count and release finishes without another activation")
-	check(host.cube==cube and ids.size()==1 and commits.has(held_count)
-		and is_equal_approx(cube.rotation_degrees.z,float(held_count)) and increment.pressed.get_connections().size()==1,
+	check(released[0]>=4 and host.count==released[0] and root.title=="Estragon Counter","Counter repeat changes bindable count and release finishes without another activation")
+	check(host.cube==cube and ids.size()==1 and commits.has(released[0])
+		and is_equal_approx(cube.rotation_degrees.z,float(released[0])) and increment.pressed.get_connections().size()==1,
 		"repeat commits rotate the same 3D cube and preserve subscriptions")
 	host.queue_free()
 	await frames()

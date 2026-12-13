@@ -66,7 +66,8 @@ time. D07 verification is separate; it does not rewrite those historical facts.
 `ui_accept` key hold. `button_up()` ends that hold, including cancellation.
 `pressed()` is the activation signal. A completed short click sends
 `button_down → button_up → pressed`; cancellation sends `button_up` without
-a release activation.
+a release activation. Connect `button_down` directly for work that should
+start as soon as the hold is accepted.
 
 | Property | Type | Default |
 | --- | --- | --- |

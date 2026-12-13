@@ -1,6 +1,6 @@
 @tool
 extends Control
-## Transparent native keyboard/focus endpoint, never a layout or mouse owner.
+## Native keyboard/focus endpoint. Presented pointer input goes to the Entry router.
 const Focus = preload("focus.tres")
 const Pointer = preload("pointer_2d.gd")
 var held_key := 0

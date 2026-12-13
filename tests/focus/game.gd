@@ -52,16 +52,18 @@ func run(host: Node):
 		await RenderingServer.frame_post_draw
 		tree.root.get_texture().get_image().save_png("res://focus-game-"+str(size.x)+".png")
 	host.hold_events.clear()
+	var released := [0]
+	first.button_up.connect(func(): released[0] = host.clicks,CONNECT_ONE_SHOT)
 	await key(host,KEY_SPACE)
 	host.reversed = true
 	var deadline := Time.get_ticks_msec()+2400
 	while host.clicks<5 and Time.get_ticks_msec()<deadline: await tree.process_frame
-	var repeats: int = host.clicks-2
 	await RenderingServer.frame_post_draw
 	tree.root.get_texture().get_image().save_png("res://focus-hold.png")
 	await key(host,KEY_SPACE,false)
 	await frames(tree)
-	check(repeats>=3 and host.clicks==2+repeats and host.hold_events==["down","up"],"repeat updates the bound count with one hold and no release activation")
+	var repeats: int = released[0]-2
+	check(repeats>=3 and host.clicks==released[0] and host.hold_events==["down","up"],"repeat updates the bound count with one hold and no release activation")
 	check(actions.get_layout_child("First")==first and first.get_instance_id()==identity and first.has_focus(),"keyed parent reorder during repeat preserves focused native instance")
 	check(first.pressed.get_connections().size()==1 and first.button_down.get_connections().size()==1 and first.button_up.get_connections().size()==1,"retained recomposition keeps exactly one connection per hold signal")
 	check(host.cube==cube and id_changes==[[false,true]] and is_equal_approx(cube.rotation_degrees.y,float(host.clicks*10)),"repeat updates retained observable 3D cube without ID changes")
