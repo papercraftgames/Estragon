@@ -18,11 +18,37 @@ Eligibility requires a live, processable, visible target, permitted focus mode, 
 
 - Native `_input` remains available to application/platform handlers first. Entries consume shared Tab/Shift-Tab only for their participating native GUI owner (or to seed focus when none exists); key echoes do not repeat traversal.
 - Godot GUI gets first refusal for primary-pointer events; existing inherited wheel/scroll ownership is unchanged. Estragon's existing weak geometric picker now runs in `_unhandled_input`. An overlapping native Control therefore wins rather than also activating a Node2D button. Among Estragon entries, one shared picker uses native CanvasLayer, inherited Z and tree order to select the winning entry; one existing pointer router owns capture/release. Disabled buttons continue to occlude lower custom targets. Existing native Control clipping/capture guards remain in place.
-- A focused Estragon endpoint handles `ui_accept` key press/echo/release in `_gui_input`: press shows held state, echoes are quiet, matching release activates once. `ui_cancel` cancels a hold without activation; focus loss, disable/removal and Window focus loss also cancel. A key started elsewhere cannot activate this target on release. Mouse activation and keyboard activation both feed the same native `pressed` signal.
+- A focused Estragon endpoint handles `ui_accept` key press/echo/release in `_gui_input`. The key press shows held state, echoes are quiet, and matching release completes the hold. Mouse and keyboard use the same button lifecycle and emit the same native signals.
 - Native Controls retain their own GUI processing. Native BaseButton can activate Enter yet leave it unhandled; Entry's `_shortcut_input` consumes that accept **after GUI processing**, before game unhandled-key handlers. It neither forwards nor re-emits an event. Accepting the native `gui_input` signal earlier would suppress the native activation and is deliberately avoided.
 - Other keys follow native dispatch. Applications should accept UI input in the appropriate GUI phase and put game fallbacks in unhandled handlers. Raw `_input` handlers intentionally run before GUI ownership and can intercept events. Native LineEdit may leave key releases/unrecognized keys unhandled; this layer does not claim to swallow every native text event.
 
 Tree changes and scroll geometry enqueue a coalesced eligibility check; direct custom disable/layout changes validate immediately. The registry holds weak Entries and disconnects its SceneTree subscription when the last Entry exits. No per-frame processing, second UI tree, additional reconciler/scheduler, authored metadata or helper layout participant is introduced. Native disabled/focus behavior remains native for foreign Controls; shared traversal skips disabled targets and revalidates at the next event. The framework does not poll arbitrary foreign property assignments.
+
+## Button holds
+
+[Button hold signals and timing](BUTTON_IMPORTS.md#hold-and-repeat) use the
+existing Entry pointer capture and native keyboard focus endpoint. The first
+accepted input owns that button until its hold ends. Other pointer presses or
+accept keys cannot take over the same hold. Pressing `ui_cancel`, losing
+focus or Window focus, becoming disabled or unprocessable, pausing the tree,
+or leaving the live Entry ends the hold. Hiding, clipping that removes
+eligibility, and scrolling that intercepts input also stop repeat. A native
+Control that intercepts captured motion or release can end the hold without
+activation.
+
+When routed pointer motion leaves the eligible hit area, repeat pauses and
+the held style clears. If the pointer reenters before release, it starts the
+full repeat delay again. Releasing outside ends the hold. A valid release
+after reentry still activates once if the hold has never repeated.
+Callbacks can disable, hide or unmount the button. The current hold is
+checked before another activation or timer is scheduled.
+
+The repeat timer processes only during an enabled hold. Native keyed movement
+within the same layout keeps the existing Node and signal connections. Native
+focus and clip ownership still govern whether it can continue to repeat.
+The exercised inputs are primary mouse events and focused keyboard
+`ui_accept`. Touch, gamepad and physical device interaction have no
+verification here.
 
 ## Text editing / IME decision and prototype
 

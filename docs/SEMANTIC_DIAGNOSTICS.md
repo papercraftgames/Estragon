@@ -76,6 +76,13 @@ location. Native metadata retains the engine message, generated path and
 line, severity and warning code where available. Typed GGX argument records
 also include structured expected and actual types when Godot supplies them.
 
+The compiler annotates its dynamically emitted `render_complete`, component
+ID change and data-graph change declarations with Godot's local
+`unused_signal` ignore. Their declarations and runtime emissions are still
+ordinary native signals. Bindable setter signals are emitted explicitly.
+Authored declarations keep the engine's warning settings, and unmapped
+native diagnostics still appear in `native_details` when available.
+
 Read both coverage fields before displaying a clean result. The Gogo frontend
 can report a syntax or declaration error before native emission. Plain
 `.gd` has `frontend: "not_applicable"`. Native `checked` means the engine

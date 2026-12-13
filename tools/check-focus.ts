@@ -55,6 +55,7 @@ for(const selection of options.engines){
   fs.writeFileSync(path.join(box.project,'project.godot'),'config_version=5\n[application]\nconfig/name="UI01 native focus"\nrun/main_scene="res://app/Focus.tscn"\nconfig/features=PackedStringArray("4.0", "GL Compatibility")\n[display]\nwindow/size/viewport_width=640\nwindow/size/viewport_height=480\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n');
   const args=[box.binary,'--audio-driver','Dummy','--path',box.project],graphics=['--rendering-method','gl_compatibility','--rendering-driver','opengl3'];
   await run('runtime',[...args,...graphics,'--script','res://tests/focus/runtime.gd'],'UI01_RUNTIME_OK');
+  await run('holds',[...args,...graphics,'--script','res://tests/focus/holds.gd'],'SDK_BATCH_HOLDS_OK');
   await run('build',[...args,'--headless','--script','res://tests/focus/build.gd'],'UI01_BUILD_OK');
   await run('scene',[...args,...graphics,'--script','res://tests/focus/scene.gd'],'UI01_SCENE_OK');
   results.import=await indexProject(box,box.project,path.join(out,'import.log'),['--audio-driver','Dummy']);

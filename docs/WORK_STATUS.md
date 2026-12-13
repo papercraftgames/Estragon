@@ -1,5 +1,7 @@
 # Estragon work status and session handoff
 
+**SDK-BATCH-01 [#316](https://github.com/papercraftgames/Estragon/issues/316)** combines [UI-BUTTON-01 #314](https://github.com/papercraftgames/Estragon/issues/314) and [LANG-DIAG-02 #315](https://github.com/papercraftgames/Estragon/issues/315). See [Button hold and repeat](BUTTON_IMPORTS.md#hold-and-repeat) and the [paired native evidence](evidence/SDK_BATCH_01.md). The live batch issue and sole PR carry review state. Owner-reviewed SDK publication precedes downstream IDE catalog adoption.
+
 **LANG-DIAG-01 [#312](https://github.com/papercraftgames/Estragon/issues/312)** adds the [shared live semantic diagnostics API](SEMANTIC_DIAGNOSTICS.md) and stock editor typing feedback. The live issue and sole PR carry review state. See the [approved Linux evidence](evidence/LANG_DIAG_01.md). IDE adoption follows owner-reviewed SDK publication.
 
 CORE [#306](https://github.com/papercraftgames/Estragon/issues/306) makes

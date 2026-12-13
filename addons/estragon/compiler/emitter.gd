@@ -70,7 +70,10 @@ func _resource(resource: Resource) -> String:
 func emit() -> MappedWriter:
 	_parts(_module.parts)
 	if _module.data_type_edits.any(func(edit): return edit.value=="_GogoArrayCollection"): _writer.append("const _GogoArrayCollection = preload("+_resource(Collection)+")\n")
-	if _module.data_shape and not _module.data_inherited: _writer.append("signal _gogo_data_changed\n")
+	# The data graph and reconciler emit these signals on another object.
+	# Bindable setters emit their own signals directly and need no annotation.
+	if _module.data_shape and not _module.data_inherited:
+		_writer.append("@warning_ignore(\"unused_signal\")\nsignal _gogo_data_changed\n")
 	if _module.data_shape:
 		_writer.append("\nconst _GOGO_DATA_SHAPE_"+_file.name.sha256_text().substr(0,16)+" = true\n")
 		_writer.append("\nfunc to_data():\n"+_module.indentation+"return preload("+_resource(Data)+").to_data(self)\n")
@@ -78,13 +81,14 @@ func emit() -> MappedWriter:
 		_writer.append("\nconst _GOGO_DATA_TYPES_"+_file.name.sha256_text().substr(0,16)+" = {")
 		for name in _module.data_types: _writer.append(_string(name)+": "+_module.data_types[name]+",")
 		_writer.append("}\n")
-	if _module.completion_signal: _writer.append("\nsignal render_complete\n")
+	if _module.completion_signal: _writer.append("\n@warning_ignore(\"unused_signal\")\nsignal render_complete\n")
 	for declaration in _module.component_ids:
 		var name: String = declaration.name
 		var type: String = declaration.type
 		var event := name+"_changed"
 		var indent := _module.indentation
-		_writer.append("\nsignal "+event+"(previous: "+type+", value: "+type+")\n",declaration.span)
+		_writer.append("\n@warning_ignore(\"unused_signal\")\n")
+		_writer.append("signal "+event+"(previous: "+type+", value: "+type+")\n",declaration.span)
 		_writer.append("var "+name+": "+type+" = null:\n",declaration.span)
 		_writer.append(indent+"get:\n"+indent.repeat(2)+"preload("+_resource(State)+").observe(self, &"+_string(event)+")\n",declaration.span)
 		_writer.append(indent.repeat(2)+"return "+name+" if is_instance_valid("+name+") else null\n",declaration.span)

@@ -14,6 +14,8 @@ var _identity_commit := false
 		if value==next: return
 		value = next
 		_identity_changed()
+func _supports_auto_repeat() -> bool:
+	return false
 func _init() -> void:
 	super._init()
 	background_color = "transparent"

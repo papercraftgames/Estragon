@@ -59,3 +59,39 @@ colors remain authoritative and palette changes do not invalidate layout.
 
 Historical L04/S02/S04 evidence records the names and palette tested at that
 time. D07 verification is separate; it does not rewrite those historical facts.
+
+## Hold and repeat
+
+`button_down()` signals the start of an accepted primary pointer or focused
+`ui_accept` key hold. `button_up()` ends that hold, including cancellation.
+`pressed()` is the activation signal. A completed short click sends
+`button_down → button_up → pressed`; cancellation sends `button_up` without
+a release activation.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `auto_repeat` | `bool` | `false` |
+| `repeat_delay` | `float` seconds | `0.4` |
+| `repeat_interval` | `float` seconds | `0.08` |
+
+Set `auto_repeat` before starting a hold. The first repeat emits `pressed`
+after `repeat_delay`, then continues at `repeat_interval`. Release emits
+`button_up` with no additional activation once a repeat has fired.
+Both durations must be finite and strictly positive. Invalid assignments
+retain the last valid value. Turning repeat off stops the current timer.
+Timing changes apply the next time a delay or interval starts. Timing follows
+Godot's process frames and time scale, with at most one repeat per timer
+callback and no catch-up bursts.
+
+```gogo
+<Button text="Increment" auto_repeat={true}
+        repeat_delay={0.4} repeat_interval={0.08}
+        button_down={on_down} button_up={on_up} pressed={increment} />
+```
+
+Open [Counter.tscn](../examples/counter/Counter.tscn) and click or hold **+**.
+The same `pressed` handler increments the bindable count for both gestures.
+Toggle, Checkbox and Radio expose down/up and always activate only on a
+completed release, even if their inherited `auto_repeat` property is set.
+Unaliased Godot Button keeps its native API and behavior. See
+[focus and cancellation](FOCUS_KEYBOARD.md#button-holds) for routing details.

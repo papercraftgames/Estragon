@@ -29,13 +29,21 @@ OFF still respects explicit line breaks. WORD can overflow on an unbreakable wor
 
 `EstragonButton` (`runtime/node/button.gd`) extends Text. Alias it explicitly when using the short `Button` tag. The unaliased tag resolves to Godot Button. Button adds `disabled: bool = false`, `focus_mode: int = Control.FOCUS_ALL`, and local `hover_background_color` (`#505050`), `pressed_background_color` (`#252525`) and `disabled_background_color` (`#303030`). The default background is `#383838` with 14px horizontal and 8px vertical padding.
 
-Connect **`pressed()`**, **`focus_entered()`**, and **`focus_exited()`** to named handlers. Completed primary activation or focused `ui_accept` invokes the same pressed path. Cancellation, focus loss and disabling cancel activation. Native overlapping Control input keeps normal GUI priority.
+Connect **`button_down()`**, **`button_up()`**, **`pressed()`**, **`focus_entered()`**, and **`focus_exited()`** to named handlers. Accepted primary pointer or focused `ui_accept` input sends down at the start and up at the end, including cancellation. A completed short click sends down, up, then pressed. Native overlapping Controls keep GUI priority.
+
+| Property | Type and default |
+| --- | --- |
+| `auto_repeat` | Bool `false` |
+| `repeat_delay` | Float `0.4` seconds |
+| `repeat_interval` | Float `0.08` seconds |
+
+Set `auto_repeat` to emit `pressed()` after the delay and again at each interval. Releasing after a repeat sends only up. Leaving the hit area suspends repeat and reentry restarts the delay. Disabling, hiding, losing focus or cancellation ends the hold. Durations accept finite positive values. Try holding **+** in the [native Counter](/examples/counter/).
 
 ## Toggle and Checkbox
 
 `EstragonToggle` (`runtime/node/toggle.gd`) extends Button. `EstragonCheckbox` (`runtime/node/checkbox.gd`) extends Toggle. Both add `value: bool = false` and **`value_changed(previous: bool, value: bool)`** with two Bool arguments. `checked_background_color` controls the checked skin. Toggle uses a checked color of `#227a60` by default and paints a checked surface and underline. Checkbox paints a square/checkmark beside its label. A Checkbox's natural square is at least 16 logical pixels or the label font size.
 
-The normal `pressed` and focus signals remain available. Real Bool changes notify synchronously, including independent programmatic assignments. Link a typed observable Bool through the [implicit value contract](/api/data/#implicit-values).
+Down, up, pressed and focus signals remain available. Toggle, Checkbox and Radio always activate once on a completed release, even when `auto_repeat` is set. Real Bool changes notify synchronously, including independent programmatic assignments. Link a typed observable Bool through the [implicit value contract](/api/data/#implicit-values).
 
 ## Common focus methods
 

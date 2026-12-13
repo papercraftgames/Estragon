@@ -11,12 +11,15 @@ const TextDelegate = preload("../TextDelegate.gd")
 @bindable var show_first: bool = true
 @bindable var reversed: bool = false
 @bindable var selected: bool = false
-var clicks: int = 0
+@bindable var clicks: int = 0
 var native_clicks: int = 0
+var hold_events: Array[String] = []
 func clicked(): clicks += 1
 func native_clicked(): native_clicks += 1
+func hold_started(): hold_events.append("down")
+func hold_ended(): hold_events.append("up")
 func first() -> Element:
-    return <Button key="first" name="First" text="Estragon Button" width="300px" pressed={self.clicked} />
+    return <Button key="first" name="First" text={"Estragon Button: %d" % self.clicks} width="300px" auto_repeat repeat_delay={0.25} repeat_interval={0.12} button_down={self.hold_started} button_up={self.hold_ended} pressed={self.clicked} />
 func toggle() -> Element:
     return <Toggle key="toggle" name="Toggle" text="Estragon Toggle" width="300px" value={self.selected} />
 func build_view() -> Element:
@@ -29,4 +32,5 @@ func build_view() -> Element:
             <TextDelegate name="Prototype" width="360px" height="44px" />
         </VBox>
         <Text text="The text delegate is a bounded prototype, not Input." font_size={18} />
+        {<MeshInstance3D id="cube" rotation_degrees={Vector3(0, self.clicks * 10, 0)} mesh={BoxMesh.new()} /> if self.show_first else null}
     </Entry>
