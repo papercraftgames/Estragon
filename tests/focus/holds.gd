@@ -73,6 +73,14 @@ func run():
 	check(events==["down"] and target._repeat_timer==null,"default pointer hold waits for release without a timer")
 	await mouse(target,false)
 	check(events==["down","up","pressed"],"ordinary pointer down/up precede one activation")
+	target.focus_mode = Control.FOCUS_NONE
+	reset_trace()
+	await mouse(target,true)
+	target.width = 190
+	await frames()
+	await mouse(target,false)
+	check(events==["down","up","pressed"] and not target.has_focus(),"focus-none pointer hold survives an eligible layout change")
+	target.focus_mode = Control.FOCUS_ALL
 	target.auto_repeat = true
 	reset_trace()
 	await click(target)
@@ -245,6 +253,18 @@ func run():
 	entry.add_child(restored)
 	await frames()
 	check(restored.auto_repeat and restored.repeat_delay==DELAY and restored.repeat_interval==INTERVAL and restored._repeat_timer==null and restored.get_child_count(true)==1,"packed reload saves timings and only recreates the native focus endpoint")
+
+	var another_entry = Entry.new()
+	another_entry.position.x = 300
+	another_entry.width = 200
+	root.add_child(another_entry)
+	reset_trace()
+	await mouse(packed_target,true)
+	packed_target.reparent(another_entry,false)
+	await mouse(packed_target,false)
+	check(events==["down","up"] and not entry._get_pointer_router().has_capture(),"entry transfer ends the old hold without a release activation")
+	another_entry.queue_free()
+	await frames()
 
 	await controls(entry)
 	await clips()

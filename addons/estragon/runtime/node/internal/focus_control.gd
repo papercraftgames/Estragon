@@ -61,7 +61,7 @@ func _gui_input(event: InputEvent) -> void:
 	var host = _estragon_focus_host()
 	if event.echo: return
 	if event.pressed:
-		if host._hold == host.Hold.NONE and host._can_activate(host.Hold.KEYBOARD):
+		if host._can_begin_hold(host.Hold.KEYBOARD):
 			held_key = event.keycode
 			host._begin_hold(host.Hold.KEYBOARD)
 	elif host._hold == host.Hold.KEYBOARD and held_key == event.keycode:

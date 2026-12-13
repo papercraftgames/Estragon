@@ -43,7 +43,9 @@ the held style clears. If the pointer reenters before release, it starts the
 full repeat delay again. Releasing outside ends the hold. A valid release
 after reentry still activates once if the hold has never repeated.
 Callbacks can disable, hide or unmount the button. The current hold is
-checked before another activation or timer is scheduled.
+checked before another activation or timer is scheduled. If a callback
+ends the hold while down or pressed is being delivered, up follows after
+every listener has received the signal in progress.
 
 The repeat timer processes only during an enabled hold. Native keyed movement
 within the same layout keeps the existing Node and signal connections. Native

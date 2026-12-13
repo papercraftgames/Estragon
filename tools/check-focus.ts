@@ -49,6 +49,9 @@ for(const selection of options.engines){
   let source=fs.readFileSync(path.join(ROOT,'examples/focus/Focus.gogo'),'utf8').replaceAll('../../../addons/estragon',path.posix.relative('app/generated',addon));
   source+='\nfunc _ready() -> void:\n    if OS.get_environment("UI01_EDITOR")=="1": _focus_probe.call_deferred()\nfunc _focus_probe() -> void:\n    var probe = preload("res://tests/focus/game.gd").new()\n    await probe.run(self)\n';
   fs.writeFileSync(path.join(box.project,'app/Focus.gogo'),source);
+  const counter=fs.readFileSync(path.join(ROOT,'tests/native_compiler/CounterMaterial.gogo'),'utf8')
+   .replaceAll('../../addons/estragon',path.posix.relative('app/generated',addon));
+  fs.writeFileSync(path.join(box.project,'app/CounterMaterial.gogo'),counter);
   fs.writeFileSync(path.join(box.project,'app/TextDelegate.gd'),fs.readFileSync(path.join(ROOT,'examples/focus/TextDelegate.gd'),'utf8').replace('../../addons/estragon','res://'+addon));
   fs.copyFileSync(path.join(ROOT,'examples/focus/TextDelegate.gd.uid'),path.join(box.project,'app/TextDelegate.gd.uid'));
   writeJSON(path.join(box.project,'gogo.config.json'),{version:1,source_roots:['app']});
@@ -58,6 +61,7 @@ for(const selection of options.engines){
   await run('holds',[...args,...graphics,'--script','res://tests/focus/holds.gd'],'SDK_BATCH_HOLDS_OK');
   await run('build',[...args,'--headless','--script','res://tests/focus/build.gd'],'UI01_BUILD_OK');
   await run('scene',[...args,...graphics,'--script','res://tests/focus/scene.gd'],'UI01_SCENE_OK');
+  await run('counter-hold',[...args,...graphics,'--script','res://tests/focus/counter_hold_scene.gd'],'SDK_BATCH_COUNTER_OK');
   results.import=await indexProject(box,box.project,path.join(out,'import.log'),['--audio-driver','Dummy']);
   writeJSON(path.join(out,'results.json'),results);
   if((results.import as {status:string}).status!=='PASS')throw Error('Clean import failed');
@@ -67,9 +71,10 @@ for(const selection of options.engines){
   box.env.UI01_EDITOR='1';
   for(const stage of ['editor','editor-restart'])await run(stage,[...args,...graphics,'--editor'],'UI01_EDITOR_OK');
   for(const [file,hash]of Object.entries(packed.manifest.files))if(sha256(path.join(installed,file))!==hash)throw Error('Installed bytes/UID changed: '+file);
-  for(const name of ['Focus']){
+  for(const name of ['Focus','CounterMaterial']){
    const generated=path.join(box.project,'app/generated',name+'.gd'),source=path.join(box.project,'app',name+'.gogo'),map=JSON.parse(fs.readFileSync(generated+'.map.json','utf8'));
-   if(map.sourceContent!==fs.readFileSync(source,'utf8')||map.generatedHash!==sha256(generated)||map.sourceName!=='app/'+name+'.gogo'||sha256(generated+'.uid')!==sha256(path.join(ROOT,'examples/focus/generated',name+'.gd.uid')))throw Error('Stale map or changed UID '+name);
+   if(map.sourceContent!==fs.readFileSync(source,'utf8')||map.generatedHash!==sha256(generated)||map.sourceName!=='app/'+name+'.gogo')throw Error('Stale map '+name);
+   if(name==='Focus'&&sha256(generated+'.uid')!==sha256(path.join(ROOT,'examples/focus/generated',name+'.gd.uid')))throw Error('Changed UID '+name);
   }
   results.immutable={status:'PASS',sourceHead:packed.manifest.sourceHead,direct_yarn:true,installed_bytes_unchanged:true,canonical_uids:packed.manifest.canonical_uids,tarball_sha256:packed.manifest.tarball_sha256};
  }finally{

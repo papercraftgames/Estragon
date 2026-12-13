@@ -42,6 +42,8 @@ var _hold := Hold.NONE
 var _hold_revision := 0
 var _hold_repeats := false
 var _did_repeat := false
+var _emitting_hold_signal := false
+var _pending_button_up := false
 var _repeat_timer: Timer
 const ESTRAGON_BUTTON_STYLE := true
 var hover_background_color: Variant = Color("#505050"):
@@ -132,10 +134,7 @@ func _sync_focus(_size: Vector2 = Vector2.ZERO) -> void:
 	_focus_control.position = Vector2.ZERO
 	_focus_control.size = layout_size
 	_focus_control.focus_mode = Control.FOCUS_NONE if _input_disabled() else focus_mode
-	if not Focus.eligible(_focus_control):
-		var control := _focus_control
-		control.release_focus()
-		if is_instance_valid(control) and control.is_inside_tree(): control.cancel()
+	if not Focus.eligible(_focus_control): _focus_control.release_focus()
 func grab_focus() -> void:
 	if is_instance_valid(_focus_control) and Focus.eligible(_focus_control): _focus_control.grab_focus()
 func release_focus() -> void:
@@ -168,6 +167,9 @@ func _can_activate(source: Hold) -> bool:
 	var router = _router.get_ref() if _router != null else null
 	return router != null and router.is_over(self)
 
+func _can_begin_hold(source: Hold) -> bool:
+	return _hold == Hold.NONE and not _emitting_hold_signal and _can_activate(source)
+
 func _begin_hold(source: Hold) -> void:
 	_hold = source
 	_hold_revision += 1
@@ -175,9 +177,7 @@ func _begin_hold(source: Hold) -> void:
 	_hold_repeats = auto_repeat and _supports_auto_repeat() and not get_tree().paused
 	_did_repeat = false
 	_queue_style_redraw()
-	var button: WeakRef = weakref(self)
-	button_down.emit()
-	if button.get_ref() == null or _hold == Hold.NONE or _hold_revision != revision: return
+	if not _emit_hold_signal(button_down) or _hold == Hold.NONE or _hold_revision != revision: return
 	if not _can_activate(source) or _hold_repeats and get_tree().paused:
 		_cancel_hold()
 		return
@@ -189,13 +189,29 @@ func _finish_hold(activate: bool) -> void:
 	var revision := _hold_revision
 	var should_activate := activate and not _did_repeat
 	_hold = Hold.NONE
+	_hold_repeats = false
 	if source == Hold.KEYBOARD and is_instance_valid(_focus_control): _focus_control.held_key = 0
 	_stop_repeat()
 	_queue_style_redraw()
+	# A callback can end the hold during down or pressed. Clear capture and
+	# time immediately, then let all listeners receive the current signal
+	# before any of them receive up. Native listener order can vary.
+	if _emitting_hold_signal:
+		_pending_button_up = true
+		return
+	if _emit_hold_signal(button_up) and should_activate and _hold_revision == revision and _can_activate(source):
+		_emit_hold_signal(pressed)
+
+func _emit_hold_signal(event: Signal) -> bool:
 	var button: WeakRef = weakref(self)
-	button_up.emit()
-	if button.get_ref() != null and should_activate and _hold_revision == revision and _can_activate(source):
-		pressed.emit()
+	_emitting_hold_signal = true
+	event.emit()
+	if button.get_ref() == null: return false
+	_emitting_hold_signal = false
+	if _pending_button_up:
+		_pending_button_up = false
+		return _emit_hold_signal(button_up)
+	return true
 
 func _stop_repeat() -> void:
 	if is_instance_valid(_repeat_timer): _repeat_timer.stop()
@@ -216,10 +232,8 @@ func _repeat_timeout() -> void:
 		_cancel_hold()
 		return
 	var revision := _hold_revision
-	var button: WeakRef = weakref(self)
 	_did_repeat = true
-	pressed.emit()
-	if button.get_ref() == null or _hold == Hold.NONE or _hold_revision != revision: return
+	if not _emit_hold_signal(pressed) or _hold == Hold.NONE or _hold_revision != revision: return
 	if _hold == Hold.POINTER and not _hovered: return
 	if not _can_activate(_hold):
 		_cancel_hold()

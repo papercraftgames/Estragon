@@ -147,7 +147,7 @@ func _generated_signals() -> void:
 	var clean := _run(baseline)
 	_expect(clean.records.is_empty() and clean.get("native_details",[]).is_empty(),"valid repeat Counter emits no live diagnostic")
 	_expect(clean.coverage.native==("checked" if native else "unavailable"),"generated signal fix preserves capability reporting")
-	var button_row := baseline.left(baseline.find('<Button text="Increment"')).count("\n")
+	var button_row := baseline.left(baseline.find('<Button name="Increment"')).count("\n")
 	var lines := baseline.split("\n")
 	var column := lines[button_row].find("<Button")+8
 	var choices := Completion.new().candidates(baseline,COUNTER,Lexical.new(),button_row,column)
