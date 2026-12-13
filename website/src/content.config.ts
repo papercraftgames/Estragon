@@ -21,6 +21,27 @@ const site = defineCollection({
       statement: z.string(),
       intro: z.string(),
     }),
+    ide: z.object({
+      label: z.string().min(1),
+      title: z.string().min(1),
+      tagline: z.string().min(1),
+      summary: z.string().min(1),
+      availability: z.string().min(1),
+      releases: link,
+      repository: link,
+      capabilities: z.array(z.object({
+        title: z.string().min(1),
+        description: z.string().min(1),
+      })).length(3),
+      screenshot: z.object({
+        src: z.string().startsWith('/ide/media/'),
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+        alt: z.string().min(1),
+        caption: z.string().min(1),
+        source: link,
+      }),
+    }),
     example: z.object({
       heading: z.tuple([z.string(), z.string()]),
       summary: z.string(),

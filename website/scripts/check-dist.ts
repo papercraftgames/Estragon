@@ -39,6 +39,8 @@ const manifestPath = 'docs/source-manifest.json';
 const demoRoutes = ['/demos/', '/demos/go-do/', '/demos/counter/'];
 const counterRevision = 'ab6b1c337441af80aa402b6023c35155dcaee7c1';
 const goDoRevision = '640ed698ab14b1c2ca6c2f023dfc9c3407db8445';
+const ideAsset = 'ide/media/estragon-ide-scene.png';
+const ideOrigin = 'https://github.com/papercraftgames/estragon-ide/blob/1e22be663133f644ae6699981bddc4f725949d93/docs/evidence/ide-uxr-07/scene-dark.png';
 const demoAssets = [
   'demos/media/go-do-workspace.png',
   ...['index.html', 'index.js', 'index.wasm', 'index.pck', 'index.audio.worklet.js',
@@ -74,6 +76,7 @@ const allowed = [
   ...[...documentation.keys()].map(route => route.slice(1) + 'index.html'),
   ...demoRoutes.map(route => route.slice(1) + 'index.html'),
   ...demoAssets,
+  ideAsset,
   ...css,
   findAsset(/^_astro\/CopyButton\.[\w.-]+\.js$/),
   findAsset(/^_astro\/CounterStage\.[\w.-]+\.js$/),
@@ -105,6 +108,13 @@ for (const line of demoChecksums) {
   assert.equal(createHash('sha256').update(data).digest('hex'), digest, asset);
   verifiedDemoAssets.add(asset);
 }
+const idePNG = readFileSync(new URL(ideAsset, dist));
+assert.deepEqual(idePNG, readFileSync(new URL('website/public/' + ideAsset, repo)));
+assert.equal(createHash('sha1').update(`blob ${idePNG.length}\0`).update(idePNG).digest('hex'),
+  'de78e66960ad67018cd66d56ef6bd785ea3f8f7b', 'IDE capture differs from the reviewed upstream Git blob');
+assert.equal(idePNG.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+assert.equal(idePNG.readUInt32BE(16), 1440);
+assert.equal(idePNG.readUInt32BE(20), 900);
 const artifactBytes = [...output].reduce((bytes, file) => bytes + statSync(new URL(file, dist)).size, 0);
 const directories = new Set(allowed.flatMap(file => {
   const parents = [];
@@ -247,6 +257,21 @@ for (const [route, entry] of documentation) {
 const home = pages.get('/')!.nodes;
 assert.equal(text(home.find(node => node.tagName === 'h1')!).replace(/\s+/g, ' ').trim(), 'Build without waiting.');
 for (const route of ['/docs/', '/api/', '/examples/', '/demos/']) assert(select(home, 'a', 'href', route), `Missing homepage link: ${route}`);
+const ideFeature = select(home, 'section', 'id', 'ide');
+assert(ideFeature && attr(ideFeature, 'aria-labelledby') === 'ide-title');
+const ideNodes = elements(ideFeature);
+assert.equal(text(select(ideNodes, 'h2', 'id', 'ide-title')!), 'Estragon IDE.');
+for (const href of ['https://github.com/papercraftgames/estragon-ide/releases', 'https://github.com/papercraftgames/estragon-ide', ideOrigin, '/' + ideAsset]) {
+  assert(select(ideNodes, 'a', 'href', href), `Missing IDE showcase link: ${href}`);
+}
+const ideImage = select(ideNodes, 'img', 'src', '/' + ideAsset);
+assert(ideImage && attr(ideImage, 'alt') === 'Estragon IDE dark workspace with a live 3D scene, node hierarchy, transform handles and property inspector.');
+assert.equal(attr(ideImage, 'width'), '1440');
+assert.equal(attr(ideImage, 'height'), '900');
+for (const [route, { nodes }] of pages) {
+  const nav = select(nodes, 'nav', 'aria-label', 'Main navigation');
+  assert(nav && select(elements(nav), 'a', 'href', '/#ide'), `Missing IDE navigation on ${route}`);
+}
 const showcase = pages.get('/demos/')!.nodes;
 for (const route of demoRoutes.slice(1)) assert(select(showcase, 'a', 'href', route), `Missing demo link: ${route}`);
 const goDo = pages.get('/demos/go-do/')!.nodes;

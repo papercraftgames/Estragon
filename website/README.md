@@ -67,6 +67,18 @@ The ordinary Astro build copies the reviewed static files. Use the separate
 The [WEB-04 review evidence](evidence/web04/README.md) records the layout
 comparison, native capture provenance and browser behavior.
 
+## Estragon IDE showcase
+
+The homepage IDE feature uses typed content in `src/content/site/home.md` and
+`src/components/IDEFeature.astro`. It links to the separate public IDE repository
+and its releases collection, including prereleases. The bundled
+`public/ide/media/estragon-ide-scene.png` is the original 1440 × 900 native development capture
+from [the reviewed IDE revision](https://github.com/papercraftgames/estragon-ide/blob/1e22be663133f644ae6699981bddc4f725949d93/docs/evidence/ide-uxr-07/scene-dark.png), Git blob
+`de78e66960ad67018cd66d56ef6bd785ea3f8f7b`. It is not a mockup or a claim to depict the latest binary.
+The dist check verifies the original blob digest, image dimensions, alternative
+text, release and repository links, and site-wide navigation anchor. Replace a
+capture only with reviewed native evidence and update the metadata and checks.
+
 ## Artwork and LondonTwo
 
 The [approved Threshold reference](../Assets/Website/estragon-threshold.html) stays

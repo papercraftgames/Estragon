@@ -1,0 +1,138 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  ide: CollectionEntry<'site'>['data']['ide'];
+}
+
+const { ide } = Astro.props;
+const { screenshot } = ide;
+---
+
+<section class="ide-feature frame" id="ide" aria-labelledby="ide-title">
+  <div class="ide-header">
+    <div class="ide-identity">
+      <p class="eyebrow">{ide.label}</p>
+      <h2 id="ide-title">{ide.title}</h2>
+      <p class="ide-tagline">{ide.tagline}</p>
+    </div>
+    <div class="ide-intro">
+      <p class="ide-summary">{ide.summary}</p>
+      <div class="ide-actions">
+        <a class="ide-download" href={ide.releases.href}>{ide.releases.label} <span aria-hidden="true">↗</span></a>
+        <a class="ide-repository" href={ide.repository.href}>{ide.repository.label} <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="ide-availability">{ide.availability}</p>
+    </div>
+  </div>
+  <figure class="ide-figure">
+    <div class="ide-stage">
+      <a class="ide-capture" href={screenshot.src} aria-label="Open full-size Estragon IDE screenshot">
+        <img src={screenshot.src} width={screenshot.width} height={screenshot.height}
+          alt={screenshot.alt} loading="lazy" decoding="async" />
+      </a>
+    </div>
+    <figcaption>
+      <span>{screenshot.caption}</span>
+      <a href={screenshot.source.href}>{screenshot.source.label} <span aria-hidden="true">↗</span></a>
+    </figcaption>
+  </figure>
+  <ul class="ide-capabilities" aria-label="Estragon IDE capabilities">
+    {ide.capabilities.map(capability => (
+      <li><strong>{capability.title}.</strong><p>{capability.description}</p></li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .ide-feature {
+    margin-top: clamp(3rem, 7vw, 6.25rem);
+    border-top: 5px solid var(--ink);
+    padding-top: clamp(1.375rem, 3.6vw, 3.25rem);
+  }
+  .ide-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(1.5rem, 5vw, 5rem);
+  }
+  .ide-identity { display: grid; gap: clamp(.75rem, 1.4vw, 1.25rem); container-type: inline-size; }
+  .ide-identity h2 {
+    font: 400 min(7.125rem, 13.1cqi)/.98 var(--display);
+    overflow-wrap: anywhere;
+    letter-spacing: -.02em;
+  }
+  .ide-tagline {
+    font-size: clamp(1.125rem, 2.1vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -.04em;
+  }
+  .ide-intro { display: grid; gap: 1rem; max-width: 39rem; justify-self: end; }
+  .ide-summary { font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.5; max-width: 44ch; }
+  .ide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem 1.25rem; }
+  .ide-download, .ide-repository {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .9rem;
+    min-height: 48px;
+    padding: .625rem .875rem;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    font-size: .875rem;
+    font-weight: 700;
+    text-decoration: none;
+    max-width: 100%;
+  }
+  .ide-download { background: var(--ink); color: var(--paper); }
+  .ide-download:focus-visible { outline-color: var(--ink); }
+  .ide-download:hover { background: var(--paper); color: var(--ink); }
+  .ide-repository:hover { background: var(--ink); color: var(--paper); }
+  .ide-repository:focus-visible { outline-color: var(--ink); }
+  .ide-availability { color: var(--gray); font-size: .8125rem; }
+  .ide-figure { margin-top: clamp(1.5rem, 3.5vw, 3rem); }
+  .ide-stage {
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    padding: clamp(.5rem, 2.8vw, 2.75rem);
+  }
+  .ide-capture {
+    display: block;
+    width: min(100%, 1440px);
+    margin-inline: auto;
+    color: var(--paper);
+    border: 1px solid #737373;
+  }
+  .ide-capture img { width: 100%; height: auto; }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    padding-top: .75rem;
+    font-size: .8125rem;
+    color: var(--gray);
+  }
+  figcaption a { color: var(--ink); }
+  .ide-capabilities {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(1rem, 3vw, 3rem);
+    padding: 0;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    list-style: none;
+  }
+  .ide-capabilities li { border-top: 1px solid var(--rule); padding-top: .875rem; min-width: 0; }
+  .ide-capabilities strong { display: block; font-size: 1.125rem; margin-bottom: .375rem; }
+  .ide-capabilities p { color: var(--gray); max-width: 32ch; }
+  @media (max-width: 800px) {
+    .ide-header { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .ide-identity h2 { font-size: min(5.5rem, 14cqi); }
+    .ide-intro { justify-self: start; }
+  }
+  @media (max-width: 620px) {
+    .ide-actions { align-items: stretch; flex-direction: column; }
+    .ide-actions a { width: fit-content; }
+    .ide-capabilities { grid-template-columns: minmax(0, 1fr); gap: .875rem; }
+  }
+</style>
