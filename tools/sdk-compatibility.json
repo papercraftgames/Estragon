@@ -1,0 +1,12 @@
+{
+  "engines": ["4.7.stable.official.5b4e0cb0f"],
+  "protocols": {
+    "worker": 1,
+    "language": 1,
+    "live": 1,
+    "source_queries": 1,
+    "application_rename": 1,
+    "source_provenance": 1,
+    "semantic_diagnostics": 1
+  }
+}

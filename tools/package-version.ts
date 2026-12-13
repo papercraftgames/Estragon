@@ -5,7 +5,7 @@ import { ROOT } from './compat-kit.ts';
 export const DEVELOPMENT_VERSION='0.0.0-dev';
 export const OVERLAY_RECIPE='estragon-tag-overlay-v1';
 export function tagVersion(tag:unknown):string {
-    if(typeof tag!=='string' || tag.length>100 || !/^v0\.(0|[1-9]\d*)\.(0|[1-9]\d*)-beta\.(0|[1-9]\d*)$/.test(tag))throw Error('Unsupported prerelease tag');
+    if(typeof tag!=='string' || tag.length>100 || tag.trim()!==tag || !/^v0\.(0|[1-9]\d*)\.(0|[1-9]\d*)-beta\.(0|[1-9]\d*)$/.test(tag))throw Error('Unsupported prerelease tag');
     if(tag.slice(1).split(/[.-]/).filter(v=>/^\d+$/.test(v)).some(v=>!Number.isSafeInteger(Number(v))))throw Error('Unsafe version component');
     return tag.slice(1);
 }

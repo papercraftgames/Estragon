@@ -2,6 +2,8 @@
 
 ## Shared SDK
 
+**SDK-DISCOVERY-01 [#318](https://github.com/papercraftgames/Estragon/issues/318)** publishes the [versioned SDK discovery descriptor](SDK_RELEASE_DISCOVERY.md) through the existing addon ZIP workflow. Verify exact tag/artifact identity, the initial native compatibility contract and safe resumable publication. The [one-time IDE consumer](https://github.com/papercraftgames/estragon-ide/issues/124) follows the shared contract and caps the normal picker at ten eligible versions. The owner controls merge and release.
+
 **SDK-BATCH-01 [#316](https://github.com/papercraftgames/Estragon/issues/316)** delivers [Button hold and opt-in repeat](BUTTON_IMPORTS.md#hold-and-repeat) ([#314](https://github.com/papercraftgames/Estragon/issues/314)) with [compiler-owned signal warning correction](SEMANTIC_DIAGNOSTICS.md#records-and-coverage) ([#315](https://github.com/papercraftgames/Estragon/issues/315)). Verify real pointer/key input, retained Counter-style composition and native diagnostics on both approved Linux pins in [one SDK delivery](evidence/SDK_BATCH_01.md). IDE catalog adoption follows separately after SDK publication.
 
 **LANG-DIAG-01 [#312](https://github.com/papercraftgames/Estragon/issues/312)** connects exact authored overlays to the shared compiler frontend, guarded native analyzer and stock Godot diagnostics presentation. Verify owner Counter cases, dependency and revision changes, execution sentinels and unchanged build transactions on the two approved Linux engines. Deliver this upstream SDK capability before IDE adoption. [Contract](SEMANTIC_DIAGNOSTICS.md)
