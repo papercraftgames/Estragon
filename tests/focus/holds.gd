@@ -143,6 +143,21 @@ func run():
 	paused = false
 	await mouse(target,false)
 	check(events==["down","up"] and target._repeat_timer.is_stopped(),"pause cancels capture with no activation on resume")
+	entry.process_mode = Node.PROCESS_MODE_ALWAYS
+	reset_trace()
+	await mouse(target,true)
+	paused = true
+	paused = false
+	await mouse(target,false)
+	check(events==["down","up"],"pause cancels repeat even when the button can still process")
+	paused = true
+	reset_trace()
+	await mouse(target,true)
+	await create_timer(DELAY*1.5).timeout
+	await mouse(target,false)
+	paused = false
+	entry.process_mode = Node.PROCESS_MODE_INHERIT
+	check(events==["down","up","pressed"],"a process-always pause menu can still receive an ordinary click")
 	reset_trace()
 	await mouse(target,true)
 	target.process_mode = Node.PROCESS_MODE_DISABLED

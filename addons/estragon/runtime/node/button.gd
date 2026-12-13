@@ -11,6 +11,13 @@ const FocusControl = preload("internal/focus_control.gd")
 const Focus = preload("internal/focus.tres")
 enum Hold { NONE, POINTER, KEYBOARD }
 
+class RepeatTimer extends Timer:
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_PAUSED:
+			var button = get_parent()
+			if button != null and button._hold != Hold.NONE and button._hold_repeats:
+				button._cancel_hold()
+
 @export var auto_repeat: bool = false:
 	set(value):
 		auto_repeat = value
@@ -66,7 +73,7 @@ func _get_property_list() -> Array[Dictionary]:
 		if disabled == value: return
 		disabled = value
 		_queue_style_redraw()
-		var button := weakref(self)
+		var button: WeakRef = weakref(self)
 		_cancel_hold()
 		if button.get_ref() != null: _sync_focus()
 var _router: WeakRef
@@ -89,18 +96,20 @@ func _layout_scope_changed() -> void:
 		_focus_control.mouse_filter = Control.MOUSE_FILTER_PASS if PresentationHosts.is_presented(self) else Control.MOUSE_FILTER_IGNORE
 	var entry = get_layout_root()
 	var next = entry._get_pointer_router() if entry != null and entry.has_method("_get_pointer_router") else null
-	if _router != null and _router.get_ref() == next: return
 	var previous = _router.get_ref() if _router != null else null
+	if previous == next: return
+	_hold_revision += 1
 	_router = null
 	if next != null:
 		_router = weakref(next)
 		next.register_button(self)
 	if previous != null:
-		var button := weakref(self)
+		var keyboard := _hold == Hold.KEYBOARD
 		previous.unregister_button(self)
-		if button.get_ref() != null and _hold == Hold.KEYBOARD: _finish_hold(false)
+		if keyboard: _finish_hold(false)
 func _exit_tree() -> void:
 	if PresentationHosts.in_presentation_move(self): return
+	_hold_revision += 1
 	if is_instance_valid(_focus_control):
 		get_window().focus_exited.disconnect(_cancel_hold)
 		layout_applied.disconnect(_sync_focus)
@@ -152,7 +161,7 @@ func _supports_auto_repeat() -> bool:
 	return true
 
 func _can_activate(source: Hold) -> bool:
-	if not is_inside_tree() or is_queued_for_deletion() or not is_visible_in_tree() or not can_process() or get_tree().paused or _input_disabled():
+	if not is_inside_tree() or is_queued_for_deletion() or not is_visible_in_tree() or not can_process() or _input_disabled():
 		return false
 	if source == Hold.KEYBOARD:
 		return has_focus() and Focus.eligible(_focus_control)
@@ -163,14 +172,16 @@ func _begin_hold(source: Hold) -> void:
 	_hold = source
 	_hold_revision += 1
 	var revision := _hold_revision
-	_hold_repeats = auto_repeat and _supports_auto_repeat()
+	_hold_repeats = auto_repeat and _supports_auto_repeat() and not get_tree().paused
 	_did_repeat = false
 	_queue_style_redraw()
-	var button := weakref(self)
+	var button: WeakRef = weakref(self)
 	button_down.emit()
 	if button.get_ref() == null or _hold == Hold.NONE or _hold_revision != revision: return
-	if _can_activate(source): _schedule_repeat(repeat_delay)
-	else: _cancel_hold()
+	if not _can_activate(source) or _hold_repeats and get_tree().paused:
+		_cancel_hold()
+		return
+	if source != Hold.POINTER or _hovered: _schedule_repeat(repeat_delay)
 
 func _finish_hold(activate: bool) -> void:
 	if _hold == Hold.NONE: return
@@ -181,7 +192,7 @@ func _finish_hold(activate: bool) -> void:
 	if source == Hold.KEYBOARD and is_instance_valid(_focus_control): _focus_control.held_key = 0
 	_stop_repeat()
 	_queue_style_redraw()
-	var button := weakref(self)
+	var button: WeakRef = weakref(self)
 	button_up.emit()
 	if button.get_ref() != null and should_activate and _hold_revision == revision and _can_activate(source):
 		pressed.emit()
@@ -192,7 +203,8 @@ func _stop_repeat() -> void:
 func _schedule_repeat(seconds: float) -> void:
 	if not _hold_repeats: return
 	if not is_instance_valid(_repeat_timer):
-		_repeat_timer = Timer.new()
+		_repeat_timer = RepeatTimer.new()
+		_repeat_timer.process_mode = Node.PROCESS_MODE_PAUSABLE
 		_repeat_timer.one_shot = true
 		_repeat_timer.timeout.connect(_repeat_timeout)
 		add_child(_repeat_timer,false,Node.INTERNAL_MODE_BACK)
@@ -204,7 +216,7 @@ func _repeat_timeout() -> void:
 		_cancel_hold()
 		return
 	var revision := _hold_revision
-	var button := weakref(self)
+	var button: WeakRef = weakref(self)
 	_did_repeat = true
 	pressed.emit()
 	if button.get_ref() == null or _hold == Hold.NONE or _hold_revision != revision: return

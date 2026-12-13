@@ -120,7 +120,7 @@ func button_event(hovered, pressed: bool, point: Vector2) -> bool:
 	if pressed:
 		var hit: bool = hovered != null
 		if held == null and hovered != null and hovered._hold == hovered.Hold.NONE and hovered._can_activate(hovered.Hold.POINTER):
-			var capture := weakref(hovered)
+			var capture: WeakRef = weakref(hovered)
 			_captured = capture
 			hovered.grab_focus()
 			if _captured == capture and capture.get_ref() != null and hovered._hold == hovered.Hold.NONE and hovered._can_activate(hovered.Hold.POINTER):

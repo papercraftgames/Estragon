@@ -171,7 +171,7 @@ func _generated_signals() -> void:
 	OS.call("add_logger",logger)
 	var validated := Validation.validate(compiled,OUTPUT)
 	OS.call("remove_logger",logger)
-	_expect(validated.ok and logger.snapshot().is_empty(),"ordinary native validation produces no generated signal warnings")
+	_expect(EngineDebugger.is_active() and validated.ok and logger.snapshot().is_empty(),"ordinary native validation with warning delivery enabled produces no generated signal warnings")
 
 	var authored := baseline.replace("extends Node2D\n","extends Node2D\nsignal unused_changed\n")
 	authored += "\nfunc warning_sample():\n    var unused_sample := 1\n"

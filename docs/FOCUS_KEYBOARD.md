@@ -34,7 +34,9 @@ focus or Window focus, becoming disabled or unprocessable, pausing the tree,
 or leaving the live Entry ends the hold. Hiding, clipping that removes
 eligibility, and scrolling that intercepts input also stop repeat. A native
 Control that intercepts captured motion or release can end the hold without
-activation.
+activation. A button configured to process in a paused scene still supports
+ordinary release activation. Holds started while paused use that behavior
+without starting repeat.
 
 When routed pointer motion leaves the eligible hit area, repeat pauses and
 the held style clears. If the pointer reenters before release, it starts the

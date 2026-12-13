@@ -20,7 +20,7 @@ func _entered() -> void:
 func _exited() -> void:
 	var host = _estragon_focus_host()
 	if host == null: return
-	var button := weakref(host)
+	var button: WeakRef = weakref(host)
 	host._cancel_hold()
 	if button.get_ref() == null: return
 	host._queue_style_redraw()
