@@ -12,8 +12,8 @@ The baseline was `4497e587d1780c97a7e1193b7779142d02b914b8`.
 
 ## Published beta.68 baseline
 
-The npm tarball from
-[the beta.68 artifact](https://registry.npmjs.org/@papercraftgames/estragon/-/estragon-0.1.0-beta.68.tgz)
+The npm tarball for the beta.68 baseline from
+[`@papercraftgames/estragon`](https://www.npmjs.com/package/@papercraftgames/estragon)
 had SHA-256 `39c171cb23e3f4bcd4cd36994964a9b298e566aff5a1ffcf8663681274dfe663`.
 An isolated project used the tarball's `addons/estragon` and the baseline
 `tests/native_compiler/CounterMaterial.gogo` at `res://app/CounterMaterial.gogo`.
@@ -72,6 +72,12 @@ The website checks used Node 22.23.5. Astro reported zero diagnostics,
 and the artifact check verified 32 pages, 65 public files, 2,022 links
 and assets, 52 pinned excerpts and nine native examples.
 TypeScript and all 33 repository policy tests passed.
+
+The [first PR tooling run](https://github.com/papercraftgames/Estragon/actions/runs/49142379718/job/151170067278)
+rejected a version-specific npm tarball URL in this ledger. The baseline
+now identifies the artifact by its release label and digest. The
+tracked-file policy suite and `tools/check-routine-smoke.ts` on pinned
+Linux 4.7 passed before the documentation follow-up was pushed.
 
 ## Runtime and compiler results
 
