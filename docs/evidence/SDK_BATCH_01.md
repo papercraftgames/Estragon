@@ -109,4 +109,26 @@ inherited-field live initialization coverage still reports the previously
 documented limitation. The minimum engine lacks isolated semantic preflight
 and continues to use transactional actual-path validation.
 
-<!-- PAIRED_RESULTS -->
+## Rendered Counter captures
+
+The Linux software-GL captures show the focused, held Increment button
+at Count 5 with the 3D cube in the same live scene. These are viewport
+captures from the Counter runtime probe.
+
+| Capture | SHA-256 |
+| --- | --- |
+| [Linux 4.0.4](sdk-batch-01/counter-4.0.4.png) | `e7579c475bc1fd90b7141bdc069b4daa2d4a496569c37e15e9197d591f37d1f7` |
+| [Pinned Linux 4.7](sdk-batch-01/counter-4.7.png) | `117869c4c165c8f8b158917cf524b5059df30b654a0f054f6fa14ef47befe60e` |
+
+## Editor development runs
+
+The package runner passed both Play entry points and restart on 4.0.4.
+The first 4.7 editor start under the same runner hit a native SIGSEGV
+before the driver started. Godot's crash handler then reported a
+`cowdata.h` bounds failure. Both engines had already passed graphical
+runtime, hold, Counter and retained scene probes.
+
+The first 4.0.4 stock-diagnostics launch reached the rendered unknown
+attribute check before a native allocator failure. A second, concurrent
+run reached dependency switching then timed out. The paired live worker
+passed separately.
