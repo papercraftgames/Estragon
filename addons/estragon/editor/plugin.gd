@@ -169,6 +169,7 @@ func _refresh_generated_editors() -> void:
 
 func _filesystem_changed() -> void:
 	if Profile.is_enabled(): Profile.add("plugin.filesystem_changed")
+	if _services != null: _services.diagnostics_disk_changed()
 	_schedule()
 
 

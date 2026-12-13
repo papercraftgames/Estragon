@@ -17,17 +17,28 @@ var file: Source
 var resolver
 var current_module
 var native_contracts: Dictionary = {}
-func _init(source: Source) -> void:
+var authored_scope
+var local_handlers: Dictionary = {}
+var island_depth := 0
+func _init(source: Source, lexical = null) -> void:
 	file = source
 	resolver = Resolver.new(source)
+	authored_scope = lexical
 func validate(module: Model.Module) -> void:
 	current_module = module
 	resolver.scan(module)
+	if file.project!=null and file.project.source_only and authored_scope!=null:
+		var tokens: Array = authored_scope.tokens
+		for index in range(tokens.size()-2):
+			if tokens[index].text=="func" and tokens[index].span.start.column==1 and tokens[index+1].kind=="identifier":
+				local_handlers[tokens[index+1].text] = Resolver.parameter_bounds(tokens,index+2)
 	for part in module.parts: _node(part)
 func _node(node: Model.SyntaxNode) -> void:
 	if not file.diagnostics.is_empty(): return
 	if node is Model.GdExpression:
+		island_depth += 1
 		for part in node.parts: _node(part)
+		island_depth -= 1
 	elif node is Model.Component: _component(node)
 	elif node is Model.Layout:
 		for binding in node.bindings:
@@ -128,6 +139,7 @@ func _component(node: Model.Component) -> void:
 			_node(attribute.value)
 			continue
 		var name := attribute.name
+		var untyped: bool = properties.get(name,{}).get("source_untyped",false)
 		if name=="value" and (VisualStyle.marked(resolved.script,"ESTRAGON_RADIO") or VisualStyle.marked(resolved.script,"ESTRAGON_OPTION")) and attribute.value is Model.Literal and str(attribute.value.value).is_empty():
 			_error("Radio requires a nonempty String value identifier",attribute.value.span)
 			return
@@ -146,6 +158,10 @@ func _component(node: Model.Component) -> void:
 			attribute.type_name = "String"
 			continue
 		if attribute.kind=="boolean-shorthand":
+			if untyped:
+				file.analysis_notes.inferred_component_contract = true
+				attribute.type_name = "Variant"
+				continue
 			if name=="key" or signals.has(name) or not properties.has(name) or properties[name].type!=TYPE_BOOL or not NativeAttributes.writable(resolved.native,resolved.script,name,properties[name]):
 				_error("Valueless attribute requires a writable native Bool property: "+name,attribute.name_span)
 				return
@@ -177,10 +193,13 @@ func _component(node: Model.Component) -> void:
 					_error("Inline anonymous GGX handlers are not supported; use a named handler/Callable", token.span)
 					return
 				index = token.span.end.index
+			_handler_signature(attribute.value,signals[name])
+			if not file.diagnostics.is_empty(): return
 		elif name in GridDefinition.PLACEMENT and not properties.has(name):
 			attribute.kind = "placement"
 			attribute.type_name = "String" if attribute.value is Model.Literal and name=="area" else "Variant"
 		elif properties.has(name) and NativeAttributes.writable(resolved.native,resolved.script,name,properties[name]):
+			if untyped: file.analysis_notes.inferred_component_contract = true
 			attribute.type_name = "Variant" if Length.registered(resolved.script,name) or VisualStyle.registered(resolved.script,name) else _native_type(properties[name],resolved.native)
 			if attribute.type_name.is_empty():
 				_error("Unsupported Node property metadata: " + name, attribute.name_span)
@@ -228,11 +247,11 @@ func _component(node: Model.Component) -> void:
 			if is_length or is_color:
 				attribute.value.kind = "string-literal"
 				continue
-			if attribute.type_name not in ["String", "StringName"]:
+			if attribute.type_name not in ["String", "StringName"] and not untyped:
 				_error("Typed Node values require {GDScript expressions}; only strings may be quoted", attribute.value.span)
 				return
 			attribute.value.kind = "string-literal"
-			attribute.value.type_name = attribute.type_name
+			attribute.value.type_name = "String" if untyped else attribute.type_name
 		else:
 			_node(attribute.value)
 	var has_literal := node.children.any(func(child): return child is Model.Literal and not str(child.value).strip_edges().is_empty())
@@ -296,6 +315,35 @@ func _component(node: Model.Component) -> void:
 						return
 					sibling_names[name] = true
 	_static_keys(node.children,{})
+
+func _handler_signature(expression: Model.GdExpression, event: Dictionary) -> void:
+	if local_handlers.is_empty() or not (event.has("args") or event.has("arity")): return
+	var tokens := _expression_tokens(expression)
+	var explicit_self: bool = tokens.size()==3 and tokens[0].text=="self" and tokens[1].text=="."
+	if not explicit_self and (tokens.size()!=1 or island_depth>0): return
+	var name: String = tokens[-1].text
+	var bounds: Dictionary = local_handlers.get(name,{})
+	if bounds.is_empty(): return
+	var offset: int = expression.span.start.index
+	# Only certify a handler in a top-level method. A nested class or field
+	# initializer can have a different receiver with the same method name.
+	var in_method := false
+	for token in authored_scope.tokens:
+		if token.span.start.index>=offset: break
+		if token.span.start.column==1: in_method = token.text=="func"
+	if not in_method: return
+	if not explicit_self:
+		var scope: int = authored_scope._scope(offset)
+		while scope>0:
+			for preset in current_module.presets:
+				if preset.name==name and preset.scope==scope and preset.visible<=offset: return
+			for symbol in authored_scope.symbols:
+				if symbol.name==name and symbol.scope==scope and symbol.span.start.index<offset: return
+			scope = authored_scope.scopes[scope].parent
+	var emitted: int = event.arity if event.has("arity") else event.args.size()
+	if emitted<bounds.minimum or emitted>bounds.maximum:
+		_error("Callable arity does not match signal %s (%d emitted, handler accepts %d–%d)" %
+			[event.name,emitted,bounds.minimum,bounds.maximum],expression.span)
 
 # Inspect only statically simultaneous children. A conditional expression's
 # alternatives are validated at runtime; it must not create false duplicates.

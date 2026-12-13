@@ -1,5 +1,7 @@
 # Estragon work status and session handoff
 
+**LANG-DIAG-01 [#312](https://github.com/papercraftgames/Estragon/issues/312)** adds the [shared live semantic diagnostics API](SEMANTIC_DIAGNOSTICS.md) and stock editor typing feedback. The live issue and sole PR carry review state. See the [approved Linux evidence](evidence/LANG_DIAG_01.md). IDE adoption follows owner-reviewed SDK publication.
+
 CORE [#306](https://github.com/papercraftgames/Estragon/issues/306) makes
 [literal GGX IDs observable native references](COMPONENT_IDS.md). Verify
 retained behavior components, coherent ID publication, external lifecycle

@@ -16,6 +16,7 @@ const Completion = preload("completion.gd")
 const Source = preload("../compiler/source.gd")
 const Parser = preload("../compiler/parser.gd")
 const Bindable = preload("../compiler/bindable.gd")
+const DiagnosticJob = preload("diagnostic_job.gd")
 const GUTTER := "Estragon diagnostics"
 var interface: EditorInterface
 var navigation: RefCounted
@@ -23,6 +24,14 @@ var entries: Dictionary = {}
 var _timer: Timer
 var _active := true
 var _generation := 0
+var _diagnostic_job := DiagnosticJob.new()
+var _diagnostic_thread: Thread
+var _diagnostic_request: Dictionary = {}
+var _diagnostic_id := 0
+var _diagnostic_revision := 0
+var _disk_revision := 0
+var _dependencies: Dictionary = {}
+var last_diagnostics: Dictionary = {}
 func _init(editor_interface: EditorInterface, navigator: RefCounted) -> void:
 	interface = editor_interface
 	navigation = navigator
@@ -32,6 +41,7 @@ func _ready() -> void:
 	_timer.wait_time = 0.45
 	_timer.timeout.connect(_analyze)
 	add_child(_timer)
+	set_process(true)
 func attach(editor: ScriptEditorBase, code: CodeEdit, path: String) -> void:
 	if not _active: return
 	var id := code.get_instance_id()
@@ -40,7 +50,10 @@ func attach(editor: ScriptEditorBase, code: CodeEdit, path: String) -> void:
 			if entries[id].pending and code.is_visible_in_tree(): _timer.start()
 			return
 		_detach(id)
-	if not path.ends_with(".gogo"): return
+	if not path.ends_with(".gogo"):
+		_attach_dependency(code,path)
+		return
+	_diagnostic_revision = _diagnostic_job.supersede()
 	entries[id] = {"code":weakref(code),"editor":weakref(editor),"path":path,"model":Completion.new(),"lexical":Context.new(),"records":[],"pending":true,"marked":[],"line_count":code.get_line_count(),"mutating":false,"snapshot":-1,"revision":code.get_version(),"source_text":code.text,"hint_pending":false,"completion_pending":false,"tags":TagEdit.new(),"tag_group":false,"tag_action":"","tag_caret":Vector2i(-1,-1),"script":code.get_script(),"lookup_enabled":code.symbol_lookup_on_click,"lookup":_lookup.bind(id),"caret":_hint.bind(id),"enabled":code.code_completion_enabled,"prefixes":code.code_completion_prefixes,"request":_complete.bind(id),"edit":_changed.bind(id),"gutter":_gutter_clicked.bind(id),"theme":_theme_changed.bind(id),"closing":_closed.bind(id),"menu":_tag_menu_option.bind(id),"native_menu":{}}
 	if code.get_script() == null:
 		code.set_script(Acceptance)
@@ -100,16 +113,63 @@ func _detach(id: int) -> void:
 		if code.get_script() == Acceptance: code.set_script(entry.script)
 	entries.erase(id)
 func _closed(id: int) -> void:
-	if entries.has(id): _detach(id)
+	if entries.has(id):
+		_detach(id)
+		_diagnostics_invalidated()
+func _attach_dependency(code: CodeEdit, path: String) -> void:
+	var id := code.get_instance_id()
+	if _dependencies.has(id):
+		if _dependencies[id].path==path: return
+		_detach_dependency(id)
+	if not path.begins_with("res://") or not path.ends_with(".gd") or "/generated/" in path or path.begins_with(DiagnosticJob._sdk_directory()): return
+	var edit := _diagnostics_invalidated.bind(false)
+	var close := _detach_dependency.bind(id)
+	_dependencies[id] = {"path":path,"code":weakref(code),"edit":edit,"close":close}
+	code.text_changed.connect(edit)
+	code.text_set.connect(edit)
+	code.tree_exiting.connect(close)
+	_diagnostics_invalidated()
+
+func _detach_dependency(id: int) -> void:
+	var dependency: Dictionary = _dependencies[id]
+	var code = dependency.code.get_ref()
+	if code!=null:
+		code.text_changed.disconnect(dependency.edit)
+		code.text_set.disconnect(dependency.edit)
+		code.tree_exiting.disconnect(dependency.close)
+	_dependencies.erase(id)
+	_diagnostics_invalidated()
+
+func _diagnostics_invalidated(disk := false) -> void:
+	if not _active: return
+	if disk: _disk_revision += 1
+	_diagnostic_revision = _diagnostic_job.supersede()
+	if not last_diagnostics.is_empty(): diagnostics_changed.emit([],"Typing feedback — checking current source")
+	last_diagnostics = {}
+	for entry in entries.values():
+		entry.pending = true
+		if not entry.records.is_empty():
+			entry.records = []
+			_mark(entry)
+	if _timer != null: _timer.start()
+
+func diagnostics_disk_changed() -> void:
+	_diagnostics_invalidated(true)
 func stop() -> void:
 	_active = false
 	_generation += 1
 	if _timer != null: _timer.stop()
+	_diagnostic_job.supersede()
+	if _diagnostic_thread!=null:
+		_diagnostic_thread.wait_to_finish()
+		_diagnostic_thread = null
+	for id in _dependencies.keys(): _detach_dependency(id)
 	for id in entries.keys(): _detach(id)
 func invalidate() -> void:
 	if Profile.is_enabled(): Profile.add("services.invalidate")
 	for entry in entries.values(): entry.model.invalidate()
 func invalidate_paths(paths: Array, inventory: bool = false) -> void:
+	diagnostics_disk_changed()
 	for entry in entries.values():
 		var affected: bool = inventory or entry.path in paths
 		for path in paths:
@@ -149,8 +209,7 @@ func _changed(id: int, request_completion: bool = true) -> void:
 	entry.pending = true
 	if Profile.is_enabled(): Profile.add("services.source_edited")
 	source_edited.emit(entry.path)
-	entry.records = []
-	_mark(entry)
+	_diagnostics_invalidated()
 	var code = entry.code.get_ref()
 	if code != null and code.syntax_highlighter != null: code.syntax_highlighter.clear_highlighting_cache()
 	_timer.start()
@@ -318,29 +377,85 @@ func _analyze() -> void:
 		var start := Time.get_ticks_usec()
 		_analyze_profiled()
 		Profile.elapsed("services.analysis",start)
-func _analyze_profiled() -> void:
+func _current_diagnostic_id() -> int:
+	if entries.is_empty(): return 0
+	var editor := interface.get_script_editor().get_current_editor()
+	if editor==null: return 0
+	var code := editor.get_base_editor() as CodeEdit
+	if code==null or not code.is_visible_in_tree(): return 0
+	return code.get_instance_id() if entries.has(code.get_instance_id()) else 0
+
+func _process(_delta: float) -> void:
 	if not _active: return
+	var current := _current_diagnostic_id()
+	if current!=_diagnostic_id:
+		_diagnostic_id = current
+		_diagnostics_invalidated()
+	if _diagnostic_thread==null or _diagnostic_thread.is_alive(): return
+	var result: Dictionary = _diagnostic_thread.wait_to_finish()
+	_diagnostic_thread = null
+	if not result.is_empty() and current==_diagnostic_request.id and _diagnostic_revision==_diagnostic_request.generation:
+		if _capture_buffers()==_diagnostic_request.buffers:
+			_show_diagnostics(result)
+		else:
+			_diagnostics_invalidated()
+	elif current!=0 and _timer.is_stopped() and entries[current].pending:
+		_timer.start()
+
+func _capture_buffers() -> Dictionary:
+	var buffers := {}
+	for inventory in [entries,_dependencies]:
+		for entry in inventory.values():
+			var code = entry.code.get_ref()
+			if code!=null:
+				buffers[entry.path] = {"text":code.text,"revision":str(_diagnostic_revision)}
+	return buffers
+
+func _analyze_profiled() -> void:
+	var id := _current_diagnostic_id()
+	if not _active or id==0 or _diagnostic_thread!=null or not entries[id].pending: return
+	var entry: Dictionary = entries[id]
+	_flush_tag(id)
+	entry.pending = false
+	if entry.hint_pending:
+		entry.hint_pending = false
+		_hint(id)
+	if entry.completion_pending: _auto_complete.call_deferred(id)
+	var profile := true
+	var warnings := {}
+	for setting in ProjectSettings.get_property_list():
+		var name: String = setting.name
+		if name.begins_with("autoload/"): profile = false
+		if name.begins_with("debug/gdscript/warnings/"):
+			var value: Variant = ProjectSettings.get_setting(name)
+			var key := name.trim_prefix("debug/gdscript/warnings/")
+			if key.is_valid_identifier() and (value is bool or value is int): warnings[key] = value
+	if ClassDB.class_exists("GDExtensionManager") and Engine.has_singleton("GDExtensionManager"):
+		profile = profile and Engine.get_singleton("GDExtensionManager").get_loaded_extensions().is_empty()
+	_diagnostic_request = {"id":id,"generation":_diagnostic_revision,"disk_revision":_disk_revision,
+		"path":entry.path,"buffers":_capture_buffers(),"globals":ProjectSettings.get_global_class_list(),"native_profile":profile,"warnings":warnings}
+	_diagnostic_thread = Thread.new()
+	if _diagnostic_thread.start(_diagnostic_job.run.bind(_diagnostic_request))!=OK:
+		_diagnostic_thread = null
+		_show_diagnostics({"records":[],"reason":"diagnostic_worker_unavailable"})
+
+func _show_diagnostics(result: Dictionary) -> void:
+	last_diagnostics = result
+	for entry in entries.values(): entry.records = []
 	var records: Array = []
-	for id in entries.keys():
-		_flush_tag(id)
-		var entry: Dictionary = entries[id]
-		var code = entry.code.get_ref()
-		if code == null: entries.erase(id); continue
-		if entry.pending and code.is_visible_in_tree():
-			entry.pending = false
-			_sync_sources(entry)
-			var result: Dictionary = entry.model.analyze(entry.source_text,entry.path)
-			entry.records = []
-			for diagnostic in result.diagnostics:
-				entry.records.append({"source":entry.path,"line":diagnostic.span.start.line,"column":diagnostic.span.start.column,"end_line":diagnostic.span.end.line,"end_column":diagnostic.span.end.column,"message":diagnostic.message})
-			_mark(entry)
-			if entry.hint_pending:
-				entry.hint_pending = false
-				_hint(id)
-			if entry.completion_pending: _auto_complete.call_deferred(id)
-			# One active document per timer turn; hidden work waits for activation.
-		records.append_array(entry.records)
-	diagnostics_changed.emit(records,"Typing feedback — syntax and component declarations; save/Play validates native semantics")
+	for diagnostic in result.get("records",[]):
+		var record := {"source":diagnostic.path,"line":diagnostic.range.start.line+1,
+			"column":diagnostic.range.start.column+1,"end_line":diagnostic.range.end.line+1,
+			"end_column":diagnostic.range.end.column+1,"message":diagnostic.message,
+			"severity":diagnostic.severity,"coordinates":"utf32"}
+		records.append(record)
+		for entry in entries.values():
+			if entry.path==record.source: entry.records.append(record)
+	for entry in entries.values(): _mark(entry)
+	var phase := "Typing feedback — Gogo frontend and native static analysis"
+	if result.get("coverage",{}).get("native")!="checked":
+		phase = "Typing feedback — native analysis incomplete (%s)" % str(result.get("reason","")).replace("_"," ")
+	diagnostics_changed.emit(records,phase)
 func report_build(report: Dictionary) -> void:
 	var dirty: Dictionary = {}
 	for id in entries:
@@ -354,13 +469,14 @@ func report_build(report: Dictionary) -> void:
 			_timer.start()
 			continue
 		entry.records = []
-		entry.pending = false
+		entry.pending = report.ok
 	for item in report.get("source_diagnostics",[]):
 		var record: Dictionary = item.duplicate()
 		if not record.source.begins_with("res://"): record.source = "res://"+record.source
 		for entry in entries.values():
 			if entry.path == record.source and not dirty.has(entry.path): entry.records.append(record)
 	for entry in entries.values(): _mark(entry)
+	if report.ok and not entries.is_empty(): _timer.start()
 func _mark(entry: Dictionary) -> void:
 	var code = entry.code.get_ref()
 	if code == null: return
@@ -375,9 +491,12 @@ func _mark(entry: Dictionary) -> void:
 	entry.line_count = code.get_line_count()
 	for record in entry.records:
 		var row := clampi(record.line-1,0,code.get_line_count()-1)
+		var warning: bool = record.get("severity","error")=="warning"
+		var previous: Variant = code.get_line_gutter_metadata(row,gutter)
+		if warning and previous is Dictionary and previous.get("severity","error")!="warning": continue
 		if row not in entry.marked: entry.marked.append(row)
 		code.set_line_gutter_text(row,gutter,"!")
-		code.set_line_gutter_item_color(row,gutter,code.get_theme_color("error_color","Editor"))
+		code.set_line_gutter_item_color(row,gutter,code.get_theme_color("warning_color" if warning else "error_color","Editor"))
 		code.set_line_gutter_metadata(row,gutter,record)
 		code.set_line_gutter_clickable(row,gutter,true)
 func _gutter_clicked(line: int, gutter: int, id: int) -> void:
@@ -405,7 +524,7 @@ func navigate(record: Dictionary) -> void:
 			var code = entry.code.get_ref()
 			if code == null or not code.is_visible_in_tree(): continue
 			var row := clampi(int(record.line)-1,0,code.get_line_count()-1)
-			var column := scalar_column(code.get_line(row),int(record.column))
+			var column := int(record.column)-1 if record.get("coordinates","")=="utf32" else scalar_column(code.get_line(row),int(record.column))
 			code.set_caret_line(row)
 			code.set_caret_column(column)
 			code.set_line_as_center_visible(row)

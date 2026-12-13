@@ -24,6 +24,7 @@ static func analyze_source(file: Source) -> Model.Result:
 	var parser := Parser.new(file)
 	var result := Model.Result.new()
 	var module := parser.parse()
+	for diagnostic in file.diagnostics: diagnostic.origin = "syntax"
 	var authored_layouts: Layouts
 	if profile!=null: profile.elapsed("frontend.parse",start)
 	if module!=null and project_sources!=null and project_sources.track_import_projection:
@@ -43,7 +44,7 @@ static func analyze_source(file: Source) -> Model.Result:
 		if profile!=null: profile.elapsed("frontend.composition",start)
 	if module != null and file.diagnostics.is_empty():
 		if profile!=null: start = Time.get_ticks_usec()
-		Validator.new(file).validate(module)
+		Validator.new(file,authored_layouts).validate(module)
 		if profile!=null: profile.elapsed("frontend.validate",start)
 	if module != null and file.diagnostics.is_empty():
 		if profile!=null: start = Time.get_ticks_usec()

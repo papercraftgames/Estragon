@@ -107,8 +107,10 @@ func _component(depth: int) -> Model.Component:
 		var after_name := _cursor
 		_whitespace()
 		var bare := not _at("=")
+		var after_equals := -1
 		if not bare:
 			if not _take("="): return null
+			after_equals = _cursor
 			_whitespace()
 		else: _cursor = after_name
 		var attribute := Model.Attribute.new()
@@ -125,7 +127,8 @@ func _component(depth: int) -> Model.Component:
 		else:
 			var quote := lexer.char_at(_cursor)
 			if quote not in ['"', "'"]:
-				file.fail("Expected a quoted string or {GDScript expression} property value", _cursor)
+				var missing := _at("/>") or _at(">") or _at("</") or _cursor==file.text.length()
+				file.fail("Expected a quoted string or {GDScript expression} property value", after_equals if missing else _cursor)
 				return null
 			var quote_start := _cursor
 			_cursor += 1

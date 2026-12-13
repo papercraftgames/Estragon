@@ -72,7 +72,7 @@ func original_position(line: int, column: int = 1) -> Model.Position:
 
 ## Native Logger supplies a generated line but no column. Use copied text
 ## when it has one authored line and fall back to the enclosing generated span.
-func original_line_span(line: int) -> Model.Span:
+func original_line_span(line: int, include_generated := true) -> Model.Span:
 	var generated := Source.new(code)
 	var first := generated.line_start(line)
 	var last := generated.line_start(line + 1)
@@ -86,11 +86,11 @@ func original_line_span(line: int) -> Model.Span:
 		if segment.kind == "copied":
 			var part := source.span(original.start.index + maxi(first - segment.from,0),original.start.index + mini(last,segment.to) - segment.from)
 			if copied != null and copied.start.line != part.start.line:
-				return enclosing
+				return enclosing if include_generated else null
 			copied = part if copied == null else source.span(mini(copied.start.index,part.start.index),maxi(copied.end.index,part.end.index))
 		else:
 			enclosing = original if enclosing == null else source.span(mini(enclosing.start.index,original.start.index),maxi(enclosing.end.index,original.end.index))
-	return copied if copied != null else enclosing
+	return copied if copied != null else (enclosing if include_generated else null)
 
 static func _point(point: Model.Position) -> Dictionary:
 	return {"offset": point.offset, "line": point.line, "column": point.column}

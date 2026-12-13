@@ -1,0 +1,27 @@
+extends SceneTree
+## Runs only in the SDK's admitted temporary project on the pinned Godot.
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size()!=1:
+		quit(1)
+		return
+	var adapter := GDScript.new()
+	adapter.source_code = FileAccess.get_file_as_string("res://.estragon-diagnostics/capture.txt")
+	if adapter.reload()!=OK:
+		quit(1)
+		return
+	var logger = adapter.new()
+	logger.path = ""
+	logger.include_warnings = true
+	var script := GDScript.new()
+	script.set_path_cache(args[0])
+	script.resource_path = args[0]
+	script.source_code = FileAccess.get_file_as_string(args[0])
+	OS.add_logger(logger)
+	var error := script.reload()
+	OS.remove_logger(logger)
+	var result := FileAccess.open("res://.estragon-diagnostics/result.json",FileAccess.WRITE)
+	if result!=null:
+		result.store_string(JSON.stringify({"error":error,"messages":logger.snapshot(),"warnings":EngineDebugger.is_active()}))
+		result.close()
+	quit(0 if result!=null else 1)

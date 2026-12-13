@@ -2,6 +2,8 @@
 
 ## Shared SDK
 
+**LANG-DIAG-01 [#312](https://github.com/papercraftgames/Estragon/issues/312)** connects exact authored overlays to the shared compiler frontend, guarded native analyzer and stock Godot diagnostics presentation. Verify owner Counter cases, dependency and revision changes, execution sentinels and unchanged build transactions on the two approved Linux engines. Deliver this upstream SDK capability before IDE adoption. [Contract](SEMANTIC_DIAGNOSTICS.md)
+
 CORE [#306](https://github.com/papercraftgames/Estragon/issues/306) makes
 [literal GGX IDs observable native references](COMPONENT_IDS.md). Verify
 retained behavior components, coherent ID publication, external lifecycle

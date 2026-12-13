@@ -1,0 +1,5 @@
+extends Node
+const Element = preload("../../addons/estragon/runtime/composition/element.gd")
+
+func build_view() -> Element:
+	return <LiveBaseFixture caption="saved" />

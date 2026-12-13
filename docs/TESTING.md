@@ -295,3 +295,15 @@ Add `--focus` to the existing editor-performance collector in isolated approved 
 ## GOGO-01 exact highlighting and native drawing
 
 `tools/check-formatting.ts --highlight` extends the existing immutable direct-Yarn formatter/current-main Play/rollback/repair/restart collector with the Home-shaped exact color-run, ownership, native preview, theme and actual rendered glyph proof. `--highlight --highlight-only` is a proportional development probe, ending with an explicit fixture save/validation rather than repeating Play/restart. Only approved Linux4.0.4/pinned4.7 and fresh absolute output directories. Tests check native drawing order, embedded native GDScript versus the supported fallback, incremental suffix caching, undo/format/refusal/repair and repeated warm callbacks. [Source-qualified commands/results, failure history and macOS limits](evidence/GOGO01_HIGHLIGHTING.md). These profiles are opt-in and do not expand routine CI/release gates or #44's accepted hidden-tab exception.
+
+### Shared live semantic diagnostics
+
+Under Linux with Xvfb, run
+`corepack yarn@1.22.22 node --experimental-strip-types tools/check-live-diagnostics.ts --engine 4.0.4=/absolute/official/linux/godot --engine 4.7=/absolute/pinned/linux/godot --editor --output /absolute/new-evidence`
+with `LIBGL_ALWAYS_SOFTWARE=1`. The focused fixture covers the unsaved Counter
+cases, build diagnostic parity, exact snapshot and dependency revisions, and
+execution sentinels. The optional editor probe measures edits and frame gaps
+in stock CodeEdit and checks gutter repair, tab switching, dirty dependencies,
+and generated file/map/Script identity. Run Openbox on the Xvfb display for
+the stock editor probe. It uses isolated settings and the two
+pinned Linux binaries. [SDK contract](SEMANTIC_DIAGNOSTICS.md)

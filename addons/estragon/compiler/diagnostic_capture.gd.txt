@@ -2,13 +2,16 @@
 extends Logger
 ## Loaded only when this engine exposes the native diagnostic API.
 var path: String
+var include_warnings := false
 var messages: Array[Dictionary] = []
 var _mutex := Mutex.new()
 
 func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _notify: bool, error_type: int, _backtraces: Array[ScriptBacktrace]) -> void:
-	if file != path or error_type != ERROR_TYPE_SCRIPT: return
+	if not path.is_empty() and file != path: return
+	if error_type != ERROR_TYPE_SCRIPT and not (include_warnings and error_type==ERROR_TYPE_WARNING): return
 	_mutex.lock()
-	messages.append({"line": line, "message": rationale if not rationale.is_empty() else code})
+	messages.append({"path":file,"line":line,"message":rationale if not rationale.is_empty() else code,
+		"severity":"warning" if error_type==ERROR_TYPE_WARNING else "error","code":code})
 	_mutex.unlock()
 
 func snapshot() -> Array[Dictionary]:
