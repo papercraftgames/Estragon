@@ -260,7 +260,7 @@ for (const route of ['/docs/', '/api/', '/examples/', '/demos/']) assert(select(
 const ideFeature = select(home, 'section', 'id', 'ide');
 assert(ideFeature && attr(ideFeature, 'aria-labelledby') === 'ide-title');
 const ideNodes = elements(ideFeature);
-assert.equal(text(select(ideNodes, 'h2', 'id', 'ide-title')!), 'Estragon IDE.');
+assert.equal(text(select(ideNodes, 'h2', 'id', 'ide-title')!), 'Estragon IDE');
 for (const href of ['https://github.com/papercraftgames/estragon-ide/releases', 'https://github.com/papercraftgames/estragon-ide', ideOrigin, '/' + ideAsset]) {
   assert(select(ideNodes, 'a', 'href', href), `Missing IDE showcase link: ${href}`);
 }
