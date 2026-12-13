@@ -1,0 +1,112 @@
+# SDK-BATCH-01 verification
+
+[Batch #316](https://github.com/papercraftgames/Estragon/issues/316) combines
+[UI-BUTTON-01 #314](https://github.com/papercraftgames/Estragon/issues/314) and
+[LANG-DIAG-02 #315](https://github.com/papercraftgames/Estragon/issues/315).
+The baseline was `4497e587d1780c97a7e1193b7779142d02b914b8`.
+
+| Engine | Linux binary SHA-256 |
+| --- | --- |
+| 4.0.4.stable.official.fc0b241c9 | `e9a0db9798cf53385693898af39f98d0065552c0808b9e7eb82cfcb0da880ae9` |
+| 4.7.stable.official.5b4e0cb0f | `f85bbc6b15e22416c7d797cd60b63286dd67b9cb13498847056c18520ae55a75` |
+
+## Published beta.68 baseline
+
+The npm tarball from
+[the beta.68 artifact](https://registry.npmjs.org/@papercraftgames/estragon/-/estragon-0.1.0-beta.68.tgz)
+had SHA-256 `39c171cb23e3f4bcd4cd36994964a9b298e566aff5a1ffcf8663681274dfe663`.
+An isolated project used the tarball's `addons/estragon` and the baseline
+`tests/native_compiler/CounterMaterial.gogo` at `res://app/CounterMaterial.gogo`.
+The only authored change was replacing the mesh's `name="Cube"` with
+`id="cube"`. There were no authored listeners on the generated signals.
+
+The published semantic diagnostics API on pinned Godot 4.7 returned
+`coverage.native == "checked"`, no mapped records, and these two records
+in `native_details`. Ordinary native validation in the same fixture
+reported the same generated paths, lines, severity and warning code when
+launched with `--debug --ignore-error-breaks --skip-breakpoints`.
+
+| Generated path | Line | Declaration | Severity/code |
+| --- | ---: | --- | --- |
+| `res://app/generated/CounterMaterial.gd` | 82 | `signal render_complete` | warning / `UNUSED_SIGNAL` |
+| `res://app/generated/CounterMaterial.gd` | 84 | `signal cube_changed(previous: MeshInstance3D, value: MeshInstance3D)` | warning / `UNUSED_SIGNAL` |
+
+An external runtime probe connected both signals before mounting the
+compiled Counter. It received `cube_changed(null, cube)` followed by
+`render_complete()`. A real primary-pointer hold of 0.8 seconds on the
+published Button produced no activation until release, which activated
+once. The published Button had no down/up signals or repeat property.
+
+## Verification commands
+
+Use a Linux display with Openbox on the same Xvfb server, Mesa llvmpipe,
+isolated editor settings and the two engine binaries above. The output paths
+were new per run. Node 24.16.0 ran the TypeScript harnesses through Corepack
+Yarn 1.22.22.
+
+```sh
+bun install --frozen-lockfile
+bun run check
+
+export COREPACK_ENABLE_PROJECT_SPEC=0 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+corepack yarn@1.22.22 node --experimental-strip-types tools/check-focus.ts \
+  --engine 4.0.4="$HOME/Godot_v4.0.4-stable_linux.x86_64" \
+  --engine 4.7="$HOME/Godot_v4.7-stable_linux.x86_64" --output /tmp/sdk-batch-focus-d
+
+corepack yarn@1.22.22 node --experimental-strip-types tools/check-live-diagnostics.ts \
+  --engine 4.0.4="$HOME/Godot_v4.0.4-stable_linux.x86_64" \
+  --engine 4.7="$HOME/Godot_v4.7-stable_linux.x86_64" --editor --output /tmp/sdk-batch-diag-d
+
+corepack yarn@1.22.22 node --experimental-strip-types tools/check-compatibility.ts \
+  --engine 4.0.4="$HOME/Godot_v4.0.4-stable_linux.x86_64" \
+  --engine 4.7="$HOME/Godot_v4.7-stable_linux.x86_64" --output /tmp/sdk-batch-compiler-c
+
+cd website
+export ASTRO_TELEMETRY_DISABLED=1
+corepack yarn@1.22.22 run check
+corepack yarn@1.22.22 run build
+corepack yarn@1.22.22 run check:dist
+```
+
+The website checks used Node 22.23.5. Astro reported zero diagnostics,
+and the artifact check verified 32 pages, 65 public files, 2,022 links
+and assets, 52 pinned excerpts and nine native examples.
+
+## Runtime and compiler results
+
+The clean package run used `bc66d2e8f12ec12e1ff8d293fbcbd88b9d6eb7ca`.
+The last ownership change, `8530a19275d8737ecc778865d401c70535eedc39`, also
+passed all 44 graphical hold assertions on both approved engines. That
+focused rerun copied `addons/estragon` and the two scripts
+`tests/focus/{runtime,holds}.gd` into a fresh project and launched the
+pinned binary through Xvfb with
+`--audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --script res://holds.gd`.
+
+The hold probe checks normal and opt-in clicks, both input owners, keyboard
+echoes, pointer departure/reentry, cancellation, Window and focus loss,
+pause/resume, clipping, native GUI priority, packing, layout ownership
+transfer, and synchronous callbacks that disable, hide, remove or queue a
+free. Toggle, Checkbox and Radio each still edit once on release. The
+ordinary focus probe checks mixed native/managed controls and verifies
+that idle frames perform no focus refresh work.
+
+| Focused hold timing in ms | First pointer / next two | First keyboard / next two |
+| --- | --- | --- |
+| Linux 4.0.4 | 167 / 100 / 100 | 166 / 100 / 100 |
+| Pinned Linux 4.7 | 168 / 99 / 100 | 167 / 100 / 100 |
+
+The probe configured 180 ms initial delay and 90 ms interval and drove
+actual native input with `Input.parse_input_event`. Godot's timer samples
+are frame-quantized. The Counter probe used the public 400 ms and 80 ms
+settings, captured the button while held, and compared the count at up
+against the settled count after release. It also checked the unchanged
+cube identity and signal connection count.
+
+The compiler harness at
+`dc07564384e9f3a3a12fb8d8beedab6e12b97b11` passed 70 frontend assertions
+and four actual-path publication stages per engine. Existing
+inherited-field live initialization coverage still reports the previously
+documented limitation. The minimum engine lacks isolated semantic preflight
+and continues to use transactional actual-path validation.
+
+<!-- PAIRED_RESULTS -->
