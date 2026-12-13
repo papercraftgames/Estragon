@@ -25,6 +25,8 @@ func _get_property_list() -> Array[Dictionary]:
 	get:
 		State.observe(self,&"value_changed")
 		return value
+func _supports_auto_repeat() -> bool:
+	return false
 func _init() -> void:
 	super._init()
 	pressed.connect(_activate)

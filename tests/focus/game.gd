@@ -21,6 +21,11 @@ func tap(host: Node,code: int):
 	await key(host,code,false)
 func run(host: Node):
 	var tree := host.get_tree()
+	var id_changes: Array[Array] = []
+	var committed: Array[int] = []
+	host.connect("cube_changed",func(previous,value):
+		id_changes.append([is_instance_valid(previous),is_instance_valid(value)]))
+	host.connect("render_complete",func(): committed.append(host.clicks))
 	await frames(tree)
 	var entry = host.get_node("UI")
 	var actions = entry.get_layout_child("Actions")
@@ -29,6 +34,8 @@ func run(host: Node):
 	var native = actions.get_layout_child("Native")
 	var prototype = actions.get_layout_child("Prototype")
 	var identity: int = first.get_instance_id()
+	var cube: MeshInstance3D = host.cube
+	check(is_instance_valid(cube) and id_changes==[[false,true]] and committed==[0],"initial dynamic cube_changed and post-commit render_complete")
 	first.grab_focus()
 	check(first.has_focus(),"actual composed Node2D acquires native GUI focus")
 	for size in [Vector2i(640,480),Vector2i(1000,700)]:
@@ -44,9 +51,23 @@ func run(host: Node):
 		check(host.clicks==(1 if size.x==640 else 2),"actual composed keyboard handler exactly once")
 		await RenderingServer.frame_post_draw
 		tree.root.get_texture().get_image().save_png("res://focus-game-"+str(size.x)+".png")
+	host.hold_events.clear()
+	var released := [0]
+	first.button_up.connect(func(): released[0] = host.clicks,CONNECT_ONE_SHOT)
+	await key(host,KEY_SPACE)
 	host.reversed = true
+	var deadline := Time.get_ticks_msec()+2400
+	while host.clicks<5 and Time.get_ticks_msec()<deadline: await tree.process_frame
+	await RenderingServer.frame_post_draw
+	tree.root.get_texture().get_image().save_png("res://focus-hold.png")
+	await key(host,KEY_SPACE,false)
 	await frames(tree)
-	check(actions.get_layout_child("First")==first and first.has_focus(),"keyed parent reorder preserves focused native instance")
+	var repeats: int = released[0]-2
+	check(repeats>=3 and host.clicks==released[0] and host.hold_events==["down","up"],"repeat updates the bound count with one hold and no release activation")
+	check(actions.get_layout_child("First")==first and first.get_instance_id()==identity and first.has_focus(),"keyed parent reorder during repeat preserves focused native instance")
+	check(first.pressed.get_connections().size()==1 and first.button_down.get_connections().size()==1 and first.button_up.get_connections().size()==1,"retained recomposition keeps exactly one connection per hold signal")
+	check(host.cube==cube and id_changes==[[false,true]] and is_equal_approx(cube.rotation_degrees.y,float(host.clicks*10)),"repeat updates retained observable 3D cube without ID changes")
+	check(committed.has(3) and committed.has(4) and committed.has(host.clicks),"render_complete observes repeat-driven commits")
 	await tap(host,KEY_TAB)
 	check(tree.root.gui_get_focus_owner()==native,"new tree order traversal skips disabled target")
 	await tap(host,KEY_ENTER)
@@ -77,7 +98,8 @@ func run(host: Node):
 	host.show_first = false
 	await frames(tree)
 	await key(host,KEY_ENTER,false)
-	check(not is_instance_valid(first) and host.clicks==2 and tree.root.gui_get_focus_owner()==null,"reactive focused removal cancels held key without stale target")
+	check(not is_instance_valid(first) and host.clicks==2+repeats and tree.root.gui_get_focus_owner()==null,"reactive focused removal cancels held key without stale target")
+	check(host.cube==null and not is_instance_valid(cube) and id_changes==[[false,true],[true,false]],"observable cube removal delivers one ID change")
 	toggle.grab_focus()
 	await tap(host,KEY_SPACE)
 	await frames(tree)

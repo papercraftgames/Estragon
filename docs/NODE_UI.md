@@ -27,7 +27,7 @@ All paths below are relative to `addons/estragon/runtime/node/`. Use explicit pr
 | --- | --- |
 | `rect.gd` / `EstragonRect` | Native rectangle drawing with `fill: Color`; natural size zero, explicit/fill dimensions. |
 | `text.gd` / `EstragonText` | Native `Font` measurement/drawing, `text`, `font`, positive `font_size`, `color`; explicit newlines only. |
-| `button.gd` / `EstragonButton` | Text plus fixed 14×8 pixel internal padding, native `pressed` signal, `disabled`, background hover/held/disabled states. |
+| `button.gd` / `EstragonButton` | Text plus 14×8 pixel default internal padding, native `button_down`, `button_up`, `pressed`, [opt-in hold repeat](BUTTON_IMPORTS.md#hold-and-repeat), `disabled`, and background hover/held/disabled states. |
 | `box.gd` / `EstragonBox` | Constructible horizontal stack, shared Box padding/content contract. |
 | `hbox.gd` / `EstragonHBox` | X-axis stack with `gap`; children use inherited void `Node.add_child`. |
 | `vbox.gd` / `EstragonVBox` | Y-axis stack with the same core and child/lifetime rules. |

@@ -18,7 +18,7 @@ func play(mode: String) -> void:
 	else: interface.play_current_scene()
 	if await until(game_ready,"actual native focus game"):
 		var result = JSON.parse_string(FileAccess.get_file_as_string(file))
-		check(result.ok and result.checks==14 and result.clicks==2 and result.native_clicks==1 and result.selected,mode+" real native focus/keyboard/retained delegate Play")
+		check(result.ok and result.clicks>=5 and result.native_clicks==1 and result.selected,mode+" real native hold, observable cube and retained native focus during Play")
 	interface.stop_playing_scene()
 	await until(func(): return not interface.is_playing_scene(),"game stops")
 func run() -> void:

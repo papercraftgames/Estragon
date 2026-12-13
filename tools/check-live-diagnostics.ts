@@ -24,7 +24,8 @@ for (const engine of options.engines) {
         fs.writeFileSync(project, config);
         const common = [box.binary, '--audio-driver', 'Dummy', '--path', box.project];
         const workerLog = path.join(out, 'worker.log');
-        const worker = await runCommand([...common, '--headless', '--script', 'res://probe.gd'],
+        const debuggerFlags = engine.label === '4.7' ? ['--debug', '--ignore-error-breaks', '--skip-breakpoints'] : [];
+        const worker = await runCommand([...common, '--headless', ...debuggerFlags, '--script', 'res://probe.gd'],
             box.workspace, box.env, workerLog, undefined, { expectedErrors: true });
         let inRejection = false;
         let buildErrors = 0;

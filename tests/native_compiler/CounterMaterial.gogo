@@ -20,13 +20,13 @@ func build_view() -> Element:
     box_material.albedo_color = Color.RED
 
     return <Entry name="CounterView" position={Vector2(28, 28)} width="90vw">
-        <VBox width="100%" gap={18.0}>
+        <VBox name="Panel" width="100%" gap={18.0}>
             <Rect height={5.0} width="100%" fill={Color("#63dab3")} />
             <Text text="ESTRAGON / PLAY / FUN" font_size={15} color={Color("#63dab3")} />
             <Text text={title} font_size={32} color={Color("#edf4ff")} />
             <Text text={"Count: %d" % self.count} font_size={24} color={Color("#bccee3")} />
-            <HBox width="100%" gap={12.0}>
-                <Button text="Increment" grow={1} pressed={increment} />
+            <HBox name="Actions" width="100%" gap={12.0}>
+                <Button name="Increment" text="Increment" grow={1} auto_repeat={true} repeat_delay={0.4} repeat_interval={0.08} button_down={start_hold} button_up={end_hold} pressed={increment} />
                 <Button text="Reset" grow={1} disabled={self.count == 0} pressed={reset} />
                 <Button text="Change Title Now" grow={1} pressed={change_title} />
             </HBox>
@@ -35,6 +35,7 @@ func build_view() -> Element:
                 <DirectionalLight3D rotation_degrees={Vector3(-45, -30, 0)} />
                 <MeshInstance3D
                     name="Cube"
+                    id="cube"
                     mesh={BoxMesh.new()}
                     rotation_degrees={Vector3(25, 35, self.count)}
                     material_override={box_material}
@@ -51,3 +52,9 @@ func increment() -> void:
 
 func reset() -> void:
     count = 0
+
+func start_hold() -> void:
+    get_window().title = "Estragon Counter — holding"
+
+func end_hold() -> void:
+    get_window().title = "Estragon Counter"

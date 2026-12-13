@@ -37,6 +37,9 @@ func _run() -> void:
 		_finish()
 		return
 	print("LANG-DIAG editor initial diagnostics ready")
+	if Engine.get_version_info().minor==7:
+		_check(service.last_diagnostics.coverage.native=="checked" and service.last_diagnostics.records.is_empty()
+			and service.last_diagnostics.native_details.is_empty(),"valid stock Counter has complete diagnostics without generated warnings")
 	max_frame_usec = 0
 	frame_samples = 0
 	var disk := FileAccess.get_file_as_string(COUNTER)

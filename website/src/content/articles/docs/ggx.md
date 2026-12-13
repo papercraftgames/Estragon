@@ -7,7 +7,7 @@ description: Resolve tags, author native properties and signals, and retain keye
 sources: [docs/GOGO_LANGUAGE.md, docs/BUTTON_IMPORTS.md, docs/COMPONENT_IDS.md, docs/SCENE_CHILDREN.md, addons/estragon/runtime/composition/element.gd, examples/counter/Counter.gogo, examples/counter/Counter.tscn]
 snippets:
   - {"id":"counter-imports","title":"Counter imports and field","note":"This repository-relative import setup expects the generated Script under examples/counter/generated. The view and handlers are below.","path":"examples/counter/Counter.gogo","from":1,"to":9,"sha256":"3ac64bb245b0009dfbad06b544e44a8c30891bf35f12bf4cd4459bb1806a83c4","lang":"gogo"}
-  - {"id":"counter-view","title":"Counter view","note":"This is the full build_view method. It uses the aliases and state above and the named handlers below. The native scene and remaining lifecycle code are linked in Source revision.","path":"examples/counter/Counter.gogo","from":16,"to":31,"sha256":"482059a30e12bf54ea9089927edbcc4b98eb1af849e4d7e8d83a818dff2758a2","lang":"gogo"}
+  - {"id":"counter-view","title":"Counter view","note":"This is the full build_view method. It uses the aliases and state above and the named handlers below. The native scene and remaining lifecycle code are linked in Source revision.","path":"examples/counter/Counter.gogo","from":16,"to":31,"sha256":"0435e13cd6af817fec2aa0c534ccf463ac85cdd7105410177faa5c8c9fb424c7","lang":"gogo"}
   - {"id":"counter-handlers","title":"Counter event handlers","note":"The named methods update the host’s bindable count. The complete source also contains lifecycle and test helpers.","path":"examples/counter/Counter.gogo","from":33,"to":37,"sha256":"7fc2c557321c0abd71f5701bdbcc5616fff22114921218b82ca29b63218fd5dd","lang":"gogo"}
 ---
 

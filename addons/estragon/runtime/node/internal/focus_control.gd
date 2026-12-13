@@ -1,6 +1,6 @@
 @tool
 extends Control
-## Transparent native keyboard/focus endpoint, never a layout or mouse owner.
+## Native keyboard/focus endpoint. Presented pointer input goes to the Entry router.
 const Focus = preload("focus.tres")
 const Pointer = preload("pointer_2d.gd")
 var held_key := 0
@@ -18,18 +18,18 @@ func _entered() -> void:
 	host._queue_style_redraw()
 	host.focus_entered.emit()
 func _exited() -> void:
-	cancel()
 	var host = _estragon_focus_host()
-	host._cancel_pointer()
+	if host == null: return
+	var button: WeakRef = weakref(host)
+	host._cancel_hold()
+	if button.get_ref() == null: return
 	host._queue_style_redraw()
 	host.focus_exited.emit()
 func _visibility() -> void:
 	if not is_visible_in_tree(): cancel()
 func cancel() -> void:
-	held_key = 0
 	var host = _estragon_focus_host()
-	host._keyboard_held = false
-	host._queue_style_redraw()
+	if host != null: host._cancel_hold()
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouse and mouse_filter!=Control.MOUSE_FILTER_IGNORE:
 		var host = _estragon_focus_host()
@@ -38,31 +38,31 @@ func _gui_input(event: InputEvent) -> void:
 		var point: Vector2 = get_global_transform_with_canvas()*event.position
 		var hovered = host if host._pointer_contains(point) and Pointer.inside_clips(host,point) else null
 		if event is InputEventMouseMotion:
-			router.motion(hovered)
 			accept_event()
+			router.motion(hovered,point)
 		elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
-			router.button_event(hovered,event.pressed)
 			accept_event()
+			router.button_event(hovered,event.pressed,point)
 		return
 	if not event is InputEventKey: return
-	if not Focus.eligible(self): cancel(); release_focus(); return
+	if not Focus.eligible(self):
+		release_focus()
+		return
 	var target = _estragon_focus_host()
 	if target.has_method("_focus_key") and target._focus_key(event):
 		accept_event()
 		return
 	if event.is_action("ui_cancel"):
-		cancel()
 		accept_event()
+		cancel()
 		return
 	if not event.is_action("ui_accept"): return
 	accept_event()
 	var host = _estragon_focus_host()
 	if event.echo: return
 	if event.pressed:
-		if held_key==0:
+		if host._can_begin_hold(host.Hold.KEYBOARD):
 			held_key = event.keycode
-			host._keyboard_held = true
-			host._queue_style_redraw()
-	elif held_key==event.keycode:
-		cancel()
-		if Focus.eligible(self) and has_focus(): host.pressed.emit()
+			host._begin_hold(host.Hold.KEYBOARD)
+	elif host._hold == host.Hold.KEYBOARD and held_key == event.keycode:
+		host._finish_hold(true)

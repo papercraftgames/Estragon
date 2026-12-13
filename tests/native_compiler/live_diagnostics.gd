@@ -3,6 +3,8 @@ extends SceneTree
 const API = preload("res://addons/estragon/editor/semantic_diagnostics.gd")
 const Compiler = preload("res://addons/estragon/compiler/compiler.gd")
 const Validation = preload("res://addons/estragon/compiler/script_validation.gd")
+const Completion = preload("res://addons/estragon/editor/completion.gd")
+const Lexical = preload("res://addons/estragon/editor/lexical_context.gd")
 const COUNTER := "res://app/CounterMaterial.gogo"
 const OUTPUT := "res://app/generated/CounterMaterial.gd"
 const PANEL := "res://app/InspectorPanelFixture.gogo"
@@ -20,6 +22,7 @@ func _initialize() -> void:
 	_expect(not baseline.is_empty(),"owner fixture present")
 	_expect(native==(Engine.get_version_info().minor==7),"pinned capability negotiation")
 	_owner_reproduction()
+	_generated_signals()
 	_contracts()
 	_native_language()
 	_execution_boundary()
@@ -31,14 +34,14 @@ func _expect(condition: bool, label: String) -> void:
 		failures.append(label)
 		printerr("LANG-DIAG FAIL: "+label)
 
-func _run(text: String, dependencies: Dictionary = {}, path := COUNTER, profile := true) -> Dictionary:
+func _run(text: String, dependencies: Dictionary = {}, path := COUNTER, profile := true, warnings := {}) -> Dictionary:
 	serial += 1
 	var id := "request-"+str(serial)
 	var docs := {path:{"text":text,"revision":id}}
 	for dependency in dependencies:
 		docs[dependency] = {"text":dependencies[dependency],"revision":dependencies[dependency].sha256_text()}
 	var started := Time.get_ticks_usec()
-	var updated := query.update(id,docs,{"native_profile":profile,"project_revision":"isolated-fixture","sdk_revision":"working-tree"})
+	var updated := query.update(id,docs,{"native_profile":profile,"project_revision":"isolated-fixture","sdk_revision":"working-tree","warning_settings":warnings})
 	_expect(updated.status=="ok","snapshot accepted "+id)
 	var result := query.analyze(id,path)
 	_expect(result.status=="ok","current snapshot analyzed "+id)
@@ -135,6 +138,72 @@ func _native_language() -> void:
 	_expect(_has(bad,"not_declared","native"),"native GDScript island")
 	var enums := 'extends Node\nconst Element = preload("../../addons/estragon/runtime/composition/element.gd")\nfunc build_view() -> Element: return <Node process_mode={Node.PROCESS_MODE_DISABLED} />\n'
 	_expect(_errors(_run(enums)).is_empty(),"valid native enum")
+
+func _generated_signals() -> void:
+	var compiled := Compiler.compile(baseline,COUNTER,OUTPUT)
+	_expect(compiled.ok and compiled.code.contains('@warning_ignore("unused_signal")\nsignal render_complete\n')
+		and compiled.code.contains('@warning_ignore("unused_signal")\nsignal cube_changed(previous: MeshInstance3D, value: MeshInstance3D)')
+		and not compiled.code.contains('@warning_ignore("unused_signal")\nsignal count_changed'),"only dynamically emitted Counter signals carry declaration-local annotations")
+	var clean := _run(baseline)
+	_expect(clean.records.is_empty() and clean.get("native_details",[]).is_empty(),"valid repeat Counter emits no live diagnostic")
+	_expect(clean.coverage.native==("checked" if native else "unavailable"),"generated signal fix preserves capability reporting")
+	var button_row := baseline.left(baseline.find('<Button name="Increment"')).count("\n")
+	var lines := baseline.split("\n")
+	var column := lines[button_row].find("<Button")+8
+	var choices := Completion.new().candidates(baseline,COUNTER,Lexical.new(),button_row,column)
+	var property_types := {"auto_repeat":"bool","repeat_delay":"float","repeat_interval":"float"}
+	for property in property_types:
+		var suffix: String = " — "+property_types[property]
+		_expect(choices.any(func(item): return item.insert==property and item.kind==CodeEdit.KIND_MEMBER and item.text.ends_with(suffix)),
+			"typed button property offered "+property)
+	for event in ["button_down","button_up"]:
+		_expect(choices.any(func(item): return item.insert==event and item.kind==CodeEdit.KIND_SIGNAL),"button lifecycle signal offered "+event)
+	var bad_handler := _run(baseline.replace("func start_hold()","func start_hold(_extra: int)"))
+	_expect(_has(bad_handler,"Callable arity","frontend"),"button_down checks handler signature")
+	var bad_literal := _run(baseline.replace("repeat_interval={0.08}",'repeat_interval="soon"'))
+	_expect(_has(bad_literal,"only strings","frontend"),"float repeat timing rejects a String literal")
+	var bad_type := _run(baseline.replace("repeat_delay={0.4}","repeat_delay={bad_delay()}")+"\nfunc bad_delay() -> Vector2: return Vector2.ONE\n")
+	if not native: return
+	_expect(_has(bad_type,"repeat_delay","native"),"native typed repeat setting rejects Vector2")
+
+	var logger = Validation._capture(OUTPUT)
+	logger.include_warnings = true
+	OS.call("add_logger",logger)
+	var validated := Validation.validate(compiled,OUTPUT)
+	OS.call("remove_logger",logger)
+	_expect(EngineDebugger.is_active() and validated.ok and logger.snapshot().is_empty(),"ordinary native validation with warning delivery enabled produces no generated signal warnings")
+
+	var authored := baseline.replace("extends Node2D\n","extends Node2D\nsignal unused_changed\n")
+	authored += "\nfunc warning_sample():\n    var unused_sample := 1\n"
+	var warnings := {"unused_signal":1,"unused_variable":1}
+	var own := _run(authored,{},COUNTER,true,warnings)
+	_expect(own.records.any(func(record): return record.severity=="warning" and record.native.code=="UNUSED_SIGNAL" and "signal unused_changed" in _range(authored,record)),
+		"authored _changed name stays a source-mapped native warning")
+	_expect(own.records.any(func(record): return record.severity=="warning" and record.native.code=="UNUSED_VARIABLE"),"authored variable warning remains visible")
+	_expect(own.native_details.is_empty(),"authored warnings do not bring back synthetic warnings")
+	var quiet := _run(authored,{},COUNTER,true,{"unused_signal":0,"unused_variable":1})
+	_expect(quiet.records.size()==1 and quiet.records[0].native.code=="UNUSED_VARIABLE","caller warning settings still apply")
+
+	var data_path := "res://app/WarningsData.gogo"
+	var data := "@bindable\nextends RefCounted\nvar tags: ArrayCollection[String] = []\n"
+	var data_build := Compiler.compile(data,data_path,"res://app/generated/WarningsData.gd")
+	_expect(data_build.ok and data_build.code.contains('@warning_ignore("unused_signal")\nsignal _gogo_data_changed'),"data graph change signal uses the same local annotation")
+	var with_dependency := 'extends Node\nconst DataModel = preload("generated/WarningsData.gd")\nfunc make(): return DataModel.new()\n'
+	var dep := _run(with_dependency,{data_path:data+"\nsignal dependency_changed\n"},BASE,true,warnings)
+	_expect(dep.records.any(func(record): return record.path==data_path and record.severity=="warning" and record.native.code=="UNUSED_SIGNAL" and "dependency_changed" in record.message)
+		and dep.native_details.is_empty(),"generated dependency preserves authored warnings and suppresses only its dynamic data signal")
+
+	# Feed the real checker a deliberate fault outside the generated code's
+	# authored map. This models an emitter regression independently of syntax.
+	var snapshot := "unmapped-generated-fault"
+	query.update(snapshot,{COUNTER:{"text":baseline,"revision":snapshot}},{"native_profile":true})
+	var generated = query._compile(COUNTER)
+	var original: String = generated.code
+	generated.code += "\nfunc _test_generated_fault() -> int: return no_generated_member\n"
+	var fault := query._analyze(COUNTER,func(): return false)
+	generated.code = original
+	_expect(fault.reason=="native_diagnostics_without_authored_location" and fault.native_details.any(func(record):
+		return record.severity=="error" and "no_generated_member" in record.message),"unmapped generated native errors remain visible")
 
 func _execution_boundary() -> void:
 	var marker := ProjectSettings.globalize_path(MARKER)
