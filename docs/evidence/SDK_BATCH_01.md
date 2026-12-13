@@ -132,3 +132,36 @@ The first 4.0.4 stock-diagnostics launch reached the rendered unknown
 attribute check before a native allocator failure. A second, concurrent
 run reached dependency switching then timed out. The paired live worker
 passed separately.
+
+## Live diagnostics
+
+The isolated workers from clean source
+`30e0d7b15ec7f7efdc514f92d102178d17982ad8` passed 34 requests on 4.0.4
+and 39 on pinned 4.7. On 4.7 the valid Counter had empty records and
+`native_details` with complete native analysis. The ordinary native
+validation logger also had no warnings with the debugger active. An
+authored `unused_changed` signal and unused local variable kept their
+warning codes and authored locations. The generated data dependency
+kept its authored warning. The warning settings, deliberately invalid
+attribute and type tests, and deliberately unmapped generated error
+all behaved as expected. The 4.0.4 worker reported its usual native
+analysis limit and still checked the frontend and typed completion.
+
+The pinned stock editor passed its real CodeEdit checks under GDB with
+the regular shell PATH and `--disable-crash-handler`. The retry used the
+same addon and editor-driver fixture that the stock harness stages,
+including the indexed 16-script dependency inventory.
+
+```sh
+ESTRAGON_DIAGNOSTIC_CAPTURE=/tmp/sdk-batch-diag-gdb-editor.png \
+  gdb -q -batch -ex 'set print thread-events off' -ex run --args \
+  <verified-godot> --disable-crash-handler --path <isolated-project> \
+  --editor --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3
+```
+
+The driver verified a clean warning set with complete native coverage,
+then exercised an authored type error, dependency edits, and byte,
+map, timestamp and Script-identity retention. The
+[pinned stock capture](sdk-batch-01/diagnostics-4.7.png) shows the genuine
+`Material`/int error in the gutter and panel. Its SHA-256 is
+`a9d5c5ac0d7d878906b6bf2c5a6ce17b97b48e3625facd70e1a32e6de3d0cb43`.
