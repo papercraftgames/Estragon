@@ -5,6 +5,7 @@ import readme from '../../../README.md?raw';
 import CopyCommand from '../components/CopyCommand.astro';
 import CounterExcerpt from '../components/CounterExcerpt.astro';
 import DemoImage from '../components/DemoImage.astro';
+import IDEFeature from '../components/IDEFeature.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { counterExcerpts, installationExamples } from '../lib/repository-source';
 import { packageInstall } from '../lib/run-instructions';
@@ -13,7 +14,7 @@ import '../styles/demos.css';
 const [home, goDo] = await Promise.all([getEntry('site', 'home'), getEntry('demos', 'go-do')]);
 if (!home || !goDo) throw new Error('Missing homepage content');
 const { Content } = await render(home);
-const { title, description, navigation, hero, explore, example, start, footer } = home.data;
+const { title, description, navigation, hero, ide, explore, example, start, footer } = home.data;
 const { command, pluginSettings } = installationExamples(readme);
 ---
 
@@ -36,6 +37,8 @@ const { command, pluginSettings } = installationExamples(readme);
       <span>Godot 4.0+ · MIT</span>
     </div>
   </section>
+
+  <IDEFeature {ide} />
 
   <nav class="explore frame" data-analytics-section="explore" data-analytics-placement="home" aria-label="Explore Estragon">
     <div>

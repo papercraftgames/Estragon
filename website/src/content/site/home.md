@@ -2,6 +2,7 @@
 title: "Estragon — Build without waiting."
 description: "Estragon is a layout-first Godot addon. Compose reactive native Node2D UI and bounded Node3D layouts in Gogo and GGX."
 navigation:
+  - { label: IDE, href: "/#ide" }
   - { label: Docs, href: "/docs/" }
   - { label: API, href: "/api/" }
   - { label: Examples, href: "/examples/" }
@@ -18,6 +19,25 @@ hero:
   posterWord: "waiting."
   statement: "Your scene. Your interface."
   intro: "Compose reactive, native Godot interfaces in Gogo and GGX. Let Estragon handle the layout."
+ide:
+  label: "Built with Estragon / Flagship application"
+  title: "Estragon IDE."
+  tagline: "Code. Design. Run."
+  summary: "A native desktop IDE for creating Godot games and applications. Built with Estragon itself, in Gogo and GGX."
+  availability: "Public beta · Linux x86-64 · macOS universal · Windows x86-64"
+  releases: { label: "Download the IDE", href: "https://github.com/papercraftgames/estragon-ide/releases" }
+  repository: { label: "View IDE repository", href: "https://github.com/papercraftgames/estragon-ide" }
+  capabilities:
+    - { title: "Code", description: "Gogo and GGX editing, completion and diagnostics." }
+    - { title: "Design", description: "Native 2D and 3D previews, with supported edits back to source." }
+    - { title: "Run", description: "Locked project toolchains, native execution and compatible Live View." }
+  screenshot:
+    src: "/ide/media/estragon-ide-scene.png"
+    width: 1440
+    height: 900
+    alt: "Estragon IDE dark workspace with a live 3D scene, node hierarchy, transform handles and property inspector."
+    caption: "3D Designer / Native development capture"
+    source: { label: "Original capture", href: "https://github.com/papercraftgames/estragon-ide/blob/1e22be663133f644ae6699981bddc4f725949d93/docs/evidence/ide-uxr-07/scene-dark.png" }
 example:
   heading: ["Describe", "the scene."]
   summary: "Gogo is a GDScript-like language. Use GGX to describe real Node2D UI and compose text, buttons and responsive layouts. Estragon also supports bounded Node3D layout and adapters."
