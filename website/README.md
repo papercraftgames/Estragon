@@ -79,6 +79,17 @@ The dist check verifies the original blob digest, image dimensions, alternative
 text, release and repository links, and site-wide navigation anchor. Replace a
 capture only with reviewed native evidence and update the metadata and checks.
 
+## Link behavior
+
+Keep internal page navigation in the current tab (right arrow where an arrow
+is used); use a down arrow for an in-page jump. Reserve the diagonal arrow
+for explicit new-tab actions, including the featured IDE download, source and
+capture, shared GitHub navigation, demo source and featured reference actions.
+These links use `target="_blank"`, `rel="noopener noreferrer"`, a decorative
+arrow and an accessible new-tab announcement. Ordinary inline citations remain
+normal links. The dist check enforces the diagonal-arrow contract on every
+generated site page.
+
 ## Artwork and LondonTwo
 
 The [approved Threshold reference](../Assets/Website/estragon-threshold.html) stays

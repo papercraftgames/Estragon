@@ -19,8 +19,8 @@ const { screenshot } = ide;
     <div class="ide-intro">
       <p class="ide-summary">{ide.summary}</p>
       <div class="ide-actions">
-        <a class="ide-download" href={ide.releases.href}>{ide.releases.label} <span aria-hidden="true">↗</span></a>
-        <a class="ide-repository" href={ide.repository.href}>{ide.repository.label} <span aria-hidden="true">↗</span></a>
+        <a class="ide-download" href={ide.releases.href} target="_blank" rel="noopener noreferrer" aria-label={`${ide.releases.label} (opens in a new tab)`}>{ide.releases.label} <span aria-hidden="true">↗</span></a>
+        <a class="ide-repository" href={ide.repository.href} target="_blank" rel="noopener noreferrer" aria-label={`${ide.repository.label} (opens in a new tab)`}>{ide.repository.label} <span aria-hidden="true">↗</span></a>
       </div>
       <p class="ide-availability">{ide.availability}</p>
     </div>
@@ -34,7 +34,7 @@ const { screenshot } = ide;
     </div>
     <figcaption>
       <span>{screenshot.caption}</span>
-      <a href={screenshot.source.href}>{screenshot.source.label} <span aria-hidden="true">↗</span></a>
+      <a href={screenshot.source.href} target="_blank" rel="noopener noreferrer" aria-label={`${screenshot.source.label} (opens in a new tab)`}>{screenshot.source.label} <span aria-hidden="true">↗</span></a>
     </figcaption>
   </figure>
   <ul class="ide-capabilities" aria-label="Estragon IDE capabilities">

@@ -21,7 +21,7 @@ hero:
   intro: "Compose reactive, native Godot interfaces in Gogo and GGX. Let Estragon handle the layout."
 ide:
   label: "Built with Estragon / Flagship application"
-  title: "Estragon IDE."
+  title: "Estragon IDE"
   tagline: "Code. Design. Run."
   summary: "A native desktop IDE for creating Godot games and applications. Built with Estragon itself, in Gogo and GGX."
   availability: "Public beta · Linux x86-64 · macOS universal · Windows x86-64"

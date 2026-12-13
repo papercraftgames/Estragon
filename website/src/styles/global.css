@@ -74,6 +74,7 @@ img { display: block; max-width: 100%; height: auto; }
 }
 .site-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .site-nav a:hover { text-decoration: underline; }
+.site-nav a[target="_blank"] { gap: .35rem; }
 .site-nav a:last-child { border-left: 1px solid var(--rule); padding-left: 1.5rem; }
 
 .hero { padding-top: clamp(1.875rem, 4.4vw, 4.375rem); }

@@ -32,7 +32,7 @@ const { excerpts, source, scene } = Astro.props;
   </div>
   <div class="source-footer">
     <span>Runs in Godot</span>
-    <a href={source.href}>{source.label}</a>
-    <a href={scene.href}>{scene.label}</a>
+    <a href={source.href} target="_blank" rel="noopener noreferrer" aria-label={`${source.label} (opens in a new tab)`}>{source.label} <span aria-hidden="true">↗</span></a>
+    <a href={scene.href} target="_blank" rel="noopener noreferrer" aria-label={`${scene.label} (opens in a new tab)`}>{scene.label} <span aria-hidden="true">↗</span></a>
   </div>
 </figure>
