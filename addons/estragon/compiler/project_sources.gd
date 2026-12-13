@@ -17,6 +17,10 @@ var profiler
 var track_import_projection := false
 ## An explicit source inventory has no implicit disk fallbacks.
 var exact_snapshot := false
+var source_only := false
+var snapshot_globals: Dictionary = {}
+var trusted_scripts: Dictionary = {}
+var _snapshot_names: Dictionary = {}
 enum Read { WHOLE, COMPONENT, DATA_SHAPE, RETURN_TYPES }
 var projected_reads: Dictionary = {}
 var opaque_reads: Dictionary = {}
@@ -93,10 +97,19 @@ func read(source: String) -> String:
 	var path := resource(source)
 	reads[path] = true
 	if overrides.has(path): return overrides[path]
+	if exact_snapshot: return ""
 	if not texts.has(source): texts[source] = FileAccess.get_file_as_string(root.path_join(source))
 	return texts[source]
 func named(name: String) -> Array:
 	discover()
+	if source_only:
+		if not sources.is_empty() and _snapshot_names.is_empty():
+			for source in sources:
+				var basename: String = str(source).get_file().get_basename()
+				if not _snapshot_names.has(basename): _snapshot_names[basename] = []
+				_snapshot_names[basename].append(source)
+			for candidates in _snapshot_names.values(): candidates.sort()
+		return _snapshot_names.get(name,[])
 	var found: Array = []
 	for source in sources:
 		if str(source).get_file().get_basename() == name: found.append(source)
@@ -106,13 +119,17 @@ func named(name: String) -> Array:
 ## Metadata may resolve a resource or authored file outside the discovered
 ## source roots. Keep those exact positive and negative lookups as inputs.
 func observe(path: String) -> bool:
-	if exact_snapshot: return overrides.has(path)
+	if exact_snapshot:
+		if source_only: observed[path] = overrides.has(path)
+		return overrides.has(path)
 	var exists := FileAccess.file_exists(path)
 	observed[path] = FileAccess.get_sha256(path) if exists else "<missing>"
 	return exists
 
 func read_path(path: String, kind: Read = Read.WHOLE) -> String:
-	if exact_snapshot: return overrides.get(path,"")
+	if exact_snapshot:
+		if source_only: reads[path] = true
+		return overrides.get(path,"")
 	if track_import_projection:
 		if kind==Read.WHOLE: opaque_reads[path] = true
 		else: projected_reads[path] = int(projected_reads.get(path,0)) | (1 << kind)

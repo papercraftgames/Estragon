@@ -14,6 +14,8 @@ class Span extends RefCounted:
 
 class Diagnostic extends RefCounted:
 	var source_name: String
+	var origin := "frontend"
+	var code := ""
 	var span: Span
 	var message: String
 	var native: Dictionary = {}

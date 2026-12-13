@@ -14,6 +14,7 @@ class Compilation extends RefCounted:
 	var live: Dictionary
 	var import_projection := ""
 	var diagnostics: Array[Model.Diagnostic] = []
+	var analysis_notes: Dictionary = {}
 	var ok: bool:
 		get: return diagnostics.is_empty() and source_map != null
 
@@ -25,6 +26,7 @@ static func compile(source: String, source_name: String = "<source>", output_pat
 	if profile!=null: profile.elapsed("frontend.index",started)
 	var frontend := Frontend.analyze_source(file)
 	result.diagnostics = frontend.diagnostics
+	result.analysis_notes = file.analysis_notes
 	result.import_projection = frontend.import_projection
 	if not frontend.ok: return result
 	# Only immutable text/index data belongs in a retained source map.

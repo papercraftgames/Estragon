@@ -30,8 +30,10 @@ var include_members := true
 func _init(source) -> void:
 	file = source
 	project = source.project
+	source_only = project != null and project.source_only
 
 func global_path(name: String) -> String:
+	if project!=null and project.source_only: return project.snapshot_globals.get(name,"")
 	if not source_only: return globals.get(name,"")
 	if project!=null and project.exact_snapshot: return ""
 	if not include_members and ClassDB.class_exists(name): return ""
@@ -79,16 +81,28 @@ func _scan_imports(module: Model.Module, groups: Array) -> void:
 				file.fail("Ambiguous duplicate preload alias " + name, tokens[index + 1].span.start.index)
 				return
 			var raw: String = tokens[next + 3].text
-			# Godot decodes only a lexer-proven string literal, never application code.
-			var literal := GDScript.new()
-			literal.source_code = "@tool\nextends RefCounted\nstatic func value() -> String:\n\treturn " + raw + "\n"
-			if literal.reload() != OK:
-				file.fail("Invalid preload path literal", tokens[next + 3].span.start.index)
-				return
-			var path: String = literal.call("value")
+			var path: String
+			if project!=null and project.source_only:
+				# Exact live metadata uses simple literal paths. Do not enter
+				# GDScript's reload/compiler cache from an editor worker thread.
+				if "\\" in raw:
+					file.fail("Escaped preload paths are outside live source metadata",tokens[next+3].span.start.index,tokens[next+3].span.end.index)
+					file.diagnostics[0].code = "dependency_outside_snapshot"
+					return
+				var delimiter := 3 if raw.begins_with(raw[0].repeat(3)) else 1
+				path = raw.substr(delimiter,raw.length()-2*delimiter)
+			else:
+				# Build decodes only a lexer-proven string literal.
+				var literal := GDScript.new()
+				literal.source_code = "@tool\nextends RefCounted\nstatic func value() -> String:\n\treturn " + raw + "\n"
+				if literal.reload() != OK:
+					file.fail("Invalid preload path literal", tokens[next + 3].span.start.index)
+					return
+				path = literal.call("value")
 			if path.begins_with("uid://"):
 				if project!=null and project.exact_snapshot:
 					file.fail("Preload UID is outside the authored snapshot path inventory",tokens[next+3].span.start.index)
+					if project.source_only: file.diagnostics[0].code = "dependency_outside_snapshot"
 					return
 				var uid := ResourceUID.text_to_id(path)
 				if not ResourceUID.has_id(uid):
@@ -180,14 +194,21 @@ func _source_exists(path: String) -> bool:
 	return (source_only and scope().overrides.has(path)) or scope().observe(path)
 
 func _script(name: String, path: String, span: Model.Span, check_constructor: bool = true) -> Dictionary:
+	if project!=null and project.trusted_scripts.has(path):
+		return _script_metadata(name,project.trusted_scripts[path],span,check_constructor)
 	var authored := source_path(path)
 	if authored.is_empty(): return _fail("Missing authored Gogo source for "+path,span)
 	if authored!=path: return _gogo(name,path,authored,span,check_constructor)
 	# Completion uses the same lexical metadata walk for ordinary Script bases;
 	# it must not load authored scripts (including their static initializers).
-	if source_only:
-		if path.ends_with(".gd") and _source_exists(path): return _gogo(name,path,path,span,check_constructor)
-		return _fail("GGX script is outside the available authored sources: "+path,span)
+	if source_only or project!=null and project.source_only:
+		if path.ends_with(".gd") and _source_exists(path):
+			var lexical := _gogo(name,path,path,span,check_constructor)
+			if project.source_only: lexical.erase("gogo_path")
+			return lexical
+		_fail("GGX script is outside the available authored sources: "+path,span)
+		if project!=null and project.source_only: file.diagnostics[0].code = "dependency_outside_snapshot"
+		return {}
 	if not ResourceLoader.exists(path, "GDScript"): return _fail("GGX script import not found: " + path, span)
 	var script = load(path)
 	if project!=null and script is GDScript: project.native_reads[path] = script
@@ -195,6 +216,9 @@ func _script(name: String, path: String, span: Model.Span, check_constructor: bo
 	# Never mutate an application's live Script during metadata analysis.
 	if script is GDScript and script.source_code.replace("\r\n","\n") != FileAccess.get_file_as_string(path).replace("\r\n","\n"):
 		return _fail("Imported Script has unsynchronized disk/cache source; reload it in Godot before compiling GGX: " + path, span)
+	return _script_metadata(name,script,span,check_constructor)
+
+func _script_metadata(name: String, script, span: Model.Span, check_constructor: bool) -> Dictionary:
 	if not script is GDScript or check_constructor and (not ClassDB.is_parent_class(script.get_instance_base_type(), "Node") or not ClassDB.can_instantiate(script.get_instance_base_type())):
 		return _fail("GGX hierarchy script must be a constructible Node: " + name, span)
 	if not Engine.is_editor_hint() and not script.can_instantiate(): return _fail("GGX hierarchy script must be a constructible Node: "+name,span)
@@ -291,12 +315,21 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 		if token.span.start.column==1 and token.text=="func" and tokens[index+1].text=="build_view": composition = true
 		# Completion gets display members from its own declaration index.
 		if not include_members: continue
-		if token.text=="signal" and token.span.start.column==1: signals[tokens[index+1].text] = {"name":tokens[index+1].text}
+		if token.text=="signal" and token.span.start.column==1:
+			signals[tokens[index+1].text] = {"name":tokens[index+1].text}
+			if scope().source_only:
+				var signature := parameter_bounds(tokens,index+2)
+				if not signature.is_empty(): signals[tokens[index+1].text].arity = signature.maximum
+				elif index+2>=tokens.size() or tokens[index+2].span.start.line>tokens[index+1].span.start.line:
+					signals[tokens[index+1].text].arity = 0
 		var is_static: bool = index>0 and tokens[index-1].text=="static" and tokens[index-1].span.start.column==1 and tokens[index-1].span.start.line==token.span.start.line
 		if (token.span.start.column==1 or is_static) and token.text in ["var","const","func","signal","class","enum"]:
 			members[tokens[index+1].text] = true
 		var start: int = source.line_start(token.span.start.line)
-		if index+3>=tokens.size() or token.text!="var" or is_static or source.text.substr(start,1) in [" ","\t"] or tokens[index+2].text!=":": continue
+		if token.text!="var" or is_static or source.text.substr(start,1) in [" ","\t"]: continue
+		if index+3>=tokens.size() or tokens[index+2].text!=":":
+			if scope().source_only: declarations.append({"name":tokens[index+1].text,"type_name":"Variant","signal_name":"","untyped":true})
+			continue
 		var end: int = index+3
 		while end+1<tokens.size() and tokens[end+1].span.start.line==token.span.start.line and tokens[end+1].text not in ["=",":"]: end += 1
 		declarations.append({"name":tokens[index+1].text,"type_name":source.text.substr(tokens[index+3].span.start.index,tokens[end].span.end.index-tokens[index+3].span.start.index),"signal_name":""})
@@ -309,6 +342,7 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 	for part in declarations:
 		var type: String = part.type_name
 		var kind: int = {"bool":TYPE_BOOL,"int":TYPE_INT,"float":TYPE_FLOAT,"String":TYPE_STRING,"StringName":TYPE_STRING_NAME,"Vector2":TYPE_VECTOR2,"Vector2i":TYPE_VECTOR2I,"Rect2":TYPE_RECT2,"Rect2i":TYPE_RECT2I,"Vector3":TYPE_VECTOR3,"Vector3i":TYPE_VECTOR3I,"Transform2D":TYPE_TRANSFORM2D,"Vector4":TYPE_VECTOR4,"Vector4i":TYPE_VECTOR4I,"Plane":TYPE_PLANE,"Quaternion":TYPE_QUATERNION,"AABB":TYPE_AABB,"Basis":TYPE_BASIS,"Transform3D":TYPE_TRANSFORM3D,"Projection":TYPE_PROJECTION,"Color":TYPE_COLOR,"NodePath":TYPE_NODE_PATH,"RID":TYPE_RID,"Callable":TYPE_CALLABLE,"Signal":TYPE_SIGNAL,"Dictionary":TYPE_DICTIONARY,"Array":TYPE_ARRAY,"PackedByteArray":TYPE_PACKED_BYTE_ARRAY,"PackedInt32Array":TYPE_PACKED_INT32_ARRAY,"PackedInt64Array":TYPE_PACKED_INT64_ARRAY,"PackedFloat32Array":TYPE_PACKED_FLOAT32_ARRAY,"PackedFloat64Array":TYPE_PACKED_FLOAT64_ARRAY,"PackedStringArray":TYPE_PACKED_STRING_ARRAY,"PackedVector2Array":TYPE_PACKED_VECTOR2_ARRAY,"PackedVector3Array":TYPE_PACKED_VECTOR3_ARRAY,"PackedColorArray":TYPE_PACKED_COLOR_ARRAY}.get(type,TYPE_OBJECT)
+		if type=="Variant": kind = TYPE_NIL
 		if type.begins_with("Array["): kind = TYPE_ARRAY
 		var qualified := ""
 		if kind==TYPE_OBJECT:
@@ -318,7 +352,8 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 				qualified = name+"."+module.import_aliases.get(root_name,root_name)+type.trim_prefix(root_name)
 			elif ClassDB.class_exists(type.get_slice(".",0)) or not imported.global_path(type.get_slice(".",0)).is_empty(): qualified = type
 			else: qualified = name+"."+type
-		properties[part.name] = {"name":part.name,"type":kind,"class_name":qualified,"usage":PROPERTY_USAGE_DEFAULT,"source_writable":true,"source_bindable":not part.signal_name.is_empty()}
+		properties[part.name] = {"name":part.name,"type":kind,"class_name":qualified,"usage":PROPERTY_USAGE_DEFAULT | (PROPERTY_USAGE_NIL_IS_VARIANT if type=="Variant" else 0),"source_writable":true,"source_bindable":not part.signal_name.is_empty()}
+		if part is Dictionary and part.get("untyped",false): properties[part.name].source_untyped = true
 		if not part.signal_name.is_empty(): signals[part.signal_name] = {"name":part.signal_name,"args":[{"type":kind},{"type":kind}]}
 	signals.merge(id_signals,false)
 	if composition: signals["render_complete"] = {"name":"render_complete","args":[]}
@@ -326,6 +361,32 @@ func _gogo(name: String, path: String, authored: String, span: Model.Span, check
 
 func _fail(message: String, span: Model.Span) -> Dictionary:
 	file.fail(message, span.start.index, span.end.index)
+	return {}
+
+## A declaration's positional bounds. Parenthesized defaults and typed
+## collections can contain commas, so only the parameter-list depth counts.
+static func parameter_bounds(tokens: Array, opening: int) -> Dictionary:
+	if opening>=tokens.size() or tokens[opening].text!="(": return {}
+	var depth := 1
+	var maximum := 0
+	var minimum := 0
+	var present := false
+	var defaulted := false
+	for index in range(opening+1,tokens.size()):
+		var text: String = tokens[index].text
+		if depth==1 and not present and text not in [")",","]:
+			if tokens[index].kind!="identifier": return {}
+			present = true
+		if text in ["(","[","{"]: depth += 1
+		elif text in [")","]","}"]: depth -= 1
+		if depth==1 and text=="=": defaulted = true
+		if depth==0 or depth==1 and text==",":
+			if present:
+				maximum += 1
+				if not defaulted: minimum += 1
+			present = false
+			defaulted = false
+		if depth==0: return {"maximum":maximum,"minimum":minimum}
 	return {}
 
 # Godot 4.0 reports TYPE_NIL even for typed GDScript signal arguments.

@@ -27,7 +27,7 @@ func apply(value, keep_authored_scope := false) -> void:
 		if keep_authored_scope: _index()
 		return
 	resolver = Resolver.new(file)
-	resolver.source_only = source_only
+	resolver.source_only = resolver.source_only or source_only
 	resolver.scan(module)
 	if not file.diagnostics.is_empty(): return
 	_index()

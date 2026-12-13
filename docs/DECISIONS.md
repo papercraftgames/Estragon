@@ -740,3 +740,15 @@ extends the source-only binder with a revisioned managed inventory and a
 bounded native-operation proof. Textual or dynamic rename guesses and
 partial semantic edits remain separate product decisions. Existing open-world
 references, local rename and caller-attested v1 retain their contracts.
+
+## LANG-DIAG-01 live validation boundary
+
+The editor SDK uses an exact source-only compiler frontend for typing
+feedback on both supported engine baselines. On the audited pinned Godot
+build, the existing emitter and source maps feed native static validation in
+a bare private project. Admission covers the complete reachable Script
+closure under the documented lexical and resource restrictions. Runtime
+construction and actual-path build publication retain their existing entry
+points. The capability explicitly reports stages that could not run and
+preserves native messages without inventing authored locations.
+[Shared live semantic diagnostics](SEMANTIC_DIAGNOSTICS.md)

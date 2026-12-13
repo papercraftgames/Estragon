@@ -78,16 +78,18 @@ static func _native_diagnostic(compilation: Compiler.Compilation, message: Dicti
 	var map := compilation.source_map
 	var diagnostic := Model.Diagnostic.new()
 	diagnostic.source_name = map.source.name
-	diagnostic.native = {"path":path,"line":message.line,"message":message.message}
+	diagnostic.origin = "native"
+	diagnostic.native = {"path":path,"line":message.line,"message":message.message,"precision":"line",
+		"severity":message.get("severity","error"),"code":message.get("code","")}
 	diagnostic.message = message.message
-	diagnostic.span = map.original_line_span(message.line)
+	diagnostic.span = map.original_line_span(message.line,not message.get("allow_unknown",false))
 	var raw: String = message.message.trim_prefix("Parse Error: ")
 	var parts := raw.split('"',true,2)
 	if parts.size() == 3 and parts[1].ends_with("()"):
 		var factory: Dictionary = map.factories.get(parts[1].trim_suffix("()"),{})
 		if not factory.is_empty():
 			if parts[0] in ["Too few arguments for ","Too many arguments for "]:
-				diagnostic.span = factory.span
+				diagnostic.span = null if message.get("allow_unknown",false) else factory.span
 				diagnostic.message = "Internal Gogo compiler error in generated GGX factory: " + message.message
 			elif parts[0] == "Invalid argument for " and parts[2].begins_with(" function: argument "):
 				var detail := parts[2].trim_prefix(" function: argument ")
@@ -96,9 +98,14 @@ static func _native_diagnostic(compilation: Compiler.Compilation, message: Dicti
 				if ordinal.is_valid_int() and index >= 0 and index < factory.arguments.size() and factory.arguments[index] != null:
 					var argument: Dictionary = factory.arguments[index]
 					diagnostic.span = argument.span
+					diagnostic.native.precision = "range"
 					var label: String = "GGX property or signal '%s'" % argument.property if not argument.property.is_empty() else "GGX expression"
 					diagnostic.message = label + " " + detail.trim_prefix(ordinal + " ")
-	if diagnostic.span == null:
+					var types := detail.split('"',true)
+					if types.size()==5 and types[0].ends_with(" should be ") and types[2]==" but is ":
+						diagnostic.native.expected_type = types[1]
+						diagnostic.native.actual_type = types[3]
+	if diagnostic.span == null and not message.get("allow_unknown",false):
 		diagnostic.span = map.source.span(0)
 		diagnostic.message += " (authored location unavailable)"
 	return diagnostic

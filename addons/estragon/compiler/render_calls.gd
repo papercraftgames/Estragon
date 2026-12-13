@@ -242,7 +242,10 @@ func _type(tokens: Array, begin: int, end: int) -> String:
 	var variants: Array = ["void","Variant"]
 	variants.append_array(VARIANT_TYPES)
 	var globals: Array = []
-	for item in ProjectSettings.get_global_class_list(): globals.append(str(item["class"]))
+	if file.project!=null and file.project.source_only:
+		globals.append_array(file.project.snapshot_globals.keys())
+	else:
+		for item in ProjectSettings.get_global_class_list(): globals.append(str(item["class"]))
 	while cursor<type.length():
 		var token = lexer.next_token(cursor)
 		if token==null: return ""
