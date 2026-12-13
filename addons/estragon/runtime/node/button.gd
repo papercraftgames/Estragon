@@ -105,10 +105,9 @@ func _layout_scope_changed() -> void:
 	if next != null:
 		_router = weakref(next)
 		next.register_button(self)
-	if previous != null:
-		var keyboard := _hold == Hold.KEYBOARD
-		previous.unregister_button(self)
-		if keyboard: _finish_hold(false)
+	var keyboard := _hold == Hold.KEYBOARD
+	if previous != null: previous.unregister_button(self)
+	if keyboard: _finish_hold(false)
 func _exit_tree() -> void:
 	if PresentationHosts.in_presentation_move(self): return
 	_hold_revision += 1
