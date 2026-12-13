@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "repository": "papercraftgames/Estragon",
+  "tag": "v0.1.0-beta.69",
+  "commit": "ae1b9ff7ca158345ff6733693f68b51b664d0118",
+  "version": "0.1.0-beta.69",
+  "archive": {
+    "name": "estragon-0.1.0-beta.69.zip",
+    "bytes": 1055405,
+    "sha256": "be7bd8493289cb7fa1e43294d9d6e0b6161d6e2930dcffbe538910cf4ce3d994"
+  },
+  "checksum": {
+    "name": "estragon-0.1.0-beta.69.zip.sha256",
+    "bytes": 93,
+    "sha256": "dc891378558b2892656e3a9e2ee6e52c67de3c09e863b68d09fd093b2aadf55b"
+  },
+  "compatibility": {
+    "engines": [
+      "4.7.stable.official.5b4e0cb0f"
+    ],
+    "protocols": {
+      "worker": 1,
+      "language": 1,
+      "live": 1,
+      "source_queries": 1,
+      "application_rename": 1,
+      "source_provenance": 1,
+      "semantic_diagnostics": 1
+    }
+  }
+}

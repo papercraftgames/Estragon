@@ -4,17 +4,19 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, gitDirty, gitHead, readJSON, sha256 } from './compat-kit.ts';
+import { ROOT, gitDirty, gitHead, readJSON } from './compat-kit.ts';
 import { extractAddonZip, packAddonZip, type ZipManifest } from './pack-addon-zip.ts';
 import { tagVersion } from './package-version.ts';
 import { PACKAGE, verifyRegistryProvenance, verifyRegistryTar } from './registry-package.ts';
 import { releaseContext, REPOSITORY } from './release-context.ts';
+import { assetIdentity, sdkCompatibility, sdkDescriptor, SDK_DESCRIPTOR } from './sdk-release-descriptor.ts';
 
 const REMOTE = 'https://github.com/' + REPOSITORY + '.git';
 const LEGACY_README_SOURCE = '3c1d975c0062678a8d471bfc5a928497eed8e36f';
 type Release = {id: number; tag_name: string; draft: boolean; prerelease: boolean; published_at: string | null};
 type Asset = {name: string; state: string; size: number; digest: string | null};
 type Attachment = {name: string; size: number; digest: string; type: string};
+type Payload = Attachment & {content: Buffer};
 
 function git(...args: string[]): string {
     return execFileSync('git', args, {cwd: ROOT, encoding: 'utf8'}).trim();
@@ -68,7 +70,17 @@ function workflowTarget() {
     return {...resolved, backfill: false};
 }
 
+function taggedCompatibility(source: string, backfill: boolean) {
+    const file = 'tools/sdk-compatibility.json';
+    if (!git('ls-tree', '--name-only', source, '--', file)) {
+        if (backfill) return undefined;
+        throw Error('Release source is missing its reviewed SDK compatibility declaration');
+    }
+    return sdkCompatibility(JSON.parse(git('show', source + ':' + file)));
+}
+
 async function build(tag: string, source: string, output: string, backfill: boolean) {
+    const compatibility = taggedCompatibility(source, backfill);
     if (!path.isAbsolute(output)) throw Error('Expected new absolute output directory');
     fs.mkdirSync(output);
     const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'estragon-zip-'));
@@ -118,14 +130,17 @@ async function build(tag: string, source: string, output: string, backfill: bool
         const extracted = path.join(scratch, 'extracted');
         fs.mkdirSync(extracted);
         extractAddonZip(output, manifest, extracted);
+        const {descriptor} = releasePayload(output, tag, source, compatibility);
+        if (descriptor) fs.writeFileSync(path.join(output, SDK_DESCRIPTOR), descriptor.content, {flag: 'wx'});
         console.log('ZIP_PACK_OK', manifest.filename, manifest.bytes, manifest.sha256, manifest.sourceHead);
+        console.log(descriptor ? 'SDK_DESCRIPTOR_PACK_OK ' + descriptor.digest : 'SDK_DESCRIPTOR_LEGACY_ZIP_ONLY');
     } finally {
         if (fs.existsSync(tagged)) git('worktree', 'remove', '--force', tagged);
         fs.rmSync(scratch, {recursive: true, force: true});
     }
 }
 
-export function missingAttachments(assets: Asset[], expected: Attachment[]): Attachment[] {
+export function missingAttachments<T extends Attachment>(assets: Asset[], expected: T[]): T[] {
     return expected.filter(file => {
         const matches = assets.filter(asset => asset.name === file.name);
         if (matches.length === 0) return true;
@@ -136,36 +151,67 @@ export function missingAttachments(assets: Asset[], expected: Attachment[]): Att
     });
 }
 
-async function attach(directory: string, release: Release, source: string) {
-    const token = process.env.GH_TOKEN;
-    if (!token) throw Error('The attachment step requires its Actions token');
+export function releasePayload(directory: string, tag: string, source: string, compatibility: unknown) {
     const manifest = readJSON<ZipManifest>(path.join(directory, 'zip-manifest.json'));
-    const filename = 'estragon-' + tagVersion(release.tag_name) + '.zip';
-    if (manifest.tag !== release.tag_name || manifest.sourceHead !== source || manifest.filename !== filename ||
-        sha256(path.join(directory, filename)) !== manifest.sha256 ||
-        fs.readFileSync(path.join(directory, filename + '.sha256'), 'utf8') !== manifest.sha256 + '  ' + filename + '\n') {
+    const version = tagVersion(tag);
+    const filename = 'estragon-' + version + '.zip';
+    const zip = fs.readFileSync(path.join(directory, filename));
+    const sidecar = fs.readFileSync(path.join(directory, filename + '.sha256'));
+    const archive = assetIdentity(filename, zip);
+    const checksum = assetIdentity(filename + '.sha256', sidecar);
+    if (manifest.tag !== tag || manifest.sourceHead !== source || manifest.version !== version ||
+        manifest.filename !== filename || manifest.bytes !== archive.bytes || manifest.sha256 !== archive.sha256 ||
+        !sidecar.equals(Buffer.from(archive.sha256 + '  ' + filename + '\n'))) {
         throw Error('ZIP/checksum do not match the exact release build');
     }
-    const expected = ([[filename, 'application/zip'], [filename + '.sha256', 'text/plain']] as const).map(([name, type]) => {
-        const file = path.join(directory, name);
-        return {name, type, size: fs.statSync(file).size, digest: 'sha256:' + sha256(file)};
-    });
+    const payload = ({name, bytes, sha256}: ReturnType<typeof assetIdentity>, type: string, content: Buffer): Payload =>
+        ({name, size: bytes, digest: 'sha256:' + sha256, type, content});
+    const files = [payload(archive, 'application/zip', zip), payload(checksum, 'text/plain', sidecar)];
+    if (compatibility === undefined) return {files, descriptor: undefined};
+    const content = sdkDescriptor(tag, source, compatibility, archive, checksum);
+    return {files, descriptor: payload(assetIdentity(SDK_DESCRIPTOR, content), 'application/json', content)};
+}
+
+export async function publishAttachments<T extends Attachment>(files: T[], descriptor: T | undefined,
+    list: () => Asset[], upload: (file: T) => Promise<void>) {
+    const existing = list();
+    const missing = missingAttachments(existing, files);
+    const needsDescriptor = descriptor && missingAttachments(existing, [descriptor]).length > 0;
+    if ((!descriptor || missing.length > 0) && existing.some(asset => asset.name === SDK_DESCRIPTOR)) {
+        throw Error('Existing SDK descriptor has no complete verified asset set');
+    }
+    for (const file of missing) await upload(file);
+    const verified = missing.length > 0 ? list() : existing;
+    if (missingAttachments(verified, files).length) throw Error('Expected ZIP/checksum missing after upload');
+    if (descriptor && needsDescriptor) {
+        if (missingAttachments(verified, [descriptor]).length) await upload(descriptor);
+        if (missingAttachments(list(), [...files, descriptor]).length) {
+            throw Error('Expected SDK release attachment missing after upload');
+        }
+    }
+}
+
+async function attach(directory: string, release: Release, source: string, backfill: boolean) {
+    const token = process.env.GH_TOKEN;
+    if (!token) throw Error('The attachment step requires its Actions token');
+    const {files, descriptor} = releasePayload(directory, release.tag_name, source, taggedCompatibility(source, backfill));
+    if (descriptor && !descriptor.content.equals(fs.readFileSync(path.join(directory, SDK_DESCRIPTOR)))) {
+        throw Error('Staged SDK descriptor differs from exact release inputs');
+    }
     const list = () => api<Asset[][]>('/releases/' + release.id + '/assets?per_page=100', '--paginate', '--slurp').flat();
-    // Compare both names and digests before writing either asset. An exact
-    // partial upload can be resumed; mismatches always require owner review.
-    for (const file of missingAttachments(list(), expected)) {
+    await publishAttachments(files, descriptor, list, async file => {
         const url = new URL('https://uploads.github.com/repos/' + REPOSITORY + '/releases/' + release.id + '/assets');
         url.searchParams.set('name', file.name);
         const response = await fetch(url, {
             method: 'POST',
             redirect: 'error',
             headers: {Authorization: 'Bearer ' + token, 'Content-Type': file.type, Accept: 'application/vnd.github+json'},
-            body: fs.readFileSync(path.join(directory, file.name)),
+            body: new Uint8Array(file.content),
         });
         if (response.status !== 201) throw Error('GitHub upload failed for ' + file.name + ': ' + response.status);
-    }
-    if (missingAttachments(list(), expected).length) throw Error('Expected attachment missing after upload');
-    console.log('ZIP_ATTACHMENTS_VERIFIED', release.tag_name, filename);
+    });
+    console.log('ZIP_ATTACHMENTS_VERIFIED', release.tag_name, files[0]!.name);
+    if (descriptor) console.log('SDK_DESCRIPTOR_ATTACHED', release.tag_name, descriptor.digest);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -177,7 +223,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     } else if ((command === 'build' || command === 'attach') && !tag) {
         const {release, source, backfill} = workflowTarget();
         if (command === 'build') await build(release.tag_name, source, output, backfill);
-        else await attach(output, release, source);
+        else await attach(output, release, source, backfill);
     } else {
         throw Error('Unknown ZIP release operation');
     }

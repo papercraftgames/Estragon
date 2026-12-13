@@ -46,7 +46,7 @@ DIST-01 adds a conventional Godot addon archive for the Asset Store and itch.io.
 
 Every shipped script, resource, UID and config comes from the tag's own npm packer, including its tag-derived plugin version. The ZIP adds the original MIT license and a standalone README beneath `addons/estragon/`. npm-specific metadata stays in the npm tarball. The archive uses sorted, uncompressed entries and fixed ZIP metadata for reproducibility.
 
-Publishing a future reviewed prerelease automatically starts the independent **Attach standalone Godot addon ZIP** workflow. It checks the exact prerelease, canonical tag and reviewed-main ancestry and attaches a ZIP and its SHA-256 checksum. If both existing assets match, a rerun succeeds without writing. An exact partial upload can be resumed. A mismatch or incomplete asset fails for owner review. The workflow does not replace assets.
+Publishing a reviewed prerelease automatically starts the independent **Attach standalone Godot addon ZIP** workflow. It checks the exact prerelease, canonical tag and reviewed-main ancestry, then attaches the ZIP and its SHA-256 checksum. Releases with a reviewed SDK compatibility declaration also receive [`estragon-sdk.json`](SDK_RELEASE_DISCOVERY.md) after GitHub confirms both payloads. Exact partial uploads can resume. If all expected assets match, a rerun succeeds without writing. Conflicting bytes or incomplete upload records require owner review.
 
 ### Backfill beta.61 after merge
 

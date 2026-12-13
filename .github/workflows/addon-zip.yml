@@ -32,11 +32,11 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global npm@11.21.2
-      - name: Build and verify the ZIP
+      - name: Build and verify the ZIP and SDK metadata
         env:
           GH_TOKEN: ${{ github.token }}
         run: node --experimental-strip-types tools/release-addon-zip.ts build "$RUNNER_TEMP/estragon-zip"
-      - name: Attach ZIP and SHA-256 checksum
+      - name: Attach ZIP and checksum, then publish SDK metadata
         env:
           GH_TOKEN: ${{ github.token }}
         run: node --experimental-strip-types tools/release-addon-zip.ts attach "$RUNNER_TEMP/estragon-zip"
